@@ -1,8 +1,8 @@
 ---
 title: Report Templates — แบบจำลองข้อมูล (Data Model)
-description: tb_report_template และ tb_report_template_version — XML ของ dialog/content/export ชื่อ EN/TH การผูก source ขอบเขต BU และวิธีคิดต้นทุน สวิตช์ run/export template_type is_default และ doc_version
+description: tb_report_template และ tb_report_template_version — XML ของ dialog/content/export ชื่อ EN/TH การผูก source ขอบเขต BU และวิธีคิดต้นทุน สวิตช์ run/export template_type is_default เลข revision ที่พิมพ์ และ doc_version
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:26:26.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-06-10T17:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 # Report Templates — แบบจำลองข้อมูล (Data Model)
 
 > **At a Glance**
-> **ตาราง:** `tb_report_template` (หลัก) และ `tb_report_template_version` (snapshot ต่อการเขียน, §2.2) &nbsp;·&nbsp; **ตารางพี่น้องเดิม:** `tb_print_template_mapping` — **ถูก drop เมื่อ 2026-07-23** (migration `20260723120000_print_form_default`) บทบาท `is_default` ของมันถูกดูดซับมาที่ตารางนี้แล้ว โมดูล print-template-mapping ที่เคยเป็นเจ้าของตารางนี้ถูกลบออกจากผลิตภัณฑ์เมื่อ 2026-07-24 (carmen-backstage commit `de11377`; ดู §7 Cross-link) &nbsp;·&nbsp; **Payload JSON/XML:** `dialog` (XML, non-nullable), `content` (XML, non-nullable), `export_xml` (XML, nullable), `name_i18n` / `description_i18n` (`{en?, th?}`), `source_params` (`{ params: [...] }`), `signature_config` (`{ blocks: [...] }`) &nbsp;·&nbsp; **การผูก source:** `source_type` (String ธรรมดา: `view` / `function` / `procedure`) + `source_name` + `source_params` &nbsp;·&nbsp; **ขอบเขต BU:** `allow_business_unit` / `deny_business_unit` เก็บเป็น `Json?`; serialise เป็น string แบบ CSV ในฟอร์มของ SPA &nbsp;·&nbsp; **ขอบเขตต้นทุน:** `calculation_methods` (`enum_calculation_method[]`, ว่าง = ทุกวิธี) &nbsp;·&nbsp; **Flag วงจรชีวิต:** `is_standard`, `is_default` (เฉพาะ form template ใหม่เมื่อ 2026-07-23), `is_active`, `allow_run`, `allow_export`, `doc_version`
+> **ตาราง:** `tb_report_template` (หลัก) และ `tb_report_template_version` (snapshot ต่อการเขียน, §2.2) &nbsp;·&nbsp; **ตารางพี่น้องเดิม:** `tb_print_template_mapping` — **ถูก drop เมื่อ 2026-07-23** (migration `20260723120000_print_form_default`) บทบาท `is_default` ของมันถูกดูดซับมาที่ตารางนี้แล้ว โมดูล print-template-mapping ที่เคยเป็นเจ้าของตารางนี้ถูกลบออกจากผลิตภัณฑ์เมื่อ 2026-07-24 (carmen-backstage commit `de11377`; ดู §7 Cross-link) &nbsp;·&nbsp; **Payload JSON/XML:** `dialog` (XML, non-nullable), `content` (XML, non-nullable), `export_xml` (XML, nullable), `name_i18n` / `description_i18n` (`{en?, th?}`), `source_params` (`{ params: [...] }`), `signature_config` (`{ blocks: [...] }`) &nbsp;·&nbsp; **การผูก source:** `source_type` (String ธรรมดา: `view` / `function` / `procedure`) + `source_name` + `source_params` &nbsp;·&nbsp; **ขอบเขต BU:** `allow_business_unit` / `deny_business_unit` เก็บเป็น `Json?`; serialise เป็น string แบบ CSV ในฟอร์มของ SPA &nbsp;·&nbsp; **ขอบเขตต้นทุน:** `calculation_methods` (`enum_calculation_method[]`, ว่าง = ทุกวิธี) &nbsp;·&nbsp; **Flag วงจรชีวิต:** `is_standard`, `is_default` (เฉพาะ form template ใหม่เมื่อ 2026-07-23), `is_active`, `allow_run`, `allow_export`, `doc_version` &nbsp;·&nbsp; **เลข revision ที่พิมพ์ (ใหม่ 2026-11-24):** `revision_major` / `revision_minor` (ค่าเริ่มต้น 1.0) พิมพ์เป็น `Rev. major.minor` ที่ท้ายกระดาษรายงาน แต่ละแถวเวอร์ชันเก็บ `revision` ของตัวเอง (§2.3)
 
 > **Source of truth:** Prisma platform schema ฝั่ง backend อ่านไฟล์นี้ก่อนเสมอเมื่อเขียนหรืออัพเดทหน้านี้:
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
@@ -22,7 +22,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 
 `tb_report_template` คือรายการใน catalogue สำหรับเอกสารที่พิมพ์หรือส่งออกได้หนึ่งรายการใน Carmen Blue แต่ละ row encode นิยามที่สมบูรณ์ของรายงานหนึ่งฉบับ: identity ของมัน (`name`, `report_group`, `template_type`), คอลัมน์ payload XML สองคอลัมน์ (`dialog` และ `content`) ที่ report runtime นำไปใช้, การผูก source ตอน runtime (`source_type`, `source_name`, `source_params`), ฟิลด์ print-layout (`orientation`, `signature_config`), คู่ allow/deny สำหรับขอบเขต BU และ flag วงจรชีวิตมาตรฐานพร้อม audit trio (รวมถึง `doc_version` คอลัมน์ optimistic-lock ทั้งแพลตฟอร์มที่เพิ่มเมื่อ 2026-06-12 — **แก้ไขแล้ว** sync ครั้งก่อนระบุวันที่ผิดเป็น 2026-07-16)
 
-เทมเพลตรายงานเป็น tenant-global — ไม่ scope ต่อ cluster และไม่มี FK ไป `tb_cluster` คอลัมน์ขอบเขต BU (`allow_business_unit`, `deny_business_unit`) เป็นรายการกรองแบบ opt-in ที่จำกัดว่า business unit ใดมองเห็นเทมเพลตได้; มันไม่ได้ผูก row เข้ากับ cluster ใดเป็นการเฉพาะ จุดนี้ทำให้ surface ของ report-templates ต่างจากหน้า [clusters](/th/backstage/clusters) และ [business-units](/th/backstage/business-units) ซึ่ง document ลำดับชั้น cluster/BU ไว้ BU code ที่อ้างอิงใน chip list ตรงกับค่า `tb_business_unit.code` แต่ไม่มี FK constraint — การอ้างอิงเป็น convention ระดับ application
+เทมเพลตรายงานเป็น tenant-global — ไม่ scope ต่อ cluster และไม่มี FK ไป `tb_cluster` คอลัมน์ขอบเขต BU (`allow_business_unit`, `deny_business_unit`) เป็นรายการกรองแบบ opt-in ที่จำกัดว่า business unit ใดมองเห็นเทมเพลตได้; มันไม่ได้ผูก row เข้ากับ cluster ใดเป็นการเฉพาะ จุดนี้ทำให้ surface ของ report-templates ต่างจากหน้า [clusters](/th/backstage/clusters) และ [business-units](/th/backstage/business-units) ซึ่ง document ลำดับชั้น cluster/BU ไว้ BU code ที่อ้างอิงในรายการเหล่านี้ตรงกับค่า `tb_business_unit.code` แต่ไม่มี FK constraint — การอ้างอิงเป็น convention ระดับ application
 
 ตารางนี้ยังเติบโตในรอบ 2026-08 ถึง 2026-10: ชื่อ EN/TH (`name_i18n`, `description_i18n`), คอลัมน์ Export XML, สวิตช์ run/export, ขอบเขตวิธีคิดต้นทุน และตารางพี่น้อง `tb_report_template_version` ที่บันทึกทุกการเขียน (§2.2) คอลัมน์ `template_type` (เปลี่ยนชื่อจาก `kind` โดย migration `20260723120000_print_form_default`, 2026-07-23) แยกการใช้งานสองแบบของตารางนี้ออกจากกัน: row แบบ `"list"` (เดิม `"report"`) คือรายงานเชิงวิเคราะห์แบบตารางที่ผู้ใช้มองเห็น; row แบบ `"form"` (เดิม `"print"`) คือ layout เอกสารเดี่ยว จนถึง 2026-07-23 ตาราง `tb_print_template_mapping` แยกต่างหากเคย map document type (PO, GRN, SR, …) เข้ากับ row แบบ `kind="print"` ที่นี่; ตอนนี้ตารางนั้น **ถูก drop แล้ว** หน้าที่ของมัน — การเลือก template default หนึ่งตัวที่ business unit จะได้สำหรับกลุ่มหนึ่ง ๆ — ตอนนี้ทำโดยคอลัมน์ `is_default` ของตารางนี้เอง กำหนดขอบเขตด้วย `report_group` และบังคับด้วย partial unique index (§2.1) โมดูล print-template-mapping ที่เคยเป็นเจ้าของตารางนี้ถูกลบออกจากผลิตภัณฑ์เมื่อ 2026-07-24 เช่นกัน (carmen-backstage commit `de11377`) — ดู §7 Cross-link สำหรับ timeline การถูกลบฉบับเต็ม หน้านี้ครอบคลุมเฉพาะ `tb_report_template`
 
@@ -66,9 +66,12 @@ dateCreated: 2026-06-10T17:00:00.000Z
 | `is_standard` | `Boolean` | No | `true` | ทำเครื่องหมายว่าเทมเพลตเป็นเทมเพลตมาตรฐาน (system-provided) โดยปกติเทมเพลตมาตรฐานเป็น read-only สำหรับ operator ปลายทาง |
 | `is_default` | `Boolean` | No | `false` | **ใหม่เมื่อ 2026-07-23** มีความหมายเฉพาะเมื่อ `template_type = "form"`: เทมเพลตตัวเดียวที่ live ต่อ `report_group` ที่ใช้เมื่อ business unit ยังไม่ได้เลือกเอง บังคับด้วย partial unique index ด้านล่าง ไม่ใช่แค่ logic ฝั่ง application — นี่คือคอลัมน์ที่ดูดซับ `tb_print_template_mapping.is_default` เมื่อตารางนั้นถูก drop |
 | **— BU Scope —** | | | | |
-| `allow_business_unit` | `Json? @db.JsonB` | Yes | — | รายการ optional ของ BU code ที่มองเห็นเทมเพลตนี้ได้ `NULL` หรือว่าง = มองเห็นได้ทุก BU **เก็บตามที่ได้รับ:** SPA ส่ง string คั่นด้วย comma (row ที่บันทึกจากหน้า Edit จึงเก็บเป็น JSON string) ขณะที่ seed และผู้เขียนผ่าน API อาจเก็บเป็น array; SPA อ่านได้ทั้งสองแบบ (array หรือ scalar) แล้ว normalise เป็น string CSV ผ่าน `toCsv()` และ `ParseBuList` ของ micro-report รับได้ทั้งสองรูป (เทียบแบบไม่สนตัวพิมพ์) ถูกละเว้นสำหรับ `form` template |
-| `deny_business_unit` | `Json? @db.JsonB` | Yes | — | รายการ optional ของ BU code ที่ถูกตัดออกจากการมองเห็นเทมเพลตนี้อย่างชัดเจน `NULL` = ไม่มีการ deny การ normalise ด้วย `toCsv()` แบบเดียวกับ `allow_business_unit` |
+| `allow_business_unit` | `Json? @db.JsonB` | Yes | — | รายการ optional ของ BU code ที่มองเห็นเทมเพลตนี้ได้ `NULL` หรือว่าง = มองเห็นได้ทุก BU **เก็บตามที่ได้รับ:** SPA ส่ง string คั่นด้วย comma (row ที่บันทึกจากหน้า Edit จึงเก็บเป็น JSON string) ขณะที่ seed และผู้เขียนผ่าน API อาจเก็บเป็น array; SPA อ่านได้ทั้งสองแบบ (array หรือ scalar, `parseBuList`) และหน้า Edit แสดงคู่นี้เป็นโหมดขอบเขตเดียว (`deriveBuScope` ดู §6 รายการ 4) และ `ParseBuList` ของ micro-report รับได้ทั้งสองรูป (เทียบแบบไม่สนตัวพิมพ์) ถูกละเว้นสำหรับ `form` template |
+| `deny_business_unit` | `Json? @db.JsonB` | Yes | — | รายการ optional ของ BU code ที่ถูกตัดออกจากการมองเห็นเทมเพลตนี้อย่างชัดเจน `NULL` = ไม่มีการ deny อ่านแบบเดียวกับ `allow_business_unit` ตอนรัน deny ชนะ allow เสมอ |
 | `is_active` | `Boolean` | No | `true` | เมื่อเป็น `false` เทมเพลต inactive และถูกซ่อนจาก list การเลือก |
+| **— เลข revision ที่พิมพ์ —** | | | | |
+| `revision_major` | `Int @default(1) @db.Integer` | No | `1` | **ใหม่ 2026-11-24** (migration `20261124090000_report_template_revision`) เลขหน้าจุดของ revision ที่พิมพ์ท้ายกระดาษรายงาน (`Rev. 1.2`) เลื่อนด้วย `revision_bump: "major"` (§2.3) ไม่ใช่ตัวเดียวกับ `doc_version`: ตัวนั้นคือตัวนับของ lock ที่ขยับทุกการเขียน ส่วนตัวนี้คือเลขที่คนอ่านบนใบพิมพ์ |
+| `revision_minor` | `Int @default(0) @db.Integer` | No | `0` | **ใหม่ 2026-11-24** เลขหลังจุด เลื่อนด้วย `revision_bump: "minor"` (ค่าเริ่มต้น) และกลับเป็น 0 เมื่อบวก major เป็นตัวนับ ไม่ใช่ทศนิยม: 1.10 ต่อจาก 1.9 |
 | **— Audit —** | | | | |
 | `doc_version` | `Int @default(0) @db.Integer` | No | `0` | Token สำหรับ optimistic-lock ส่วนหนึ่งของการ rollout `doc_version` ทั้งแพลตฟอร์ม (**2026-06-12**, migration `20260612000000_add_doc_version`, 35 ตาราง — แก้จาก "2026-07-16" ของ sync ครั้งก่อน) SPA ส่งค่านี้ทุกครั้งที่ `PUT` และแสดง toast conflict + reload เมื่อไม่ตรงกัน |
 | `created_at` | `DateTime? @db.Timestamptz(6)` | Yes | `now()` | Audit: เวลาสร้าง row |
@@ -99,12 +102,32 @@ dateCreated: 2026-06-10T17:00:00.000Z
 | `snapshot` | `Json @db.JsonB` | No | ฟิลด์ที่แก้ไขได้ (`SNAPSHOT_FIELDS`): `name`, `name_i18n`, `description`, `description_i18n`, `report_group`, `template_type`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `builder_key`, `view_name`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `is_standard`, `is_default`, `is_active`, `allow_business_unit`, `deny_business_unit`, `calculation_methods` |
 | `change_type` | `String @db.VarChar(20)` | No | `create` \| `update` \| `restore` \| `import` (`import` ถูกตั้งเมื่อ payload มี `change_type: "import"` ซึ่ง dialog Import ของ SPA ส่งมา) |
 | `restored_from_version` | `Int?` | Yes | เวอร์ชันต้นทางเมื่อ `change_type = "restore"` |
+| `revision` | `String? @db.VarChar(20)` | Yes | **ใหม่ 2026-11-24** เลข revision ที่พิมพ์ของเทมเพลตทันทีหลังการเขียนนี้ (`"1.2"` สร้างโดย `formatRevision`) migration ตั้งแถวเวอร์ชันล่าสุดของแต่ละเทมเพลตเป็น `"1.0"` แถวที่เก่ากว่านั้นเป็น `NULL` และ sheet เวอร์ชันไม่แสดง `Rev.` ให้แถวเหล่านั้น |
 | `note` | `String?` | Yes | ข้อความอิสระ; ไม่มี code path ปัจจุบันใดเขียน |
 | `created_at` / `created_by_id` | `DateTime` / `String? @db.Uuid` | No / Yes | เมื่อไรและโดยใคร |
 
 Index: `(report_template_id, created_at DESC)` (`idx_report_template_version_template_created`) **Restore** (`POST .../versions/:version_no/restore`, body `{ doc_version }`) คัดลอก snapshot กลับไปที่ row ที่ live ภายใต้ optimistic lock ปกติ และเขียน version `restore` ใหม่; มันจงใจไม่แตะ `is_default` (partial unique index อนุญาตหนึ่ง default ต่อกลุ่ม) ตรวจ `source_name` ซ้ำกับ pattern ของ identifier และคง `calculation_methods` ปัจจุบันไว้เมื่อ snapshot เก่ากว่าฟิลด์นั้น version ที่ไม่มีอยู่ตอบ `REPORT_TEMPLATE_VERSION_NOT_FOUND` (`report-template.service.ts` `restoreVersion`)
 
 เพราะ flow set-default บน [Form Groups](/th/backstage/report-form-groups) เป็น `PUT` บางส่วนสองครั้ง การสลับ default แต่ละครั้งจึงเขียน version `update` **สอง**รายการ (หนึ่งต่อเทมเพลตที่ได้รับผล)
+
+### 2.3 เลข revision ที่พิมพ์และ `revision_bump`
+
+เพิ่มเมื่อ 2026-11-24 (carmen-turborepo-backend `9c3bac4db`, carmen-backstage `cf91e138`, micro-report `service/template_report_revision.go`) migration ให้ทุกเทมเพลตที่มีอยู่เริ่มที่ revision 1.0 (ค่าเริ่มต้นของคอลัมน์) และเทมเพลตใหม่ก็เริ่มที่ 1.0 เช่นกัน หลังจากนั้นการเขียนผ่าน API แต่ละครั้งจะเลื่อนเลข revision ไปข้างหน้าใน transaction เดียวกับการบวก `doc_version` (บวกแบบ atomic ด้วย `increment`, `revisionBumpData` ใน `report-template-version.ts`):
+
+| `revision_bump` ใน body | ผล | ตัวอย่าง |
+|---|---|---|
+| `"minor"` หรือไม่ส่ง | `revision_minor + 1` | 1.2 → 1.3 |
+| `"major"` | `revision_major + 1`, `revision_minor = 0` | 1.2 → 2.0 |
+| `"none"` (เฉพาะ update) | ไม่เปลี่ยน | 1.2 → 1.2 |
+
+- `PUT /api-system/report-templates/:id` รับได้ทั้งสามค่า ถ้าไม่ส่งจะนับเป็น `minor` สคริปต์และผู้เรียกที่มีมาก่อนฟิลด์นี้จึงยังเลื่อนเลขไปข้างหน้า
+- `POST .../versions/:version_no/restore` รับเฉพาะ `major` หรือ `minor` (ไม่ส่ง = `minor`) การกู้คืนไม่ถอยเลขกลับไปตาม snapshot เพราะการกู้คืนคือการแก้ครั้งใหม่ เลขจึงเดินหน้าต่อ SPA ไม่ส่ง `revision_bump` ตอนกู้คืน การกู้คืนจาก sheet เวอร์ชันจึงเป็นการบวก minor เสมอ
+- หน้า edit ของ SPA ส่ง `minor` หรือ `major` จากตัวเลือกบนแถบบันทึก ([UI Screens](/th/backstage/report-templates/ui-screens)) หน้า [กลุ่มฟอร์ม (Form Groups)](/th/backstage/report-form-groups) ส่ง `none` ตอนตั้ง default และตอนเปิด/ปิดเทมเพลต เพราะการบันทึกเหล่านั้นไม่เปลี่ยนหน้าตาใบพิมพ์
+- response ของ list และ list-versions คืนฟิลด์ revision ด้วย backend รุ่นที่ยังไม่มีฟิลด์นี้จะไม่คืนค่า SPA จึงซ่อนป้าย `Rev.` และตัวเลือก
+
+**บนใบพิมพ์:** micro-report ต่อเลข revision เป็นสีเทา (`#808080`) ท้ายข้อความ `Print On [Date]` ทุกจุดใน FRX ของเทมเพลต: `Print On [Date]   Rev. 1.2 (23/11/2026)` วันที่ในวงเล็บคือ `updated_at` ของเทมเพลตตามเขตเวลา ICT เทมเพลตที่เนื้อหาไม่มีข้อความ `Print On [Date]` หรือแถวที่ไม่มีเลข revision จะพิมพ์ออกมาเหมือนเดิม (`injectReportRevision` เรียกจาก `report_service.go`) ตราประทับนี้มีไว้ให้คนที่ต้องสืบว่าใบพิมพ์มาจากเทมเพลตเวอร์ชันไหน ไม่ได้มีไว้ให้ผู้อ่านรายงาน
+
+### 2.4 การตรวจ `source_name`
 
 การตรวจ `source_name` (ใหม่): service ปฏิเสธด้วย `COMMON_VALIDATION_FAILED` ทุก `source_name` ที่ไม่ใช่ identifier เปล่า (`^[A-Za-z_][A-Za-z0-9_]*$` ยาวไม่เกิน 63 ตัวอักษร) ตอน create, update และ restore เพราะ micro-report ใส่มันลงใน SQL โดยไม่ใส่ quote (`report-template-source-name.ts`, commit `bb2530c12`)
 
@@ -223,7 +246,7 @@ interface `ReportTemplate` ใน `../carmen-backstage/src/services/reportTempla
 | 1 | `orientation` | `String @db.VarChar(20)` | optional บน service type `ReportTemplate`; ไม่อยู่ใน `ReportTemplateFormData` | ยังไม่มี control ในฟอร์ม ณ 2026-10-27 default เป็น `"portrait"` ที่ระดับฐานข้อมูล; เดินทางผ่าน backup, import และ snapshot ของเวอร์ชัน |
 | 2 | `signature_config` | `Json @db.JsonB` | optional บน service type `ReportTemplate`; ไม่อยู่ใน `ReportTemplateFormData` | ยังไม่มี control ในฟอร์ม เดินทางผ่าน backup และ import (Import เติม `{ blocks: [] }` เมื่อไฟล์มี `{}` ตามที่ seeder ของ micro-report เขียน) |
 | 3 | `view_name` | `String? @db.VarChar` | optional บน service type `ReportTemplate` | คอลัมน์ legacy; load path ของฟอร์ม Edit ถอยกลับไปใช้ (`template.source_name \|\| template.view_name`) dialog Import ตัดมันออกจาก payload (DTO ไม่รับ) แต่ backup และ snapshot ของเวอร์ชันยังพกมัน |
-| 4 | `allow_business_unit` / `deny_business_unit` | `Json? @db.JsonB` | `unknown` บน service interface `ReportTemplate`; `string` ใน `ReportTemplateFormData` | ฟอร์ม Edit normalise ค่า JSON (array หรือ scalar) เป็น string คั่นด้วย comma ผ่าน `toCsv()` สำหรับฟิลด์ chip-input ถูก disable และล้างค่าฝั่ง client เมื่อ `template_type = 'form'` — form template ไม่ถูกกำหนดขอบเขต BU แบบนี้ |
+| 4 | `allow_business_unit` / `deny_business_unit` | `Json? @db.JsonB` | `unknown` บน service interface `ReportTemplate`; `bu_scope: { mode, codes }` ตัวเดียวใน `ReportTemplateFormData` | **เปลี่ยนเมื่อ 2026-11** ฟอร์ม Edit แปลงคู่ที่เก็บไว้เป็นโหมดเดียว (`deriveBuScope`, `pages/reportTemplates/buScope.ts`): allow ไม่ว่าง → `only` (allow ลบ deny เทียบแบบไม่สนตัวพิมพ์) นอกนั้น deny ไม่ว่าง → `except` นอกนั้น `all` ตอนบันทึก `buScopePayload` เขียนกลับเป็น string CSV: `only` → allow = รายการ, deny = `''`; `except` → allow = `''`, deny = รายการ; `all` → ทั้งคู่ `''` แถวที่เดิมมีทั้งสองรายการจะแสดงพร้อมหมายเหตุ และจะถูกบันทึกเป็นรายการเดียวที่ให้ผลเท่าเดิม form template ส่ง `''` ทั้งคู่ |
 | 5 | `created_by_id` / `updated_by_id` | `String? @db.Uuid` (id ดิบ) | `created_by_id?: string` / `updated_by_id?: string` บน `ReportTemplate` | id ดิบมีอยู่ใน service interface SPA ยังอ่าน `created_by_name` / `updated_by_name` จาก API response ด้วย (backend resolve ให้) แต่ค่าเหล่านี้ถูกถือใน state variable `MetadataFields` ที่แยกออกมา ไม่อยู่ใน type `ReportTemplate` |
 | 6 | `source_params` | `Json @db.JsonB` (non-nullable) | `source_params?: ReportSourceParams` (optional) บน service interface | service interface ทำเครื่องหมาย optional เพื่อรองรับ API response บางส่วน; default ของ Prisma รับประกันว่าคอลัมน์ใน DB มีค่าเสมอ |
 
@@ -232,21 +255,26 @@ interface `ReportTemplate` ใน `../carmen-backstage/src/services/reportTempla
 ## 7. แหล่งข้อมูลอ้างอิง
 
 **หลัก (source of truth):**
-- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `model tb_report_template` (บรรทัด 1027) และ `model tb_report_template_version` (บรรทัด 1124)
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `model tb_report_template` (บรรทัด 1178) และ `model tb_report_template_version` (บรรทัด 1287)
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20260723120000_print_form_default/migration.sql` — data migration ที่มากับการเปลี่ยนชื่อ `kind`→`template_type`, การเพิ่ม `is_default`, unique index และการ drop `tb_print_template_mapping`
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20261124090000_report_template_revision/migration.sql` — `revision_major` / `revision_minor` บน `tb_report_template` และ `revision` บน `tb_report_template_version` (แถวเวอร์ชันล่าสุดของแต่ละเทมเพลตตั้งเป็น `1.0`)
+- `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/report-template/report-template-version.ts` — `revisionBumpData`, `formatRevision`; `apps/backend-gateway/src/common/dto/report-template/report-template.dto.ts` — `revision_bump` ตอน update (`major`/`minor`/`none`) และตอน restore (`major`/`minor`)
+- `../micro-report/service/template_report_revision.go` — `injectReportRevision` ตราประทับ `Rev.` สีเทาท้ายกระดาษ
 
 **รอง (shape ฝั่ง consumer):**
-- `../carmen-backstage/src/pages/ReportTemplateEdit.tsx` — interface `ReportTemplateFormData` (บรรทัด 84–106); interface `SourceParamRow` (บรรทัด 78–82); load path รวม `toCsv` (`fetchTemplate`, บรรทัด 255–330); save path รวมการประกอบ payload `source_params`/`template_type`/i18n (`handleSubmit`, บรรทัด 384–485)
+- `../carmen-backstage/src/pages/ReportTemplateEdit.tsx` — interface `ReportTemplateFormData` (บรรทัด 101–125); interface `SourceParamRow` (บรรทัด 95–99); load path รวม `deriveBuScope` (`fetchTemplate`, บรรทัด 304–391); save path รวมการประกอบ payload `source_params`/`template_type`/i18n/`buScopePayload` (`handleSubmit`, บรรทัด 546–665)
+- `../carmen-backstage/src/pages/reportTemplates/buScope.ts` — `parseBuList`, `deriveBuScope`, `buScopePayload`
 - `../carmen-backstage/src/pages/ReportTemplateManagement.tsx` — view list ของเทมเพลตรายงาน
 - `../carmen-backstage/src/pages/ReportFormGroupManagement.tsx` — หน้าจอ Form Groups ที่แก้ไข `is_default` ต่อ `report_group`
 - `../carmen-backstage/src/constants/reportGroups.ts` — `FORM_REPORT_GROUPS` รายการ code คงที่ 12 ตัวที่ SPA จำกัด `report_group` ไว้สำหรับ form template
-- `../carmen-backstage/src/services/reportTemplateService.ts` — interface `ReportTemplate` (บรรทัด 21–59); type `ReportSourceType`, `CalculationMethod`, `ReportSourceParam`, `ReportSourceParams` (บรรทัด 5–19); `setGroupDefault` (บรรทัด 118–137); `listVersions` / `getVersion` / `restoreVersion` (บรรทัด 139–158)
+- `../carmen-backstage/src/utils/reportRevision.ts` — `revisionOf`, `formatRevision`, `nextRevision`; `src/pages/reportTemplates/RevisionBumpToggle.tsx` — ตัวเลือก Minor/Major ตอนบันทึก
+- `../carmen-backstage/src/services/reportTemplateService.ts` — interface `ReportTemplate` (บรรทัด 22–67); type `ReportSourceType`, `CalculationMethod`, `ReportSourceParam`, `ReportSourceParams` (บรรทัด 6–20); `setGroupDefault` (บรรทัด 137–158); `listVersions` / `getVersion` / `restoreVersion` (บรรทัด 160–180)
 - `../carmen-backstage/src/types/index.ts` — ไม่มี type `ReportTemplate` นิยามไว้ที่นี่; type อยู่ในไฟล์ service
 
 **Cross-link:**
 - [report-templates](/th/backstage/report-templates) — หน้า landing ของโมดูล
 - **Print Template Mapping** — ถูกลบออกจากผลิตภัณฑ์เมื่อ 2026-07-24 (carmen-backstage commit `de11377`); เคยเป็นเจ้าของ `tb_print_template_mapping` ที่ถูก drop โดย migration `20260723120000_print_form_default` เดียวกับที่เพิ่ม `is_default` ที่นี่ หน้าที่ของมันตอนนี้ทำโดย `template_type = "form"` + `report_group` + `is_default` บนตารางนี้ แสดงผลผ่านโมดูล [กลุ่มฟอร์ม (Form Groups)](/th/backstage/report-form-groups) แบบ standalone
-- [business-units](/th/backstage/business-units) — BU code ที่อ้างอิงใน chip list ของ allow/deny ตรงกับ `tb_business_unit.code`
+- [business-units](/th/backstage/business-units) — BU code ที่อ้างอิงในรายการ allow/deny ตรงกับ `tb_business_unit.code`
 - [clusters](/th/backstage/clusters) — surface พี่น้องของ Platform; เทมเพลตรายงานเป็น tenant-global และไม่ scope ต่อ cluster
 - [Permissions](/th/backstage/report-templates/permissions) — การควบคุมการเข้าถึงของ surface การจัดการ report-templates
 - [UI Screens](/th/backstage/report-templates/ui-screens) — หน้าจอ SPA สำหรับการจัดการและแก้ไขเทมเพลตรายงาน

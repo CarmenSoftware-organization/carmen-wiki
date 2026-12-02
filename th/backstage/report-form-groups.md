@@ -2,7 +2,7 @@
 title: กลุ่มฟอร์ม (Form Groups)
 description: การ์ดหนึ่งใบต่อ report_group code ที่ตายตัว แต่ละใบแสดง form template พร้อม action ตั้งเป็น default — surface ที่เข้ามาแทนที่โมดูล print-template-mapping ที่ถูกลบไป
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:26:26.000Z
 tags: book/backstage, report-form-groups
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -61,7 +61,7 @@ Grid การ์ด (`GroupCard`, `../carmen-backstage/src/pages/reportFormGrou
 
 Radio จะ disabled เมื่อ `!canWrite || !t.is_active || busy` (`disableRadio`); label ของมันมี tooltip `title` ซึ่งข้อความ — อ่านตรงตัวจาก i18n catalog, `pages.reportFormGroups.activateFirstTitle` — คือ `Activate the template to make it the default` แสดงเฉพาะเมื่อเทมเพลต inactive การคลิก radio ที่ยังไม่ checked และไม่ disabled จะเรียก `onRequestDefault` เปิด confirm dialog ใน §3.3
 
-action เดียวของเมนู kebab สลับ Activate/Deactivate (gate ด้วย `report_template.update`) และ disabled (`lockDeactivate = t.is_default && t.is_active`) เมื่อการ deactivate จะทำให้ default ปัจจุบันของกลุ่ม inactive — label ของเมนูตอนนั้นจะมี suffix ตรงตัว `" (default)"` ต่อท้ายด้วย (`pages.reportFormGroups.defaultSuffix`) ทำให้เห็น item "Deactivate (default)" แบบ disabled ไม่ใช่ถูกซ่อน admin ต้องมอบหมาย default ของกลุ่มไปที่อื่นก่อนจึงจะ deactivate เทมเพลตที่ถือ default อยู่ได้
+action เดียวของเมนู kebab สลับ Activate/Deactivate (gate ด้วย `report_template.update`) และ disabled (`lockDeactivate = t.is_default && t.is_active`) เมื่อการ deactivate จะทำให้ default ปัจจุบันของกลุ่ม inactive — label ของเมนูตอนนั้นจะมี suffix ตรงตัว `" (default)"` ต่อท้ายด้วย (`pages.reportFormGroups.defaultSuffix`) ทำให้เห็น item "Deactivate (default)" แบบ disabled ไม่ใช่ถูกซ่อน admin ต้องมอบหมาย default ของกลุ่มไปที่อื่นก่อนจึงจะ deactivate เทมเพลตที่ถือ default อยู่ได้ การสลับนี้เป็น partial `PUT { is_active, revision_bump: 'none', doc_version }`: ตั้งแต่ 2026-11-24 คงเลข revision ที่พิมพ์ของเทมเพลตไว้ เพราะการเปิด/ปิดฟอร์มไม่เปลี่ยนหน้าตาใบพิมพ์ ([Report Templates — Data Model](/th/backstage/report-templates/data-model) §2.3)
 
 ### 3.3 การตั้งค่า Default ของกลุ่ม
 
@@ -71,7 +71,7 @@ action เดียวของเมนู kebab สลับ Activate/Deactiva
 
 `{name}` ตัวที่สองคือชื่อของ default **เดิม** ไม่ใช่ของเป้าหมาย; สองบรรทัดนี้เป็นสตริง i18n แยกกันสองตัวที่ต่อกันใน component ไม่ใช่ template เดียวที่มี placeholder สองแบบต่างกัน
 
-การยืนยันจะเรียก `reportTemplateService.setGroupDefault({ current, target })` (`../carmen-backstage/src/services/reportTemplateService.ts:118-137`) ซึ่งเป็น **สอง `PUT /api-system/report-templates/:id` ที่เรียงตามลำดับ ไม่ใช่ transaction เดียว**: ตัวแรก `{ is_default: false }` บน default เดิม (ข้ามไปเลยถ้าไม่มี) แล้วตามด้วย `{ is_default: true }` บนเป้าหมาย — แต่ละตัวพก `doc_version` ของตัวเองสำหรับตรวจ optimistic-lock และเป็น partial update (แก้เฉพาะสองฟิลด์ที่ส่งไป ส่วนที่เหลือ backend เก็บไว้เหมือนเดิม) ฟังก์ชันยังมี short-circuit (`if (current && current.id === target.id) return;`) ถ้าถูกขอให้แทนที่ default ด้วยตัวมันเอง — ในทางปฏิบัติ path นี้ไปไม่ถึงจาก UI ของหน้าจอนี้เอง เพราะ caller (`requestDefault`) กรอง id ของเป้าหมายออกจาก `current` ไปแล้วตั้งแต่ตอนหา — guard นี้เป็นการป้องกันเชิงรับ ไม่ใช่กลไกที่ path เรียกจริงต้องพึ่ง ความขัดแย้งเวอร์ชัน `409` บน `PUT` ตัวใดก็ตามจะเรียก toast `notifyVersionConflict()` ที่ใช้ร่วมกันและ re-fetch รายการทั้งกลุ่มใหม่; ความล้มเหลวอื่นแสดง toast ทั่วไป "Failed to set default" ตามด้วย re-fetch เช่นกัน เพื่อให้ UI สะท้อน state จริงที่เกิดขึ้น
+การยืนยันจะเรียก `reportTemplateService.setGroupDefault({ current, target })` (`../carmen-backstage/src/services/reportTemplateService.ts:137-158`) ซึ่งเป็น **สอง `PUT /api-system/report-templates/:id` ที่เรียงตามลำดับ ไม่ใช่ transaction เดียว**: ตัวแรก `{ is_default: false }` บน default เดิม (ข้ามไปเลยถ้าไม่มี) แล้วตามด้วย `{ is_default: true }` บนเป้าหมาย — แต่ละตัวส่ง `revision_bump: 'none'` ด้วย (ตั้งแต่ 2026-11-24 เลข revision ที่พิมพ์ของทั้งสองเทมเพลตจึงไม่ขยับ) และพก `doc_version` ของตัวเองสำหรับตรวจ optimistic-lock และเป็น partial update (แก้เฉพาะสองฟิลด์ที่ส่งไป ส่วนที่เหลือ backend เก็บไว้เหมือนเดิม) ฟังก์ชันยังมี short-circuit (`if (current && current.id === target.id) return;`) ถ้าถูกขอให้แทนที่ default ด้วยตัวมันเอง — ในทางปฏิบัติ path นี้ไปไม่ถึงจาก UI ของหน้าจอนี้เอง เพราะ caller (`requestDefault`) กรอง id ของเป้าหมายออกจาก `current` ไปแล้วตั้งแต่ตอนหา — guard นี้เป็นการป้องกันเชิงรับ ไม่ใช่กลไกที่ path เรียกจริงต้องพึ่ง ความขัดแย้งเวอร์ชัน `409` บน `PUT` ตัวใดก็ตามจะเรียก toast `notifyVersionConflict()` ที่ใช้ร่วมกันและ re-fetch รายการทั้งกลุ่มใหม่; ความล้มเหลวอื่นแสดง toast ทั่วไป "Failed to set default" ตามด้วย re-fetch เช่นกัน เพื่อให้ UI สะท้อน state จริงที่เกิดขึ้น
 
 ฐานข้อมูลบังคับ invariant ที่ flow สองขั้นนี้พยายามรักษาไว้: `idx_report_template_default_per_group` เป็น partial unique index บน `tb_report_template(report_group)` `WHERE is_default AND template_type = 'form' AND deleted_at IS NULL` เพิ่มโดย migration `20260723120000_print_form_default` เดียวกับที่กล่าวใน §2 แต่ละ `PUT` ยังเป็น update ธรรมดาฝั่ง backend ด้วย จึงเขียนแถว `update` ของตัวเองลงใน `tb_report_template_version` (การสลับ default ทิ้งไว้สองเวอร์ชันใหม่ หนึ่งต่อ template; ดู [Report Templates — Data Model](/th/backstage/report-templates/data-model) §2.2) เพราะสอง `PUT` ไม่ได้อยู่ใน transaction เดียว จึงมีช่วงแคบ ๆ ระหว่างสองการเรียกที่กลุ่มนั้นมี default **เป็นศูนย์** แทนที่จะมีพอดีหนึ่งตัว ว่า request ตั้ง default ของ admin คนที่สองที่เกิดขึ้นพร้อมกันในช่วงเดียวกันจะ fail แบบสะอาด (unique-violation ปรากฏเป็น error) หรือ race แบบคาดเดาไม่ได้ ยังไม่ได้ทดสอบแยกในรอบนี้ — ระบุเป็น edge case ที่ยังไม่ยืนยันทั้งสองทาง (§5)
 
@@ -115,7 +115,7 @@ Grid จะ render 12 code ใน `FORM_REPORT_GROUPS` เสมอ (`../carmen-
 - `../carmen-backstage/src/pages/ReportFormGroupManagement.tsx` — หน้า: paged fetch, การจัดกลุ่ม, filter ค้นหา/active, handler ตั้ง default และ toggle activate
 - `../carmen-backstage/src/pages/reportFormGroups/GroupCard.tsx` — การ์ดต่อกลุ่ม: radio, บรรทัด audit แบบย่อ (`latestActor()` + `AuditMeta variant="compact"`), badge, ลิงก์ Edit, เมนู kebab, empty state, banner ไม่มี default
 - `../carmen-backstage/src/constants/reportGroups.ts` — `FORM_REPORT_GROUPS` ลำดับ 12 code ตายตัว
-- `../carmen-backstage/src/services/reportTemplateService.ts:118-137` — `setGroupDefault` (สอง `PUT` ตามลำดับ); `:103-106` `update`; `:86-91` `getAll`
+- `../carmen-backstage/src/services/reportTemplateService.ts:137-158` — `setGroupDefault` (สอง `PUT` ตามลำดับ แต่ละตัวส่ง `revision_bump: 'none'`); `:122` `update`; `:105` `getAll`
 - `../carmen-backstage/src/utils/docVersion.ts` — `getDocVersion`, `isVersionConflict`, `notifyVersionConflict`
 - `../carmen-backstage/src/utils/audit.ts:101-108` — `latestActor()`; `../carmen-backstage/src/components/AuditMeta.tsx:62-70` — การ render ของ variant compact
 - `../carmen-backstage/src/i18n/en.ts` (block `reportFormGroups`, "slice 6: Report Templates") — ทุกสตริง UI ที่ยกมาตรงตัวบนหน้านี้ อ่านจาก source ตรง ๆ ไม่ใช่ paraphrase

@@ -1,8 +1,8 @@
 ---
 title: Report Template — Data Model
-description: tb_report_template and tb_report_template_version: dialog/content/export XML, EN/TH names, source binding, BU and costing-method scope, run/export switches, template_type, is_default and doc_version.
+description: tb_report_template and tb_report_template_version: dialog/content/export XML, EN/TH names, source binding, BU and costing-method scope, run/export switches, template_type, is_default, printed revision and doc_version.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:26:26.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-05-19T18:30:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-19T18:30:00.000Z
 # Report Template — Data Model
 
 > **At a Glance**
-> **Tables:** `tb_report_template` (primary) and `tb_report_template_version` (snapshot per write, §2.2) &nbsp;·&nbsp; **Former sibling table:** `tb_print_template_mapping` — **dropped 2026-07-23** (migration `20260723120000_print_form_default`), its `is_default` role absorbed onto this table; the print-template-mapping module that owned it was removed from the product 2026-07-24 (carmen-backstage commit `de11377`; see §7 Cross-links) &nbsp;·&nbsp; **JSON/XML payloads:** `dialog` (XML, non-nullable), `content` (XML, non-nullable), `export_xml` (XML, nullable), `name_i18n` / `description_i18n` (`{en?, th?}`), `source_params` (`{ params: [...] }`), `signature_config` (`{ blocks: [...] }`) &nbsp;·&nbsp; **Source binding:** `source_type` (plain String: `view` / `function` / `procedure`) + `source_name` + `source_params` &nbsp;·&nbsp; **BU scope:** `allow_business_unit` / `deny_business_unit` stored as `Json?`; serialised to CSV strings in the SPA form &nbsp;·&nbsp; **Costing scope:** `calculation_methods` (`enum_calculation_method[]`, empty = all) &nbsp;·&nbsp; **Lifecycle flags:** `is_standard`, `is_default` (form templates only, new 2026-07-23), `is_active`, `allow_run`, `allow_export`, `doc_version`
+> **Tables:** `tb_report_template` (primary) and `tb_report_template_version` (snapshot per write, §2.2) &nbsp;·&nbsp; **Former sibling table:** `tb_print_template_mapping` — **dropped 2026-07-23** (migration `20260723120000_print_form_default`), its `is_default` role absorbed onto this table; the print-template-mapping module that owned it was removed from the product 2026-07-24 (carmen-backstage commit `de11377`; see §7 Cross-links) &nbsp;·&nbsp; **JSON/XML payloads:** `dialog` (XML, non-nullable), `content` (XML, non-nullable), `export_xml` (XML, nullable), `name_i18n` / `description_i18n` (`{en?, th?}`), `source_params` (`{ params: [...] }`), `signature_config` (`{ blocks: [...] }`) &nbsp;·&nbsp; **Source binding:** `source_type` (plain String: `view` / `function` / `procedure`) + `source_name` + `source_params` &nbsp;·&nbsp; **BU scope:** `allow_business_unit` / `deny_business_unit` stored as `Json?`; serialised to CSV strings in the SPA form &nbsp;·&nbsp; **Costing scope:** `calculation_methods` (`enum_calculation_method[]`, empty = all) &nbsp;·&nbsp; **Lifecycle flags:** `is_standard`, `is_default` (form templates only, new 2026-07-23), `is_active`, `allow_run`, `allow_export`, `doc_version` &nbsp;·&nbsp; **Printed revision (new 2026-11-24):** `revision_major` / `revision_minor` (default 1.0), printed as `Rev. major.minor` on the report footer; each version row stores its own `revision` (§2.3)
 
 > **Source of truth:** Backend Prisma platform schema. Always read this first when writing or updating this page:
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
@@ -22,7 +22,7 @@ dateCreated: 2026-05-19T18:30:00.000Z
 
 `tb_report_template` is the catalogue entry for one printable or exportable document in Carmen Blue. Each row encodes the complete definition of a report: its identity (`name`, `report_group`, `template_type`), two XML payload columns (`dialog` and `content`) consumed by the report runtime, the runtime source binding (`source_type`, `source_name`, `source_params`), print-layout fields (`orientation`, `signature_config`), a BU-scope allow/deny pair, and the standard lifecycle flags and audit trio (including `doc_version`, the platform-wide optimistic-lock column added 2026-06-12 — **corrected**, an earlier sync misdated this 2026-07-16).
 
-Report templates are tenant-global — they are not cluster-scoped and carry no FK to `tb_cluster`. The BU-scope columns (`allow_business_unit`, `deny_business_unit`) are opt-in filtering lists that restrict which business units a template is visible to; they do not bind the row to any particular cluster. This distinguishes the report-templates surface from the [clusters](/en/backstage/clusters) and [business-units](/en/backstage/business-units) pages, which document the cluster/BU hierarchy. BU codes referenced in the chip lists correspond to `tb_business_unit.code` values, but there is no FK constraint — the reference is an application-layer convention.
+Report templates are tenant-global — they are not cluster-scoped and carry no FK to `tb_cluster`. The BU-scope columns (`allow_business_unit`, `deny_business_unit`) are opt-in filtering lists that restrict which business units a template is visible to; they do not bind the row to any particular cluster. This distinguishes the report-templates surface from the [clusters](/en/backstage/clusters) and [business-units](/en/backstage/business-units) pages, which document the cluster/BU hierarchy. BU codes referenced in these lists correspond to `tb_business_unit.code` values, but there is no FK constraint — the reference is an application-layer convention.
 
 The table also grew in the 2026-08 to 2026-10 rounds: EN/TH names (`name_i18n`, `description_i18n`), an Export XML column, run/export switches, a costing-method scope, and a sibling `tb_report_template_version` table that records every write (§2.2). The `template_type` column (renamed from `kind` by migration `20260723120000_print_form_default`, 2026-07-23) distinguishes the two uses of this table: `"list"` rows (was `"report"`) are user-facing tabular analytical reports; `"form"` rows (was `"print"`) are single-record document layouts. Until 2026-07-23, a separate `tb_print_template_mapping` table mapped document types (PO, GRN, SR, …) to a `kind="print"` row here; that table has been **dropped**. Its job — picking the one default template a business unit gets for a given group — is now done by this table's own `is_default` column, scoped to `report_group` and enforced by a partial unique index (§2.1). The print-template-mapping module that owned this table was itself removed from the product 2026-07-24 (carmen-backstage commit `de11377`) — see §7 Cross-links for the full removal timeline; this page covers `tb_report_template` only.
 
@@ -66,9 +66,12 @@ One row per report or print template. The field table below follows the Prisma d
 | `is_standard` | `Boolean` | No | `true` | Marks the template as a standard (system-provided) template. Standard templates are typically read-only for end operators |
 | `is_default` | `Boolean` | No | `false` | **New 2026-07-23.** Meaningful only for `template_type = "form"`: the one live template per `report_group` used when a business unit hasn't chosen one. Enforced by the partial unique index below, not just application logic — this is the column that absorbed `tb_print_template_mapping.is_default` when that table was dropped |
 | **— BU Scope —** | | | | |
-| `allow_business_unit` | `Json? @db.JsonB` | Yes | — | Optional list of BU codes that may see this template. `NULL` or empty = visible to all BUs. **Stored as received:** the SPA sends a comma-separated string (so rows saved from the Edit page hold a JSON string), while seeds and API writers may store an array; the SPA reads either (array or scalar) and normalises to a CSV string via `toCsv()`, and micro-report's `ParseBuList` accepts both shapes (comparison is case-insensitive). Ignored for `form` templates |
-| `deny_business_unit` | `Json? @db.JsonB` | Yes | — | Optional list of BU codes explicitly excluded from seeing this template. `NULL` = no denials. Same `toCsv()` normalisation as `allow_business_unit` |
+| `allow_business_unit` | `Json? @db.JsonB` | Yes | — | Optional list of BU codes that may see this template. `NULL` or empty = visible to all BUs. **Stored as received:** the SPA sends a comma-separated string (so rows saved from the Edit page hold a JSON string), while seeds and API writers may store an array; the SPA reads either (array or scalar, `parseBuList`) and the Edit page shows the pair as one scope mode (`deriveBuScope`, see §6 item 4), and micro-report's `ParseBuList` accepts both shapes (comparison is case-insensitive). Ignored for `form` templates |
+| `deny_business_unit` | `Json? @db.JsonB` | Yes | — | Optional list of BU codes explicitly excluded from seeing this template. `NULL` = no denials. Same parsing as `allow_business_unit`. Deny always wins over allow at run time |
 | `is_active` | `Boolean` | No | `true` | When `false`, the template is inactive and hidden from selection lists |
+| **— Printed revision —** | | | | |
+| `revision_major` | `Int @default(1) @db.Integer` | No | `1` | **New 2026-11-24** (migration `20261124090000_report_template_revision`). The number before the dot of the revision printed on the report footer (`Rev. 1.2`). Moved by `revision_bump: "major"` (§2.3). Not the same as `doc_version`: that is the lock counter and moves on every write; this is the number people read on a print |
+| `revision_minor` | `Int @default(0) @db.Integer` | No | `0` | **New 2026-11-24.** The number after the dot. Moved by `revision_bump: "minor"` (the default) and reset to 0 by a major bump. It is a counter, not a decimal: 1.10 follows 1.9 |
 | **— Audit —** | | | | |
 | `doc_version` | `Int @default(0) @db.Integer` | No | `0` | Optimistic-lock token, part of the platform-wide `doc_version` rollout (**2026-06-12**, migration `20260612000000_add_doc_version`, all 35 platform tables — corrects an earlier sync's "2026-07-16"). The SPA sends it on every `PUT` and shows a conflict toast + reload on a version mismatch |
 | `created_at` | `DateTime? @db.Timestamptz(6)` | Yes | `now()` | Audit: row creation time |
@@ -99,12 +102,32 @@ One immutable snapshot row per write to a template. Added in the 2026-10 rounds 
 | `snapshot` | `Json @db.JsonB` | No | The editable fields (`SNAPSHOT_FIELDS`): `name`, `name_i18n`, `description`, `description_i18n`, `report_group`, `template_type`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `builder_key`, `view_name`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `is_standard`, `is_default`, `is_active`, `allow_business_unit`, `deny_business_unit`, `calculation_methods` |
 | `change_type` | `String @db.VarChar(20)` | No | `create` \| `update` \| `restore` \| `import` (`import` is set when the payload carries `change_type: "import"`, which the SPA's Import dialog does) |
 | `restored_from_version` | `Int?` | Yes | Source version when `change_type = "restore"` |
+| `revision` | `String? @db.VarChar(20)` | Yes | **New 2026-11-24.** The template's printed revision right after this write (`"1.2"`, built by `formatRevision`). The migration set the newest version row of each template to `"1.0"`; older rows stay `NULL`, and the versions sheet shows no `Rev.` for them |
 | `note` | `String?` | Yes | Free text; not written by any current code path |
 | `created_at` / `created_by_id` | `DateTime` / `String? @db.Uuid` | No / Yes | When and by whom |
 
 Index: `(report_template_id, created_at DESC)` (`idx_report_template_version_template_created`). **Restore** (`POST .../versions/:version_no/restore`, body `{ doc_version }`) copies the snapshot back onto the live row under the usual optimistic lock and writes a new `restore` version; it deliberately leaves `is_default` untouched (the partial unique index allows one default per group), re-validates `source_name` against the identifier pattern, and keeps the current `calculation_methods` when the snapshot predates that field. A missing version answers `REPORT_TEMPLATE_VERSION_NOT_FOUND` (`report-template.service.ts` `restoreVersion`).
 
 Because the set-default flow on [Form Groups](/en/backstage/report-form-groups) is two partial `PUT`s, each default switch writes **two** `update` versions (one per affected template).
+
+### 2.3 Printed revision and `revision_bump`
+
+Added 2026-11-24 (carmen-turborepo-backend `9c3bac4db`, carmen-backstage `cf91e138`, micro-report `service/template_report_revision.go`). The migration gives every existing template revision 1.0 (column defaults), and a new template also starts at 1.0. After that, each write through the API moves the revision forward inside the same transaction as the `doc_version` increment (atomic `increment`, `revisionBumpData` in `report-template-version.ts`):
+
+| `revision_bump` in the body | Effect | Example |
+|---|---|---|
+| `"minor"` or omitted | `revision_minor + 1` | 1.2 → 1.3 |
+| `"major"` | `revision_major + 1`, `revision_minor = 0` | 1.2 → 2.0 |
+| `"none"` (update only) | No change | 1.2 → 1.2 |
+
+- `PUT /api-system/report-templates/:id` accepts all three values. Leaving the field out counts as `minor`, so scripts and callers that predate the field still move the revision forward.
+- `POST .../versions/:version_no/restore` accepts only `major` or `minor` (omitted = `minor`). A restore never moves the revision back to the snapshot's number. It is a new edit, so the number moves forward. The SPA sends no `revision_bump` on restore, so a restore from the versions sheet is always a minor bump.
+- The SPA's edit page sends `minor` or `major` from the save-bar toggle ([UI Screens §4.9](/en/backstage/report-templates/ui-screens)). The [Form Groups](/en/backstage/report-form-groups) screen sends `none` for its set-default and activate/deactivate writes, because those do not change the print.
+- The list and list-versions responses return the revision fields. A backend that predates them returns none, and the SPA then hides the `Rev.` badge and the toggle.
+
+**On the print:** micro-report appends the revision, in grey (`#808080`), to every `Print On [Date]` footer text of the template's FRX: `Print On [Date]   Rev. 1.2 (23/11/2026)`. The date in brackets is the template's `updated_at` in the ICT zone. A template whose content has no `Print On [Date]` text, or a row with no revision, prints unchanged (`injectReportRevision`, called from `report_service.go`). The stamp is meant for whoever traces a print back to a template version, not for the reader of the report.
+
+### 2.4 `source_name` validation
 
 `source_name` validation (new): the service rejects, with `COMMON_VALIDATION_FAILED`, any `source_name` that is not a bare identifier (`^[A-Za-z_][A-Za-z0-9_]*$`, at most 63 characters) on create, update and restore, because micro-report interpolates it unquoted into SQL (`report-template-source-name.ts`, commit `bb2530c12`).
 
@@ -223,7 +246,7 @@ The `ReportTemplate` interface in `../carmen-backstage/src/services/reportTempla
 | 1 | `orientation` | `String @db.VarChar(20)` | Optional on the `ReportTemplate` service type; not in `ReportTemplateFormData` | Still no form control as of 2026-10-27. Defaults to `"portrait"` at the database level; carried through backups, imports and version snapshots |
 | 2 | `signature_config` | `Json @db.JsonB` | Optional on the `ReportTemplate` service type; not in `ReportTemplateFormData` | Still no form control. Carried through backups and imports (Import fills `{ blocks: [] }` when the file holds `{}`, as micro-report's seeder writes) |
 | 3 | `view_name` | `String? @db.VarChar` | Optional on the `ReportTemplate` service type | Legacy column; the Edit form load path falls back to it (`template.source_name \|\| template.view_name`). The Import dialog strips it from payloads (the DTO does not accept it) but backups and version snapshots still carry it |
-| 4 | `allow_business_unit` / `deny_business_unit` | `Json? @db.JsonB` | `unknown` on `ReportTemplate` service interface; `string` in `ReportTemplateFormData` | The Edit form normalises the JSON value (array or scalar) to a comma-separated string via `toCsv()` for the chip-input field. Disabled and cleared client-side when `template_type = 'form'` — form templates are not BU-scoped this way |
+| 4 | `allow_business_unit` / `deny_business_unit` | `Json? @db.JsonB` | `unknown` on `ReportTemplate` service interface; one `bu_scope: { mode, codes }` in `ReportTemplateFormData` | **Changed 2026-11.** The Edit form turns the stored pair into one mode (`deriveBuScope`, `pages/reportTemplates/buScope.ts`): a non-empty allow list becomes `only` (allow minus deny, compared case-insensitively), else a non-empty deny list becomes `except`, else `all`. On save `buScopePayload` writes it back as CSV strings: `only` → allow = codes, deny = `''`; `except` → allow = `''`, deny = codes; `all` → both `''`. A row that held both lists is shown with a note and is saved in the simplified one-list form. Form templates send `''` for both |
 | 5 | `created_by_id` / `updated_by_id` | `String? @db.Uuid` (raw IDs) | `created_by_id?: string` / `updated_by_id?: string` on `ReportTemplate` | Raw IDs are present in the service interface. The SPA also reads `created_by_name` / `updated_by_name` from the API response (resolved by the backend), but these are held in a separate `MetadataFields` state variable, not in the `ReportTemplate` type |
 | 6 | `source_params` | `Json @db.JsonB` (non-nullable) | `source_params?: ReportSourceParams` (optional) on service interface | The service interface marks it optional to handle partial API responses; the Prisma default ensures the DB column always has a value |
 
@@ -232,21 +255,26 @@ All core identity fields (`id`, `name`, `description`, `report_group`, `template
 ## 7. References
 
 **Primary (source of truth):**
-- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `model tb_report_template` (line 1027) and `model tb_report_template_version` (line 1124).
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `model tb_report_template` (line 1178) and `model tb_report_template_version` (line 1287).
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20260723120000_print_form_default/migration.sql` — the `kind`→`template_type` rename's accompanying data migration, `is_default` addition, unique index, and `tb_print_template_mapping` drop.
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20261124090000_report_template_revision/migration.sql` — `revision_major` / `revision_minor` on `tb_report_template`, `revision` on `tb_report_template_version` (newest version row of each template set to `1.0`).
+- `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/report-template/report-template-version.ts` — `revisionBumpData`, `formatRevision`; `apps/backend-gateway/src/common/dto/report-template/report-template.dto.ts` — `revision_bump` on update (`major`/`minor`/`none`) and restore (`major`/`minor`).
+- `../micro-report/service/template_report_revision.go` — `injectReportRevision`, the grey `Rev.` footer stamp.
 
 **Secondary (consumer shape):**
-- `../carmen-backstage/src/pages/ReportTemplateEdit.tsx` — `ReportTemplateFormData` interface (lines 84–106); `SourceParamRow` interface (lines 78–82); load path incl. `toCsv` (`fetchTemplate`, lines 255–330); save path incl. `source_params`/`template_type`/i18n payload construction (`handleSubmit`, lines 384–485).
+- `../carmen-backstage/src/pages/ReportTemplateEdit.tsx` — `ReportTemplateFormData` interface (lines 101–125); `SourceParamRow` interface (lines 95–99); load path incl. `deriveBuScope` (`fetchTemplate`, lines 304–391); save path incl. `source_params`/`template_type`/i18n/`buScopePayload` payload construction (`handleSubmit`, lines 546–665).
+- `../carmen-backstage/src/pages/reportTemplates/buScope.ts` — `parseBuList`, `deriveBuScope`, `buScopePayload`.
 - `../carmen-backstage/src/pages/ReportTemplateManagement.tsx` — report template list view.
 - `../carmen-backstage/src/pages/ReportFormGroupManagement.tsx` — the Form Groups screen that edits `is_default` per `report_group`.
 - `../carmen-backstage/src/constants/reportGroups.ts` — `FORM_REPORT_GROUPS`, the fixed 12-code list the SPA constrains `report_group` to for form templates.
-- `../carmen-backstage/src/services/reportTemplateService.ts` — `ReportTemplate` interface (lines 21–59); `ReportSourceType`, `CalculationMethod`, `ReportSourceParam`, `ReportSourceParams` types (lines 5–19); `setGroupDefault` (lines 118–137); `listVersions` / `getVersion` / `restoreVersion` (lines 139–158).
+- `../carmen-backstage/src/utils/reportRevision.ts` — `revisionOf`, `formatRevision`, `nextRevision`; `src/pages/reportTemplates/RevisionBumpToggle.tsx` — the Minor/Major save toggle.
+- `../carmen-backstage/src/services/reportTemplateService.ts` — `ReportTemplate` interface (lines 22–67); `ReportSourceType`, `CalculationMethod`, `ReportSourceParam`, `ReportSourceParams` types (lines 6–20); `setGroupDefault` (lines 137–158); `listVersions` / `getVersion` / `restoreVersion` (lines 160–180).
 - `../carmen-backstage/src/types/index.ts` — no `ReportTemplate` type defined here; the type lives in the service file.
 
 **Cross-links:**
 - [report-templates](/en/backstage/report-templates) — module landing page
 - **Print Template Mapping** — removed from the product 2026-07-24 (carmen-backstage commit `de11377`); used to own `tb_print_template_mapping`, dropped by the same `20260723120000_print_form_default` migration that added `is_default` here. Its job is now served by `template_type = "form"` + `report_group` + `is_default` on this table, surfaced by the standalone [Form Groups](/en/backstage/report-form-groups) module
-- [business-units](/en/backstage/business-units) — BU codes referenced in the allow/deny chip lists correspond to `tb_business_unit.code`
+- [business-units](/en/backstage/business-units) — BU codes referenced in the allow/deny lists correspond to `tb_business_unit.code`
 - [clusters](/en/backstage/clusters) — sibling Platform surface; report templates are tenant-global and not cluster-scoped
 - [Permissions](/en/backstage/report-templates/permissions) — access control for the report-templates admin surface
 - [UI Screens](/en/backstage/report-templates/ui-screens) — SPA screens for report template management and editing
