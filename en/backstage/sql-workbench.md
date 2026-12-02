@@ -2,7 +2,7 @@
 title: SQL Workbench
 description: Admin console that runs arbitrary SQL and browses/creates/drops views, procedures, and functions against a chosen tenant's database — a three-pane workbench with a virtual-scrolled result grid.
 published: true
-date: 2026-12-02T11:40:00.000Z
+date: 2026-12-02T11:53:03.000Z
 tags: backstage/sql-workbench, carmen-software
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -66,7 +66,7 @@ The sidebar entry itself also moved: it sat in the Platform group until commit `
 | `GET db-objects/fingerprints` | `sql_workbench.read` | A fingerprint of every view/function/procedure in the BU, so BUs can be compared |
 | `GET db-objects/portable-definition?type=&name=&identity_args=` | `sql_workbench.read` | One object's definition as schema-free DDL that can be applied to another BU |
 | `POST db-objects/:id/apply` | `sql_workbench.manage` | Apply (or drop) one registry definition in this BU, or try it with `dry_run` and roll back. Refused when the definition is not approved |
-| `POST apply-portable-ddl` | `sql_workbench.manage` | Apply schema-free DDL to this BU |
+| `POST apply-portable-ddl` | `sql_workbench.manage` | **Dry run only**: runs schema-free DDL in this BU and rolls it back; `dry_run: false` is refused ("Free-form DDL can only be dry-run — apply a registry definition instead"). A real rollout goes through `POST db-objects/:id/apply` |
 
 (`config_sql-query.controller.ts` lines 361, 396, 451, 493.)
 

@@ -2,7 +2,7 @@
 title: SQL Workbench
 description: คอนโซล admin (/sql-workbench) ที่รัน SQL ใด ๆ และ browse/สร้าง/drop view, procedure, function ของฐานข้อมูล tenant ที่เลือก — ออกแบบใหม่เป็น workbench สามช่องพร้อม result grid แบบ virtual scroll
 published: true
-date: 2026-12-02T11:40:00.000Z
+date: 2026-12-02T11:53:03.000Z
 tags: backstage/sql-workbench, carmen-software
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -66,7 +66,7 @@ route `/sql-workbench` ถือ `requiredPermission="sql_workbench.read"` แ�
 | `GET db-objects/fingerprints` | `sql_workbench.read` | ลายนิยามของทุก view/function/procedure ใน BU เพื่อเทียบระหว่าง BU |
 | `GET db-objects/portable-definition?type=&name=&identity_args=` | `sql_workbench.read` | นิยามของ object หนึ่งตัวเป็น DDL ที่ไม่ติดชื่อ schema ซึ่งลงให้ BU อื่นได้ |
 | `POST db-objects/:id/apply` | `sql_workbench.manage` | ลง (หรือลบ) นิยามหนึ่งตัวของ registry ใน BU นี้ หรือลองด้วย `dry_run` แล้วย้อนกลับ ถูกปฏิเสธเมื่อนิยามยังไม่ได้รับอนุมัติ |
-| `POST apply-portable-ddl` | `sql_workbench.manage` | ลง DDL ที่ไม่ติดชื่อ schema ให้ BU นี้ |
+| `POST apply-portable-ddl` | `sql_workbench.manage` | **ลองรันได้อย่างเดียว (dry run)**: รัน DDL ที่ไม่ติดชื่อ schema ใน BU นี้แล้วย้อนกลับ ส่ง `dry_run: false` จะถูกปฏิเสธ ("Free-form DDL can only be dry-run — apply a registry definition instead") การลงจริงต้องผ่าน `POST db-objects/:id/apply` |
 
 (`config_sql-query.controller.ts` บรรทัด 361, 396, 451, 493)
 
