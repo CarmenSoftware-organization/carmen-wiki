@@ -100,7 +100,15 @@ Checked 10 pages against `carmen-backstage` `d0ee59d1`, `carmen-turborepo-backen
 
 ### Screenshots
 
-_(Task 5)_
+Recaptured 2026-12-02 with `bun run wiki:capture` in `../carmen-backstage-e2e` (clean, `origin/main` `3170834`; not edited) against `https://carmen-inventory-platform.vercel.app` (`.env` has no Backstage URL, so the default was used). Every shot's footer reads `App v1.2.0 d0ee59d`, so the dev site was running carmen-backstage `d0ee59d1d`. User: the default `.env` test user (super admin).
+
+- **Captured:** 38/38 manifest screens, 0 skipped (`last-run.json` = `{}`), written to 55 PNG targets.
+- **Kept:** 55/55. All 55 tracked PNGs under `assets/screenshots/backstage/` changed. Reviewed on 10 contact sheets (6 per sheet) and compared doubtful ones with HEAD.
+- **Rejected:** none. No login, Access Denied, unlicensed, 404 or error screen. Empty states kept on purpose because they are each page's real first view: `sql-workbench/index` ("Select a business unit to begin"), `tenant-imports/index` + `ui-screens` (BU picker). `changelog/index` has no sidebar, which matches the HEAD shot and the app.
+- **Renamed targets:** the manifest still writes the old module names `platform-config/index`, `platform-migrations/index`, `user-platform/{index,ui-screens}`. These 4 captures were moved to `backstage-config/index`, `backstage-migrations/index`, `user-backstage/{index,ui-screens}` (same routes: `/backstage/configs`, `/backstage/migrations`, `/backstage/user-backstage`) and the stray folders removed. Follow-up for the e2e owner: rename those 3 targets in `tests/wiki-screenshots/manifest.ts`.
+- **Embeds:** `scripts/embed_screenshots.py --book backstage --dry-run` → planned 0, pages changed 0. No page or TH change, so no `date` bump. Missing-file check → no output.
+- **New-module coverage:** no manifest entry for `customers`, `license-intakes`, `storage-usage`, `ai-credits`, `db-objects`, `report-templates/report-designer`. These pages still have no screenshot. The routes exist at `d0ee59d1d` (`/customers`, `/license-intakes`, `/storage-usage`, `/db-objects`). AI credits has no route of its own (tabs/cards inside Licenses, Business Units, Backstage Config, behind flag `license_ai_credit`, default hidden). The Report Designer is an overlay opened from a report template (`CarmenReportDesignerOverlay.tsx`), not a route.
+- **Dead manifest routes:** none. All 37 distinct manifest paths exist in `carmen-backstage` `d0ee59d1d:src/App.tsx`.
 
 ### Code findings
 
