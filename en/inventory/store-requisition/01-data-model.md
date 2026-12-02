@@ -2,7 +2,7 @@
 title: Store Requisition — Data Model
 description: Entities, fields, relationships, and enums for the store-requisition module.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T13:53:13.000Z'
 tags: store-requisition, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z

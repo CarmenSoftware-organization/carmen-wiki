@@ -2,7 +2,7 @@
 title: Product — Business Rules
 description: Validation, calculation, authorization, lifecycle, and cross-module rules for the product master.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T13:53:13.000Z'
 tags: product, business-rules, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -43,7 +43,7 @@ Rule IDs follow `PRD_VAL_NNN`. Validation runs at **create** and **update** on t
 | `PRD_VAL_013` | `tb_product_tb_vendor` row has unique `(vendor_id, product_id, deleted_at)` per `product_vendor_vendor_product_u`. Both FKs must reference active, non-deleted rows. | Create / Update | Reject duplicate with `"Vendor <vendor> is already mapped to product <product>."` `409 Conflict`. |
 | `PRD_VAL_014` | `tb_product.tax_profile_id` (when set) references an active `tb_tax_profile`. Unset (`null`) is permitted — the inheritance rule (Section 3, `PRD_CALC_002`) walks up the classification chain to find a non-null value. | Create / Update | Reject with `"Selected tax profile is inactive or deleted."` `400 Bad Request`. |
 | `PRD_VAL_015` | `tb_product.product_status_type` transitions are restricted to the three enum values per [product/01-data-model](/en/inventory/product/01-data-model) § 4: `active → inactive` and `active → discontinued` permitted (subject to in-use guards `PRD_LIFE_*`); `inactive → active` and `discontinued → active` permitted (re-activation, with `discontinued → active` discouraged operationally per § 4); `inactive ↔ discontinued` permitted (recategorising a frozen product). Any value outside the enum is rejected. | Update | Reject invalid value: `"Product status must be 'active', 'inactive', or 'discontinued'."` `400 Bad Request`. |
-| `PRD_VAL_016` | `tb_product.info`, `tb_product.dimension`, and `tb_product.certification` are valid JSON. No schema-level shape validation; the application MAY enforce tenant-specific shape rules (e.g. `info.allergens` is an array of allergen codes from a known list) but the schema only validates JSONB syntax. | Create / Update | Reject malformed JSON with `400 Bad Request`. Shape rule violations are application-layer. |
+| `PRD_VAL_016` | `tb_product.info` and `tb_product.certification` are valid JSON (`tb_product.dimension` was dropped in migration `20261117150000_drop_dimension_json`). No schema-level shape validation; the application MAY enforce tenant-specific shape rules (e.g. `info.allergens` is an array of allergen codes from a known list) but the schema only validates JSONB syntax. | Create / Update | Reject malformed JSON with `400 Bad Request`. Shape rule violations are application-layer. |
 | `PRD_VAL_017` | `tb_unit` deletion is blocked when the unit is referenced by any non-deleted `tb_product.inventory_unit_id`, `tb_unit_conversion.from_unit_id` / `.to_unit_id`, or any downstream document line's unit columns. Soft-delete sets `deleted_at`; the in-use guard runs before the soft-delete. | Delete | Reject with `"Unit <unit_name> is in use by <N> products / <M> conversions / <K> document lines and cannot be deleted."` `409 Conflict`. |
 | `PRD_VAL_018` | `tb_product_category`, `tb_product_sub_category`, and `tb_product_item_group` deletion is blocked when any descendant is non-deleted or when any product is still classified beneath. | Delete | Reject with `"Category cannot be deleted: <N> sub-categories / <M> item-groups / <K> products still classified beneath it."` `409 Conflict`. |
 

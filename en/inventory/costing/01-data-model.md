@@ -2,7 +2,7 @@
 title: Costing — Data Model
 description: Entities, fields, relationships, and enums for the costing module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: costing, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -128,7 +128,7 @@ Not a table, but the only costing-specific API surface (`apps/backend-gateway/sr
 | `GET /api/:bu_code/cost/products/:product_id/last-cost` | `product.last-cost` | Most recent inbound (`good_received_note` **or** `stock_in`) — "last cost regardless of receiving source" |
 | `GET /api/:bu_code/cost/products/:product_id/last-receiving/unit/:unit_id` | `product.last-receiving-by-unit` | Most recent GRN received in that unit, `cost_per_unit = net_amount / received_qty` (per received unit, **before** extra cost); `{}` if never received in that unit |
 
-**Cost centres (`tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account`, `20260904103000_add_cost_center`)** are **not** linked to costing: no inventory or costing table carries `cost_center_id` — the only FK is `tb_gl_jv_detail.cost_center_id` (`schema.prisma:4505`); inventory rows carry only the free-form `dimension` JSON array.
+**Cost centres (`tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account`, `20260904103000_add_cost_center`)** are **not** linked to costing: no inventory or costing table carries `cost_center_id` — the only FK is `tb_gl_jv_detail.cost_center_id` (`schema.prisma:4505`); the ledger and cost-layer tables carry no dimensions (their `dimension` JSON was dropped in migration `20261117150000_drop_dimension_json`), and accounting dimensions sit on document lines only (`*_detail_dimension`, see [system-config/dimension](/en/inventory/system-config/dimension)).
 
 ### 2.6 enum_physical_count_costing_method (legacy) and `si.cost-from` (current count-variance valuation source)
 

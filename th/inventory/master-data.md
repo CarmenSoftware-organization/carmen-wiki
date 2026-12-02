@@ -2,7 +2,7 @@
 title: ข้อมูลหลัก (Master Data)
 description: ข้อมูลหลักทางธุรกิจที่ถูกอ้างอิงโดยเอกสารธุรกรรมต่าง ๆ — หน่วยนับ แผนก สถานที่ ชั้นวาง ผู้ขาย สกุลเงิน Profile ภาษี ผังบัญชี การ map บัญชี ศูนย์ต้นทุน และแคตตาล็อกที่เกี่ยวข้อง
 published: true
-date: '2026-12-02T13:39:58.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: master-data, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -95,7 +95,7 @@ response แบบ list และ detail บน config controller ไม่ส�
 | หน้าจอ (route) | วัตถุประสงค์ | Backed by | เอกสารอยู่ที่ |
 | --- | --- | --- | --- |
 | Account Grouping (`/config/account-grouping`) | Tree editor ของ `tb_gl_account_group` (สร้าง / ย้าย / ลบกลุ่ม, กำหนดแถว chart-of-accounts ให้ leaf) | `api/config/:bu_code/gl-account-groups` + `account_group_id` บน chart-of-accounts | [general-ledger](/th/inventory/general-ledger); กฎการกำหนดอยู่ใน [chart-of-accounts](/th/inventory/master-data/chart-of-accounts) |
-| Dimension (`/config/dimension`) | dimension สำหรับวิเคราะห์ GL และค่าของมัน; กฎต่อบัญชี `mandatory / optional / prohibited` ตั้งบนฟอร์ม chart-of-accounts | `gl-dimensions`, `gl-dimension-values`, `gl-account-dimension-rules` (ตาราง tenant `tb_gl_dimension`, `tb_gl_dimension_value`, `tb_gl_account_dimension_rule`) - ใช้บรรทัด GL JV, AP และ AR; **ไม่มีเอกสาร inventory ใดอ่าน dimension** | ไม่ได้ document (นอกขอบเขต inventory) |
+| Dimension (`/config/dimension`) | มิติทางบัญชีและค่าของมัน; กฎต่อบัญชี `mandatory / optional / prohibited` ตั้งบนฟอร์ม chart-of-accounts | `api/config/:bu_code/{dimensions,dimension-values,account-dimension-rules}` (ตาราง tenant `tb_dimension`, `tb_dimension_value`, `tb_gl_account_dimension_rule` — เปลี่ยนชื่อจาก `tb_gl_dimension*` เมื่อ 2026-11-17) — ใช้บนบรรทัด GL JV, AP และ AR และตั้งแต่ 2026-11 บนบรรทัด PR, PO, GRN, SR และ stock-in/stock-out (ตาราง `*_detail_dimension`) | [system-config/dimension](/th/inventory/system-config/dimension) |
 | JV Prefix (`/config/jv-prefix`) | prefix ของ journal | `gl-jv-prefixes` | [general-ledger](/th/inventory/general-ledger) |
 | ~~GL Period~~ (`/config/gl-period`) | ถูกเอาออกจากเมนู Config เมื่อ 2026-12-01; URL นี้ **redirect** ไปที่ `/system-admin/accounting-period` (ปิดงวด GL, AP, AR และ Asset) | `gl-periods` | [general-ledger](/th/inventory/general-ledger) § 1.1 |
 | Bank Account (`/config/bank-account`) | บัญชีธนาคาร AP | `api/config/:bu_code/bank-accounts` | ไม่ได้ document (AP) |

@@ -2,7 +2,7 @@
 title: สินค้า (Product) — Business Rules
 description: การตรวจสอบความถูกต้อง การคำนวณ การกำหนดสิทธิ์ วงจรชีวิต และกฎข้ามโมดูลสำหรับข้อมูลหลักของสินค้า
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: product, business-rules, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -43,7 +43,7 @@ Rule ID ตามรูปแบบ `PRD_VAL_NNN` การ validate รัน�
 | `PRD_VAL_013` | แถว `tb_product_tb_vendor` มี `(vendor_id, product_id, deleted_at)` ไม่ซ้ำต่อ `product_vendor_vendor_product_u` ทั้ง FK ต้องอ้างอิงแถวที่ active ไม่ถูกลบ | Create / Update | ปฏิเสธซ้ำด้วย `"Vendor <vendor> is already mapped to product <product>."` `409 Conflict` |
 | `PRD_VAL_014` | `tb_product.tax_profile_id` (เมื่อตั้ง) อ้างอิง `tb_tax_profile` ที่ active ไม่ตั้ง (`null`) ได้รับอนุญาต — กฎการสืบทอด (Section 3, `PRD_CALC_002`) เดินขึ้นห่วงโซ่การจำแนกเพื่อหาค่าไม่เป็น null | Create / Update | ปฏิเสธด้วย `"Selected tax profile is inactive or deleted."` `400 Bad Request` |
 | `PRD_VAL_015` | การเปลี่ยน `tb_product.product_status_type` ถูกจำกัดที่สามค่าของ enum ตาม [product/01-data-model](/th/inventory/product/01-data-model) § 4: `active → inactive` และ `active → discontinued` อนุญาต (subject ต่อ in-use guard `PRD_LIFE_*`); `inactive → active` และ `discontinued → active` อนุญาต (re-activation, โดยทาง `discontinued → active` ไม่แนะนำเชิงปฏิบัติการตาม § 4); `inactive ↔ discontinued` อนุญาต (recategorise สินค้าที่ frozen) ค่าใด ๆ นอก enum ถูกปฏิเสธ | Update | ปฏิเสธค่าผิด: `"Product status must be 'active', 'inactive', or 'discontinued'."` `400 Bad Request` |
-| `PRD_VAL_016` | `tb_product.info`, `tb_product.dimension` และ `tb_product.certification` เป็น JSON ที่ถูกต้อง ไม่มีการ validate รูปทรงระดับ schema; application อาจบังคับใช้กฎรูปทรงเฉพาะ tenant (เช่น `info.allergens` เป็น array ของ code สารก่อภูมิแพ้จาก list ที่รู้จัก) แต่ schema validate แค่ syntax JSONB | Create / Update | ปฏิเสธ JSON ผิดรูปแบบด้วย `400 Bad Request` การละเมิดกฎรูปทรงเป็น application-layer |
+| `PRD_VAL_016` | `tb_product.info` และ `tb_product.certification` เป็น JSON ที่ถูกต้อง (`tb_product.dimension` ถูกลบใน migration `20261117150000_drop_dimension_json`) ไม่มีการ validate รูปทรงระดับ schema; application อาจบังคับใช้กฎรูปทรงเฉพาะ tenant (เช่น `info.allergens` เป็น array ของ code สารก่อภูมิแพ้จาก list ที่รู้จัก) แต่ schema validate แค่ syntax JSONB | Create / Update | ปฏิเสธ JSON ผิดรูปแบบด้วย `400 Bad Request` การละเมิดกฎรูปทรงเป็น application-layer |
 | `PRD_VAL_017` | การลบ `tb_unit` ถูกบล็อกเมื่อหน่วยถูกอ้างอิงโดย `tb_product.inventory_unit_id`, `tb_unit_conversion.from_unit_id` / `.to_unit_id` ที่ไม่ถูกลบ หรือคอลัมน์ unit ของบรรทัดเอกสารปลายน้ำใด ๆ Soft-delete ตั้ง `deleted_at`; in-use guard รันก่อน soft-delete | Delete | ปฏิเสธด้วย `"Unit <unit_name> is in use by <N> products / <M> conversions / <K> document lines and cannot be deleted."` `409 Conflict` |
 | `PRD_VAL_018` | การลบ `tb_product_category`, `tb_product_sub_category` และ `tb_product_item_group` ถูกบล็อกเมื่อ descendant ใด ๆ ไม่ถูกลบหรือเมื่อสินค้าใด ๆ ยังจำแนกอยู่ใต้ | Delete | ปฏิเสธด้วย `"Category cannot be deleted: <N> sub-categories / <M> item-groups / <K> products still classified beneath it."` `409 Conflict` |
 

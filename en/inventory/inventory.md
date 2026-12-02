@@ -2,7 +2,7 @@
 title: Inventory
 description: Stock balances, locations, and the period-end process — the core of the inventory ERP.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -66,7 +66,7 @@ The system defines no inventory-module roles — access is by permission key (`c
 - [master-data/location](/en/inventory/master-data/location) — warehouse and storage locations that anchor every stock balance
 - [master-data/business-unit](/en/inventory/master-data/business-unit) — tenant/property scope that segregates balances and movements
 - [system-config/period](/en/inventory/system-config/period) — accounting period (`tb_inventory_period`, `/api/{bu}/inventory-periods`, `system_admin.inventory_period`) that gates posting and locks the snapshot
-- [system-config/dimension](/en/inventory/system-config/dimension) — analytical dimensions carried in the `dimension` JSON on transactions and cost layers
+- [system-config/dimension](/en/inventory/system-config/dimension) — accounting dimensions on stock-in/stock-out lines (`tb_stock_in_detail_dimension`, `tb_stock_out_detail_dimension`). The ledger tables carry none: the `dimension` JSON was dropped from `tb_inventory_transaction`, `tb_inventory_transaction_detail` and `tb_inventory_transaction_cost_layer` in migration `20261117150000_drop_dimension_json`
 - [access-control/user-location](/en/inventory/access-control/user-location) — restricts which locations a user can transact against
 - [reporting-audit/activity](/en/inventory/reporting-audit/activity) — movement and balance-change activity log for audit
 

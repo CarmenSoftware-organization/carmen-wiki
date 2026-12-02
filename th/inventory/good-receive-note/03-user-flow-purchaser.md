@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Purchaser
 description: Flow ของ Purchaser ในโมดูล good-receive-note — การ review GRN บน PO ของตัวเอง และการประสานกับ vendor Department Manager review cost-centre
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-02T13:53:13.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, purchaser, inventory, carmen-software
 editor: markdown
@@ -72,7 +72,7 @@ Purchaser เป็นผู้เข้าร่วมแบบ **review-only**
 - **รับของสะอาด** (`received_qty = pending_qty` ไม่มี Receiver-written variance comment): ไม่ต้องติดต่อ vendor บรรทัด PO เลื่อนตอน commit ของ Receiver (`approved` / `sent_or_print → partial → completed`); การมีส่วนร่วมของ Purchaser จบที่นี่
 - **รับของขาด** (`received_qty < pending_qty`): ตาม vendor สำหรับยอดคงเหลือ PO source ยังที่ `po_status = partial` พร้อมยอดคงเหลือที่ไม่สำเร็จเปิดอยู่; shipment ถัดไปสร้าง GRN ที่สองกับ PO เดียวกัน ถ้า vendor ไม่สามารถส่งส่วนที่ขาดได้ ขึ้นการยกเลิกบรรทัด PO บน flow `[purchase-order](/th/inventory/purchase-order)`
 - **สินค้าผิด** (การส่งของถูกปฏิเสธที่ dock — ไม่มีบรรทัด GRN บันทึกโดย Receiver): log ความผิดพลาดฝั่ง vendor บน activity log ของ PO และแก้ไข PO ด้วยบรรทัดทดแทนหรือปล่อย commitment ที่เปิดอยู่
-- **การ review cost-centre ของ Department Manager** (subset Department Manager): แยกจาก variance — สำหรับทุก GRN ที่ post เข้า cost-centre ของแผนก review ว่าสิ่งที่รับตรงกับที่สั่งสำหรับแผนก **ยังไม่ยืนยัน:** ไม่พบ screen override หรือ signoff cost-centre allocation เฉพาะทางในซอร์สปัจจุบัน; บริบทแผนก/cost-centre อยู่ใน JSON array `dimension` ของ header (ดู [01-data-model.md](./01-data-model.md)) ไม่ใช่ฟิลด์ workflow ที่มีโครงสร้าง
+- **การ review cost-centre ของ Department Manager** (subset Department Manager): แยกจาก variance — สำหรับทุก GRN ที่ post เข้า cost-centre ของแผนก review ว่าสิ่งที่รับตรงกับที่สั่งสำหรับแผนก **ยังไม่ยืนยัน:** ไม่พบ screen override หรือ signoff cost-centre allocation เฉพาะทางในซอร์สปัจจุบัน; header ไม่มีฟิลด์แผนกหรือ cost-centre (JSON `dimension` ของมันถูกลบใน migration `20261117150000_drop_dimension_json`) tag วิเคราะห์ต้นทุนอยู่บนบรรทัดเป็นมิติทางบัญชี (`tb_good_received_note_detail_dimension` ดู [01-data-model.md](./01-data-model.md) และ [system-config/dimension](/th/inventory/system-config/dimension)) ไม่ใช่ฟิลด์ workflow ที่มีโครงสร้าง
 
 ## 4. Exit Point / Handoff
 

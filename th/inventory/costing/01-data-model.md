@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum สำหรับโมดูล costing — ตรวจสอบซ้ำ 2026-09-22 (extra_cost_amount, tb_inventory_period_snapshot, average ต่อสินค้า, ปัด 2 ตำแหน่ง)
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: costing, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -128,7 +128,7 @@ dateCreated: 2026-05-15T12:30:00.000Z
 | `GET /api/:bu_code/cost/products/:product_id/last-cost` | `product.last-cost` | inbound ล่าสุด (`good_received_note` **หรือ** `stock_in`) — "ต้นทุนล่าสุดไม่ว่าจะมาจากแหล่งรับใด" |
 | `GET /api/:bu_code/cost/products/:product_id/last-receiving/unit/:unit_id` | `product.last-receiving-by-unit` | GRN ล่าสุดที่รับในหน่วยนั้น, `cost_per_unit = net_amount / received_qty` (ต่อหน่วยที่รับ, **ก่อน** extra cost); `{}` หากไม่เคยรับในหน่วยนั้น |
 
-**Cost centre (`tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account`, `20260904103000_add_cost_center`)** **ไม่ได้** เชื่อมกับ costing: ไม่มีตาราง inventory หรือ costing ใดพก `cost_center_id` — FK เดียวคือ `tb_gl_jv_detail.cost_center_id` (`schema.prisma:4505`); แถว inventory พกเพียง JSON array `dimension` แบบอิสระเท่านั้น
+**Cost centre (`tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account`, `20260904103000_add_cost_center`)** **ไม่ได้** เชื่อมกับ costing: ไม่มีตาราง inventory หรือ costing ใดพก `cost_center_id` — FK เดียวคือ `tb_gl_jv_detail.cost_center_id` (`schema.prisma:4505`); ตาราง ledger และ cost layer ไม่มีมิติ (JSON `dimension` ถูกลบใน migration `20261117150000_drop_dimension_json`) และมิติทางบัญชีอยู่บนบรรทัดเอกสารเท่านั้น (`*_detail_dimension` ดู [system-config/dimension](/th/inventory/system-config/dimension))
 
 ### 2.6 enum_physical_count_costing_method (legacy) และ `si.cost-from` (แหล่งตีมูลค่า count-variance ปัจจุบัน)
 

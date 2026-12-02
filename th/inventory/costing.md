@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing)
 description: วิธีตีมูลค่าสินค้าคงคลัง (FIFO, Weighted Average) และเอนจินคำนวณต้นทุนสำหรับคิด COGS และมูลค่าสินค้าคงเหลือปลายงวด — ตรวจสอบซ้ำ 2026-09-22 (landed cost, FOC, average ต่อสินค้า, tb_inventory_period)
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: costing, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -62,7 +62,7 @@ Output ลงที่สองที่: ตัวแถว cost-layer เอ�
 - [master-data/currency](/th/inventory/master-data/currency) — สกุลเงินทำรายการและสกุลเงินฐาน รวมถึงอัตรา FX; **ยืนยันแล้ว 2026-09-22:** ledger เก็บ **สกุลเงินฐานเท่านั้น** — GRN ป้อน `base_net_amount` และแปลงส่วนแบ่ง extra cost ด้วย `calcBase(share, exchange_rate)` (`good-received-note.ledger.ts:137`); ไม่มีการเก็บอัตรา FX ต่อ layer
 - [master-data/unit](/th/inventory/master-data/unit) — การแปลงหน่วยฐานที่จำเป็นสำหรับการตีมูลค่าบรรทัดที่ cost ใด ๆ
 - [system-config/period](/th/inventory/system-config/period) — งวดสินค้าคงคลัง (`tb_inventory_period`, HTTP `/inventory-periods`, permission `system_admin.inventory_period`) ที่ควบคุมการ post costing (งวดของ GRN ถูก resolve จาก `grn_date` ตามช่วงวันที่ เฉพาะสถานะ `open` หรือ `locked` เท่านั้น) และล็อกการตีมูลค่า
-- [system-config](/th/inventory/system-config) cost centre — `tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account` (`20260904103000_add_cost_center`) **ไม่ได้เชื่อมกับ costing**: ไม่มีตาราง inventory ใดพก `cost_center_id` (FK เดียวคือ `tb_gl_jv_detail.cost_center_id`); แถว inventory พกเพียง JSON `dimension` แบบอิสระเท่านั้น
+- [system-config](/th/inventory/system-config) cost centre — `tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account` (`20260904103000_add_cost_center`) **ไม่ได้เชื่อมกับ costing**: ไม่มีตาราง inventory ใดพก `cost_center_id` (FK เดียวคือ `tb_gl_jv_detail.cost_center_id`); ตาราง ledger และ cost layer ไม่มีมิติเลย (JSON `dimension` ถูกลบใน migration `20261117150000_drop_dimension_json`) — มิติทางบัญชีอยู่บนบรรทัดเอกสารเท่านั้น (`*_detail_dimension` ดู [system-config/dimension](/th/inventory/system-config/dimension))
 - [reporting-audit/activity](/th/inventory/reporting-audit/activity) — บันทึกกิจกรรมการคำนวณใหม่และการ post costing เพื่อ audit
 
 ## 6. แหล่งข้อมูลอ้างอิง

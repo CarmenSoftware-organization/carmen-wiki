@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล good-receive-note
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: good-receive-note, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -83,7 +83,6 @@ Header เอกสาร GRN บรรจุหมายเลขอ้าง�
 | `is_active` | `Boolean` | Yes | GRN ยัง active หรือไม่ default `true` |
 | `note` | `String @db.VarChar` | Yes | หมายเหตุ free-text แนบกับ header |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋าขยายสำหรับ attribute header เฉพาะ tenant default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension (project, cost-centre, job code ฯลฯ) default `[]` |
 | `doc_version` | `Int @db.Integer` | No | ตัวนับ version สำหรับ optimistic-concurrency default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง default `now()` |
 | `created_by_id` | `String @db.Uuid` | Yes | user id ที่สร้างแถว |
@@ -274,7 +273,7 @@ tb_purchase_order_detail ──1──*──► tb_good_received_note_detail
 | 6 | ชื่อคอลัมน์ reference number | Technical Spec: `grnNumber` PRD: "GRN Reference Number" | `tb_good_received_note.grn_no` (nullable ไม่มี length cap) | เปลี่ยนชื่อใน data dictionary ของ carmen/docs; flag ว่าคอลัมน์เป็น nullable บน draft GRN และ uniqueness บังคับใช้ร่วมกับ `deleted_at` (`@@unique([grn_no, deleted_at])`) |
 | 7 | FOC บนบรรทัด | PRD §3.4.4 / §3.4.5 list `FOC quantities` และ `FOC Unit` ต่อบรรทัด | FOC model **ที่ระดับเหตุการณ์รับ** (`tb_good_received_note_detail_item.foc_qty` / `foc_unit_id` / `foc_unit_conversion_factor` / `foc_base_qty`) ไม่ใช่ระดับบรรทัด GRN ซึ่งหมายความว่าบรรทัดเดียวสามารถบันทึก paid stock และ FOC stock เป็นแถว detail_item **แยก** ภายใต้ `good_received_note_detail_id` เดียวกัน | อัปเดต carmen/docs ให้บรรยาย FOC ที่ระดับเหตุการณ์รับ; ชี้แจงว่า paid และ FOC สำหรับสินค้า/สถานที่เดียวกันปกติถูกบันทึกเป็นแถว detail_item parallel ไม่ใช่เป็นสองคอลัมน์บนบรรทัดเดียว |
 | 8 | Delivery point บน header | PRD §3.4.1 list "Delivery Point" ใน header GRN | `tb_good_received_note` **ไม่มี** คอลัมน์ `delivery_point_id` บริบทการส่งถูกจับโดยปริยายผ่าน `location_id` ต่อบรรทัดและผ่าน snapshot delivery-point ของ PO ต้นทางถึงผ่าน `tb_purchase_order_detail_tb_purchase_request_detail.delivery_point_*` | ทิ้ง "Delivery Point" จาก data dictionary ของ header GRN; เอกสารว่าบริบทการส่งเป็นต่อบรรทัดผ่าน `location_id` (และสืบย้อนได้ผ่าน PR-bridge snapshot) |
-| 9 | Department บน header | Technical Spec `GoodsReceivedNote.departmentId` (จำเป็น) | ไม่มีคอลัมน์ `department_id` บน `tb_good_received_note` ข้อมูล department / cost-centre อยู่ใน JSON `dimension` array (array ของ object cost-dimension) | ทิ้ง `departmentId` จาก data dictionary ของ header carmen/docs; เอกสารว่า cost-centre / department อยู่ใน `dimension` JSON ต่อแถว ซึ่งเป็น tenant-extensible cost-dimension contract |
+| 9 | Department บน header | Technical Spec `GoodsReceivedNote.departmentId` (จำเป็น) | ไม่มีคอลัมน์ `department_id` บน `tb_good_received_note` คอลัมน์ JSON `dimension` ของ header ถูกลบใน migration `20261117150000_drop_dimension_json` tag วิเคราะห์ต้นทุนเป็นมิติทางบัญชีต่อบรรทัดใน `tb_good_received_note_detail_dimension` | ทิ้ง `departmentId` จาก data dictionary ของ header carmen/docs; เอกสารมิติระดับบรรทัด (`tb_dimension*` ดู [system-config/dimension](/th/inventory/system-config/dimension)) แทน |
 | 10 | flag `is_consignment` / `is_cash` → enum `post_type` | PRD §3.4.1 list "Consignment checkbox" และ "Cash checkbox" บน header แต่ไม่รวมใน `GoodsReceivedNote` Technical Spec interface เวอร์ชันก่อนหน้าของหน้านี้ (จนถึง 2026-06-09) ก็เอกสาร boolean สองตัวของ Prisma คือ `is_consignment` / `is_cash` | **แก้ไขในรอบนี้ (2026-07-15):** boolean ทั้งสองไม่มีอยู่บน model `tb_good_received_note` ปัจจุบัน header มีเพียงฟิลด์ `post_type enum_good_received_note_post_type? @default(ap)` เดียวที่มีสามค่า (`ap`, `consignment`, `cash`) ไม่พบ logic แยกเงื่อนไขตาม `post_type` ที่ใดใน backend — ดูเหมือนจะไม่กดผลกระทบต่อภาระ AP หรือสต๊อกที่กิจการเป็นเจ้าของใน implementation ปัจจุบัน | อัปเดต carmen/docs `GoodsReceivedNote` interface ให้เป็นฟิลด์ `post_type` เดียวพร้อมสามค่า enum; ตัดความหมาย "กดผลกระทบ AP/สต๊อก" ออกจนกว่าจะพบ code path ที่ตรงกัน |
 | 11 | timestamp การรับ | Technical Spec `GoodsReceivedNote.receivedDate` + `receivedAt`; เวอร์ชันก่อนหน้าของหน้านี้เอกสารทั้ง `grn_date` (nullable) และ `received_at` | **`received_at` ถูกลบแล้ว** (`20260907153500_drop_grn_received_at`); `grn_date` เป็นวันที่รับเพียงตัวเดียวและเป็น `NOT NULL` | ตัด `receivedAt` ออกจาก carmen/docs; เอกสาร `grn_date` เป็นฟิลด์บังคับและเป็นวันที่ใช้ resolve งวด |
 | 12 | ราคาที่สั่งเทียบราคาที่รับบนเหตุการณ์ | Technical Spec `GRNItem.unitPrice` (ราคาเดียว) | สองราคา: `order_price` (จากบรรทัด PO, `NULL` เมื่อไม่มี PO) และ `received_price` (ที่รับจริง; แหล่งของ `sub_total_price`) การตรวจสอบ price deviation เทียบทั้งสองต่อหน่วยฐานกับ `tb_product.price_deviation_limit` (`good-received-note.deviation.ts:98-116`) | เอกสารทั้งสองคอลัมน์และกฎ deviation ใน carmen/docs |
