@@ -13,7 +13,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 > **At a Glance**
 > **หน้าจอ:** `Dashboard` (`/dashboard`) &nbsp;·&nbsp; **การเข้าถึง:** authenticated เท่านั้น — route ไม่มี `requiredPermission` **และไม่มีคีย์ `feature`** (แถว nav เดียวใน `backstageNav.ts` ที่ไม่มีทั้งสอง) เหมือนกับ [Profile](/th/backstage/profile) จึงเห็นได้/เข้าถึงได้เสมอไม่ว่าจะมีสิทธิ์หรือสถานะ feature-flag อย่างไร &nbsp;·&nbsp; **Sidebar:** รายการ nav บนสุด ไม่ถูก gate อยู่เหนือทุกกลุ่ม `groupKey` (Organization, License Management, Content, Analytics, Scheduling, Backstage, AI, Database — ดู §4) &nbsp;·&nbsp; **เนื้อหา:** activity stream รวมทั่ว 6 โดเมน + แถบสรุป active/total แบบ sticky &nbsp;·&nbsp; **เข้าถึงจาก:** redirect หลัง login (จาก [Landing](/th/backstage/landing) หรือ Login), สัญลักษณ์แบรนด์ใน sidebar, หรือรายการ nav "Dashboard" เอง — แม้ว่า cluster admin แบบ membership-only ที่มาถึงหน้านี้จะถูกส่งต่อไปที่ `/cluster-admin` ทันที (§5)
 
-![Dashboard screen](/screenshots/platform/dashboard/index.png)
+![Dashboard screen](/screenshots/backstage/dashboard/index.png)
 
 ## 1. ภาพรวม
 

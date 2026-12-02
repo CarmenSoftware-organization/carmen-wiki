@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Shell:** `LicenseCatalog` (`/license-features`, `/license-modules`) — one component, `tab` prop, tabs are routes not state &nbsp;·&nbsp; **Features tab:** `FeatureCatalogPanel` — read-mostly, per-row `state` toggle only, no create/delete &nbsp;·&nbsp; **Modules tab** (code: `tab="bundles"`): `GroupCatalogPanel` — full CRUD list for `tb_license_feature_group`; the SPA's on-screen word for a feature group has been **Module** since 2026-10-27 (commit `e848573c`: "License Modules", "New module", "Features in this module"; the old tree root "Module" is now "Feature area"), while this page keeps "bundle"/"group" for code-level names &nbsp;·&nbsp; **Editor:** `LicenseFeatureGroupEdit` (`/license-modules/{new,:id/edit}`) — one component, two modes &nbsp;·&nbsp; **Shared picker:** `FeatureSelectionCard` — used **only** by the editor now, not by any sales screen &nbsp;·&nbsp; **No View History / Activity Trail** — a grep of `src/pages/licenseCatalog/`, `src/pages/licenseFeatures/`, `LicenseCatalog.tsx`, and `LicenseFeatureGroupEdit.tsx` for `activity_log.read`/`ActivityTrail`/`PLATFORM_SCOPED_RECORD` returns nothing (the `PLATFORM_SCOPED_RECORD` token is now spelt in `BACKSTAGE_*` form — re-grep if checking) &nbsp;·&nbsp; **e2e: smoke only** (`license-features-smoke.spec.ts`, `license-modules-smoke.spec.ts`) — every claim below is sourced from implementation, not a test spec
 
-![License Catalog — UI Screens screen](/screenshots/platform/license-catalog/ui-screens.png)
+![License Catalog — UI Screens screen](/screenshots/backstage/license-catalog/ui-screens.png)
 
 ## 1. Overview
 

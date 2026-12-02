@@ -15,7 +15,7 @@ dateCreated: 2026-06-10T15:15:00.000Z
 > **At a Glance**
 > **วัตถุประสงค์ของโมดูล:** ลงทะเบียน machine client และมอบสิทธิ์เข้าถึง API ให้พวกมัน — `allow_all` หรือรายการ `api_names` แบบระบุชัดที่เลือกจาก catalog ที่จัดกลุ่มตามโมดูล &nbsp;·&nbsp; **กลุ่มผู้ใช้:** นักพัฒนาและ QA ที่ทำงานกับ Backstage SPA และการบังคับใช้ `AppIdGuard` ของ backend gateway &nbsp;·&nbsp; **เอนทิตี/ตารางหลัก:** `tb_application` (ตัว client: `name`, `allow_all`, `device` บวกคอลัมน์สถานะบริการ `status`/`status_message`/`status_until` และคอลัมน์ app-secret `require_secret`/`secret_*`), `tb_application_api` (grant row แบบ 1:N หนึ่ง `api_name` ต่อ row), `tb_application_bypass_user` (ผู้ใช้ที่ยังเข้าถึงได้ระหว่าง maintenance/read-only) &nbsp;·&nbsp; **Identity:** `id` ของเรคคอร์ด (UUID) **คือ** ค่า `x-app-id` — ไม่มี field app-id แยกต่างหาก &nbsp;·&nbsp; **Permission key** (`../carmen-backstage/src/components/nav/backstageNav.ts`): `application.read` (list/nav) + `application.create`/`application.update`/`application.delete` บวก `application.secret.manage` / `application.secret.reveal` สำหรับการ์ด app-secret &nbsp;·&nbsp; **Feature-flag key:** `applications` (ตรวจหลัง permission gate บนทั้งสาม route และ sidebar entry) &nbsp;·&nbsp; **superAdminOnly:** ไม่ใช่ &nbsp;·&nbsp; **หน้าย่อย:** 3
 
-![แอปพลิเคชัน (Applications) screen](/screenshots/platform/applications/index.png)
+![แอปพลิเคชัน (Applications) screen](/screenshots/backstage/applications/index.png)
 
 ## 1. ภาพรวม
 

@@ -15,7 +15,7 @@ The **Feature Flags** module is one screen, `FeatureFlagManagement` at `/backsta
 > **At a Glance**
 > **Component:** `FeatureFlagManagement` &nbsp;·&nbsp; **Route:** `/backstage/features` &nbsp;·&nbsp; **Nav:** `permission: 'feature_flag.manage'`, **no `feature` key** — deliberately not gated by a feature flag (§2) &nbsp;·&nbsp; **Read gate:** none — `GET` is open to every signed-in user (§4.2) &nbsp;·&nbsp; **Write gate:** `feature_flag.manage` alone, held only by the `Backstage Admin` role bundle among the four seeded platform roles (§4.1) &nbsp;·&nbsp; **Scope:** 28 flag keys total — 24 for the Platform console, 4 for the separate Cluster-admin console (§3.3) &nbsp;·&nbsp; **e2e suite:** **none** — `../carmen-backstage-e2e/tests/` has no `feature-flags` directory; every claim below is sourced from `../carmen-backstage` and `../carmen-turborepo-backend` implementation directly (§4.4) &nbsp;·&nbsp; **Sub-pages:** 1
 
-![Feature Flags screen](/screenshots/platform/feature-flags/index.png)
+![Feature Flags screen](/screenshots/backstage/feature-flags/index.png)
 
 ## 1. Overview
 

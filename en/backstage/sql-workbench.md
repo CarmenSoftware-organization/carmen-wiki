@@ -13,7 +13,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 > **At a Glance**
 > **Screen:** `SqlWorkbench` (`/sql-workbench`, added 2026-07-09) &nbsp;·&nbsp; **Route gate:** `sql_workbench.read` (feature key `sql_workbench`) &nbsp;·&nbsp; **Write gate:** `sql_workbench.manage` — separately controls whether Run/Save/Drop render at all, **and**, since 2026-08-20, is enforced server-side on every route that needs it (§4) &nbsp;·&nbsp; **Sidebar:** "SQL Workbench" entry in the Database group (split out of the former Platform group on 2026-08-31, §4) &nbsp;·&nbsp; **Backend:** the exact `config_sql-query` controller family documented from the backend side in [Query Dataset](/en/inventory/system-config/query-dataset) — this page is that service's confirmed frontend
 
-![SQL Workbench screen](/screenshots/platform/sql-workbench/index.png)
+![SQL Workbench screen](/screenshots/backstage/sql-workbench/index.png)
 
 ## 1. Overview
 

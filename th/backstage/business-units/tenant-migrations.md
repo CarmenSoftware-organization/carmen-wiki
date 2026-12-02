@@ -12,7 +12,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 
 > **ย้ายแล้ว:** หน้าจอ `/tenant-migrations` ระดับ fleet (`TenantMigrationManagement` พร้อม route, nav entry, และ feature key `tenant_migrations` ของตัวเอง) ถูกบันทึกไว้อย่างเต็มรูปแบบที่ **[การย้ายเทแนนต์ (Tenant Migrations)](/th/backstage/tenant-migrations)** และหน้าย่อย [Data Model](/th/backstage/tenant-migrations/data-model) ของมัน หน้านี้เหลือเฉพาะส่วนเดียวของหน้าจอนั้นที่เฉพาะเจาะจงกับ Business Units จริง ๆ คือการ์ด `TenantMigrationCard` ต่อ BU ที่ฝังอยู่
 
-![หน่วยธุรกิจ — Tenant Migrations screen](/screenshots/platform/business-units/tenant-migrations.png)
+![หน่วยธุรกิจ — Tenant Migrations screen](/screenshots/backstage/business-units/tenant-migrations.png)
 
 ## 1. การ์ดต่อ BU
 

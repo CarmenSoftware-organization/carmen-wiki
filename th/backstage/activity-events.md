@@ -14,7 +14,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **นี่ไม่ใช่ audit trail** หน้าจอที่มีชื่อคล้ายกัน — ปุ่ม "View History" บน Clusters, Business Units, Users และ Report Templates — อ่านจากตารางที่ต่างกันโดยสิ้นเชิง (`tb_activity`, resource key `activity_log`) ซึ่งบันทึกว่าใครเปลี่ยนฟิลด์ไหนของเรคคอร์ดระดับแพลตฟอร์ม พร้อมค่าก่อน/หลัง หน้านี้ไม่มีความเกี่ยวข้องกับฟีเจอร์นั้นเลย ดูรายละเอียดเต็มที่ §2 (draft ก่อนหน้าของหน้านี้เคยปนสองระบบนี้เข้าด้วยกัน — แก้ไขแล้วในเวอร์ชันนี้)
 
-![บันทึกกิจกรรม (Activity Events) screen](/screenshots/platform/activity-events/index.png)
+![บันทึกกิจกรรม (Activity Events) screen](/screenshots/backstage/activity-events/index.png)
 
 ## 1. ภาพรวม
 

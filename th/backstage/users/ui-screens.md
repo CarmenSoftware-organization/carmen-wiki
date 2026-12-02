@@ -10,9 +10,9 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 # User — UI Screens
 
-![User — UI Screens screen](/screenshots/platform/users/ui-screens.png)
+![User — UI Screens screen](/screenshots/backstage/users/ui-screens.png)
 
-![User — UI Screens form screen](/screenshots/platform/users/ui-screens-form.png)
+![User — UI Screens form screen](/screenshots/backstage/users/ui-screens-form.png)
 
 ## 1. At a Glance
 

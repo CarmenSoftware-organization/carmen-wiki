@@ -13,9 +13,9 @@ dateCreated: 2026-06-10T13:15:00.000Z
 > **At a Glance**
 > **Screens:** `BroadcastManagement` (`/broadcasts`, list) · `BroadcastCompose` (`/broadcasts/new`, send) · `BroadcastEdit` (`/broadcasts/:id/edit`, view/edit) — **three separate components**, not one screen in different modes &nbsp;·&nbsp; **List:** status-summary strip, search, filters sheet, server-side table, CSV export &nbsp;·&nbsp; **Compose layout:** Audience tabs → Message fields → Type preset → Related-BU tag → Delivery (send time + expiry) beside a sticky **Preview** card &nbsp;·&nbsp; **Edit layout:** four cards (Info / Delivery / Content / Preview) — Content is read-only unless the broadcast is still `scheduled` &nbsp;·&nbsp; **Shared:** `BroadcastPreview` component, `useUnsavedChanges`, Ctrl/Cmd+S, Escape, a glassy sticky bottom action bar &nbsp;·&nbsp; **Persisted UI state:** 7 `localStorage` keys, List screen only
 
-![Broadcasts — UI Screens screen](/screenshots/platform/broadcasts/ui-screens.png)
+![Broadcasts — UI Screens screen](/screenshots/backstage/broadcasts/ui-screens.png)
 
-![Broadcasts — UI Screens form screen](/screenshots/platform/broadcasts/ui-screens-form.png)
+![Broadcasts — UI Screens form screen](/screenshots/backstage/broadcasts/ui-screens-form.png)
 
 ## 1. Overview
 

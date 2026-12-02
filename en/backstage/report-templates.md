@@ -13,7 +13,7 @@ dateCreated: 2026-05-19T00:00:00.000Z
 > **At a Glance**
 > **Module purpose:** Authoring surface where Carmen Blue-internal admins create and maintain the XML-based report templates that drive every printable document in the platform, and (since 2026-07-23) also choose the default form template per document type &nbsp;·&nbsp; **Audience:** Carmen Blue-internal admins and support engineers holding `report_template.*` permission grants (see [Permissions](/en/backstage/report-templates/permissions)) &nbsp;·&nbsp; **Key entities/tables:** `tb_report_template` (fields: `name`, `description`, `name_i18n`, `description_i18n`, `report_group`, `template_type`, `is_default`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `allow_business_unit`, `deny_business_unit`, `calculation_methods`, `is_standard`, `is_active`, `builder_key`, `doc_version`) and `tb_report_template_version` (one snapshot per create/update/restore/import) &nbsp;·&nbsp; **Sub-pages:** 5
 
-![Report Templates screen](/screenshots/platform/report-templates/index.png)
+![Report Templates screen](/screenshots/backstage/report-templates/index.png)
 
 ## 1. Overview
 

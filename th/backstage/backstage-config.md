@@ -15,7 +15,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Component:** `BackstageConfigManagement` &nbsp;·&nbsp; **Route:** `/backstage/configs` &nbsp;·&nbsp; **Nav:** `permission: 'backstage_config.read'`, `feature: 'backstage_config'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:43`) &nbsp;·&nbsp; **ด่านเขียนพื้นฐาน:** `backstage_config.manage` ที่ backend บังคับกับทุกคีย์ทั้ง `PUT`/`PATCH` ไม่ว่าจะเรียกจากหน้าจอไหน &nbsp;·&nbsp; **สองคีย์ที่ต้องมีด่านที่สองจึงจะบันทึกได้:** `license` ต้องมี `license.manage` เพิ่ม (§4.3 — **ไม่ใช่** คีย์ของโมดูล `licenses`); `backstage_migration` ต้องเป็น super-admin เท่านั้น ไม่รับ permission string ใด ๆ &nbsp;·&nbsp; **การ์ด:** 11 ใบ จาก 10 คีย์ (`invitation` มีสองการ์ด, §3.1) &nbsp;·&nbsp; **e2e suite:** smoke spec แบบ read-only หนึ่งไฟล์ `../carmen-backstage-e2e/tests/platform-configs/platform-configs-smoke.spec.ts` (2 เคส: route render ได้, sidebar แสดง entry) ซึ่งยังชี้ path `/platform/configs`, feature key `platform_config` และหัวข้อ "Backstage Config" ก่อน rename จึงล้าสมัยกว่า Backstage rename (SPA ตอนนี้รับ path เก่าผ่าน `LegacyPlatformRedirect`); ทุกคำกล่าวอ้างด้านล่างมาจากการอ่าน implementation ของ `../carmen-backstage` และ `../carmen-turborepo-backend` โดยตรง &nbsp;·&nbsp; **หน้าย่อย:** 1
 
-![การตั้งค่า Backstage (Backstage Config) screen](/screenshots/platform/backstage-config/index.png)
+![การตั้งค่า Backstage (Backstage Config) screen](/screenshots/backstage/backstage-config/index.png)
 
 ## 1. ภาพรวม
 

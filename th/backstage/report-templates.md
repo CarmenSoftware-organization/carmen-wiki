@@ -13,7 +13,7 @@ dateCreated: 2026-05-19T00:00:00.000Z
 > **At a Glance**
 > **วัตถุประสงค์ของโมดูล:** หน้าจอ authoring ที่ผู้ดูแลภายในของ Carmen Blue ใช้สร้างและดูแลเทมเพลตรายงานแบบ XML ที่ขับเคลื่อนทุกเอกสารพิมพ์ของแพลตฟอร์ม และ (ตั้งแต่ 2026-07-23) เลือก default form template ต่อประเภทเอกสารด้วย &nbsp;·&nbsp; **กลุ่มผู้ใช้:** ผู้ดูแลภายในและวิศวกร support ของ Carmen Blue ที่ถือ grant permission `report_template.*` (ดู [Permissions](/th/backstage/report-templates/permissions)) &nbsp;·&nbsp; **เอนทิตี/ตารางหลัก:** `tb_report_template` (ฟิลด์: `name`, `description`, `name_i18n`, `description_i18n`, `report_group`, `template_type`, `is_default`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `allow_business_unit`, `deny_business_unit`, `calculation_methods`, `is_standard`, `is_active`, `builder_key`, `doc_version`) และ `tb_report_template_version` (หนึ่ง snapshot ต่อการสร้าง/แก้ไข/กู้คืน/นำเข้า) &nbsp;·&nbsp; **หน้าย่อย:** 5
 
-![เทมเพลตรายงาน (Report Templates) screen](/screenshots/platform/report-templates/index.png)
+![เทมเพลตรายงาน (Report Templates) screen](/screenshots/backstage/report-templates/index.png)
 
 ## 1. ภาพรวม
 

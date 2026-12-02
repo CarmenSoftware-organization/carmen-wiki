@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Screens:** `LicenseCenter` (`/licenses`, 5 tabs) &nbsp;·&nbsp; `ClusterLicenseDetail` (`/licenses/:clusterId`, 3 tabs) &nbsp;·&nbsp; `SubscriptionForm` (`/licenses/subscriptions/{new,:id/edit}`) &nbsp;·&nbsp; `LicensePurchaseForm` — **one component, three modes**, switched by a `config` prop (`/licenses/seats/*`, `/licenses/bu-quota/*`, `/licenses/interface/*`) &nbsp;·&nbsp; **Every column on every `/licenses` table sorts by header click** (PR #290; Status sorts server-side via the backend's `status` key); the four ledger tabs share a clickable **summary band** (`LicenseSummaryBand`, counts from `…/summary` endpoints) with Expiring-soon and super-admin-only **Deleted** cards, and the tables gained a sortable **Days Left** column &nbsp;·&nbsp; **Legacy:** `/subscriptions*` redirect into `/licenses/...` &nbsp;·&nbsp; **Shared visual:** `LicenseCoverageBar` — a div-based (no chart library) horizontal timeline of coverage intervals, used on all three `ClusterLicenseDetail` tabs &nbsp;·&nbsp; **No View History / Activity Trail** — unlike most other modules in this plan, this module has no `activity_log.read`-gated audit-trail action anywhere on its screens &nbsp;·&nbsp; **e2e: smoke only** (`../carmen-backstage-e2e/tests/licenses/licenses-smoke.spec.ts`) — every claim below is sourced from implementation, not from a test spec
 
-![Licenses — UI Screens screen](/screenshots/platform/licenses/ui-screens.png)
+![Licenses — UI Screens screen](/screenshots/backstage/licenses/ui-screens.png)
 
 ## 1. Overview
 

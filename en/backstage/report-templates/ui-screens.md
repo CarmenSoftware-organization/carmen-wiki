@@ -13,9 +13,9 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 > **At a Glance**
 > **Screens:** `ReportTemplateManagement` (list, `/report-templates`) &nbsp;·&nbsp; `ReportTemplateEdit` create (`/report-templates/new`) &nbsp;·&nbsp; `ReportTemplateEdit` view/edit (`/report-templates/:id/edit`) &nbsp;·&nbsp; **Edit layout:** 2-pane — left: one card with Template Info · Business Unit Scope · Data Source sections; right (sticky below the top bar): 4-tab pane — Dialog XML · Content XML · Export XML · Preview (a drag-and-drop layout editor while editing) &nbsp;·&nbsp; **Dialogs and sheets:** Browse in BU probe · Soft Delete confirm · XML versions sheet (+ restore confirm) · Import dialog &nbsp;·&nbsp; **Access:** routes gated by `report_template.read` / `.create` / `.update`; in-page `<Can>` gates on Add Template, Import, Download backup, row Edit, row Delete, row/hero View History (`activity_log.read`), the Edit toggle and Restore (see [Permissions](/en/backstage/report-templates/permissions)) &nbsp;·&nbsp; **Persisted UI state:** 8 `localStorage` keys on the list page + 1 on the edit page &nbsp;·&nbsp; **Since 2026-07-23:** `template_type` (List/Form select, required) drives conditional fields; not-found gating and `doc_version` optimistic locking on the edit page
 
-![Report Template — UI Screens screen](/screenshots/platform/report-templates/ui-screens.png)
+![Report Template — UI Screens screen](/screenshots/backstage/report-templates/ui-screens.png)
 
-![Report Template — UI Screens form screen](/screenshots/platform/report-templates/ui-screens-form.png)
+![Report Template — UI Screens form screen](/screenshots/backstage/report-templates/ui-screens-form.png)
 
 ## 1. Overview
 
@@ -276,7 +276,7 @@ There is no Standard/Custom filter and therefore no `filters_report_templates_st
 
 ## 7. Screenshots
 
-Captured under `assets/screenshots/platform/report-templates/` (`ui-screens.png` for the list, `ui-screens-form.png` for the edit form, embedded at the top of this page); not recaptured in the 2026-10-27 re-sync, so they predate the layout described in §4.
+Captured under `assets/screenshots/backstage/report-templates/` (`ui-screens.png` for the list, `ui-screens-form.png` for the edit form, embedded at the top of this page); not recaptured in the 2026-10-27 re-sync, so they predate the layout described in §4.
 
 ## 8. References
 

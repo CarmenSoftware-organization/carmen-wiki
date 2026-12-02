@@ -15,7 +15,7 @@ The **Backstage Config** module is one screen, `BackstageConfigManagement` at `/
 > **At a Glance**
 > **Component:** `BackstageConfigManagement` &nbsp;·&nbsp; **Route:** `/backstage/configs` &nbsp;·&nbsp; **Nav:** `permission: 'backstage_config.read'`, `feature: 'backstage_config'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:43`) &nbsp;·&nbsp; **Base write gate:** `backstage_config.manage`, required by the backend on every key's `PUT`/`PATCH` regardless of which screen calls it &nbsp;·&nbsp; **Two keys need a second gate to save:** `license` also needs `license.manage` (§4.3 — **not** a `licenses`-module key); `backstage_migration` needs super-admin status outright, no permission string accepted &nbsp;·&nbsp; **Cards:** 11, mapped from 10 keys (`invitation` has two cards, §3.1) &nbsp;·&nbsp; **e2e suite:** one read-only smoke spec, `../carmen-backstage-e2e/tests/platform-configs/platform-configs-smoke.spec.ts` (2 cases: the route renders, the sidebar shows the entry). It still targets the pre-rename `/platform/configs` path, the `platform_config` feature key and the "Backstage Config" heading, so it predates the Backstage rename (the SPA now answers the old path through `LegacyPlatformRedirect`); every claim below is sourced from `../carmen-backstage` and `../carmen-turborepo-backend` implementation directly &nbsp;·&nbsp; **Sub-pages:** 1
 
-![Backstage Config screen](/screenshots/platform/backstage-config/index.png)
+![Backstage Config screen](/screenshots/backstage/backstage-config/index.png)
 
 ## 1. Overview
 

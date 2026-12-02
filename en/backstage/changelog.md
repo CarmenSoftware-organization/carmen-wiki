@@ -13,7 +13,7 @@ dateCreated: 2026-06-09T00:00:00.000Z
 > **At a Glance**
 > **Source of truth:** `src/data/changelog.json` &nbsp;·&nbsp; **Public page:** `/changelog` (no auth), now with a search box over versions/categories/entries &nbsp;·&nbsp; **Discovery:** `VersionBadge` in the sidebar footer + landing page &nbsp;·&nbsp; **Generated artifact:** `CHANGELOG.md` (Keep a Changelog format) &nbsp;·&nbsp; **Release:** `bun run build:bump [patch|minor|major]` — now a full release script (`scripts/release.mjs`, 2026-08-05) with branch/tree/upstream/tag guards, typecheck+lint+test gates, and a git commit + annotated tag, not a bare bump-and-build (§5).
 
-![Changelog screen](/screenshots/platform/changelog/index.png)
+![Changelog screen](/screenshots/backstage/changelog/index.png)
 
 ## 1. What & Who
 

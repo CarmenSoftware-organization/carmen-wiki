@@ -15,7 +15,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Component:** `BackstageMigrationManagement` &nbsp;·&nbsp; **Route:** `/backstage/migrations` กั้นด้วย `<PrivateRoute requireSuperAdmin feature="backstage_migrations">` (`../carmen-backstage/src/App.tsx:481-488`) &nbsp;·&nbsp; **Nav:** `superAdminOnly: true` — **ธงตัวนี้ ไม่ใช่การไม่มี permission key ต่างหากที่กั้นเมนูนี้** — `feature: 'backstage_migrations'`, `groupKey: 'navGroup.database'`, ไม่มีฟิลด์ `permission` เลย (`backstageNav.ts:61`) &nbsp;·&nbsp; **สองผู้มีสิทธิ์ฝั่ง backend:** header `x-deploy-token` ที่ตรงกัน (ตรวจ**ก่อน**) หรือ session ของ super-admin (ทางเลือกสำรอง) — ทั้งสองอยู่หลังสวิตช์เปิด/ปิดเดียวกัน `backstage_migration.api_enabled` (§3.1, §4) &nbsp;·&nbsp; **ทะเบียน:** 2 การกระทำระดับ migration (Deploy, Resolve) + 15 operation ของ seed/check (seed 8, check 7) เห็นในคอนโซลนี้ 14 ตัว &nbsp;·&nbsp; **e2e suite:** smoke spec แบบ read-only หนึ่งไฟล์ `../carmen-backstage-e2e/tests/platform-migrations/platform-migrations-smoke.spec.ts` (§5) &nbsp;·&nbsp; **หน้าย่อย:** 0
 
-![Migration Backstage (Backstage Migrations) screen](/screenshots/platform/backstage-migrations/index.png)
+![Migration Backstage (Backstage Migrations) screen](/screenshots/backstage/backstage-migrations/index.png)
 
 ## 1. ภาพรวม
 

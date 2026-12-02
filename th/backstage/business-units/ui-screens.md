@@ -10,9 +10,9 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 # Business Unit — UI Screens
 
-![Business Unit — UI Screens screen](/screenshots/platform/business-units/ui-screens.png)
+![Business Unit — UI Screens screen](/screenshots/backstage/business-units/ui-screens.png)
 
-![Business Unit — UI Screens form screen](/screenshots/platform/business-units/ui-screens-form.png)
+![Business Unit — UI Screens form screen](/screenshots/backstage/business-units/ui-screens-form.png)
 
 ## 1. At a Glance
 

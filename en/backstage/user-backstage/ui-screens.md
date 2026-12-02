@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Screens:** `UserBackstageManagement` (`/backstage/user-backstage`) &nbsp;·&nbsp; `UserBackstageEdit` (`/backstage/user-backstage/:userId`, no `/edit` suffix — see [Landing](/en/backstage/user-backstage) §1) &nbsp;·&nbsp; **Shared shell:** `Layout`, `PageHeader`, a dev-only `DevDebugSheet` on both screens, `useGlobalShortcuts` &nbsp;·&nbsp; **e2e suite:** `user-platform` (2 specs, `../carmen-backstage-e2e`, HEAD `a8e3b31`, 2026-08-25) — **both specs predate the 2026-09-02 rewrite and no longer match current markup**; see §4
 
-![Backstage Users — UI Screens screen](/screenshots/platform/user-backstage/ui-screens.png)
+![Backstage Users — UI Screens screen](/screenshots/backstage/user-backstage/ui-screens.png)
 
 ## 1. Overview
 

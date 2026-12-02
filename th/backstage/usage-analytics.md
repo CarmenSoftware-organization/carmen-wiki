@@ -12,7 +12,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **Usage Analytics** คือหน้าเดียว `UsageAnalytics` ที่เข้าถึงได้ที่ route **`/analytics`** — สังเกตว่า route กับ slug ของโมดูลในวิกินี้เอง (`usage-analytics`) ไม่ตรงกัน ผู้อ่านที่ค้นหาคำใดคำหนึ่งจึงควรมาเจอหน้านี้ทั้งคู่ มันคือแดชบอร์ดสรุปแบบอ่านอย่างเดียวของ UI telemetry (การเปิดหน้าและการคลิกที่ตัว frontend เองบันทึกไว้) สร้างจากการเรียก backend ครั้งเดียว คือ `GET /api-system/backstage/analytics/overview` มันมีโมดูลพี่น้องที่แคบกว่า คือ [Activity Events](/th/backstage/activity-events) ที่ `/activity-events` ซึ่งแสดง telemetry ชุดเดียวกันแบบเป็นแถวรายบุคคลแทนที่จะเป็นตัวเลขสรุป — ทั้งสองหน้าถูก gate ด้วยสิทธิ์คนละคีย์ ดูรายละเอียดที่ §4
 
-![การวิเคราะห์การใช้งาน (Usage Analytics) screen](/screenshots/platform/usage-analytics/index.png)
+![การวิเคราะห์การใช้งาน (Usage Analytics) screen](/screenshots/backstage/usage-analytics/index.png)
 
 ## 1. ภาพรวม
 

@@ -15,7 +15,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Component:** `BackstageMigrationManagement` &nbsp;·&nbsp; **Route:** `/backstage/migrations`, guarded by `<PrivateRoute requireSuperAdmin feature="backstage_migrations">` (`../carmen-backstage/src/App.tsx:481-488`) &nbsp;·&nbsp; **Nav:** `superAdminOnly: true` — **that flag, not the absence of a permission key, is what gates this menu row** — `feature: 'backstage_migrations'`, `groupKey: 'navGroup.database'`, no `permission` field at all (`backstageNav.ts:61`) &nbsp;·&nbsp; **Backend authorities:** a matching `x-deploy-token` header (checked **first**) or a super-admin session (the fallback) — both sit behind one enable switch, `backstage_migration.api_enabled` (§3.1, §4) &nbsp;·&nbsp; **Catalog:** 2 migration actions (Deploy, Resolve) + 15 seed/check operations (8 seed, 7 check), 14 of them visible in this console &nbsp;·&nbsp; **e2e suite:** one read-only smoke spec, `../carmen-backstage-e2e/tests/platform-migrations/platform-migrations-smoke.spec.ts` (§5) &nbsp;·&nbsp; **Sub-pages:** 0
 
-![Backstage Migrations screen](/screenshots/platform/backstage-migrations/index.png)
+![Backstage Migrations screen](/screenshots/backstage/backstage-migrations/index.png)
 
 ## 1. Overview
 

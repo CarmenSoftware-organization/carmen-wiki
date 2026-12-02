@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **หน้าจอ:** `UserBackstageManagement` (`/backstage/user-backstage`) &nbsp;·&nbsp; `UserBackstageEdit` (`/backstage/user-backstage/:userId` ไม่มี `/edit` ต่อท้าย — ดู [Landing](/th/backstage/user-backstage) §1) &nbsp;·&nbsp; **เปลือกที่ใช้ร่วมกัน:** `Layout`, `PageHeader`, `DevDebugSheet` เฉพาะตอน dev บนทั้งสองหน้าจอ, `useGlobalShortcuts` &nbsp;·&nbsp; **e2e suite:** `user-platform` (2 specs, `../carmen-backstage-e2e`, HEAD `a8e3b31`, 2026-08-25) — **ทั้งสอง spec มีมาก่อนการเขียนใหม่เมื่อ 2026-09-02 และไม่ตรงกับ markup ปัจจุบันแล้ว** — ดู §4
 
-![ผู้ใช้แพลตฟอร์ม — หน้าจอ UI (UI Screens) screen](/screenshots/platform/user-backstage/ui-screens.png)
+![ผู้ใช้แพลตฟอร์ม — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/user-backstage/ui-screens.png)
 
 ## 1. ภาพรวม
 

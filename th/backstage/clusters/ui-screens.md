@@ -10,9 +10,9 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 # Cluster — UI Screens
 
-![Cluster — UI Screens screen](/screenshots/platform/clusters/ui-screens.png)
+![Cluster — UI Screens screen](/screenshots/backstage/clusters/ui-screens.png)
 
-![Cluster — UI Screens form screen](/screenshots/platform/clusters/ui-screens-form.png)
+![Cluster — UI Screens form screen](/screenshots/backstage/clusters/ui-screens-form.png)
 
 ## 1. At a Glance
 
@@ -37,6 +37,6 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 ## 3. TODO
 
-- [ ] Capture screenshots เข้า assets/screenshots/platform/clusters/ (เลย์เอาต์เปลี่ยนเป็นแผ่นป้าย+หลายแท็บแล้วตั้งแต่ 2026-08-23 — capture ใหม่ต้องรอเลย์เอาต์นี้ ไม่ใช่ scrollspy เดิม)
+- [ ] Capture screenshots เข้า assets/screenshots/backstage/clusters/ (เลย์เอาต์เปลี่ยนเป็นแผ่นป้าย+หลายแท็บแล้วตั้งแต่ 2026-08-23 — capture ใหม่ต้องรอเลย์เอาต์นี้ ไม่ใช่ scrollspy เดิม)
 - [ ] เขียนเนื้อหาฉบับเต็มตาม en/backstage/clusters/ui-screens (filter, dialog, persisted state ทั้ง 7 key, แท็บ Licensing, ฟอร์ม create แบบสองการ์ด)
 - [ ] หมายเหตุ e2e: `../carmen-backstage-e2e/tests/clusters/` (7 spec ประมาณ 900 บรรทัด) ถูกปรับให้เข้ากับโมเดลแผ่นป้ายโดย commit `a5197f4` (2026-09-18) ซึ่งแก้ `pages/ClusterEditPage.ts` ด้วย — ข้อกล่าวอ้างเดิมว่า page object ยังอ้างปุ่ม Edit ระดับหน้าไม่เป็นจริงแล้ว ข้อควรระวังที่ยังเหลือ: suite เก่ากว่าแท็บ Notes และตัวควบคุมที่นั่ง (ไม่มี spec ครอบคลุม) และ `cluster-create.spec.ts` ยังไม่ได้ตรวจซ้ำกับฟิลด์ First Quota Licence ที่จำเป็น

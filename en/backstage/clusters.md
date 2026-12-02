@@ -15,7 +15,7 @@ The **Clusters** module is the entry point for the largest organizational contai
 > **At a Glance**
 > **Module purpose:** Tenant container that groups business units (BUs) and the users assigned to them, and links out to the licence ledger that now holds the BU-count and seat caps &nbsp;·&nbsp; **Audience:** Developers and QA working on the Backstage SPA; operator access requires `cluster.*` permission grants ([rbac](/en/backstage/rbac)) plus the `clusters` feature flag being enabled &nbsp;·&nbsp; **Key entities/tables:** `tb_cluster` (fields: `code`, `name`, `alias_name`, `logo_file_token`, `avatar_file_token`, `is_active`, `doc_version`, soft-delete trio — **no licence-cap column any more**), `tb_business_unit` (1:N), `tb_cluster_user` (M:N join with per-cluster role `admin`/`user` — **no longer carries a `parent_bu_id`**), `tb_cluster_license` (the cluster's BU-quota purchase ledger) &nbsp;·&nbsp; `tb_cluster_note` (new 2026-10-26 — internal staff notes and files) &nbsp;·&nbsp; **Sub-pages:** 3 &nbsp;·&nbsp; **Permission key:** `cluster.read` (list/nav) + `cluster.create`/`cluster.update`/`cluster.delete`, plus `activity_log.read` (View History) and the new `cluster_note.view`/`cluster_note.manage` (Notes tab) &nbsp;·&nbsp; **Feature-flag key:** `clusters` &nbsp;·&nbsp; **superAdminOnly:** No — gated by permission, not a super-admin-only flag (per `../carmen-backstage/src/components/nav/backstageNav.ts`)
 
-![Clusters screen](/screenshots/platform/clusters/index.png)
+![Clusters screen](/screenshots/backstage/clusters/index.png)
 
 ## 1. Overview
 

@@ -13,7 +13,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 > **At a Glance**
 > **หน้าจอ:** `SqlWorkbench` (`/sql-workbench` เพิ่มเมื่อ 2026-07-09) &nbsp;·&nbsp; **Route gate:** `sql_workbench.read` (feature key `sql_workbench`) &nbsp;·&nbsp; **Write gate:** `sql_workbench.manage` — ควบคุมแยกว่า Run/Save/Drop จะ render หรือไม่ **และ** ตั้งแต่ 2026-08-20 บังคับใช้ฝั่ง server บนทุก route ที่ต้องการแล้ว (§4) &nbsp;·&nbsp; **Sidebar:** รายการ "SQL Workbench" ในกลุ่ม Database (แยกออกจากกลุ่ม Platform เดิมเมื่อ 2026-08-31, §4) &nbsp;·&nbsp; **Backend:** controller family `config_sql-query` ตัวเดียวกับที่บันทึกไว้ฝั่ง backend ใน [Query Dataset](/th/inventory/system-config/query-dataset) — หน้านี้คือ frontend ที่ยืนยันแล้วของ service นั้น
 
-![SQL Workbench screen](/screenshots/platform/sql-workbench/index.png)
+![SQL Workbench screen](/screenshots/backstage/sql-workbench/index.png)
 
 ## 1. ภาพรวม
 

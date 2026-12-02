@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Components:** `UserBackstageManagement` (list) &nbsp;·&nbsp; `UserBackstageEdit` (per-user detail) &nbsp;·&nbsp; **Routes:** `/backstage/user-backstage` &nbsp;·&nbsp; `/backstage/user-backstage/:userId` — **note the param is `:userId`, and there is no `/edit` suffix**, unlike almost every other edit route in this book &nbsp;·&nbsp; **Nav:** `permission: 'user_backstage.read'`, `feature: 'user_backstage'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:48`) — **not** `superAdminOnly` &nbsp;·&nbsp; **Permission keys:** `user_backstage.read` (both routes) + `user_backstage.manage` (every mutating affordance on both screens) &nbsp;·&nbsp; **A second, undeclared dependency:** most of what the detail screen shows also requires `user.read`, a [Users](/en/backstage/users) module key this module's own route guard never checks — see §4 and [Permissions](/en/backstage/user-backstage/permissions) §3 for the exact trace &nbsp;·&nbsp; **e2e suite:** `user-platform` (2 specs) — has coverage, unlike most modules in this batch, but both specs target UI this screen no longer has; see [UI Screens](/en/backstage/user-backstage/ui-screens) §4 &nbsp;·&nbsp; **Sub-pages:** 2
 
-![Backstage Users screen](/screenshots/platform/user-backstage/index.png)
+![Backstage Users screen](/screenshots/backstage/user-backstage/index.png)
 
 ## 1. Overview
 

@@ -12,9 +12,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 > **Screens:** `DatabasePoolManagement` (list, `/backstage/database-pools`) &nbsp;·&nbsp; `DatabasePoolEdit` — one component for both create (`/backstage/database-pools/new`) and edit (`/backstage/database-pools/:id/edit`) &nbsp;·&nbsp; **No tabs, no wizard** — a single card in both create and edit mode &nbsp;·&nbsp; **Dialogs:** Delete-pool confirm &nbsp;·&nbsp; **Persisted UI state:** 5 `localStorage` keys on the list (search/filters/page/perpage/sort); the edit page persists nothing &nbsp;·&nbsp; **Concurrency:** `doc_version` optimistic lock, required on every save &nbsp;·&nbsp; **Screenshots:** deferred per plan — no screenshot assets exist for this module
 
-![Database Pools — UI Screens screen](/screenshots/platform/database-pools/ui-screens.png)
+![Database Pools — UI Screens screen](/screenshots/backstage/database-pools/ui-screens.png)
 
-![Database Pools — UI Screens form screen](/screenshots/platform/database-pools/ui-screens-form.png)
+![Database Pools — UI Screens form screen](/screenshots/backstage/database-pools/ui-screens-form.png)
 
 ## 1. Overview
 
@@ -109,4 +109,4 @@ The edit page persists nothing to `localStorage`; its only client-side state tha
 - `../carmen-backstage/src/utils/databasePool.ts` — `poolDsn()`, `isDerivedName()`.
 - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/database-pool/database-pool.service.ts:83` — `defaultSearchFields`, cross-checked against the frontend's own citing comment.
 - `../carmen-backstage-e2e/tests/database-pools/database-pools-smoke.spec.ts` (HEAD `9584887`) — two read-only smoke tests (page renders, sidebar link present), both written against the pre-rename `/platform/database-pools` path; the [landing page](/en/backstage/database-pools) At a Glance has the detail. Nothing exercises the create/edit/delete flows described above.
-- Screenshots for this module live under `assets/screenshots/platform/database-pools/` (`index.png`, `ui-screens.png`, `ui-screens-form.png`), embedded at the top of this page.
+- Screenshots for this module live under `assets/screenshots/backstage/database-pools/` (`index.png`, `ui-screens.png`, `ui-screens-form.png`), embedded at the top of this page.

@@ -10,9 +10,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 # งานตามกำหนดเวลา — หน้าจอ UI (UI Screens)
 
-> **หน้าจอ:** `CronJobManagement` (รายการ, `/cronjobs`) &nbsp;·&nbsp; `CronJobEdit` — คอมโพเนนต์เดียวใช้ทั้งสร้าง (`/cronjobs/new`) และแก้ไข (`/cronjobs/:id/edit`) &nbsp;·&nbsp; **ไม่มีแท็บ ไม่มี wizard** — การ์ดสี่อันเรียงกันบนฟอร์มแก้ไข &nbsp;·&nbsp; **คอมโพเนนต์ย่อย:** `CronScheduleField` ตัวสร้าง cron หกโหมด บวกคอมโพเนนต์ฟิลด์ config เฉพาะประเภทหกตัว (`jobConfig/`) &nbsp;·&nbsp; **Dialog:** ยืนยันการลบงาน (ข้อความรับรู้ความเป็นเจ้าของ) &nbsp;·&nbsp; **State ที่จำไว้:** `localStorage` key เดียว (`perpage_cronjob`) &nbsp;·&nbsp; **Concurrency:** optimistic lock `doc_version` ส่งเฉพาะเมื่อ GET ที่โหลดฟอร์มคืนค่ามาให้ &nbsp;·&nbsp; **Screenshot:** `assets/screenshots/platform/cronjobs/` (`index.png`, `ui-screens.png`)
+> **หน้าจอ:** `CronJobManagement` (รายการ, `/cronjobs`) &nbsp;·&nbsp; `CronJobEdit` — คอมโพเนนต์เดียวใช้ทั้งสร้าง (`/cronjobs/new`) และแก้ไข (`/cronjobs/:id/edit`) &nbsp;·&nbsp; **ไม่มีแท็บ ไม่มี wizard** — การ์ดสี่อันเรียงกันบนฟอร์มแก้ไข &nbsp;·&nbsp; **คอมโพเนนต์ย่อย:** `CronScheduleField` ตัวสร้าง cron หกโหมด บวกคอมโพเนนต์ฟิลด์ config เฉพาะประเภทหกตัว (`jobConfig/`) &nbsp;·&nbsp; **Dialog:** ยืนยันการลบงาน (ข้อความรับรู้ความเป็นเจ้าของ) &nbsp;·&nbsp; **State ที่จำไว้:** `localStorage` key เดียว (`perpage_cronjob`) &nbsp;·&nbsp; **Concurrency:** optimistic lock `doc_version` ส่งเฉพาะเมื่อ GET ที่โหลดฟอร์มคืนค่ามาให้ &nbsp;·&nbsp; **Screenshot:** `assets/screenshots/backstage/cronjobs/` (`index.png`, `ui-screens.png`)
 
-![งานตามกำหนดเวลา — หน้าจอ UI (UI Screens) screen](/screenshots/platform/cronjobs/ui-screens.png)
+![งานตามกำหนดเวลา — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/cronjobs/ui-screens.png)
 
 ## 1. ภาพรวม
 

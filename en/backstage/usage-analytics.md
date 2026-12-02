@@ -12,7 +12,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **Usage Analytics** is one screen, `UsageAnalytics`, reached at the route **`/analytics`** — note that the route and this wiki module's own slug (`usage-analytics`) differ, so a reader searching either term should land here. It is a read-only aggregate dashboard over UI telemetry (page views and clicks the frontend itself logs), built from a single backend call, `GET /api-system/backstage/analytics/overview`. It has a narrower sibling, [Activity Events](/en/backstage/activity-events) at `/activity-events`, which shows the same telemetry as individual rows rather than aggregates — the two screens are gated by two different permission keys, detailed in §4.
 
-![Usage Analytics screen](/screenshots/platform/usage-analytics/index.png)
+![Usage Analytics screen](/screenshots/backstage/usage-analytics/index.png)
 
 ## 1. Overview
 

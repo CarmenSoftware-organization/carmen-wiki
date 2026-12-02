@@ -15,7 +15,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Component:** `ReportFormGroupManagement` &nbsp;·&nbsp; **Route:** `/report-form-groups`, gated by `<PrivateRoute requiredPermission="report_template.read" feature="report_form_groups">` (`../carmen-backstage/src/App.tsx:351-357`) &nbsp;·&nbsp; **Nav:** "Form Groups" entry in the Content sidebar group — **same `report_template.read` permission as Report Templates**, a **different** `report_form_groups` feature key (`../carmen-backstage/src/components/nav/backstageNav.ts:29`) &nbsp;·&nbsp; **Added:** 2026-07-24 (`bf7a28a`), the same week `print-template-mapping` was removed from the product &nbsp;·&nbsp; **Data:** every `tb_report_template` row where `template_type = "form"`, grouped by `report_group` &nbsp;·&nbsp; **Since 2026-08-22:** each row shows a compact audit line (latest actor, created or updated) &nbsp;·&nbsp; **e2e suite:** a read-only smoke spec only — `../carmen-backstage-e2e/tests/report-form-groups/report-form-groups-smoke.spec.ts` (page renders; sidebar link present), no coverage of the set-default flow (HEAD `9584887`, 2026-10-27). &nbsp;·&nbsp; **Sub-pages:** 0
 
-![Form Groups screen](/screenshots/platform/report-form-groups/index.png)
+![Form Groups screen](/screenshots/backstage/report-form-groups/index.png)
 
 ## 1. Overview
 

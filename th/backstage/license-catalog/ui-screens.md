@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Shell:** `LicenseCatalog` (`/license-features`, `/license-modules`) — component เดียว, prop `tab`, แท็บคือ route ไม่ใช่ state &nbsp;·&nbsp; **แท็บ Features:** `FeatureCatalogPanel` — เน้นอ่าน มีแค่สวิตช์ `state` ต่อแถว ไม่มี create/delete &nbsp;·&nbsp; **แท็บ Modules** (ในโค้ด: `tab="bundles"`)**:** `GroupCatalogPanel` — รายการ CRUD เต็มรูปแบบของ `tb_license_feature_group`; คำที่ SPA ใช้บนหน้าจอเรียก feature group ว่า **Module** ตั้งแต่ 2026-10-27 (commit `e848573c`: "License Modules", "New module", "Features in this module"; "Module" ที่เป็นราก tree เดิมตอนนี้คือ "Feature area") ส่วนหน้านี้ยังใช้ "bundle"/"group" กับชื่อระดับโค้ด &nbsp;·&nbsp; **ตัวแก้ไข:** `LicenseFeatureGroupEdit` (`/license-modules/{new,:id/edit}`) — component เดียว สองโหมด &nbsp;·&nbsp; **ตัวเลือก feature ที่ใช้ร่วมกัน:** `FeatureSelectionCard` — ตอนนี้มีผู้เรียกใช้**เฉพาะ**ตัวแก้ไขนี้เท่านั้น ไม่ใช่หน้าจอขายใด ๆ &nbsp;·&nbsp; **ไม่มี View History / Activity Trail** — grep `src/pages/licenseCatalog/`, `src/pages/licenseFeatures/`, `LicenseCatalog.tsx`, และ `LicenseFeatureGroupEdit.tsx` หา `activity_log.read`/`ActivityTrail`/`PLATFORM_SCOPED_RECORD` ไม่พบเลย (token `PLATFORM_SCOPED_RECORD` ตอนนี้สะกดในรูป `BACKSTAGE_*` — grep ซ้ำหากจะตรวจ) &nbsp;·&nbsp; **e2e: smoke เท่านั้น** (`license-features-smoke.spec.ts`, `license-modules-smoke.spec.ts`) — ทุกคำกล่าวอ้างด้านล่างมาจาก implementation ไม่ใช่จาก test spec
 
-![แคตตาล็อกไลเซนส์ — หน้าจอ UI (UI Screens) screen](/screenshots/platform/license-catalog/ui-screens.png)
+![แคตตาล็อกไลเซนส์ — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/license-catalog/ui-screens.png)
 
 ## 1. ภาพรวม
 

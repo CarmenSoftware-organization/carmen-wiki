@@ -13,7 +13,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 > **At a Glance**
 > **Screen:** `Dashboard` (`/dashboard`) &nbsp;·&nbsp; **Access:** authenticated-only — the route carries no `requiredPermission` **and no `feature` key** (`backstageNav.ts`'s only nav row with neither), same as [Profile](/en/backstage/profile), so it is always visible/reachable regardless of grants or feature-flag state &nbsp;·&nbsp; **Sidebar:** top nav item, ungated, above every `groupKey` group (Organization, License Management, Content, Analytics, Scheduling, Backstage, AI, Database — see §4) &nbsp;·&nbsp; **Content:** a merged recent-activity stream over 6 domains + a sticky active/total counts rail &nbsp;·&nbsp; **Reached from:** post-login redirect (from [Landing](/en/backstage/landing) or Login), the sidebar brand mark, or the "Dashboard" nav item itself — though a membership-only cluster admin who lands here is immediately bounced onward to `/cluster-admin` (§5)
 
-![Dashboard screen](/screenshots/platform/dashboard/index.png)
+![Dashboard screen](/screenshots/backstage/dashboard/index.png)
 
 ## 1. Overview
 

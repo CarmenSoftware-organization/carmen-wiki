@@ -15,7 +15,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Component:** `EmailSettingManagement` &nbsp;·&nbsp; **Route:** `/backstage/email-settings` &nbsp;·&nbsp; **Nav:** `permission: 'email_setting.read'`, `feature: 'email_settings'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:44`) &nbsp;·&nbsp; **ด่านของโมดูลนี้เอง:** `email_setting.read` (ดู) / `email_setting.manage` (สร้าง/แก้/ลบโปรไฟล์ผู้ส่ง, ส่งอีเมลทดสอบ) — สอดคล้องกันทั้งฝั่ง frontend และ backend สำหรับทุก endpoint **ของโมดูลนี้เอง** (§4.1) &nbsp;·&nbsp; **จุดเดียวที่ไม่ใช่ด่านของโมดูลนี้เอง:** การ์ด Email Routing ซึ่งอ่านและเขียนแถว `backstage_config` ผ่าน endpoint ที่ใช้ร่วมกับโมดูล Backstage Config — ดู §4.2 ความไม่ตรงกันที่หน้านี้ถูกขอให้ไล่ตามให้ครบวงจรโดยเฉพาะ &nbsp;·&nbsp; **e2e suite:** มีเพียง smoke spec แบบ read-only (`../carmen-backstage-e2e/tests/email-settings/email-settings-smoke.spec.ts`: หน้า render ได้, มีลิงก์ใน sidebar) ซึ่งยังชี้ไปที่ `/platform/email-settings` ก่อน rename จึงทำให้ assertion ของ sidebar บน `a[href="/platform/email-settings"]` ไม่ตรงกับลิงก์ `/backstage/email-settings` ที่ render จริงอีกต่อไป; ทุกคำกล่าวอ้างเชิงพฤติกรรมด้านล่างมาจากการอ่าน `../carmen-backstage`, `../carmen-turborepo-backend` และ `../micro-notification` โดยตรง &nbsp;·&nbsp; **หน้าย่อย:** 1
 
-![การตั้งค่าอีเมล (Email Settings) screen](/screenshots/platform/email-settings/index.png)
+![การตั้งค่าอีเมล (Email Settings) screen](/screenshots/backstage/email-settings/index.png)
 
 ## 1. ภาพรวม
 

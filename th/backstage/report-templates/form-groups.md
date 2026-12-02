@@ -12,7 +12,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 
 > **ย้ายแล้ว:** หน้าจอ `/report-form-groups` (`ReportFormGroupManagement` มี route, รายการ sidebar และ feature key `report_form_groups` เป็นของตัวเอง) ถูก document ไว้ฉบับเต็มที่ **[กลุ่มฟอร์ม (Form Groups)](/th/backstage/report-form-groups)** — layout, flow การตั้ง default ของกลุ่ม, กลุ่มตายตัว vs. legacy, บทบาท และกรณีขอบเขต หน้านี้ตอนนี้ครอบคลุมเฉพาะความสัมพันธ์เดียวที่ยังเฉพาะเจาะจงกับ Report Templates จริง ๆ: คอลัมน์ `tb_report_template` ที่ใช้ร่วมกัน และการส่งต่อ Add/Edit ระหว่างสองหน้าจอ
 
-![เทมเพลตรายงาน — Form Groups screen](/screenshots/platform/report-templates/form-groups.png)
+![เทมเพลตรายงาน — Form Groups screen](/screenshots/backstage/report-templates/form-groups.png)
 
 ## 1. สิ่งที่ Form Groups แก้ไขบนตารางของโมดูลนี้
 

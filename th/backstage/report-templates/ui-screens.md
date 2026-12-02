@@ -10,9 +10,9 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 # Report Template — UI Screens
 
-![Report Template — UI Screens screen](/screenshots/platform/report-templates/ui-screens.png)
+![Report Template — UI Screens screen](/screenshots/backstage/report-templates/ui-screens.png)
 
-![Report Template — UI Screens form screen](/screenshots/platform/report-templates/ui-screens-form.png)
+![Report Template — UI Screens form screen](/screenshots/backstage/report-templates/ui-screens-form.png)
 
 ## 1. At a Glance
 

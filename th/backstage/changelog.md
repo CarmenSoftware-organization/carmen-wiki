@@ -13,7 +13,7 @@ dateCreated: 2026-06-09T00:00:00.000Z
 > **สรุปภาพรวม**
 > **แหล่งข้อมูลหลัก:** `src/data/changelog.json` &nbsp;·&nbsp; **หน้าสาธารณะ:** `/changelog` (ไม่ต้องยืนยันตัวตน) ตอนนี้มีช่องค้นหาผ่านเวอร์ชัน/หมวดหมู่/รายการ &nbsp;·&nbsp; **จุดเข้าถึง:** `VersionBadge` ในส่วนท้ายของแถบด้านข้าง + landing page &nbsp;·&nbsp; **ไฟล์ที่สร้างอัตโนมัติ:** `CHANGELOG.md` (รูปแบบ Keep a Changelog) &nbsp;·&nbsp; **การปล่อยเวอร์ชัน:** `bun run build:bump [patch|minor|major]` — ตอนนี้เป็นสคริปต์ release เต็มรูปแบบ (`scripts/release.mjs`, 2026-08-05) มี guard ของ branch/working-tree/upstream/tag ประตู typecheck+lint+test และการ commit + tag แบบ annotated ใน git ไม่ใช่แค่ bump แล้ว build เฉย ๆ อีกต่อไป (§5)
 
-![บันทึกการเปลี่ยนแปลง (Changelog) screen](/screenshots/platform/changelog/index.png)
+![บันทึกการเปลี่ยนแปลง (Changelog) screen](/screenshots/backstage/changelog/index.png)
 
 ## 1. คืออะไร และใครใช้
 

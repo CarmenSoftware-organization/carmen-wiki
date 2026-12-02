@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **หน้าจอ:** `LicenseCenter` (`/licenses`, 5 แท็บ) &nbsp;·&nbsp; `ClusterLicenseDetail` (`/licenses/:clusterId`, 3 แท็บ) &nbsp;·&nbsp; `SubscriptionForm` (`/licenses/subscriptions/{new,:id/edit}`) &nbsp;·&nbsp; `LicensePurchaseForm` — **component เดียว สามโหมด** สลับด้วย prop `config` (`/licenses/seats/*`, `/licenses/bu-quota/*`, `/licenses/interface/*`) &nbsp;·&nbsp; **ทุกคอลัมน์บนทุกตารางของ `/licenses` เรียงได้ด้วยการคลิกหัวคอลัมน์** (PR #290; Status เรียงฝั่ง server ผ่าน key `status` ของ backend); สี่แท็บบัญชีใช้ **summary band** ร่วมกันที่คลิกได้ (`LicenseSummaryBand`, ตัวเลขจาก endpoint `…/summary`) พร้อมการ์ด Expiring-soon และการ์ด **Deleted** ที่เห็นเฉพาะ super admin และตารางมีคอลัมน์ **Days Left** ที่เรียงได้เพิ่มขึ้น &nbsp;·&nbsp; **Route เก่า:** `/subscriptions*` redirect เข้า `/licenses/...` &nbsp;·&nbsp; **ภาพร่วม:** `LicenseCoverageBar` — เส้นเวลาแนวนอนแบบ div ล้วน (ไม่มี chart library) ของช่วงความคุ้มครอง ใช้ในทั้งสามแท็บของ `ClusterLicenseDetail` &nbsp;·&nbsp; **ไม่มี View History / Activity Trail** — ต่างจากโมดูลอื่นส่วนใหญ่ในแผนนี้ โมดูลนี้ไม่มี action "ดูประวัติ" ที่กั้นด้วย `activity_log.read` อยู่บนหน้าจอไหนเลย &nbsp;·&nbsp; **e2e: smoke เท่านั้น** (`../carmen-backstage-e2e/tests/licenses/licenses-smoke.spec.ts`) — ทุกคำกล่าวอ้างด้านล่างมาจาก implementation ไม่ใช่จาก test spec
 
-![ไลเซนส์ — หน้าจอ UI (UI Screens) screen](/screenshots/platform/licenses/ui-screens.png)
+![ไลเซนส์ — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/licenses/ui-screens.png)
 
 ## 1. ภาพรวม
 

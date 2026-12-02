@@ -15,7 +15,7 @@ The **Email Settings** module is one screen, `EmailSettingManagement` at `/backs
 > **At a Glance**
 > **Component:** `EmailSettingManagement` &nbsp;·&nbsp; **Route:** `/backstage/email-settings` &nbsp;·&nbsp; **Nav:** `permission: 'email_setting.read'`, `feature: 'email_settings'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:44`) &nbsp;·&nbsp; **This module's own gate:** `email_setting.read` (view) / `email_setting.manage` (create/update/delete sender profiles, send a test email) — consistent on both frontend and backend for every one of its **own** endpoints (§4.1) &nbsp;·&nbsp; **The one surface that is *not* this module's own gate:** the Email Routing card, which reads and writes a `backstage_config` row through the Backstage Config module's shared endpoint — see §4.2, the mismatch this page was specifically asked to trace end to end &nbsp;·&nbsp; **e2e suite:** read-only smoke spec only (`../carmen-backstage-e2e/tests/email-settings/email-settings-smoke.spec.ts`: page renders, sidebar link present; it still targets the pre-rename `/platform/email-settings`, so its sidebar assertion on `a[href="/platform/email-settings"]` no longer matches the rendered `/backstage/email-settings` link); every behavioural claim below is sourced from `../carmen-backstage`, `../carmen-turborepo-backend` and `../micro-notification` directly &nbsp;·&nbsp; **Sub-pages:** 1
 
-![Email Settings screen](/screenshots/platform/email-settings/index.png)
+![Email Settings screen](/screenshots/backstage/email-settings/index.png)
 
 ## 1. Overview
 

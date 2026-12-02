@@ -14,7 +14,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **This is not the audit trail.** A screen with a similar name — the "View History" action on Clusters, Business Units, Users, and Report Templates — reads a completely different table (`tb_activity`, resource key `activity_log`) recording who changed which field of a platform *record* and its old/new values. This page has no relationship to that feature; see §2 for the full distinction. (An earlier draft of this page conflated the two — corrected here.)
 
-![Activity Events screen](/screenshots/platform/activity-events/index.png)
+![Activity Events screen](/screenshots/backstage/activity-events/index.png)
 
 ## 1. Overview
 

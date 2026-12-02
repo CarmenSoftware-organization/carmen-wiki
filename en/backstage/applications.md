@@ -15,7 +15,7 @@ The **Applications** module manages the platform's registered **API clients** �
 > **At a Glance**
 > **Module purpose:** Register machine clients and grant them API access — `allow_all` or an explicit `api_names` list selected from a catalog grouped by module &nbsp;·&nbsp; **Audience:** Developers and QA working on the Backstage SPA and the backend gateway's `AppIdGuard` enforcement &nbsp;·&nbsp; **Key entities/tables:** `tb_application` (the client: `name`, `allow_all`, `device`, plus service-status columns `status`/`status_message`/`status_until` and app-secret columns `require_secret`/`secret_*`), `tb_application_api` (1:N grant rows, one `api_name` each), `tb_application_bypass_user` (users who keep access during maintenance/read-only) &nbsp;·&nbsp; **Identity:** record `id` (UUID) **is** the `x-app-id` value — there is no separate app-id field &nbsp;·&nbsp; **Permission key** (`../carmen-backstage/src/components/nav/backstageNav.ts`): `application.read` (list/nav) + `application.create`/`application.update`/`application.delete`, plus `application.secret.manage` / `application.secret.reveal` for the app-secret card &nbsp;·&nbsp; **Feature-flag key:** `applications` (checked on all three routes and the sidebar entry, after the permission gate) &nbsp;·&nbsp; **superAdminOnly:** No &nbsp;·&nbsp; **Sub-pages:** 3
 
-![Applications screen](/screenshots/platform/applications/index.png)
+![Applications screen](/screenshots/backstage/applications/index.png)
 
 ## 1. Overview
 
