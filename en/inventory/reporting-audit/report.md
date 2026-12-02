@@ -2,7 +2,7 @@
 title: Report
 description: Report pipeline — Backstage template catalogue (list reports + print forms), per-document print-viewer endpoints, print QR / file name / revision footer, the tenant report functions 169–177, and the orphaned job table.
 published: true
-date: 2026-12-02T14:03:31.000Z
+date: 2026-12-02T14:17:13.000Z
 tags: reporting-audit, report, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -125,7 +125,7 @@ These changes are applied by micro-report when it passes a template to the viewe
 | QR code to open the record | Single-document prints: document forms through `viewer-with-data` (micro-business sends the record type and id), plus Vendor Detail and the recipe card (filters `RecordType` / `RecordId`) | A QR of about 12 mm (44 report units) holding `<FRONTEND_BASE_URL>/qr/<type>/<id>?bu=<bu_code>`. The frontend route `/qr/:type/:id` opens the record and switches to that BU. Types: `pr`, `po`, `grn`, `sr`, `cn`, `si`, `so`, `pc`, `sc`, `rfp`, `vendor`, `recipe` (no `ia`, so an Inventory Adjustment print has no QR). It is placed in free space only, searching down from the top-right of the first printed band (ReportTitle, then PageHeader). Nothing in the template moves or grows. | `e4cc177`, `da41893`, `service/template_qr_link.go` |
 | No QR | `FRONTEND_BASE_URL` not set or not http(s); a type outside the list; an id that is not a UUID; no free corner; the PDF attached to a vendor email (`export-pdf-with-data`) | The print is unchanged, with no QR and no error | same |
 | File name | List reports (`ViewReport`) and document prints (`viewer-with-data`, `export-pdf`) | The template name is set as `ReportInfo.Name`, so Save File → PDF/Excel/Word and the browser's "Print from browser" title use the report name instead of `1.pdf`. Characters a file name can't hold (`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, the pipe, control characters) become `-` | `92c2c36`, `service/template_report_name.go` |
-| Revision footer | Every template whose footer has `Print On [Date]`. All list reports have it, and the 10 document forms gained it in `ac99077` | `Print On [Date]   Rev. 1.2 (23/11/2026)` gives the template's `revision_major.revision_minor` and its last-saved date (Asia/Bangkok). The stamp is grey `#808080`; the print date keeps the template's colour. On a Backstage table without the revision columns it falls back to `<doc_version>.0` | `bf7aaa7`, `bc0a7eb`, `c4fdd41`, `service/template_report_revision.go` |
+| Revision footer | Every template whose footer has `Print On [Date]`. All list reports have it, and the 10 document forms gained it in `ac99077` | `Print On [Date]   Rev. 1.2 (23/11/2026)` gives the template's `revision_major.revision_minor` and its last-saved date (Asia/Bangkok). The stamp is grey `#808080`; the print date keeps the template's colour. It falls back to `<doc_version>.0` on a Backstage table without the revision columns and also when `revision_major` is 0; nothing is printed when `revision_major` and `doc_version` are both 0 | `bf7aaa7`, `bc0a7eb`, `c4fdd41`, `service/template_report_revision.go` |
 | Empty report keeps its headers | Menu Engineering, Material Consumption, Receiving Detail Summary by Product, Requisition Cost Summary, Expired Items, Price List Comparison | With no data, the column-header band still prints and only the group name is hidden on the placeholder row. There is no "no data" text, the same as the other reports | `df03b23` |
 | Report registry reload | Every list report | micro-report rebuilds its report registry every `REPORT_REGISTRY_REFRESH_INTERVAL` (default `1m`). It rebuilds only when a definition field changed, and keeps the old set if the read fails. A template seeded or edited in Backstage can be run within about a minute, with no restart | `a878c32`, `service/report/registry.go` |
 
@@ -269,7 +269,7 @@ None of them sets `calculation_methods` or `allow_export` in the seed, so they r
 | Movement type | `issue` (to a direct location, label "Issue") or `transfer` (to a store, label "Transfer") |
 | Qty | `issued_qty`, in the product's inventory unit |
 | Cost | Sum of `total_cost` from the cost layers with `out_qty > 0` at the **requested-from** location only, the same as `v_procurement_store_requisition_detail` (148). An Issue posts `transfer_out` at the source, then `transfer_in` and an immediate issue at the direct location. Counting both sides would double the cost. |
-| Dropped lines | Lines whose summed qty and cost are both 0 |
+| Dropped lines | Requisition lines that issued nothing and cost nothing |
 | Location codes | From the location master. If the location was deleted, the requisition's own copy is used. |
 
 Example: 10 kg of flour transferred from Main Store to Kitchen in two SRs on 3 Nov and 5 Nov, costing ฿250 and ฿260. A 1–30 Nov run gives one Transfer row of 10 kg and ฿510.

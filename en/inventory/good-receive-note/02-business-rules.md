@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Business Rules
 description: Validation, calculation, authorization, posting, and cross-module rules for good-receive-note, re-verified 2026-09-22 (commit posts stock and PO; average units post stock at save; extra cost and FOC now in landed cost).
 published: true
-date: 2026-12-02T13:58:59.000Z
+date: 2026-12-02T14:17:21.000Z
 tags: good-receive-note, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -12,7 +12,7 @@ dateCreated: 2026-05-15T11:00:00.000Z
 
 > **At a Glance**
 > **Rule families:** `GRN_VAL_*` validation &nbsp;·&nbsp; `GRN_AUTH_*` permission &nbsp;·&nbsp; `GRN_CALC_*` calc &nbsp;·&nbsp; `GRN_POST_*` posting &nbsp;·&nbsp; `GRN_XMOD_*` cross-module
-> **Rule count:** approximately 69 rules (2026-11-28: `GRN_VAL_025` invoice-number cap and `GRN_VAL_026` line-dimension gate added; `GRN_POST_014` auto-AP invoice from commit added — `GRN_VAL_020`–`GRN_VAL_024` from 2026-10-27 unchanged; 2026-12-02: `GRN_VAL_027`–`GRN_VAL_029` for the AI delivery-note scan and `GRN_AUTH_014` added, `GRN_VAL_026` now names the AP mapping side, `GRN_POST_014` gains the AP module period gate)
+> **Rule count:** 76 rules (recounted 2026-12-02; 2026-11-28: `GRN_VAL_025` invoice-number cap and `GRN_VAL_026` line-dimension gate added; `GRN_POST_014` auto-AP invoice from commit added — `GRN_VAL_020`–`GRN_VAL_024` from 2026-10-27 unchanged; 2026-12-02: `GRN_VAL_027`–`GRN_VAL_029` for the AI delivery-note scan and `GRN_AUTH_014` added, `GRN_VAL_026` now names the AP mapping side, `GRN_POST_014` gains the AP module period gate)
 > **Audience:** Test author + developer — every rule ID is anchored from `04-test-scenarios*` pages
 > **Status lifecycle:** Section 5.1 (where present) carries the Live UI vs BRD discrepancy callouts
 

@@ -2,7 +2,7 @@
 title: รายงาน (Report)
 description: pipeline รายงาน — แคตตาล็อก template ของ Backstage (รายงานแบบรายการ + print form), print-viewer ต่อเอกสาร, QR / ชื่อไฟล์ / revision ท้ายกระดาษ, ฟังก์ชันรายงาน tenant 169–177 และตาราง job ที่ยังไม่มีข้อมูล
 published: true
-date: 2026-12-02T14:03:31.000Z
+date: 2026-12-02T14:17:13.000Z
 tags: reporting-audit, report, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -125,7 +125,7 @@ micro-report ใส่สิ่งเหล่านี้ตอนส่ง tem
 | QR code สำหรับเปิดรายการนั้น | เอกสารที่พิมพ์ใบเดียว: form เอกสารผ่าน `viewer-with-data` (micro-business ส่งชนิดและ id ของรายการมาให้) รวมถึง Vendor Detail และ recipe card (ตัวกรอง `RecordType` / `RecordId`) | QR ขนาดประมาณ 12 มม. (44 หน่วยของรายงาน) เก็บ `<FRONTEND_BASE_URL>/qr/<type>/<id>?bu=<bu_code>` route `/qr/:type/:id` ของหน้าบ้านเปิดรายการนั้นและสลับไป BU นั้นให้ ชนิดที่รองรับ: `pr`, `po`, `grn`, `sr`, `cn`, `si`, `so`, `pc`, `sc`, `rfp`, `vendor`, `recipe` (ไม่มี `ia` ใบ Inventory Adjustment จึงไม่มี QR) วางลงที่ว่างเท่านั้น โดยไล่หาจากมุมขวาบนลงมาใน band แรกที่พิมพ์ (ReportTitle แล้ว PageHeader) ไม่มีอะไรใน template ขยับหรือขยาย | `e4cc177`, `da41893`, `service/template_qr_link.go` |
 | ไม่มี QR | ไม่ได้ตั้ง `FRONTEND_BASE_URL` หรือไม่ใช่ http(s); ชนิดที่ไม่อยู่ในรายการ; id ไม่ใช่ UUID; ไม่มีมุมว่าง; PDF ที่แนบอีเมลถึงผู้ขาย (`export-pdf-with-data`) | พิมพ์ตามเดิม ไม่มี QR และไม่มี error | เดียวกัน |
 | ชื่อไฟล์ | รายงานแบบรายการ (`ViewReport`) และเอกสารที่พิมพ์ (`viewer-with-data`, `export-pdf`) | ประทับชื่อ template เป็น `ReportInfo.Name` เมนู Save File → PDF/Excel/Word และ title ของ "Print from browser" จึงใช้ชื่อรายงานแทน `1.pdf` อักขระที่ใช้ในชื่อไฟล์ไม่ได้ (`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, ขีดตั้ง, อักขระควบคุม) ถูกแทนด้วย `-` | `92c2c36`, `service/template_report_name.go` |
-| ท้ายกระดาษบอก revision | ทุก template ที่ท้ายหน้ามี `Print On [Date]` รายงานแบบรายการมีครบ และ form เอกสาร 10 ตัวได้เพิ่มใน `ac99077` | `Print On [Date]   Rev. 1.2 (23/11/2026)` บอก `revision_major.revision_minor` ของ template และวันที่บันทึกล่าสุด (เวลาไทย) ป้ายเป็นสีเทา `#808080` ส่วนวันที่พิมพ์คงสีเดิมของ template ถ้าตาราง Backstage ยังไม่มีคอลัมน์ revision จะใช้ `<doc_version>.0` แทน | `bf7aaa7`, `bc0a7eb`, `c4fdd41`, `service/template_report_revision.go` |
+| ท้ายกระดาษบอก revision | ทุก template ที่ท้ายหน้ามี `Print On [Date]` รายงานแบบรายการมีครบ และ form เอกสาร 10 ตัวได้เพิ่มใน `ac99077` | `Print On [Date]   Rev. 1.2 (23/11/2026)` บอก `revision_major.revision_minor` ของ template และวันที่บันทึกล่าสุด (เวลาไทย) ป้ายเป็นสีเทา `#808080` ส่วนวันที่พิมพ์คงสีเดิมของ template ถ้าตาราง Backstage ยังไม่มีคอลัมน์ revision หรือเมื่อ `revision_major` เป็น 0 จะใช้ `<doc_version>.0` แทน และจะไม่พิมพ์อะไรเลยเมื่อ `revision_major` และ `doc_version` เป็น 0 ทั้งคู่ | `bf7aaa7`, `bc0a7eb`, `c4fdd41`, `service/template_report_revision.go` |
 | รายงานว่างยังมีหัวคอลัมน์ | Menu Engineering, Material Consumption, Receiving Detail Summary by Product, Requisition Cost Summary, Expired Items, Price List Comparison | เมื่อไม่มีข้อมูล band หัวคอลัมน์ยังพิมพ์ ซ่อนเฉพาะชื่อกลุ่มบนแถว placeholder ไม่มีข้อความ "ไม่พบข้อมูล" เหมือนรายงานตัวอื่น | `df03b23` |
 | อ่านทะเบียนรายงานใหม่ | ทุกรายงานแบบรายการ | micro-report สร้างทะเบียนรายงานใหม่ทุก `REPORT_REGISTRY_REFRESH_INTERVAL` (ค่าเริ่มต้น `1m`) สร้างใหม่เฉพาะเมื่อช่องที่ใช้สร้าง definition เปลี่ยน และถ้าอ่านพลาดจะใช้ชุดเดิม template ที่ seed หรือแก้ใน Backstage จึงรันได้ภายในประมาณหนึ่งนาทีโดยไม่ต้อง restart | `a878c32`, `service/report/registry.go` |
 
@@ -269,7 +269,7 @@ seed ของรายงานเหล่านี้ไม่ได้ตั
 | Movement type | `issue` (ไปคลัง direct ป้าย "Issue") หรือ `transfer` (ไปคลัง store ป้าย "Transfer") |
 | จำนวน | `issued_qty` ในหน่วย inventory ของสินค้า |
 | ต้นทุน | ผลรวม `total_cost` ของ cost layer ที่ `out_qty > 0` ที่คลัง**ต้นทาง**เท่านั้น เหมือน `v_procurement_store_requisition_detail` (148) ใบ Issue ลง `transfer_out` ที่ต้นทาง แล้ว `transfer_in` กับการจ่ายทันทีที่คลัง direct ถ้านับทั้งสองฝั่งต้นทุนจะเป็น 2 เท่า |
-| บรรทัดที่ตัดทิ้ง | บรรทัดที่ผลรวมจำนวนและต้นทุนเป็น 0 ทั้งคู่ |
+| บรรทัดที่ตัดทิ้ง | บรรทัดใบเบิกที่ไม่ได้จ่ายของและไม่มีต้นทุน |
 | รหัสคลัง | จาก master ของคลัง ถ้าคลังถูกลบใช้ค่าที่ใบเบิกเก็บไว้ |
 
 ตัวอย่าง: โอนแป้ง 10 กก. จาก Main Store ไป Kitchen ใน SR 2 ใบวันที่ 3 และ 5 พ.ย. ต้นทุน ฿250 และ ฿260 รันช่วง 1–30 พ.ย. ได้แถว Transfer 1 แถว 10 กก. ฿510

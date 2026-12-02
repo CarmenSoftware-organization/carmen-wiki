@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Business Rules
 description: กฎ validation, calculation, authorization, posting และข้ามโมดูลของ good-receive-note ตรวจซ้ำ 2026-10-27 (commit โพสต์สต๊อกและ PO; BU แบบ average โพสต์ตอน save; GRN saved แก้ไขได้)
 published: true
-date: 2026-12-02T14:11:00.000Z
+date: 2026-12-02T14:17:29.000Z
 tags: good-receive-note, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -12,7 +12,7 @@ dateCreated: 2026-05-15T11:00:00.000Z
 
 > **At a Glance**
 > **กลุ่มกฎ:** `GRN_VAL_*` validation &nbsp;·&nbsp; `GRN_AUTH_*` permission &nbsp;·&nbsp; `GRN_CALC_*` calc &nbsp;·&nbsp; `GRN_POST_*` posting &nbsp;·&nbsp; `GRN_XMOD_*` cross-module
-> **จำนวนกฎ:** ประมาณ 67 กฎ (2026-10-27: เพิ่ม `GRN_VAL_020`–`GRN_VAL_024` สำหรับลำดับการรับ FIFO, ประตูการแก้ไข GRN สถานะ saved, stock lock และประตูการแก้ไข GRN ที่ committed/ผูก AP; 2026-12-02: เพิ่ม `GRN_VAL_026` (dimension รายบรรทัดจาก mapping ฝั่ง AP), `GRN_VAL_027`–`GRN_VAL_029` สำหรับการสแกนใบส่งของด้วย AI, `GRN_AUTH_014` และ `GRN_POST_014` พร้อมประตูงวดของโมดูล AP)
+> **จำนวนกฎ:** 76 กฎ (นับใหม่ 2026-12-02; 2026-10-27: เพิ่ม `GRN_VAL_020`–`GRN_VAL_024` สำหรับลำดับการรับ FIFO, ประตูการแก้ไข GRN สถานะ saved, stock lock และประตูการแก้ไข GRN ที่ committed/ผูก AP; 2026-11-28: เพิ่ม `GRN_VAL_025` (เพดานเลขที่ใบแจ้งหนี้) และ `GRN_VAL_026` (ประตู dimension รายบรรทัด), เพิ่ม `GRN_POST_014` (AP invoice อัตโนมัติจาก commit) — `GRN_VAL_020`–`GRN_VAL_024` ของ 2026-10-27 ไม่เปลี่ยน; 2026-12-02: `GRN_VAL_026` (dimension รายบรรทัดจาก mapping ฝั่ง AP), `GRN_VAL_027`–`GRN_VAL_029` สำหรับการสแกนใบส่งของด้วย AI, `GRN_AUTH_014` และ `GRN_POST_014` พร้อมประตูงวดของโมดูล AP)
 > **ผู้ใช้:** ผู้เขียน test + developer — ทุก rule ID ถูก anchor จากหน้า `04-test-scenarios*`
 > **วงจรชีวิตสถานะ:** ส่วน 5.1 (ที่มีอยู่) มี callout ความคลาดเคลื่อนระหว่าง Live UI กับ BRD
 
