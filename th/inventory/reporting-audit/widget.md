@@ -2,7 +2,7 @@
 title: Widget
 description: เอนทิตี widget ของ dashboard — tile ต่อผู้ใช้และแบบแชร์ BU ผูกกับแคตตาล็อก dataset ของ micro-data, สลับ render, สถานะ deploy ของ BU widget, ชื่อสองภาษา และ system widget จาก template ของ Backstage
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T09:30:00.000Z'
 tags: reporting-audit, widget, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **At a Glance**
 > **เจ้าของ:** ผู้ใช้ปลายทาง (widget ส่วนตัว) และผู้ดูแล BU ที่ถือ `dashboard.bu_widget:*` (BU widget) &nbsp;·&nbsp; **ตาราง:** `tb_dashboard_bu_widget` + `tb_dashboard_personal_widget` + `tb_dashboard_bu_widget_deploy` แถวเดียว (tenant schema); `tb_dashboard_widget_template` (Backstage schema, template ของระบบ + default ของ BU) &nbsp;·&nbsp; **ใช้โดย:** หน้าจอ [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) ที่ `/dashboard` (grid ส่วนตัว **และ** ส่วน BU ที่แชร์) และส่วน BU ท้ายของ dashboard แต่ละโมดูล; tile ของระบบประจำโมดูลอ่านจากตาราง template ไม่ใช่แถว BU &nbsp;·&nbsp; **ให้บริการโดย:** micro-data (Go, HTTP + `x-internal-token`)
 
-![Widget screen](/screenshots/reporting-audit/widget.png)
+![Dashboard widget workspace](/screenshots/dashboard/widget-workspace.png)
 
 ## สถานะการทำงานจริง (ตรวจสอบซ้ำเมื่อ 2026-10-27)
 

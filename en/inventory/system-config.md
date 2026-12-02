@@ -2,7 +2,7 @@
 title: System Configuration
 description: Document-flow and inventory-period configuration — workflow, inventory period, running codes, email profiles/templates are real screens; dimension and menu are schema-only; query-dataset UI is Platform-side. Re-verified 2026-10-27; Ask AI page added.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T09:30:00.000Z'
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -36,7 +36,7 @@ Sysadmin. Workflow definition may be delegated to a Workflow Administrator perso
 | [running-code](/en/inventory/system-config/running-code) | Document-number patterns per document type | Sysadmin | Real screen — structured part editor + live preview since 2026-08-27 (raw JSON kept as a collapsed "Advanced" fallback) |
 | [config-email](/en/inventory/system-config/config-email) | Outbound email: named SMTP **sender profiles** (`email_profiles` key, `/system-admin/email-profile`) + per-document-type **message library** (`email_templates` key, `/system-admin/email-template`); the legacy single-`report_email` screen is no longer routed | Sysadmin | Real screens since 2026-09-08 / 2026-09-16; each has its own licence feature; the app-config controller still has **no RBAC guard** |
 | [document](/en/inventory/system-config/document) | Tenant-scoped file-storage registry — upload, list, download, and delete for documents attached to transactional records | Sysadmin | Real screen; backed by `tb_file_tag` + MinIO (not `tb_attachment`) |
-| [dashboard-dataset](/en/inventory/system-config/dashboard-dataset) | Read-only catalog of code-registered data feeds available to dashboard widgets | Sysadmin | Real screen |
+| [dashboard-dataset](/en/inventory/system-config/dashboard-dataset) | Read-only catalog of code-registered data feeds available to dashboard widgets | Sysadmin | Screen removed 2026-11-13 — catalog API remains, browsed via the Add-widget picker |
 | [company-profile](/en/inventory/system-config/company-profile) | Two screens (Company Profile + Default Setting) editing disjoint field groups of the current `tb_business_unit` row — identity/address/formats, and PR/SI/PO config + print-form selection | Sysadmin | Real screens; `/system-admin/business-setting` is a dead redirect to Company Profile |
 | [notification-template](/en/inventory/system-config/notification-template) | Reusable in-app message templates picked per workflow stage/action/recipient | Sysadmin / Workflow Admin | Real screen; since 2026-09-16 the screen creates **`app`-channel templates only** (list filtered `type:app`, Channel/Subject controls removed) and the workflow editor offers only the `app` channel — matching the dispatcher, which never delivered anything else; legacy `email`/`sms`/`line` rows stay in the DB |
 | [activity-log](/en/inventory/system-config/activity-log) | List/grid UI over the tenant audit log (`tb_activity`) with action/entity-type/actor filters, export, print | Sysadmin / Auditor | Real screen; the *only* activity UI in the product — data model lives at [reporting-audit/activity](/en/inventory/reporting-audit/activity) |

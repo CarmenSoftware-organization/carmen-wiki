@@ -2,7 +2,7 @@
 title: Dashboard Dataset
 description: Read-only admin catalog of code-registered data feeds in micro-data (95 definitions at runtime, seven shapes incl. table, per-shape supported_renders) that dashboard widgets pull from — distinct from widget layout and SQL-authored views.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T09:30:00.000Z'
 tags: system-config, dashboard, dataset, widget, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -13,9 +13,11 @@ dateCreated: 2026-06-04T00:00:00.000Z
 > **At a Glance**
 > **Owner:** Sysadmin (read-only catalog) &nbsp;·&nbsp; **Backing:** Code-registered in the **micro-data** service (`GET /api/dashboard/datasets`), proxied by backend-gateway over HTTP — **no dedicated tenant table** &nbsp;·&nbsp; **Used by:** [reporting-audit/widget](/en/inventory/reporting-audit/widget) (widget picker), dashboard tiles &nbsp;·&nbsp; **Permission / licence:** `dashboard.dataset.view` / `dashboard.dataset` (`module-list.ts:929-938`; licence routes `app:datasets`, `app:dashboard-lab`) &nbsp;·&nbsp; **95 registered definitions** (the `ENTRIES` slice after `init()` in `../micro-data/service/dashboard/`, counted 2026-10-27 with a throwaway Go test: 23 `scalar`, 13 `scalar_delta`, 13 `time_series`, 27 `categorical`, 8 `ranked`, 2 `matrix`, **9 `table`**). The earlier "62" counted only the 61 literal rows in `registry.go`; `init()` appends pilots, lab, document-family, replenishment and slow-moving entries on top. The seventh shape, `table`, is now used (`document.pr-table`, `document.{pr,po,sr}-sent-back`, `document.{pr,po,sr}-rejected`, `inventory.below-par-items`, `inventory.slow-moving`).
 
-![Dashboard Dataset screen](/screenshots/system-config/dashboard-dataset.png)
+> **Screen removed 2026-11-13.** The `/system-admin/dashboard-dataset` admin screen was deleted from the frontend (FE `4673a237`) and that URL now shows the in-shell 404 page. The dataset **catalog itself is unchanged**: the API below still serves it, and users browse it through the dataset picker in **Dashboard → Add widget** (search plus shape badges).
 
-## Implementation status (re-verified 2026-10-27)
+## Implementation status (re-verified 2026-10-27; screen removal noted 2026-12-02)
+
+- **Admin screen removed** (FE `4673a237`, 2026-11-13): route, menu entry, landing card and illustration are gone; `hooks/use-dashboard-dataset.ts` and `types/dashboard-dataset.ts` stay because `/dashboard` still uses them. QA: opening `/system-admin/dashboard-dataset` should show the 404 page inside the shell with a button back to System Administration.
 
 - **`supported_renders` is on the catalog entry** (BE `6dfe58992`, 2026-09-07; `swagger/response.ts:50-57`, FE `types/dashboard-dataset.ts:19`): the backend owns the list of widget render types a shape can be drawn as (`dashboard.SupportedRenders(shape)` in `../micro-data/service/widget_service.go:94-114`), and `PATCH` on a widget with a `widget_type` outside that list is rejected as `ErrInvalidWidget` instead of rendering a broken tile.
 - **Gateway → micro-data calls carry `x-internal-token`** since BE `c94a625ed` (2026-09-21) — without it the whole dashboard answered 401 after micro-data's internal-token middleware landed. Nothing changes for the browser, which still calls the gateway.
@@ -25,7 +27,7 @@ dateCreated: 2026-06-04T00:00:00.000Z
 
 ## 1. What & Who
 
-Dashboard Dataset is the **read-only admin catalog screen** at `/system-admin/dashboard-dataset`. It exposes every named data feed that dashboard widgets can subscribe to. Each dataset entry is a **code-registered definition** in the **micro-data** microservice (Go), executed against the tenant database and proxied to the gateway over HTTP — not a sysadmin-editable database row. The catalog is fixed per application version; sysadmins browse and search it to understand what feeds are available before placing or configuring widgets.
+Dashboard Dataset is the **read-only catalog of dashboard data feeds**. Its admin screen at `/system-admin/dashboard-dataset` was removed on 2026-11-13; the catalog is now browsed only through the dashboard's Add-widget picker. It exposes every named data feed that dashboard widgets can subscribe to. Each dataset entry is a **code-registered definition** in the **micro-data** microservice (Go), executed against the tenant database and proxied to the gateway over HTTP — not a sysadmin-editable database row. The catalog is fixed per application version; sysadmins browse and search it to understand what feeds are available before placing or configuring widgets.
 
 **How it differs from the other two related concepts:**
 
@@ -43,9 +45,9 @@ Each dataset executes inside a **read-only transaction** with `SET LOCAL search_
 
 | Task | Where | Notes |
 |---|---|---|
-| Browse the full dataset catalog | System Admin → Dashboard Dataset | Lists all feeds grouped by category |
-| Search for a specific dataset | Search bar at top of page | Filters by id, name, description, or category |
-| Identify the shape of a dataset | `shape` badge on each card | See §5.1 for shape meanings |
+| Browse the full dataset catalog | Dashboard → Add widget → dataset picker | Grouped by module; the System Admin screen was removed 2026-11-13 |
+| Search for a specific dataset | Search box in the Add-widget picker | Searching expands the matching module groups |
+| Identify the shape of a dataset | `shape` badge on each picker entry | See §5.1 for shape meanings |
 | Add a dataset to a widget | Dashboard → Add widget → dataset picker | Opens a popover backed by this catalog |
 | Preview a dataset's live value | Dashboard widget preview | Calls `GET /api/:bu_code/datasets/:dataset_id` |
 | Add a new dataset feed | Code change in **micro-data** service | Engineering task — requires deployment |

@@ -2,7 +2,7 @@
 title: ชุดข้อมูลแดชบอร์ด (Dashboard Dataset)
 description: แคตตาล็อก read-only ของ data feed ที่ลงทะเบียนในโค้ดของ micro-data (95 definition, เจ็ด shape รวม table, supported_renders ต่อ shape) ที่ widget บนแดชบอร์ดดึงข้อมูลจาก
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T09:30:00.000Z'
 tags: system-config, dashboard, dataset, widget, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -13,9 +13,11 @@ dateCreated: 2026-06-04T00:00:00.000Z
 > **At a Glance**
 > **เจ้าของ:** Sysadmin (แคตตาล็อก read-only) &nbsp;·&nbsp; **Backing:** ลงทะเบียนไว้ในโค้ดบริการ **micro-data** (`GET /api/dashboard/datasets`) โดย backend-gateway เป็น proxy ผ่าน HTTP — **ไม่มีตาราง tenant เฉพาะ** &nbsp;·&nbsp; **ใช้โดย:** [reporting-audit/widget](/th/inventory/reporting-audit/widget) (widget picker), dashboard tile &nbsp;·&nbsp; **Permission / licence:** `dashboard.dataset.view` / `dashboard.dataset` (`module-list.ts:929-938`; licence route `app:datasets`, `app:dashboard-lab`) &nbsp;·&nbsp; **95 definition ที่ลงทะเบียน** (slice `ENTRIES` หลัง `init()` ใน `../micro-data/service/dashboard/` นับเมื่อ 2026-10-27 ด้วย Go test ชั่วคราว: 23 `scalar`, 13 `scalar_delta`, 13 `time_series`, 27 `categorical`, 8 `ranked`, 2 `matrix`, **9 `table`**) "62" เดิมนับเฉพาะ 61 แถวที่เขียนตรงใน `registry.go`; `init()` ต่อท้าย entry ของ pilot, lab, ตระกูล document, replenishment และ slow-moving เข้าไปอีก shape ที่เจ็ด `table` ตอนนี้ถูกใช้แล้ว (`document.pr-table`, `document.{pr,po,sr}-sent-back`, `document.{pr,po,sr}-rejected`, `inventory.below-par-items`, `inventory.slow-moving`)
 
-![ชุดข้อมูลแดชบอร์ด (Dashboard Dataset) screen](/screenshots/system-config/dashboard-dataset.png)
+> **หน้าจอถูกลบเมื่อ 2026-11-13** หน้า admin `/system-admin/dashboard-dataset` ถูกลบออกจาก frontend (FE `4673a237`) URL นี้จึงแสดงหน้า 404 ภายใน shell ส่วน **แคตตาล็อก dataset ยังเหมือนเดิม** API ด้านล่างยังให้บริการ และผู้ใช้เรียกดูได้ผ่าน dataset picker ใน **Dashboard → Add widget** (มีช่องค้นหาและ badge shape)
 
-## สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)
+## สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27; บันทึกการลบหน้าจอ 2026-12-02)
+
+- **หน้า admin ถูกลบ** (FE `4673a237`, 2026-11-13): route, เมนู, การ์ดบน landing และภาพประกอบถูกลบออก ส่วน `hooks/use-dashboard-dataset.ts` และ `types/dashboard-dataset.ts` ยังอยู่เพราะ `/dashboard` ยังใช้ QA: เปิด `/system-admin/dashboard-dataset` ต้องเห็นหน้า 404 ภายใน shell พร้อมปุ่มกลับ System Administration
 
 - **`supported_renders` อยู่บน entry ของแคตตาล็อก** (BE `6dfe58992`, 2026-09-07; `swagger/response.ts:50-57`, FE `types/dashboard-dataset.ts:19`): backend เป็นเจ้าของรายการ widget render type ที่ shape หนึ่งวาดได้ (`dashboard.SupportedRenders(shape)` ใน `../micro-data/service/widget_service.go:94-114`) และ `PATCH` widget ด้วย `widget_type` นอกรายการนั้นถูกปฏิเสธเป็น `ErrInvalidWidget` แทนที่จะ render tile ที่พัง
 - **การเรียก Gateway → micro-data แนบ `x-internal-token`** ตั้งแต่ BE `c94a625ed` (2026-09-21) — ถ้าไม่มี ทั้ง dashboard ตอบ 401 หลัง middleware internal-token ของ micro-data ถูกเพิ่มเข้ามา สำหรับ browser ไม่มีอะไรเปลี่ยน ยังเรียก gateway เหมือนเดิม
@@ -25,7 +27,7 @@ dateCreated: 2026-06-04T00:00:00.000Z
 
 ## 1. คืออะไรและใครใช้
 
-Dashboard Dataset คือ **หน้าจอแคตตาล็อก admin แบบ read-only** ที่ `/system-admin/dashboard-dataset` แสดง data feed ทุกตัวที่มีชื่อซึ่ง widget บนแดชบอร์ดสามารถสมัครใช้ได้ แต่ละรายการในแคตตาล็อกคือ **definition ที่ลงทะเบียนไว้ในโค้ด** ใน microservice **micro-data** (Go) ซึ่ง execute กับฐานข้อมูล tenant และส่งผ่าน gateway ผ่าน HTTP — ไม่ใช่ row ในฐานข้อมูลที่ sysadmin แก้ไขได้ แคตตาล็อกถูกกำหนดตายตัวต่อเวอร์ชันของแอปพลิเคชัน; sysadmin เรียกดูและค้นหาเพื่อทำความเข้าใจว่ามี feed ใดบ้างก่อนที่จะวางหรือตั้งค่า widget
+Dashboard Dataset คือ **แคตตาล็อก data feed ของแดชบอร์ดแบบ read-only** หน้า admin ที่ `/system-admin/dashboard-dataset` ถูกลบเมื่อ 2026-11-13 ปัจจุบันเรียกดูแคตตาล็อกได้ผ่าน Add-widget picker ของแดชบอร์ดเท่านั้น แสดง data feed ทุกตัวที่มีชื่อซึ่ง widget บนแดชบอร์ดสามารถสมัครใช้ได้ แต่ละรายการในแคตตาล็อกคือ **definition ที่ลงทะเบียนไว้ในโค้ด** ใน microservice **micro-data** (Go) ซึ่ง execute กับฐานข้อมูล tenant และส่งผ่าน gateway ผ่าน HTTP — ไม่ใช่ row ในฐานข้อมูลที่ sysadmin แก้ไขได้ แคตตาล็อกถูกกำหนดตายตัวต่อเวอร์ชันของแอปพลิเคชัน; sysadmin เรียกดูและค้นหาเพื่อทำความเข้าใจว่ามี feed ใดบ้างก่อนที่จะวางหรือตั้งค่า widget
 
 **ความแตกต่างจากสองแนวคิดที่เกี่ยวข้อง:**
 
@@ -43,9 +45,9 @@ dataset แต่ละตัว execute ภายใน **read-only transaction
 
 | งาน | ที่ไหน | หมายเหตุ |
 |---|---|---|
-| เรียกดูแคตตาล็อก dataset ทั้งหมด | System Admin → Dashboard Dataset | แสดงรายการ feed ทั้งหมดจัดกลุ่มตาม category |
-| ค้นหา dataset เฉพาะ | Search bar ที่ด้านบนของหน้า | กรองด้วย id, name, description หรือ category |
-| ระบุ shape ของ dataset | badge `shape` บนแต่ละ card | ดู §5.1 สำหรับความหมายของ shape |
+| เรียกดูแคตตาล็อก dataset ทั้งหมด | Dashboard → Add widget → dataset picker | จัดกลุ่มตาม module; หน้า System Admin ถูกลบเมื่อ 2026-11-13 |
+| ค้นหา dataset เฉพาะ | ช่องค้นหาใน Add-widget picker | เมื่อค้นหา กลุ่ม module ที่ตรงจะขยายออก |
+| ระบุ shape ของ dataset | badge `shape` บนแต่ละรายการใน picker | ดู §5.1 สำหรับความหมายของ shape |
 | เพิ่ม dataset ลงใน widget | Dashboard → Add widget → dataset picker | เปิด popover ที่รองรับโดยแคตตาล็อกนี้ |
 | ดูค่า live ของ dataset | Preview widget บนแดชบอร์ด | เรียก `GET /api/:bu_code/datasets/:dataset_id` |
 | เพิ่ม data feed ใหม่ | แก้ไขโค้ดในบริการ **micro-data** | งานของ Engineering — ต้องมีการ deploy |
