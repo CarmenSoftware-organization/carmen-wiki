@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Test Scenarios — Audit & Config
 description: test case ของ System Administrator และ Auditor (config, RBAC, audit versioning, audit pricing-history, สุขภาพ integration) สำหรับโมดูล recipe
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:45:10.000Z'
 tags: recipe, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Audit / Config (System Administrator config + Auditor read-only) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **scenario:** ~31
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
-> **การครอบคลุม E2E:** ครึ่ง master-data ของ persona นี้เป็นส่วนเดียวของโมดูล recipe ที่ automate แล้ว — `tests/110-op-category.spec.ts` (13), `tests/111-cuisine.spec.ts` (17), `tests/121-recipe-equipment-category.spec.ts` (12, + 3 กรณี manual ใน gap), `tests/131-equipment-category.spec.ts` (12, + 4 กรณี gap); ส่วน equipment เองมีแค่ catalog (`docs/test-cases/130-equipment.md`, 45 กรณี) ตรวจสอบซ้ำ 2026-10-27 (ไม่มี spec ใหม่ตั้งแต่ 2026-09-22) — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios) สำหรับแผนที่ฉบับเต็ม
+> **การครอบคลุม E2E:** หน้าจอ master-data ของ persona นี้ — `tests/110-op-category.spec.ts` (13), `tests/111-cuisine.spec.ts` (17), `tests/121-recipe-equipment-category.spec.ts` (12, + 3 กรณี manual ใน gap), `tests/131-equipment-category.spec.ts` (12, + 4 กรณี gap); ส่วน equipment เองมีแค่ catalog (`docs/test-cases/130-equipment.md`, 45 กรณี) หน้าจอ POS ของโมดูลนี้ก็ automate แล้วตั้งแต่ 2026-10-27 (`140-import-pos`, `141-sales-consumption`) แม้ไม่ใช่ flow ของ persona นี้ ตรวจสอบซ้ำ 2026-11-28 — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios) สำหรับแผนที่ฉบับเต็ม
 
 > **สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)** ผลตัดสินแบ่งเป็นสองส่วน **มีจริงและ test ได้:** หน้าจอ master-data ทั้งสี่ (category, cuisine, equipment, equipment-category) พร้อม guard ฝั่ง backend — ความ unique ของ code แบบไม่สนตัวพิมพ์เล็กใหญ่ / `RECIPE_CATEGORY_CODE_ALREADY_EXISTS`, ความ unique ของชื่อ / `RECIPE_CUISINE_ALREADY_EXISTS` + `RECIPE_EQUIPMENT_CATEGORY_ALREADY_EXISTS`, block การลบเมื่อถูกใช้งาน (`RECIPE_CATEGORY_IN_USE`, `RECIPE_CATEGORY_HAS_SUBCATEGORIES`, `RECIPE_CUISINE_IN_USE`), การตรวจ parent + การคำนวณ `level`, locking ด้วย `doc_version` และ flow set-image **ไม่มีจริง:** การบริหาร RBAC `recipe:*` ระดับ persona (มีเพียงคีย์ทั่วไป `operation_plan.*.{view,create,update,delete}` ที่ gateway บังคับใช้เฉพาะ route ของ recipe), นโยบาย tenant ของ publish-gate / un-publish / co-approval, การ wire integration (ไม่มี theoretical consumption หรือ SR auto-create) และทุก scenario ของ Auditor ที่อ่าน `tb_recipe_version` / `tb_recipe_pricing_history` (ไม่มีตัวเขียน — ตารางเหล่านั้นว่างเสมอ) นโยบาย soft-delete ตามระยะเวลาเก็บรักษาก็ยังไม่ implement (ลบได้ทุกสถานะ ถูกกันด้วยการใช้เป็น sub-recipe เท่านั้น)
 

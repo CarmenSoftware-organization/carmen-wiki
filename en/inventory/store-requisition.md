@@ -71,7 +71,7 @@ No dedicated "Receiver", "Inventory Controller", or "Finance" backend role or wo
 - [master-data/location](/en/inventory/master-data/location) — source (issuing) and destination (receiving) locations on the requisition header
 - [master-data/department](/en/inventory/master-data/department) — requesting department / cost-centre the issued cost lands on
 - [system-config/workflow](/en/inventory/system-config/workflow) — approval workflow definitions for requisition authorization
-- [system-config/dimension](/en/inventory/system-config/dimension) — analytical dimensions stamped on the requisition line
+- [system-config/dimension](/en/inventory/system-config/dimension) — per-line cost dimensions: a BU-level switch (`dimension.sr.enabled`) shows a chip strip under each requisition line, validated against the line's GL account rules at submit and final approval
 - [system-config/running-code](/en/inventory/system-config/running-code) — SR document number sequencing (type `STORE-REQUISITION`; the number is minted at submit from the frozen `sr_date`, drafts carry `draft-<seq>`)
 - [system-config/inventory-period](/en/inventory/system-config/period) — active-period check behind `sr_date_pattern` / `issue_date_pattern`
 - [access-control/user-location](/en/inventory/access-control/user-location) — restricts source and destination locations a user can transact between

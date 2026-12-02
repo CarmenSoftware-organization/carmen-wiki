@@ -2,7 +2,7 @@
 title: Sales Consumption (POS Sales → Stock Out)
 description: How POS sales are turned into a daily Sales Consumption document, exploded through recipes, verified against on-hand stock, and posted as SALE Stock Outs.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-11-28T04:45:10.000Z
 tags: recipe, sales-consumption, pos, stock-out, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -44,7 +44,7 @@ Rules of thumb:
 | `tb_pos_outlet` | POS outlet master | `store_id`, `code` (≤ 20), `name`, `location_id` (outlet → Location mapping) |
 | `tb_pos_item` | POS menu item master | `store_id`, `code` (≤ 20), `desc1`, `recipe_id` (item → Recipe mapping), `is_ignored` (default false) |
 | `tb_sales_consumption` | The daily document | `sc_no`, `sale_date`, `status`, `onhand_verified_at`, `onhand_verified_ok`, `onhand_verified_signature`, `posted_*`, `voided_*`, `void_reason`, `doc_version` |
-| `tb_stock_out` | Result of posting | `sales_consumption_id` FK (Restrict); one row per location; `info = { sales_consumption_id }` |
+| `tb_stock_out` | Result of posting | `sales_consumption_id` FK (Restrict); one row per location; `info = { sales_consumption_id }`; each detail line also carries `info.recipe_usage` (§6) |
 
 `enum_sales_consumption_status`: `pending` → `posted` → `voided`. There is no draft/approval stage.
 
@@ -121,7 +121,7 @@ One database transaction (timeout 25 s). Any failure posts nothing. Order of che
 4. Verification must exist, match the current signature, and be `ok`: `SALES_CONSUMPTION_NOT_VERIFIED` / `_VERIFY_STALE` / `_VERIFY_FAILED`.
 5. Adjustment type with code **`SALE`** (type stock-out, not deleted, active) must exist, else `POS_SALE_ADJUSTMENT_TYPE_MISSING`. It is created by the tenant seed set `pos-sale-adjustment-type.seed-set.ts` (`cc2ab4eba`).
 6. Stock is **re-checked inside the transaction** (it may have moved since Verify); shortages of every location are reported together as an insufficient-stock error.
-7. Stock Out numbers are reserved (`STOCK-OUT` series, dated the sale day), then per location (sorted by location code) a **completed** Stock Out is written: draft header → one detail row and one ledger movement per ingredient (`executeAdjustmentOut`, valued by the BU costing method) → `completed`. Description: `Sales Consumption <sc_no> · <loc code> <loc name>`. One detail line per ingredient product with positive total, with product code/name/local name/sku snapshots.
+7. Stock Out numbers are reserved (`STOCK-OUT` series, dated the sale day), then per location (sorted by location code) a **completed** Stock Out is written: draft header → one detail row and one ledger movement per ingredient (`executeAdjustmentOut`, valued by the BU costing method) → `completed`. Description: `Sales Consumption <sc_no> · <loc code> <loc name>`. One detail line per ingredient product with positive total, with product code/name/local name/sku snapshots. Each detail line also stores `info.recipe_usage` — which sold recipes took the ingredient and how much (sold quantity + ingredient quantity in stock units, rounded to 5 dp, with the recipe's code / name / yield unit as of post time, `sale-recipe-usage.ts`); the Material Consumption report (`f_inventory_material_consumption`, report 173) reads it, so later recipe or mapping edits do not change what was posted.
 8. Sale lines are claimed (`stock_out_id` set) with a conditional update; if any line was taken concurrently the whole post rolls back (`POS_SALE_CONFIRM_CONFLICT`).
 9. SC becomes `posted` with `posted_at`, `posted_by_id`, `doc_version + 1`.
 
@@ -205,7 +205,7 @@ Two grids over the masters: **Outlets** (outlet → Location; `PATCH pos-sales/o
 | `deduct_from_stock` is dead for POS deduction | `explode-sale-lines.ts` / `load-recipe-graph.ts` never select the column | Either honour the flag when resolving a line, or remove the toggle from the recipe form |
 | Recipe-level guards ignore POS mappings | `findRecipeUsers` only scans `tb_recipe_ingredient` | Include `tb_pos_item.recipe_id` in the "in use" check, or surface it in the error |
 | Detail-page per-product verify result is lost on refresh | `sc-detail-page.tsx` keeps it in component state | Persist the per-product result or re-fetch on demand |
-| Test coverage | `carmen-frontend-e2e` at `d795a25` has no spec, test-case catalogue or user story for Import POS / Sales Consumption (tree listing checked for `pos`/`sales`/`consum`) | See [Test Scenarios](/en/inventory/recipe/04-test-scenarios) for the manual matrix to automate |
+| Test coverage | Automated since 2026-10-27: `tests/141-sales-consumption.spec.ts` (21 `TC-SC-*` tests — resolve/mapping, verify, post, insufficient stock, double-post, void, late lines, calendar) and `tests/140-import-pos.spec.ts` (8 tests), with `docs/test-cases/COVERAGE.md` updated; no test-case catalog doc (`docs/test-cases/14*.md`) exists yet | See [Test Scenarios](/en/inventory/recipe/04-test-scenarios) for the remaining manual matrix |
 
 ## 12. Sources
 

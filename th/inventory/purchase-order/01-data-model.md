@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum สำหรับโมดูล purchase-order
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-order, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T10:00:00.000Z
 # ใบสั่งซื้อ (Purchase Order) — Data Model
 
 > **At a Glance**
-> **ตาราง:** `tb_purchase_order` (schema.prisma L2196) &nbsp;·&nbsp; `tb_purchase_order_detail` (L2312) &nbsp;·&nbsp; `tb_purchase_order_comment` (L2277) &nbsp;·&nbsp; `tb_purchase_order_detail_comment` (L2426) &nbsp;·&nbsp; `tb_purchase_order_detail_tb_purchase_request_detail` (L2461, bridge PR↔PO)
+> **ตาราง:** `tb_purchase_order` (schema.prisma L2196) &nbsp;·&nbsp; `tb_purchase_order_detail` (L2312) &nbsp;·&nbsp; `tb_purchase_order_detail_dimension` (dimension เชิงวิเคราะห์รายบรรทัด, 2026-11) &nbsp;·&nbsp; `tb_purchase_order_comment` (L2277) &nbsp;·&nbsp; `tb_purchase_order_detail_comment` (L2426) &nbsp;·&nbsp; `tb_purchase_order_detail_tb_purchase_request_detail` (L2461, bridge PR↔PO)
 > **กลุ่มผู้ใช้:** Developer / Auditor (ใช้อ้างอิงสำหรับ dev)
 > **FK สำคัญ:** detail `→ tb_product` / `tb_tax_profile` / `tb_unit` ×2 (order + base); header `→ tb_vendor` / `tb_currency` / `tb_credit_term` / `tb_delivery_point` (ใหม่ 2026-09-15); bridge `→ tb_purchase_request_detail` / `tb_location` / `tb_delivery_point` (many-to-many รองรับการรวม PR และการแปลงบางส่วน); back-relation จาก `tb_good_received_note_detail` (GRN ปลายน้ำ)
 > **รูปแบบ audit:** มาตรฐาน `created_*` / `updated_*` / `deleted_*`; counter ต่อบรรทัด `received_qty` / `cancelled_qty`; `received_qty` / `foc_received_qty` ระดับ bridge ต่อ allocation ของ PR-line; snapshot workflow บน header JSON
@@ -114,7 +114,6 @@ graph LR
 | `is_active` | `Boolean` | Yes | PO ยัง active หรือไม่; default `true` |
 | `note` | `String @db.VarChar` | Yes | หมายเหตุ free-text ที่แนบกับ header |
 | `info` | `Json @db.JsonB` | Yes | Extension bag สำหรับ attribute ของ header เฉพาะ tenant; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | Array ของ cost-dimension (project, cost-centre, job code, ฯลฯ); default `[]` |
 | `doc_version` | `Int @db.Integer` | No | Counter version แบบ optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง; default `now()` |
 | `created_by_id` | `String @db.Uuid` | Yes | User id ที่สร้าง row |
@@ -159,6 +158,7 @@ Line item ของ PO — สินค้าหนึ่งตัวสำห�
 | `tax_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนภาษีในสกุลเงิน transaction; default `0` |
 | `base_tax_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนภาษีในสกุลเงิน base; default `0` |
 | `is_tax_adjustment` | `Boolean` | Yes | `true` เมื่อผู้ใช้ override จำนวนภาษีด้วยมือ; default `false` |
+| `is_tax_included` | `Boolean` | No | `true` เมื่อ `price` ของบรรทัดเป็นราคา **รวม VAT** (ปุ่ม Inc VAT) — `qty × price` เป็นยอดรวมและฟังก์ชันราคากลางจะคำนวณยอดก่อน VAT ย้อนกลับจากมัน; default `false` ตั้งจากบรรทัด PR ต้นทางตอนแปลง และเป็นส่วนหนึ่งของคีย์รวมแถวพิมพ์ของ PO |
 | `discount_rate` | `Decimal @db.Decimal(15, 5)` | Yes | อัตราส่วนลด %; default `0` |
 | `discount_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนส่วนลดในสกุลเงิน transaction; default `0` |
 | `base_discount_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนส่วนลดในสกุลเงิน base; default `0` |
@@ -178,7 +178,6 @@ Line item ของ PO — สินค้าหนึ่งตัวสำห�
 | `current_stage_status` | `String @db.VarChar` | Yes | Working copy ของ status stage ปัจจุบัน Prisma schema ประกาศ `enum_stage_action { submit, approve, reject, review, … }` (schema.prisma L2653-2659, "present-tense action verbs for `current_stage_status`") ที่เจตนาใช้ type คอลัมน์นี้; ตัวคอลัมน์ยังเป็น `String?` (ยังมี mark `// temp field`) จนกว่า migration ที่วางแผนไว้จะ validate ค่าประวัติและ retype footer ของ React อ่านค่านี้ต่อบรรทัดเพื่อตัดสินว่าปุ่มระดับเอกสารเป็น Approve / Send Back / Reject (`po-footer-action.tsx` `computePoAction`) |
 | `note` | `String @db.VarChar` | Yes | หมายเหตุ free-text แนบกับบรรทัด |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | Cost dimensions ต่อบรรทัด; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | Version แบบ optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | ID ผู้สร้าง |
@@ -187,7 +186,7 @@ Line item ของ PO — สินค้าหนึ่งตัวสำห�
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp ของ soft-delete |
 | `deleted_by_id` | `String @db.Uuid` | Yes | ID ผู้ soft-delete |
 
-**Constraints:** `@id` บน `id` FKs: `purchase_order_id → tb_purchase_order.id`; `product_id → tb_product.id` (required); `tax_profile_id → tb_tax_profile.id`; named `@relation` FKs สองตัวเข้า `tb_unit` — `tb_purchase_order_detail_order_unit_idTotb_unit` สำหรับ `order_unit_id` และ `tb_purchase_order_detail_base_unit_idTotb_unit` สำหรับ `base_unit_id` Back-relations ไปยัง `tb_good_received_note_detail`, `tb_purchase_order_detail_comment`, และ `tb_purchase_order_detail_tb_purchase_request_detail`
+**Constraints:** `@id` บน `id` FKs: `purchase_order_id → tb_purchase_order.id`; `product_id → tb_product.id` (required); `tax_profile_id → tb_tax_profile.id`; named `@relation` FKs สองตัวเข้า `tb_unit` — `tb_purchase_order_detail_order_unit_idTotb_unit` สำหรับ `order_unit_id` และ `tb_purchase_order_detail_base_unit_idTotb_unit` สำหรับ `base_unit_id` Back-relations ไปยัง `tb_good_received_note_detail`, `tb_purchase_order_detail_comment`, `tb_purchase_order_detail_tb_purchase_request_detail`, และ `tb_purchase_order_detail_dimension` (dimension เชิงวิเคราะห์รายบรรทัด, § 2.5)
 **Indexes:** `@@unique([purchase_order_id, sequence_no, deleted_at])` ชื่อ `PO1_purchase_order_detail_sequence_no_u`; `@@index([purchase_order_id])` ชื่อ `PO1_purchase_order_detail_idx`
 
 ### 2.3 tb_purchase_order_detail_tb_purchase_request_detail
@@ -244,6 +243,7 @@ PurchaseOrder
     order_qty, price, …money…, is_foc
     foc_qty, foc_received_qty                      aggregate จาก bridge rows
     current_stage_status, stages_status, history[] (PoItemHistoryEntry: at, seq, name, user, status, message)
+    dimensions[]                                   LineDimensionResponse — dimension เชิงวิเคราะห์รายบรรทัด (§ 2.5, 2026-11)
     pr_details[]                                   PrDetailRef
       pr_detail   EntityRef | null
       pr_id, pr_no                                 null บนแถว manual / pricelist
@@ -251,7 +251,11 @@ PurchaseOrder
       order_qty, order_base_qty, received_qty, foc_qty, foc_received_qty
 ```
 
-payload ฝั่งเขียน (`PoDetailPayload`) ยังส่ง id แบบ flat — `location_id`, `location_code`, `location_name`, `delivery_point_id`, `delivery_point_name`, `pr_details[] { pr_detail_id, … }` — เพราะ contract ฝั่งอ่านและฝั่งเขียนเปลี่ยนคนละวัน บรรทัด manual / pricelist มี `pr_details = []` จึงไม่มีทางแสดง label GRN บนหน้า detail ได้แม้รับของแล้ว: `grn[]` ห้อยอยู่ใต้ `pr_details` และ backend ไม่มีที่อื่นให้วาง (comment ใน `pr-source-button.tsx`) `received_qty` ของปริมาณแบบจ่ายเงินก็ถูก client รวมจาก `pr_details[]` เช่นกัน ในขณะที่ `foc_received_qty` มาบนแถวเลย
+payload ฝั่งเขียน (`PoDetailPayload`) ยังส่ง id แบบ flat — `location_id`, `location_code`, `location_name`, `delivery_point_id`, `delivery_point_name`, `pr_details[] { pr_detail_id, … }` — บวก array `dimensions[]` ต่อบรรทัด (`LineDimensionsSchema`, 2026-11) เพราะ contract ฝั่งอ่านและฝั่งเขียนเปลี่ยนคนละวัน บรรทัด manual / pricelist มี `pr_details = []` จึงไม่มีทางแสดง label GRN บนหน้า detail ได้แม้รับของแล้ว: `grn[]` ห้อยอยู่ใต้ `pr_details` และ backend ไม่มีที่อื่นให้วาง (comment ใน `pr-source-button.tsx`) `received_qty` ของปริมาณแบบจ่ายเงินก็ถูก client รวมจาก `pr_details[]` เช่นกัน ในขณะที่ `foc_received_qty` มาบนแถวเลย
+
+### 2.5 tb_purchase_order_detail_dimension
+
+Dimension เชิงวิเคราะห์ระดับบรรทัด (2026-11) หนึ่งแถวต่อ (บรรทัด, dimension); มาแทนคอลัมน์ JSON `dimension` ที่ header และ detail มีมาก่อนจนถึงการปลดระยอง JSON dimension (2026-11-17) โครงสร้างสะท้อน `tb_purchase_request_detail_dimension` — ดูรายการคอลัมน์เต็มได้ที่ [purchase-request/01-data-model](/th/inventory/purchase-request/01-data-model) §2.6 (`dimension_id`, ค่าแบบพิมพ์ `value_text` / `value_number` / `value_date` / `value_boolean`, `dimension_value_id`, `dimension_code`, `value_code`, audit เฉพาะการสร้าง) unique key คือ `@@unique([purchase_order_detail_id, dimension_id])` ค่าถูกคัดลอกจากบรรทัด PR ตอนแปลง (เมื่อขอบเขตของ BU รวม PR), แยกบรรทัดที่ merge key เหมือนกันออกจากกัน และถูกบังคับใช้ที่ submit / การแปลง / GRN save-commit ตาม `PO_XMOD_001` ใน [02-business-rules](/th/inventory/purchase-order/02-business-rules) การที่ PO จะมีแถวเหล่านี้เลยหรือไม่ขึ้นกับ config `dimension.start-from` ของ BU (`pr` หรือ `po`)
 
 ## 3. ความสัมพันธ์
 
@@ -324,7 +328,7 @@ tb_purchase_order_detail ──1──*──► tb_good_received_note_detail
 | 1b | Delivery point บน header | ไม่ได้ model ไว้ | `tb_purchase_order.delivery_point_id/name` (2026-09-15) | เพิ่มลง data dictionary ของ carmen/docs |
 | 1c | FOC บน PO line | แนวคิด `foc` เดียว | Bridge row แยกที่สั่ง (`pr_detail_foc_qty`) ออกจากที่รับ (`foc_received_qty`); FOC เข้าคลังแล้วตอน GRN | Document คู่ ordered/received |
 | 2 | Column หมายเลขอ้างอิง | `purchase_orders.number VARCHAR(20)` | `tb_purchase_order.po_no VARCHAR` (ไม่มี cap ความยาวประกาศ) | เปลี่ยนชื่อ `number` → `po_no` ใน data dictionary ของ carmen/docs ตัด claim 20-char cap |
-| 3 | Data dictionary ของ PO header | List `id, number, vendor_id, order_date, status, currency_code, exchange_rate, total_amount, created_by` เท่านั้น (8 columns) | `tb_purchase_order` มี ~45 columns รวมถึง workflow JSON, credit-term snapshot, buyer, history, ยอดรวมหลายตัว (`total_qty`, `total_price`, `total_tax`, `total_amount`), `is_active`, `info`, `dimension`, `doc_version` และชุด audit ครบ | Dictionary ของ carmen/docs เป็นเพียงตัวอย่าง อย่าถือเป็น spec field-complete cross-reference Section 2.1 ของหน้านี้แทน |
+| 3 | Data dictionary ของ PO header | List `id, number, vendor_id, order_date, status, currency_code, exchange_rate, total_amount, created_by` เท่านั้น (8 columns) | `tb_purchase_order` มี ~45 columns รวมถึง workflow JSON, credit-term snapshot, buyer, history, ยอดรวมหลายตัว (`total_qty`, `total_price`, `total_tax`, `total_amount`), `is_active`, `info`, `doc_version` และชุด audit ครบ | Dictionary ของ carmen/docs เป็นเพียงตัวอย่าง อย่าถือเป็น spec field-complete cross-reference Section 2.1 ของหน้านี้แทน |
 | 4 | Data dictionary ของ PO line | List `id, purchase_order_id, item_id, ordered_quantity, unit_price, total_amount, pr_item_id` (7 columns) | `tb_purchase_order_detail` มี ~50 columns รวมถึงคู่ `order_*` / `base_*` UoM แยก, FOC boolean, ภาษีและส่วนลดเต็ม columns, ยอดรวมสกุลเงิน transaction และ base, `received_qty`, `cancelled_qty`, workflow JSON ต่อบรรทัด นอกจากนี้: ไม่มี `pr_item_id` บน detail row — PR linkage อยู่บนตาราง bridge `tb_purchase_order_detail_tb_purchase_request_detail` | ตัด `pr_item_id` จาก claim ของ carmen/docs document ตาราง bridge เป็น PR linkage แบบ canonical Cross-reference Section 2.2 / 2.3 ของหน้านี้ |
 | 5 | กลไก PR→PO traceability | "Each PO item maintains references to its originating PR" (implies column บน PO line) | Linkage คือ many-to-many bridge (`tb_purchase_order_detail_tb_purchase_request_detail`) ไม่ใช่ column FK เดียวบน PO line ที่จำเป็นเพื่อรองรับ consolidation (PR หลาย → PO หนึ่ง) และ partial conversion (PR หนึ่ง → PO หลาย) | Update prose ของ carmen/docs ให้อธิบาย bridge; model FK เดียวไม่รองรับพฤติกรรม `(vendor, delivery_date, currency)` grouping ที่ documented |
 | 6 | ชื่อฟิลด์ status | `purchase_orders.status` | `tb_purchase_order.po_status` (column คือ `po_status` ไม่ใช่ `status`) | เปลี่ยนชื่อใน data dictionary ของ carmen/docs |

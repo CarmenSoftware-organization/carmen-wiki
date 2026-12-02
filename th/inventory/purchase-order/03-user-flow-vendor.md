@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Vendor
 description: เส้นทางผู้ใช้งานของ Vendor ภายในโมดูล purchase-order — ฝ่ายภายนอก (ไม่มี system login); รับ PO ตอบรับ ส่งของ และออก invoice
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-order, user-flow, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -50,7 +50,7 @@ Vendor มี **สิทธิ์เขียนโดยตรงไม่ม�
 
 ## 2. Entry Point และ Primary Flow
 
-**Entry point:** Vendor รับ PO ทางอีเมลจาก email profile ที่ตั้งค่าของ BU (หัวข้อ / เนื้อหาจาก PO template ที่ seed ไว้ แนบ PDF เมื่อ Purchaser ติ๊ก `attach_pdf`) หรือทางพิมพ์ / แฟกซ์ / โทร ไม่มี EDI feed หรือ vendor portal ใน source ปัจจุบัน (ค้นหาทั่ว repo สำหรับ `EDI` / `portal` ในโมดูล PO ไม่พบอะไร) การส่งเขียน entry ใน `tb_activity` และย้าย PO ไป `po_status = sent_or_print`; `approval_date` ถูกตั้งไปแล้วตอนอนุมัติขั้นสุดท้าย
+**Entry point:** Vendor รับ PO ทางอีเมลจาก email profile ที่ตั้งค่าของ BU (หัวข้อ / เนื้อหาจาก PO template ที่ seed ไว้ แนบ PDF เมื่อ Purchaser ติ๊ก `attach_pdf`) หรือทางพิมพ์ / แฟกซ์ / โทร ไม่มี EDI feed หรือ vendor portal ใน source ปัจจุบัน (ค้นหาทั่ว repo สำหรับ `EDI` / `portal` ในโมดูล PO ไม่พบอะไร) การส่งเขียน entry ใน `tb_activity` และย้าย PO ไป `po_status = sent_or_print`; `approval_date` ถูกตั้งไปแล้วตอนอนุมัติขั้นสุดท้าย **ตั้งแต่ 2026-11-26** เอกสารที่ผู้ขายเห็น (พิมพ์หรือ PDF ที่แนบอีเมล) **รวมบรรทัดที่มองเหมือนกันเป็นแถวเดียว** — สินค้า, หน่วย, ราคา, ส่วนลด, ภาษี และธง Inc-VAT เป็นคีย์รวม โดยจำนวน / FOC / ยอดเงินถูกบวกรวม (`merge-po-print-lines.ts`) — การแยกบรรทัดตาม location / dimension ภายในที่อาจทำให้สินค้าเดียวกันซ้ำหลายแถวในแถวที่เก็บจึงไม่ไปถึงสำเนาของผู้ขาย
 
 **Primary flow (เชิงแนวคิด — confirmed system effects เท่านั้น):**
 

@@ -2,7 +2,7 @@
 title: AP Invoice จาก GRN (AP Invoice from GRN)
 description: AP invoice ที่สร้างจากบรรทัด GRN ที่ commit แล้ว: candidates, matched_qty, voucher Dr inventory / Dr input VAT / Cr AP, การล็อกแก้ไข GRN และการ export Dr/Cr ภายนอกแยกต่างหาก
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:31:00.000Z'
 tags: general-ledger, accounts-payable, grn, inventory, carmen-software
 editor: markdown
 dateCreated: '2026-10-27T00:00:00.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-10-27T00:00:00.000Z'
 # AP Invoice จาก GRN
 
 > **At a Glance**
-> **ข้อสรุป (backend `c9d788829`, 2026-10-27):** GRN ยังคงไม่โพสต์อะไรด้วยตัวเอง ledger ถูกเข้าถึง **หลังจากนั้นอีกหนึ่งขั้น** โดย **AP invoice** (`tb_ap_invoice`, `doc_source = grn`) ที่ดึงบรรทัด GRN ที่ commit แล้วและ `post_type = ap` และเมื่ออนุมัติขั้นสุดท้ายจะโพสต์ voucher หนึ่งใบ (`source = ap`, `source_ref_type = ap_invoice`) ผ่าน subledger facade &nbsp;·&nbsp; **ทิศทางการพึ่งพา:** บรรทัด GRN คือ *ต้นทาง*; AP invoice บันทึกว่าจับคู่แต่ละบรรทัดไปแล้วเท่าใด (`tb_ap_invoice_detail_source.matched_qty`) และ GRN ที่อยู่บน AP invoice ที่ยังใช้งานอยู่จะแก้ไขไม่ได้อีก &nbsp;·&nbsp; **สต๊อกและต้นทุนไม่ถูกแตะ:** ไม่มีสิ่งใดที่นี่เขียน `tb_inventory_transaction*` หรือ cost layer; invoice สร้างเพียงเจ้าหนี้ &nbsp;·&nbsp; **UI:** ยังไม่มี - หน้าจอ AP ของ React ทำงานบน mock ในเบราว์เซอร์ (ดู [General Ledger](/th/inventory/general-ledger) § 4) &nbsp;·&nbsp; **Permission:** `accounting.ap` (licence feature, สถานะ `inactive` ใน seed); มีเพียง `void` ที่มี `@Permission` แบบ static
+> **ข้อสรุป (backend `dea0b6e2c`, 2026-11-27):** เมื่อ `gl_setting.ap_auto_from_grn` เปิด GRN **โพสต์ด้วยตัวเองแล้ว** — การ commit GRN `post_type = ap` จะสร้างและโพสต์ AP invoice ของมัน (`doc_source = grn_auto`, `source_grn_id`) **ภายใน transaction ของการ commit**; เมื่อสวิตช์ปิด ledger ถูกเข้าถึงหลังจากนั้นอีกหนึ่งขั้น ด้วย **`POST …/good-received-notes/:grn_id/ap-invoice`** (ปุ่ม "Create AP Invoice" ภายหลัง) ทั้งสองทางข้าม workflow ของ AP และโพสต์ voucher หนึ่งใบ (`source = ap`, `source_ref_type = ap_invoice`) ผ่าน subledger facade; builder แบบ draft เดิม `POST api/:bu_code/ap-invoice/from-grn` หมด route บน gateway แล้ว &nbsp;·&nbsp; **ทิศทางการพึ่งพา:** บรรทัด GRN คือ *ต้นทาง*; AP invoice บันทึกว่าจับคู่แต่ละบรรทัดไปแล้วเท่าใด (`tb_ap_invoice_detail_source.matched_qty`) และ GRN ที่อยู่บน AP invoice ที่ยังใช้งานอยู่จะแก้ไขไม่ได้อีก &nbsp;·&nbsp; **สต๊อกและต้นทุนไม่ถูกแตะ:** ไม่มีสิ่งใดที่นี่เขียน `tb_inventory_transaction*` หรือ cost layer; invoice สร้างเพียงเจ้าหนี้ &nbsp;·&nbsp; **UI:** รายการ/รายละเอียด AP invoice เป็นของจริง (`/accounts-payable/invoice`, e2e `801`); หน้าจอ GRN เองแสดง invoice ที่ผูกไว้และ action "Create AP Invoice" &nbsp;·&nbsp; **Permission:** `accounting.ap` (licence feature); `void` และ `submit` ถือ `@Permission` แบบ static บน AP controller; invoice `grn_auto` ถูกล็อกจากฝั่ง AP (`AP_INVOICE_IMMUTABLE`)
 
 ## 1. ขอบเขต
 
@@ -20,51 +20,56 @@ dateCreated: '2026-10-27T00:00:00.000Z'
 ## 2. โฟลว์ที่เกี่ยวกับ inventory
 
 ```
-committed GRN (post_type = ap)  --grn-candidates-->  pick items (same vendor + currency)
+GRN commit (post_type = ap), เปิด gl_setting.ap_auto_from_grn
         |
-        v  POST from-grn { grn_item_ids[], doc_date, vendor_invoice_no, invoice_date, ... }
-  draft AP invoice (doc_type = invoice, doc_source = grn)
-     one line per GRN item, quantity = received_qty - already matched
+        v  ภายใน transaction ของการ commit (runAtomic), หลังสต๊อกเดินแล้ว:
+  AP invoice ถูกสร้างและ post ทันที (doc_type = invoice, doc_source = grn_auto, source_grn_id)
+     หนึ่งบรรทัดต่อรายการ GRN ที่ยังไม่ถูก match (received_qty - ที่ match แล้ว)
      Dr account = inventory account mapping (product, then item group)
      Cr account = vendor.ap_chart_of_accounts_id, else gl_setting.ap_control_account_id
+     ไม่มี workflow ของ AP - post ทันที; ยอดรวม AP ต้องเท่ายอดรายการของ GRN
         |
-        v  submit
-  no AP workflow in the BU  -> posted at once
-  AP workflow configured    -> in_review -> (approve ... final approve) -> posted
+        v  voucher Dr inventory + Dr input VAT / Cr AP, tax record, GRN lines locked
+
+GRN ที่ commit ก่อนเปิดสวิตช์ (หรือสวิตช์ปิด):
         |
-        v  posted: voucher Dr inventory + Dr input VAT / Cr AP, tax record, GRN lines locked
+        v  POST good-received-notes/:grn_id/ap-invoice  (ปุ่ม "Create AP Invoice")
+  invoice + การ post แบบเดียวกันข้างบน เฉพาะส่วนที่ยังไม่มี invoice ใดผูก
+  ปฏิเสธ 422 เมื่อไม่เหลืออะไรให้ออก (AP_GRN_OVER_MATCHED), GRN ไม่ใช่แบบ
+  AP (GRN_NOT_AP_POSTABLE) หรือสวิตช์ปิด (AP_AUTO_FROM_GRN_SETUP_INCOMPLETE)
 ```
 
-### 2.1 Routes (gateway `api/:bu_code/ap-invoice`, `application/ap-invoice/ap-invoice.controller.ts`)
+### 2.1 Routes (gateway `application/ap-invoice/ap-invoice.controller.ts` และ `application/good-received-notes/`)
 
 | Route | Line | ทำอะไร |
 |---|---|---|
-| `GET grn-candidates?vendor_id&currency_id` | `:89` | รายการของ GRN ที่ **committed** และ `post_type = ap` สำหรับ vendor และสกุลเงินนั้น ที่ `received_qty` ยังจับคู่ไม่ครบ; แต่ละแถวมี `remaining_qty` (`ap-invoice.service.ts` `grnCandidates :333`) |
-| `POST from-grn` | `:329` | สร้าง invoice แบบ **draft** จาก `grn_item_ids[]` (`createFromGrn :422`) |
-| `POST` / `PUT :id` / `DELETE :id` | `:291` / `:370` / `:414` | สร้างด้วยมือ (`doc_type` `invoice`, `debit_note`, `credit_note`, `deposit`); update และ delete ทำได้เฉพาะ draft |
-| `GET`, `GET :id`, `GET :id/reference-candidates` | `:152` / `:197` / `:244` | list, รายละเอียด และเอกสาร CN/DN/deposit ที่ invoice นี้นำไปหักกลบได้ |
-| `POST :id/submit` / `approve` / `review` / `reject` | `:457` / `:503` / `:549` / `:597` | action ของ workflow (`enum_workflow_type.ap_invoice`) |
-| `POST :id/void` | `:647` | void draft หรือ reverse invoice ที่โพสต์แล้ว; `@Permission({ 'accounting.ap': ['void'] })` แบบ static |
+| `POST api/:bu_code/good-received-notes/:grn_id/ap-invoice` | `good-received-notes.controller.ts:1696` | สร้างและ post AP invoice (พร้อม JV) ของ GRN ภายหลัง — เฉพาะปริมาณที่ยังไม่มี invoice ผูก; permission `goodReceivedNote.createApInvoice` |
+| `GET` / `GET :id` / `GET :id/previous-stages` / `GET :id/reference-candidates` | `:89` / `:134` / `:181` / `:228` | list, รายละเอียด, ขั้น workflow สำหรับ dialog ส่งกลับ และเอกสาร CN/DN/deposit ที่ invoice นี้นำไปหักกลบได้ |
+| `POST` / `PUT :id` / `DELETE :id` | `:275` / `:314` / `:358` | สร้างด้วยมือ (`doc_type` `invoice`, `debit_note`, `credit_note`, `deposit`); update และ delete ทำได้เฉพาะ draft; การแก้ invoice `grn_auto` ถูกปฏิเสธ (`AP_INVOICE_IMMUTABLE`) |
+| `POST :id/submit` | `:401` | `@Permission({ 'accounting.ap': ['view'] })` — ผู้ที่ไม่มีสิทธิ์เข้าโมดูลสั่ง post ฉบับร่างไม่ได้ |
+| `POST :id/approve` / `review` / `reject` | `:449` / `:495` / `:543` | action ของ workflow (`enum_workflow_type.ap_invoice`; `review` = ส่งกลับ, `reject` = void); ไม่มี `@Permission` แบบ static |
+| `POST :id/void` | `:594` | void draft หรือ reverse invoice ที่โพสต์แล้ว; `@Permission({ 'accounting.ap': ['void'] })` แบบ static |
 
-คลาสมี `KeycloakGuard` + `PermissionGuard` แต่ guard คืน `true` บน route ใดก็ตามที่ไม่มี `@Permission` ของตัวเอง ดังนั้นมีเพียง `void` ที่ถูก gate ด้วย permission; ที่เหลือใช้เพียง licence + Keycloak (`ap-invoice.controller.ts:40-66`)
+AP controller มี `KeycloakGuard` + `PermissionGuard`; route ที่ไม่มี `@Permission` ของตัวเองจะผ่าน guard (`ap-invoice.controller.ts:54-66`) — `void` กับ `submit` เป็นข้อยกเว้นที่ถูก gate ด้วย permission วิธี RPC `grnCandidates` / `createFromGrn` ยังอยู่ใน `micro-business` แต่ gateway ไม่เปิด route ให้แล้ว (contract ระบุ `restTodo` ทั้งคู่): picker แบบ draft หลายรายการเดิมถูกแทนด้วย route ต่อ GRN ข้างบน
 
 ### 2.2 กฎที่บังคับเมื่อดึงบรรทัด GRN
 
 | กฎ | Error (`packages/error-catalog`) | อยู่ที่ |
 |---|---|---|
-| ทุกรายการที่ขอมีอยู่จริง | `AP_INVOICE_LINE_INVALID` ("one or more GRN items were not found") | `checkGrnItems` (`ap-invoice.service.ts:1357`) |
-| GRN เป็น `committed`, ไม่ถูกลบ, `post_type = ap` (GRN แบบ `cash` และ `consignment` จึงออก invoice ไม่ได้) | `AP_GRN_NOT_COMMITTED` (422) | เหมือนกัน |
+| GRN เป็น `committed`, ไม่ถูกลบ, `post_type = ap` (GRN แบบ `cash` และ `consignment` จึงออก invoice ไม่ได้) | `AP_GRN_NOT_COMMITTED` (422); `GRN_NOT_AP_POSTABLE` บน route ต่อ GRN | `checkGrnItems` (`ap-invoice.service.ts:1893`) |
 | ทุกรายการใช้ vendor และสกุลเงินเดียวกัน | `AP_VENDOR_CURRENCY_MISMATCH` (422) | เหมือนกัน |
-| `remaining = received_qty - Σ matched_qty` ของบรรทัดที่ยังใช้งานบนเอกสารอื่นที่ไม่ void ต้องมากกว่า 0 | `AP_GRN_OVER_MATCHED` (422) | `grnLines :468`; ตรวจซ้ำตอน submit/post พร้อม row lock (`checkGrnSources`, `ap-invoice.posting.ts:169`) |
+| `remaining = received_qty - Σ matched_qty` ของบรรทัดที่ยังใช้งานบนเอกสารอื่นที่ไม่ void ต้องมากกว่า 0 | `AP_GRN_OVER_MATCHED` (422) | `grnLines :774`; ตรวจซ้ำตอน submit/post พร้อม row lock (`checkGrnSources`, `ap-invoice.posting.ts:171`) |
 | สินค้ามี account mapping แบบ `inventory` (`tb_product_account_code_mapping` ดูที่สินค้าก่อน แล้วค่อย item group) | `AP_INVOICE_LINE_INVALID` ("no inventory account mapping for product ...") | `resolveProductAccount` |
-| เลขที่ invoice ของ vendor ไม่ซ้ำต่อ vendor ในบรรดาเอกสารที่ยังใช้งานและไม่ void | `AP_VENDOR_INVOICE_NO_DUPLICATE` (409) | partial index `apinvoice_vendor_invoice_no_u` |
+| เลขที่ invoice ของ vendor ไม่ซ้ำต่อ vendor ในบรรดาเอกสารที่ยังใช้งานและไม่ void; invoice auto ใช้เลขจาก GRN (`resolveGrnVendorInvoiceNo`) | `AP_VENDOR_INVOICE_NO_DUPLICATE` (409) | partial index `apinvoice_vendor_invoice_no_u` |
 | GL period ของ `doc_date` เปิดอยู่ | `GL_PERIOD_NOT_OPEN` | ตรวจตอน submit และอีกครั้งภายใน post transaction |
+| (เฉพาะ `grn_auto`) ยอดรวม AP เท่ายอดรวมรายการของ GRN | `grnTotalViolation` | ข้ามเมื่อมีรายการที่เคย match แล้ว — ส่วนที่เหลือไม่ตรงกับตัวเลขของ GRN อีกต่อไป (`ap-invoice.service.ts`, `createAndPostFromGrnInTx`) |
+| (เฉพาะ `grn_auto`) แก้/void จากฝั่ง AP ไม่ได้ | `AP_INVOICE_IMMUTABLE` | `ap-invoice.service.ts:172` (ด่าน update), `:454` (ด่าน void) |
 
-แต่ละบรรทัดของ invoice เก็บต้นทางไว้ใน `tb_ap_invoice_detail_source` (`good_received_note_id`, `grn_no`, `good_received_note_detail_item_id`, `matched_qty`, `grn_unit_price`, `matched_amount`, `variance_amount`) `variance_amount = line net - round2(matched_qty x grn_unit_price)` คือส่วนต่างราคาระหว่าง invoice กับใบรับของ (`ap-invoice.writer.ts:419-466`) ราคาต่อหน่วยบนบรรทัด from-GRN เริ่มต้นเป็น `received_price` ของ GRN และ VAT profile เป็น `tax_profile_id` ของรายการ GRN
+แต่ละบรรทัดของ invoice เก็บต้นทางไว้ใน `tb_ap_invoice_detail_source` (`good_received_note_id`, `grn_no`, `good_received_note_detail_item_id`, `matched_qty`, `grn_unit_price`, `matched_amount`, `variance_amount`) `variance_amount = line net - round2(matched_qty x grn_unit_price)` คือส่วนต่างราคาระหว่าง invoice กับใบรับของ (`ap-invoice.writer.ts`) ราคาต่อหน่วยบนบรรทัด from-GRN เริ่มต้นเป็น `received_price` ของ GRN และ VAT profile เป็น `tax_profile_id` ของรายการ GRN
 
 ## 3. Voucher ที่โพสต์
 
-เมื่ออนุมัติขั้นสุดท้าย (หรือตอน `submit` เมื่อ BU ไม่มี AP workflow) `ApInvoicePosting.postInTx` (`ap-invoice.posting.ts:278`) สร้างบรรทัดด้วย `buildInvoiceJvLines` (`ap-invoice.logic.ts:393`) แล้วส่งให้ `GlSubledgerPostingService.postFromSource` ใน **transaction เดียวกัน** กับการเปลี่ยนสถานะ:
+เมื่ออนุมัติขั้นสุดท้าย ตอน `submit` เมื่อ BU ไม่มี AP workflow — และทันทีใน transaction ของการ commit GRN เองสำหรับ invoice `grn_auto` — `ApInvoicePosting.postInTx` (`ap-invoice.posting.ts:280`) สร้างบรรทัดด้วย `buildInvoiceJvLines` (`ap-invoice.logic.ts:423`) แล้วส่งให้ `GlSubledgerPostingService.postFromSource` ใน **transaction เดียวกัน** กับการเปลี่ยนสถานะ:
 
 | บรรทัด | บัญชี | จำนวนเงิน (สกุลเงินฐาน) |
 |---|---|---|
@@ -82,17 +87,20 @@ Credit note กลับทุกด้าน; deposit เดบิต `advance_
 
 | พฤติกรรม | Source |
 |---|---|
-| `GET good-received-note/:id` คืน `ap_invoices: [{ id, doc_no, doc_status }]` - AP invoice ที่ยังใช้งาน (ไม่ void ไม่ถูกลบ) ที่จับคู่บรรทัดใดของ GRN | `good-received-note.service.ts:351,357`; `good-received-note.ap-link.ts:87` |
-| การอัปเดต GRN ที่ **committed** ซึ่งอยู่บน AP invoice ที่ยังใช้งานถูกปฏิเสธด้วย `GRN_AP_LINKED_NOT_EDITABLE` (400, "... already on AP invoice {doc_nos} ...") **ก่อน** กฎ header-only ทำงาน | `good-received-note.ap-link.ts:122-153`; เรียกจาก `update` (`good-received-note.service.ts:1499`) |
+| `GET good-received-note/:id` คืน `ap_invoices` (ยังใช้งาน ไม่ void ไม่ถูกลบ — แต่ละใบ `{ id, doc_no, doc_status, doc_source, gl_jv_id, gl_jv_no, void_gl_jv_id, has_live_payment }`), `ap_invoices_voided` (invoice `grn_auto` ที่ void แล้วของ GRN นี้ สำหรับแท็บ Journal Voucher) และสถานะสวิตช์ `ap_auto_from_grn` | `good-received-note.service.ts:406-417`; `good-received-note.ap-link.ts:224,365` |
+| การ commit GRN `post_type = ap` เมื่อ `ap_auto_from_grn` เปิด สร้าง + post invoice ของมันใน transaction เดียวกัน | `good-received-note.logic.ts:234,405` → `createAndPostFromGrnInTx` |
+| การแก้ข้อเท็จจริงของ vendor invoice บน GRN ที่ **committed** (`invoice_no`, `invoice_date`, key credit-term — `AP_REISSUE_HEADER_KEYS`) จะ void invoice `grn_auto` ทุกใบที่ยังไม่ถูกจ่ายแล้วออกใหม่ใน transaction ของการ update; `post_type` ap→อื่น void ทุกใบโดยไม่สร้างใหม่; อื่น→ap สร้างสำหรับส่วนที่เหลือ | `planGrnApReissue` (`good-received-note.ap-link.ts:81`), ใช้ที่ `good-received-note.service.ts:2055,2402` |
+| การอัปเดต GRN ที่ **committed** ซึ่งอยู่บน invoice ที่ *คนสร้าง* และยังใช้งานถูกปฏิเสธด้วย `GRN_AP_LINKED_NOT_EDITABLE` (400, "... already on AP invoice {doc_nos} ...") **ก่อน** กฎ header-only ทำงาน | `good-received-note.ap-link.ts:122-153`; เรียกจาก `update` |
 | GRN ที่ committed และไม่มี AP invoice ยังเปลี่ยนได้เฉพาะข้อเท็จจริงของ vendor invoice (`invoice_no`, `invoice_date`, `invoice_f`, `payment_due_date`, ฟิลด์ credit-term, `description`, `note`, `post_type`); อย่างอื่นคือ `GRN_COMMITTED_HEADER_ONLY` | `HEADER_EDITABLE_KEYS` (`good-received-note.ap-link.ts:19`) |
-| หน้าจอ GRN ปิดการแก้ไขเมื่อ `ap_invoices` ไม่ว่างและ GRN เป็น committed | `carmen-frontend/routes/procurement/goods-receive-note/grn-header.tsx:61-65` |
-| การ void AP invoice (draft: ลบ/void ตรง ๆ; posted: reversal voucher) คืนปริมาณที่จับคู่ไว้ - `checkGrnSources` และ lock query ไม่สนเอกสาร `void` | `ap-invoice.posting.ts:169`, `voidPostedInTx :339` |
+| หน้าจอ GRN ปิดการแก้ไขเมื่อ GRN เป็น committed และ `ap_invoices` ไม่ว่าง | `carmen-frontend/routes/procurement/goods-receive-note/grn-header.tsx:72-74` (`apLocked`) |
+| การ void AP invoice (draft: ลบ/void ตรง ๆ; posted: reversal voucher) คืนปริมาณที่จับคู่ไว้ - `checkGrnSources` และ lock query ไม่สนเอกสาร `void` | `ap-invoice.posting.ts:171`, `voidPostedInTx :341` |
+| การ void GRN เอง: GRN ที่ **committed** void ไม่ได้เลย (`GRN_COMMITTED_NOT_VOIDABLE` — การถอยใบที่ลงบัญชีแล้วยังไม่มี) ข้อกังวลปี 2026-10-27 เรื่องการ void GRN ใต้ invoice ที่ post แล้วจึงหมดไป | `good-received-note.service.ts:2738-2743` |
 
 ดู [good-receive-note](/th/inventory/good-receive-note) สำหรับสถานะของ GRN และ `post_type`
 
 ## 5. การ Void
 
-Draft ถูก void ในที่เดิม (tax record ถูก void) invoice ที่ **posted** ถูก void ด้วย reversal voucher ผ่าน facade (`reverseBySource`) โดยมีเงื่อนไขตามลำดับ: ไม่มี payment voucher ที่ยังใช้งาน (`AP_INVOICE_HAS_PAYMENT`, 409), ไม่มีเอกสารอื่นนำไปหักกับมัน (`AP_INVOICE_IS_REFERENCED`, 409) และ GL period ของวันที่ void เปิดอยู่ (`GL_PERIOD_NOT_OPEN`) การ void/reverse ของหน้าจอ GL เองปฏิเสธ voucher เดียวกันนี้ (`isSubledgerVoucher`, `gl-posting.service.ts:77`): ให้ void **AP invoice** ไม่ใช่ journal voucher
+Draft ถูก void ในที่เดิม (tax record ถูก void) invoice ที่ **posted** ถูก void ด้วย reversal voucher ผ่าน facade (`reverseBySource`) โดยมีเงื่อนไขตามลำดับ: ไม่มี payment voucher ที่ยังใช้งาน (`AP_INVOICE_HAS_PAYMENT`, 409), ไม่มีเอกสารอื่นนำไปหักกับมัน (`AP_INVOICE_IS_REFERENCED`, 409) และ GL period ของวันที่ void เปิดอยู่ (`GL_PERIOD_NOT_OPEN`) invoice **`grn_auto`** void ได้เฉพาะจากฝั่ง GRN (`voidPostedFromGrnInTx`, `ap-invoice.service.ts:341`) — ฝั่ง AP จะตอบ `AP_INVOICE_IMMUTABLE`; GRN จะ void มันให้เองเมื่อข้อเท็จจริงของหัวใบเปลี่ยน การ void/reverse ของหน้าจอ GL เองปฏิเสธ voucher เดียวกันนี้ (`isSubledgerVoucher`, `gl-posting.service.ts:79`): ให้ void **AP invoice** ไม่ใช่ journal voucher
 
 ## 6. การ export ข้อมูลเดียวกันสู่ภายนอก (อ่านอย่างเดียว, pull)
 
@@ -109,24 +117,29 @@ Query: `date_from`, `date_to` (รวมปลายทาง, ไม่เก�
 
 | # | สถานการณ์ | ผลที่คาดหวัง | Source |
 |---|---|---|---|
-| 1 | AP invoice ใบที่สองดึงรายการ GRN ที่ invoice ใบแรก (แม้เป็น draft) จับคู่ไปแล้ว | `matchedQtyByItem` นับทุกเอกสารที่ไม่ void และไม่ถูกลบ ดังนั้น `from-grn` ได้เฉพาะปริมาณที่เหลือ หรือ `AP_GRN_OVER_MATCHED` เมื่อไม่เหลือ; submit/post ตรวจซ้ำภายใต้ row lock (`FOR NO KEY UPDATE`, เรียงตาม id) การ submit พร้อมกันจึงเรียงลำดับ | `grnLines`, `checkGrnSources` |
-| 2 | รายการ GRN ไม่มี inventory account mapping | `from-grn` ปฏิเสธทั้งคำขอ; ให้สร้าง invoice ด้วยมือพร้อม `dr_chart_of_accounts_id` ที่ระบุเอง | `grnLines` |
-| 3 | GRN เป็น `cash` หรือ `consignment` | ไม่อยู่ใน `grn-candidates`; `from-grn` คืน `AP_GRN_NOT_COMMITTED` | `checkGrnItems` |
-| 4 | แก้บรรทัดของ GRN ที่ committed หลังจาก AP invoice (แม้เป็น draft) ดึงไปแล้ว | `GRN_AP_LINKED_NOT_EDITABLE`; ต้อง void/ลบ invoice ก่อน | `findActiveApInvoicesForGrn` นับทุก invoice ที่ไม่ void และไม่ถูกลบ |
-| 5 | อนุมัติตอนที่ GL period ปิดอยู่ | `GL_PERIOD_NOT_OPEN`; การอนุมัติ rollback, invoice คงสถานะ `in_review` | doc comment ของ `approve` |
-| 6 | void GL voucher ของ AP invoice จากหน้าจอ journal | `GL_JV_IMMUTABLE`; ให้ void invoice แทน | `isSubledgerVoucher` |
-| 7 | void invoice ที่โพสต์แล้วและมี payment | `AP_INVOICE_HAS_PAYMENT` | `voidPostedInTx` |
-| 8 | ราคา invoice ต่างจากราคา GRN | เก็บเป็น `variance_amount`; มูลค่าสต๊อกไม่เปลี่ยน ledger ถือราคา invoice | `ap-invoice.writer.ts:466` |
+| 1 | AP invoice ใบที่สองดึงรายการ GRN ที่ invoice ใบแรก (แม้เป็น draft) จับคู่ไปแล้ว | `matchedQtyByItem` นับทุกเอกสารที่ไม่ void และไม่ถูกลบ ดังนั้นการออก invoice ได้เฉพาะปริมาณที่เหลือ หรือ `AP_GRN_OVER_MATCHED` เมื่อไม่เหลือ; submit/post ตรวจซ้ำภายใต้ row lock (`FOR NO KEY UPDATE`, เรียงตาม id) การ submit พร้อมกันจึงเรียงลำดับ | `grnLines :774`, `checkGrnSources :171` |
+| 2 | รายการ GRN ไม่มี inventory account mapping | การออก invoice ต่อ GRN ปฏิเสธ (commit ล้มไปด้วยเมื่อเป็น `grn_auto`); invoice ที่สร้างด้วยมือระบุ `dr_chart_of_accounts_id` เองได้แทน | `grnLines`, `resolveProductAccount` |
+| 3 | GRN เป็น `cash` หรือ `consignment` | ไม่ถูกออก invoice auto เลย; route ต่อ GRN ตอบ `GRN_NOT_AP_POSTABLE`; `createFromGrn` ระดับ RPC ตอบ `AP_GRN_NOT_COMMITTED` | `checkGrnItems` |
+| 4 | แก้ข้อเท็จจริงของ vendor invoice บน GRN ที่ committed ขณะที่มี invoice `grn_auto` อยู่ | invoice auto ที่ยังไม่ถูกจ่ายถูก void และออกใหม่ใน transaction เดียวกับการ update; payment ที่ยังใช้งานบล็อกการ void (`AP_INVOICE_HAS_PAYMENT`) และการ update ล้ม | `planGrnApReissue`, `voidPostedFromGrnInTx` |
+| 5 | แก้บรรทัดของ GRN ที่ committed หลังจาก AP invoice ที่ *คนสร้าง* (แม้เป็น draft) ดึงไปแล้ว | `GRN_AP_LINKED_NOT_EDITABLE`; ต้อง void/ลบ invoice ก่อน | `findActiveApInvoicesForGrn` นับทุก invoice ที่ไม่ void และไม่ถูกลบ |
+| 6 | อนุมัติตอนที่ GL period ปิดอยู่ | `GL_PERIOD_NOT_OPEN`; การอนุมัติ rollback, invoice คงสถานะ `in_review` | doc comment ของ `approve` |
+| 7 | void GL voucher ของ AP invoice จากหน้าจอ journal | `GL_JV_IMMUTABLE`; ให้ void invoice แทน | `isSubledgerVoucher` |
+| 8 | void invoice ที่โพสต์แล้วและมี payment | `AP_INVOICE_HAS_PAYMENT` | `voidPostedInTx` |
+| 9 | ราคา invoice ต่างจากราคา GRN | เก็บเป็น `variance_amount`; มูลค่าสต๊อกไม่เปลี่ยน ledger ถือราคา invoice | `ap-invoice.writer.ts:567` |
+| 10 | commit GRN เมื่อ `ap_auto_from_grn` เปิดแต่ GL period ปิดอยู่ | การ commit GRN ทั้งหมด abort (`GL_PERIOD_NOT_OPEN` ยกขึ้นจากการออก AP) — สต๊อก สถานะ GRN invoice และ voucher rollback พร้อมกัน | `good-received-note.logic.ts:234` |
+| 11 | เรียก route สร้างต่อ GRN ซ้ำ | ครั้งที่สองไม่เหลืออะไรให้ออก → 422 `AP_GRN_OVER_MATCHED` | description ของ Swagger `good-received-notes.controller.ts:1696` |
+| 12 | แก้หรือ void invoice `grn_auto` จากหน้าจอ AP | `AP_INVOICE_IMMUTABLE` — เปลี่ยนได้ผ่าน GRN เท่านั้น | `ap-invoice.service.ts:172,454` |
 
 ## 8. ข้อค้นพบในโค้ด (ยังไม่ได้แก้)
 
-- **ไม่มี AP-link guard ตอน void GRN** `findActiveApInvoicesForGrn` ถูกเรียกจากการอ่านรายละเอียด GRN และ `update` เท่านั้น (`good-received-note.service.ts:351,1499`); การ grep path void ของ GRN ไม่พบการใช้ ควรยืนยันด้วยการทดสอบว่า GRN ที่ committed และอยู่บน AP invoice ที่ *posted* แล้ว void ได้หรือไม่ (จะเหลือเจ้าหนี้ที่อ้างสต๊อกที่ถูก reverse)
 - **`enum_gl_jv_source.inventory` ยังคงไม่มีผู้เขียน** - ฝั่งรับของใน ledger มีอยู่ผ่าน route AP นี้และ export ใน § 6 เท่านั้น
-- **Frontend ไม่เรียก route เหล่านี้** `routes/accounting/accounts-payable/shared/use-accounts-payable.ts` สร้าง `createApMockRepository` เสมอ; ไม่มี `fetch` ของ `ap-invoice` ทดสอบได้เฉพาะ backend ผ่าน Bruno / Swagger
+- **ข้อค้นพบเดิมเรื่อง "ไม่มี AP-link guard ตอน void GRN" หมดไปแล้ว:** GRN ที่ committed void ไม่ได้อีกเลย (`GRN_COMMITTED_NOT_VOIDABLE`, `good-received-note.service.ts:2738-2743`) และ GRN ตอนนี้ void/ออก invoice `grn_auto` ของตัวเองเมื่อหัวใบถูกแก้เสียเอง
+- **Bruno ตกหล่นเทียบกับ gateway:** `_uncategorized/ap-invoice/` ยังมีไฟล์ `GET-grn-candidates` / `POST-from-grn` สำหรับ route ที่ gateway ไม่เปิดแล้ว; ให้เชื่อ controller ไม่ใช่ sample
 
 ## 9. อ้างอิง
 
-- **Backend:** `../carmen-turborepo-backend/apps/micro-business/src/ap/ap-invoice/` (`ap-invoice.service.ts`, `ap-invoice.posting.ts`, `ap-invoice.logic.ts`, `ap-invoice.writer.ts`, `ap-invoice.validation.ts`); `.../gl/gl-subledger-posting/gl-subledger-posting.service.ts`; `.../inventory/good-received-note/good-received-note.ap-link.ts`; `.../inventory/accounting-export/`
-- **Gateway:** `apps/backend-gateway/src/application/ap-invoice/ap-invoice.controller.ts`; `apps/backend-gateway/src/external-api/{ap-invoice,gl-journal}/`; query schemas `packages/rpc-contract/src/schemas/accounting-export-query.ts`
-- **Prisma:** `packages/prisma-shared-schema-tenant/prisma/schema.prisma` - `tb_ap_invoice :7182`, `tb_ap_invoice_detail :7267`, `tb_ap_invoice_detail_source :7350`, `tb_ap_invoice_reference :7370`, `tb_ap_invoice_tax :7390`, `enum_ap_invoice_doc_type :300`, `enum_ap_invoice_status :307`, `enum_ap_invoice_source :314`; migration `20260923060040_accounting_foundation_ap`
+- **Backend:** `../carmen-turborepo-backend/apps/micro-business/src/ap/ap-invoice/` (`ap-invoice.service.ts`, `ap-invoice.posting.ts`, `ap-invoice.logic.ts`, `ap-invoice.writer.ts`, `ap-invoice.validation.ts`); `.../gl/gl-subledger-posting/gl-subledger-posting.service.ts`; `.../inventory/good-received-note/good-received-note.ap-link.ts` (+ `.logic.ts` เส้นทาง commit); `.../inventory/accounting-export/`
+- **Gateway:** `apps/backend-gateway/src/application/ap-invoice/ap-invoice.controller.ts`; `application/good-received-notes/good-received-notes.controller.ts` (`POST :grn_id/ap-invoice :1696`); `apps/backend-gateway/src/external-api/{ap-invoice,gl-journal}/`; query schemas `packages/rpc-contract/src/schemas/accounting-export-query.ts`
+- **Prisma:** `packages/prisma-shared-schema-tenant/prisma/schema.prisma` - `tb_ap_invoice :7173` (รวม `source_grn_id`), `tb_ap_invoice_detail :7260`, `tb_ap_invoice_detail_source :7352`, `tb_ap_invoice_reference :7372`, `tb_ap_invoice_tax :7392`, `enum_ap_invoice_doc_type :275`, `enum_ap_invoice_status :282`, `enum_ap_invoice_source :292` (`grn_auto`); migration `20260923060040_accounting_foundation_ap`, `20261105090000_ap_invoice_source_grn_auto`
+- **E2E:** `../carmen-frontend-e2e/tests/805-ap-from-grn.spec.ts` (invoice auto ตอน commit, mapping, ตรวจ JV), `801-ap-invoice.spec.ts` (หน้าจอ AP)
 - **เกี่ยวข้อง:** [GL Posting และรอยต่อกับ Inventory](/th/inventory/general-ledger/gl-posting), [good-receive-note](/th/inventory/good-receive-note), [credit-note](/th/inventory/purchase-order/credit-note)

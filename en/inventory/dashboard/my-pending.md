@@ -2,7 +2,7 @@
 title: My Pending Dashboard Widget
 description: "REMOVED, historical reference only — never actually rendered on /dashboard: a proposed personal pending-count widget showing the number of draft or in-progress documents awaiting the signed-in user's action across PR, PO, and SR."
 published: true
-date: 2026-09-23T10:06:26.000Z
+date: 2026-11-28T04:26:51.000Z
 tags: dashboard, my-pending, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -53,7 +53,7 @@ Pending means the document exists and has not yet reached a terminal state (rece
 
 | Question | Answer |
 |---|---|
-| What counts as "pending" for a PR? | Any PR owned by the current user that is not in a terminal state. The backend count endpoint defines the boundary — check `GET /api/proxy/api/my-pending/purchase-requests/count`. |
+| What counts as "pending" for a PR? | Any PR owned by the current user that is not in a terminal state. The backend count endpoint defines the boundary — check `GET /api/proxy/api/my-pending/purchase-requests/pending` (the constant's current value; see the §5 correction note). |
 | Does the count include documents I submitted that are now with the approver? | Yes — pending means the document has not reached a terminal state, regardless of whose action is next. |
 | Why does my count show 0 when I know I have open documents? | Ensure you are signed in with the correct user. Counts are strictly personal (`requestor_id = current_user`). If still 0, the endpoint may be returning stale cache — wait 1 min for `CACHE_DYNAMIC` to expire or refresh the page. |
 | Is "My Pending" the same as the Awaiting Approval queue? | No. "My Pending" counts documents where the **current user is the requester/owner**. The Awaiting Approval queue (see [dashboard/my-approval](/en/inventory/dashboard/my-approval)) shows documents where the current user is the **next approver**. |
@@ -72,11 +72,13 @@ Pending means the document exists and has not yet reached a terminal state (rece
 
 ## 5. Data Sources (Dev)
 
-- **PR count** — `GET /api/proxy/api/my-pending/purchase-requests/count` → `{ pending: number }`. Hook: `useMyPendingPrCount` (`hooks/use-dashboard.ts`). Query key: `MY_PENDING_PURCHASE_REQUESTS_COUNT`.
-- **PO count** — `GET /api/proxy/api/my-pending/purchase-orders/count` → `{ pending: number }`. Hook: `useMyPendingPoCount`. Query key: `MY_PENDING_PURCHASE_ORDERS_COUNT`.
-- **SR count** — `GET /api/proxy/api/my-pending/store-requisitions/count` → `{ pending: number }`. Hook: `useMyPendingSrCount`. Query key: `MY_PENDING_STORE_REQUISITIONS_COUNT`.
+- **PR count** — `GET /api/proxy/api/my-pending/purchase-requests/pending`. Hook: `useMyPendingPrCount` (`hooks/use-dashboard.ts`). Query key: `MY_PENDING_PURCHASE_REQUESTS_COUNT`.
+- **PO count** — `GET /api/proxy/api/my-pending/purchase-orders/pending`. Hook: `useMyPendingPoCount`. Query key: `MY_PENDING_PURCHASE_ORDERS_COUNT`.
+- **SR count** — `GET /api/proxy/api/my-pending/store-requisitions/pending`. Hook: `useMyPendingSrCount`. Query key: `MY_PENDING_STORE_REQUISITIONS_COUNT`.
 
 All three hooks use `CACHE_DYNAMIC` (staleTime 1 min). Endpoint paths are registered in `constant/api-endpoints.ts`.
+
+**Path corrected 2026-11-28:** the constants' values have pointed at the `/pending` paths above ever since the 2026-06-11 Next-app port (`9a18e817`) — the `/count` paths this page quoted before that correction never existed in `carmen-frontend`; the `{ pending: number }` response shape quoted before it was the pre-port contract and has no live consumer left to verify it against. All three constants remain zero-caller declarations.
 
 ~~Note: these same endpoint paths are used in the sidebar badge counts — the same hooks are reused across widgets and sidebar without separate fetches.~~ **Struck 2026-07-16 — false, contradicts the Implementation status callout above.** The repo-wide search that found zero call sites for `useMyPendingPrCount`/`useMyPendingPoCount`/`useMyPendingSrCount` covered the sidebar too; no sidebar badge (or anything else) calls these hooks or endpoints. This sentence described a design intent from the original mock-era page, not an observed fact.
 
@@ -95,6 +97,6 @@ All three hooks use `CACHE_DYNAMIC` (staleTime 1 min). Endpoint paths are regist
 - **Component (deleted 2026-06-27):** `routes/dashboard/_components/dashboard-my-pending.tsx` in `../carmen-frontend`
 - **Deletion commit:** `03891e3d` — "refactor(dashboard): convert to idiomatic structure, drop dead demo code"
 - **Hooks (deleted 2026-08-31, `02228125`):** `../carmen-frontend/hooks/use-dashboard.ts` — `useMyPendingPrCount`, `useMyPendingPoCount`, `useMyPendingSrCount`
-- **API constants (still declared, unused):** `../carmen-frontend/constant/api-endpoints.ts` → `MY_PENDING_PURCHASE_REQUESTS_COUNT`, `MY_PENDING_PURCHASE_ORDERS_COUNT`, `MY_PENDING_STORE_REQUISITIONS_COUNT`
+- **API constants (still declared, unused):** `../carmen-frontend/constant/api-endpoints.ts` → `MY_PENDING_PURCHASE_REQUESTS_COUNT`, `MY_PENDING_PURCHASE_ORDERS_COUNT`, `MY_PENDING_STORE_REQUISITIONS_COUNT` — values point at `/api/proxy/api/my-pending/{purchase-requests,purchase-orders,store-requisitions}/pending`
 - **Colour mapping:** `../carmen-frontend/constant/module-color-map.ts` → `getModuleColor`
 - **Cache config:** `../carmen-frontend/lib/cache-config.ts` → `CACHE_DYNAMIC`

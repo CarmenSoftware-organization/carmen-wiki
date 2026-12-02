@@ -2,7 +2,7 @@
 title: Widget My Pending แดชบอร์ด (My Pending Dashboard Widget)
 description: "ถูกลบแล้ว เก็บไว้เป็นข้อมูลอ้างอิงเชิงประวัติศาสตร์เท่านั้น — ไม่เคยถูก render บน /dashboard จริง: widget นับจำนวนเอกสาร pending ส่วนตัวที่เสนอไว้ แสดงจำนวนร่างหรือเอกสารระหว่างดำเนินการของผู้ใช้ที่ล็อกอิน ครอบคลุม PR, PO และ SR"
 published: true
-date: 2026-09-23T10:06:26.000Z
+date: 2026-11-28T04:26:51.000Z
 tags: dashboard, my-pending, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -53,7 +53,7 @@ Pending หมายถึงเอกสารที่ยังไม่ถึ
 
 | คำถาม | คำตอบ |
 |---|---|
-| "pending" สำหรับ PR หมายถึงอะไร? | PR ใดก็ตามที่เป็นของผู้ใช้ปัจจุบันที่ไม่อยู่ในสถานะ terminal backend count endpoint นิยามขอบเขตนี้ — ตรวจสอบ `GET /api/proxy/api/my-pending/purchase-requests/count` |
+| "pending" สำหรับ PR หมายถึงอะไร? | PR ใดก็ตามที่เป็นของผู้ใช้ปัจจุบันที่ไม่อยู่ในสถานะ terminal backend count endpoint นิยามขอบเขตนี้ — ตรวจสอบ `GET /api/proxy/api/my-pending/purchase-requests/pending` (ค่าปัจจุบันของค่าคงที่; ดูหมายเหตุแก้ไขใน §5) |
 | count รวมเอกสารที่ฉัน submit แล้วและตอนนี้อยู่กับผู้อนุมัติด้วยไหม? | ใช่ — pending หมายถึงเอกสารยังไม่ถึงสถานะ terminal โดยไม่คำนึงถึงว่าใครเป็นคนต้องดำเนินการต่อ |
 | ทำไม count ของฉันแสดง 0 ทั้งที่มีเอกสารเปิดอยู่? | ตรวจสอบว่าเข้าระบบด้วย user ที่ถูกต้อง Count เป็นส่วนตัวอย่างเคร่งครัด (`requestor_id = current_user`) ถ้ายังเป็น 0 endpoint อาจคืน cache เก่า — รอ 1 นาทีเพื่อให้ `CACHE_DYNAMIC` หมดอายุหรือ refresh หน้า |
 | "My Pending" เหมือนกับคิว Awaiting Approval ไหม? | ไม่ใช่ "My Pending" นับเอกสารที่ **ผู้ใช้ปัจจุบันเป็นผู้ขอ/เจ้าของ** คิว Awaiting Approval (ดู [dashboard/my-approval](/th/inventory/dashboard/my-approval)) แสดงเอกสารที่ผู้ใช้ปัจจุบันเป็น **ผู้อนุมัติต่อไป** |
@@ -72,11 +72,13 @@ Pending หมายถึงเอกสารที่ยังไม่ถึ
 
 ## 5. แหล่งข้อมูล (Dev)
 
-- **PR count** — `GET /api/proxy/api/my-pending/purchase-requests/count` → `{ pending: number }` Hook: `useMyPendingPrCount` (`hooks/use-dashboard.ts`) Query key: `MY_PENDING_PURCHASE_REQUESTS_COUNT`
-- **PO count** — `GET /api/proxy/api/my-pending/purchase-orders/count` → `{ pending: number }` Hook: `useMyPendingPoCount` Query key: `MY_PENDING_PURCHASE_ORDERS_COUNT`
-- **SR count** — `GET /api/proxy/api/my-pending/store-requisitions/count` → `{ pending: number }` Hook: `useMyPendingSrCount` Query key: `MY_PENDING_STORE_REQUISITIONS_COUNT`
+- **PR count** — `GET /api/proxy/api/my-pending/purchase-requests/pending` Hook: `useMyPendingPrCount` (`hooks/use-dashboard.ts`) Query key: `MY_PENDING_PURCHASE_REQUESTS_COUNT`
+- **PO count** — `GET /api/proxy/api/my-pending/purchase-orders/pending` Hook: `useMyPendingPoCount` Query key: `MY_PENDING_PURCHASE_ORDERS_COUNT`
+- **SR count** — `GET /api/proxy/api/my-pending/store-requisitions/pending` Hook: `useMyPendingSrCount` Query key: `MY_PENDING_STORE_REQUISITIONS_COUNT`
 
 ทั้งสาม hook ใช้ `CACHE_DYNAMIC` (staleTime 1 นาที) path endpoint ลงทะเบียนใน `constant/api-endpoints.ts`
+
+**แก้ path เมื่อ 2026-11-28:** ค่าคงที่เหล่านี้ชี้ไปที่ path `/pending` ข้างบนตั้งแต่ port จาก Next app เมื่อ 2026-06-11 (`9a18e817`) — path `/count` ที่หน้านี้เคยอ้างไม่เคยมีอยู่ใน `carmen-frontend` เลย ส่วน shape response `{ pending: number }` ที่เคยเขียนไว้เป็น contract ก่อน port และไม่มีผู้เรียกที่ live เหลืออยู่ให้ยืนยันได้ ค่าคงที่ทั้งสามยังคงเป็น declaration ที่ไม่มีผู้เรียก
 
 ~~หมายเหตุ: path endpoint เดียวกันนี้ใช้ใน sidebar badge count — hook เดียวกันถูก reuse ข้าม widget และ sidebar โดยไม่มีการ fetch แยก~~ **ขีดฆ่าเมื่อ 2026-07-16 — เท็จ ขัดแย้งกับ callout สถานะการ implement ด้านบน** การค้นหาทั่วทั้ง repo ที่พบว่า `useMyPendingPrCount`/`useMyPendingPoCount`/`useMyPendingSrCount` ไม่มี call site เลยนั้นครอบคลุม sidebar ด้วย — ไม่มี sidebar badge (หรือที่ใดเลย) เรียก hook หรือ endpoint เหล่านี้ ประโยคนี้อธิบาย design intent จากหน้า mock-era เดิม ไม่ใช่ข้อเท็จจริงที่สังเกตได้
 
@@ -95,6 +97,6 @@ Pending หมายถึงเอกสารที่ยังไม่ถึ
 - **Component (ถูกลบเมื่อ 2026-06-27):** `routes/dashboard/_components/dashboard-my-pending.tsx` ใน `../carmen-frontend`
 - **Commit ที่ลบ:** `03891e3d` — "refactor(dashboard): convert to idiomatic structure, drop dead demo code"
 - **Hooks (ถูกลบ 2026-08-31, `02228125`):** `../carmen-frontend/hooks/use-dashboard.ts` — `useMyPendingPrCount`, `useMyPendingPoCount`, `useMyPendingSrCount`
-- **API constants (ยังประกาศอยู่ แต่ไม่ถูกใช้):** `../carmen-frontend/constant/api-endpoints.ts` → `MY_PENDING_PURCHASE_REQUESTS_COUNT`, `MY_PENDING_PURCHASE_ORDERS_COUNT`, `MY_PENDING_STORE_REQUISITIONS_COUNT`
+- **API constants (ยังประกาศอยู่ แต่ไม่ถูกใช้):** `../carmen-frontend/constant/api-endpoints.ts` → `MY_PENDING_PURCHASE_REQUESTS_COUNT`, `MY_PENDING_PURCHASE_ORDERS_COUNT`, `MY_PENDING_STORE_REQUISITIONS_COUNT` — ค่าของมันชี้ไปที่ `/api/proxy/api/my-pending/{purchase-requests,purchase-orders,store-requisitions}/pending`
 - **Colour mapping:** `../carmen-frontend/constant/module-color-map.ts` → `getModuleColor`
 - **Cache config:** `../carmen-frontend/lib/cache-config.ts` → `CACHE_DYNAMIC`

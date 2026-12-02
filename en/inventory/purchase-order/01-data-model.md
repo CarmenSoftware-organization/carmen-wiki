@@ -2,7 +2,7 @@
 title: Purchase Order — Data Model
 description: Entities, fields, relationships, and enums for the purchase-order module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-order, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T10:00:00.000Z
 # Purchase Order — Data Model
 
 > **At a Glance**
-> **Tables:** `tb_purchase_order` (schema.prisma L2196) &nbsp;·&nbsp; `tb_purchase_order_detail` (L2312) &nbsp;·&nbsp; `tb_purchase_order_comment` (L2277) &nbsp;·&nbsp; `tb_purchase_order_detail_comment` (L2426) &nbsp;·&nbsp; `tb_purchase_order_detail_tb_purchase_request_detail` (L2461, PR↔PO bridge)
+> **Tables:** `tb_purchase_order` (schema.prisma L2196) &nbsp;·&nbsp; `tb_purchase_order_detail` (L2312) &nbsp;·&nbsp; `tb_purchase_order_detail_dimension` (per-line analytical dimensions, 2026-11) &nbsp;·&nbsp; `tb_purchase_order_comment` (L2277) &nbsp;·&nbsp; `tb_purchase_order_detail_comment` (L2426) &nbsp;·&nbsp; `tb_purchase_order_detail_tb_purchase_request_detail` (L2461, PR↔PO bridge)
 > **Audience:** Developer / Auditor (dev reference)
 > **Key FKs:** detail `→ tb_product` / `tb_tax_profile` / `tb_unit` ×2 (order + base); header `→ tb_vendor` / `tb_currency` / `tb_credit_term` / `tb_delivery_point` (new 2026-09-15); bridge `→ tb_purchase_request_detail` / `tb_location` / `tb_delivery_point` (many-to-many supports PR consolidation & partial conversion); back-relation from `tb_good_received_note_detail` (downstream GRN)
 > **Audit pattern:** standard `created_*` / `updated_*` / `deleted_*`; per-line `received_qty` / `cancelled_qty` running counters; bridge-level `received_qty` / `foc_received_qty` per PR-line allocation; workflow snapshot on header JSON
@@ -114,7 +114,6 @@ PO document header. Carries reference number, vendor / currency / credit-term co
 | `is_active` | `Boolean` | Yes | Whether the PO is active; default `true`. |
 | `note` | `String @db.VarChar` | Yes | Free-text note attached to the header. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag for tenant-specific header attributes; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array (project, cost-centre, job code, etc.); default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version counter; default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp; defaults to `now()`. |
 | `created_by_id` | `String @db.Uuid` | Yes | User id who created the row. |
@@ -159,6 +158,7 @@ PO line item — one product for one delivery location. Carries product referenc
 | `tax_amount` | `Decimal @db.Decimal(20, 5)` | Yes | Tax amount in transaction currency; default `0`. |
 | `base_tax_amount` | `Decimal @db.Decimal(20, 5)` | Yes | Tax amount in base currency; default `0`. |
 | `is_tax_adjustment` | `Boolean` | Yes | `true` when the user manually overrode the tax amount; default `false`. |
+| `is_tax_included` | `Boolean` | No | `true` when the line's `price` is **VAT-inclusive** (the Inc VAT toggle) — `qty × price` is the gross and the shared pricing function derives the pre-VAT net from it; default `false`. Set from the source PR line on conversion and part of the PO print merge key. |
 | `discount_rate` | `Decimal @db.Decimal(15, 5)` | Yes | Discount rate %; default `0`. |
 | `discount_amount` | `Decimal @db.Decimal(20, 5)` | Yes | Discount amount in transaction currency; default `0`. |
 | `base_discount_amount` | `Decimal @db.Decimal(20, 5)` | Yes | Discount amount in base currency; default `0`. |
@@ -178,7 +178,6 @@ PO line item — one product for one delivery location. Carries product referenc
 | `current_stage_status` | `String @db.VarChar` | Yes | Working copy of the current stage status. The Prisma schema declares `enum_stage_action { submit, approve, reject, review, … }` (schema.prisma L2653-2659, "present-tense action verbs for `current_stage_status`") intended to type this column; the column itself remains `String?` (still marked `// temp field`) until a planned migration validates historical values and retypes it. The React footer reads it per line to decide whether the document-level button is Approve / Send Back / Reject (`po-footer-action.tsx` `computePoAction`). |
 | `note` | `String @db.VarChar` | Yes | Free-text note attached to the line. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Per-line cost dimensions; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version; default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
@@ -187,7 +186,7 @@ PO line item — one product for one delivery location. Carries product referenc
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Soft-delete timestamp. |
 | `deleted_by_id` | `String @db.Uuid` | Yes | Soft-delete actor id. |
 
-**Constraints:** `@id` on `id`. FKs: `purchase_order_id → tb_purchase_order.id`; `product_id → tb_product.id` (required); `tax_profile_id → tb_tax_profile.id`; two named `@relation` FKs into `tb_unit` — `tb_purchase_order_detail_order_unit_idTotb_unit` for `order_unit_id` and `tb_purchase_order_detail_base_unit_idTotb_unit` for `base_unit_id`. Back-relations to `tb_good_received_note_detail`, `tb_purchase_order_detail_comment`, and `tb_purchase_order_detail_tb_purchase_request_detail`.
+**Constraints:** `@id` on `id`. FKs: `purchase_order_id → tb_purchase_order.id`; `product_id → tb_product.id` (required); `tax_profile_id → tb_tax_profile.id`; two named `@relation` FKs into `tb_unit` — `tb_purchase_order_detail_order_unit_idTotb_unit` for `order_unit_id` and `tb_purchase_order_detail_base_unit_idTotb_unit` for `base_unit_id`. Back-relations to `tb_good_received_note_detail`, `tb_purchase_order_detail_comment`, `tb_purchase_order_detail_tb_purchase_request_detail`, and `tb_purchase_order_detail_dimension` (per-line analytical dimensions, § 2.5).
 **Indexes:** `@@unique([purchase_order_id, sequence_no, deleted_at])` as `PO1_purchase_order_detail_sequence_no_u`; `@@index([purchase_order_id])` as `PO1_purchase_order_detail_idx`.
 
 ### 2.3 tb_purchase_order_detail_tb_purchase_request_detail
@@ -244,6 +243,7 @@ PurchaseOrder
     order_qty, price, …money…, is_foc
     foc_qty, foc_received_qty                      aggregated from bridge rows
     current_stage_status, stages_status, history[] (PoItemHistoryEntry: at, seq, name, user, status, message)
+    dimensions[]                                   LineDimensionResponse — per-line analytical dimensions (§ 2.5, 2026-11)
     pr_details[]                                   PrDetailRef
       pr_detail   EntityRef | null
       pr_id, pr_no                                 null on manual / pricelist rows
@@ -251,7 +251,11 @@ PurchaseOrder
       order_qty, order_base_qty, received_qty, foc_qty, foc_received_qty
 ```
 
-Write payloads (`PoDetailPayload`) still send flat ids — `location_id`, `location_code`, `location_name`, `delivery_point_id`, `delivery_point_name`, `pr_details[] { pr_detail_id, … }` — because the read and write contracts changed on different dates. A manual / pricelist line has `pr_details = []`, so it can never show a GRN label on the detail screen even after receipt: `grn[]` hangs under `pr_details`, and the backend has nowhere else to put it (`pr-source-button.tsx` comment). `received_qty` for the paid quantity is likewise summed from `pr_details[]` by the client, whereas `foc_received_qty` arrives on the row.
+Write payloads (`PoDetailPayload`) still send flat ids — `location_id`, `location_code`, `location_name`, `delivery_point_id`, `delivery_point_name`, `pr_details[] { pr_detail_id, … }` — plus a `dimensions[]` array per line (`LineDimensionsSchema`, 2026-11) — because the read and write contracts changed on different dates. A manual / pricelist line has `pr_details = []`, so it can never show a GRN label on the detail screen even after receipt: `grn[]` hangs under `pr_details`, and the backend has nowhere else to put it (`pr-source-button.tsx` comment). `received_qty` for the paid quantity is likewise summed from `pr_details[]` by the client, whereas `foc_received_qty` arrives on the row.
+
+### 2.5 tb_purchase_order_detail_dimension
+
+Per-line analytical dimensions (2026-11). One row per (line, dimension); replaces the JSON `dimension` columns the header and detail carried until the JSON-dimension retirement (2026-11-17). Mirrors `tb_purchase_request_detail_dimension` — see [purchase-request/01-data-model](/en/inventory/purchase-request/01-data-model) §2.6 for the full column list (`dimension_id`, typed `value_text` / `value_number` / `value_date` / `value_boolean`, `dimension_value_id`, `dimension_code`, `value_code`, creation-only audit). Its unique key is `@@unique([purchase_order_detail_id, dimension_id])`. Values are copied from PR lines on conversion (when the BU scope includes PR), split the otherwise-identical merge-key lines, and are enforced at submit / conversion / GRN save-commit per `PO_XMOD_001` in [02-business-rules](/en/inventory/purchase-order/02-business-rules). Whether a PO carries any rows at all is decided by the BU's `dimension.start-from` config (`pr` or `po`).
 
 ## 3. Relationships
 
@@ -324,7 +328,7 @@ The legacy `purchase-order-module.md` describes a high-level data dictionary (a 
 | 1b | Header delivery point | Not modelled. | `tb_purchase_order.delivery_point_id/name` (2026-09-15). | Add to the carmen/docs data dictionary. |
 | 1c | FOC on PO line | Single `foc` concept. | Bridge row splits ordered (`pr_detail_foc_qty`) from received (`foc_received_qty`); FOC now posts to stock on GRN. | Document the ordered/received pair. |
 | 2 | Reference number column | `purchase_orders.number VARCHAR(20)` | `tb_purchase_order.po_no VARCHAR` (no length cap declared) | Rename `number` → `po_no` in the carmen/docs data dictionary, drop the 20-char cap claim. |
-| 3 | PO header data dictionary | Lists `id, number, vendor_id, order_date, status, currency_code, exchange_rate, total_amount, created_by` only (8 columns). | `tb_purchase_order` has ~45 columns including workflow JSON, credit-term snapshot, buyer, history, multiple totals (`total_qty`, `total_price`, `total_tax`, `total_amount`), `is_active`, `info`, `dimension`, `doc_version`, and the full audit set. | The carmen/docs dictionary is illustrative only; do not treat it as a field-complete spec. Cross-reference Section 2.1 of this page instead. |
+| 3 | PO header data dictionary | Lists `id, number, vendor_id, order_date, status, currency_code, exchange_rate, total_amount, created_by` only (8 columns). | `tb_purchase_order` has ~45 columns including workflow JSON, credit-term snapshot, buyer, history, multiple totals (`total_qty`, `total_price`, `total_tax`, `total_amount`), `is_active`, `info`, `doc_version`, and the full audit set. | The carmen/docs dictionary is illustrative only; do not treat it as a field-complete spec. Cross-reference Section 2.1 of this page instead. |
 | 4 | PO line data dictionary | Lists `id, purchase_order_id, item_id, ordered_quantity, unit_price, total_amount, pr_item_id` (7 columns). | `tb_purchase_order_detail` has ~50 columns including separate `order_*` / `base_*` UoM pairs, FOC boolean, full tax + discount columns, transaction- and base-currency totals, `received_qty`, `cancelled_qty`, per-line workflow JSON. Also: there is no `pr_item_id` on the detail row — PR linkage lives on the bridge table `tb_purchase_order_detail_tb_purchase_request_detail`. | Drop `pr_item_id` from the carmen/docs claim; document the bridge table as the canonical PR linkage. Cross-reference Section 2.2 / 2.3 of this page. |
 | 5 | PR→PO traceability mechanism | "Each PO item maintains references to its originating PR" (implies a column on the PO line). | Linkage is a many-to-many bridge (`tb_purchase_order_detail_tb_purchase_request_detail`), not a single FK column on the PO line. This is required to support consolidation (many PR → one PO) and partial conversion (one PR → many PO). | Update carmen/docs prose to describe the bridge; the single-FK model would not support the documented `(vendor, delivery_date, currency)` grouping behaviour. |
 | 6 | Status field name | `purchase_orders.status` | `tb_purchase_order.po_status` (column is `po_status`, not `status`). | Rename in carmen/docs data dictionary. |

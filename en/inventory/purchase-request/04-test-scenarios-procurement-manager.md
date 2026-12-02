@@ -2,7 +2,7 @@
 title: Purchase Request — Test Scenarios — Procurement Manager
 description: Procurement Manager's test cases (escalated / high-value approval) for purchase-request.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-request, test-scenarios, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation
 > **E2E coverage:** no dedicated Procurement Manager persona-journey spec exists yet; escalation / high-value paths are exercised via the `gmTest` fixture in `tests/301-pr.spec.ts` in `../carmen-frontend-e2e/`
 
-> **Executable coverage (2026-09-22).** Only the `gmTest` blocks of `../carmen-frontend-e2e/tests/301-pr.spec.ts` (197 tests overall) touch this persona; the catalogued gap cases are in `docs/test-cases/gaps/301-pr-core-gap.md` (46 cases) and `gaps/303-pr-approver-journey-gap.md` (37 — same UI). No `3xx-pr-procurement-manager` spec, gap report or story exists.
+> **Executable coverage (2026-09-22; 301 spec re-counted 2026-11-28).** Only the `gmTest` blocks of `../carmen-frontend-e2e/tests/301-pr.spec.ts` (106 tests overall) touch this persona; the catalogued gap cases are in `docs/test-cases/gaps/301-pr-core-gap.md` (46 cases) and `gaps/303-pr-approver-journey-gap.md` (37 — same UI). No `3xx-pr-procurement-manager` spec, gap report or story exists.
 
 This page captures the test scenarios that the Procurement Manager persona drives in the `purchase-request` module. As documented in [03-user-flow-procurement-manager.md](./03-user-flow-procurement-manager.md), the current source has no dedicated Procurement Manager screen — the persona is an `approve`-role stage in the **same** workflow as the base Approver chain, reached either through threshold-based escalation (`PR_AUTH_005`, confirmed) or direct workflow routing. Scenarios below are the escalated-stage subset of the base Approver scenarios in [04-test-scenarios-approver.md](./04-test-scenarios-approver.md); that page's line-level and threshold-boundary scenarios apply verbatim here. *(That page's delegation scenarios do not — `PR_AUTH_006` is unconfirmed, see the correction note there.)*
 

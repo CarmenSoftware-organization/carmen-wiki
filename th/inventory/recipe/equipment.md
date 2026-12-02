@@ -2,7 +2,7 @@
 title: อุปกรณ์ (Equipment)
 description: ข้อมูลหลักของอุปกรณ์ครัว — อ้างอิงจากขั้นตอนการเตรียมในสูตรอาหารที่ต้องใช้เครื่องมือเฉพาะ (อ่าง sous-vide, deep fryer, smoker ฯลฯ)
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:45:10.000Z'
 tags: recipe, equipment, master-data, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -72,7 +72,7 @@ flowchart TD
 - **FK หมวดหมู่เป็น `onDelete: NoAction`** DB จะไม่ cascade หรือบล็อก — application layer ต้องปฏิเสธการลบหมวดหมู่ในขณะที่มีอุปกรณ์อ้างอิง (ดู [recipe/equipment-category](/th/inventory/recipe/equipment-category))
 - **`category_name` ถูก denormalise** สำหรับแสดงผล และรีเฟรชเฉพาะตอน save ของแถวอุปกรณ์เองเท่านั้น ถือ FK (`category_id`) เป็นแหล่งความจริง string เป็น cache ที่ไม่มี fan-out การเปลี่ยนชื่อจากฝั่งหมวดหมู่
 - **Flow checkout ยังไม่ได้ implement** — `available_qty` / `total_qty` มีใน schema แต่ยังไม่มี UI ที่ใช้งานหรือ validation ข้ามฟิลด์ wire วันนี้ ไม่มีอะไรป้องกัน `available_qty` เกิน `total_qty`
-- **อุปกรณ์บนขั้นตอนการเตรียมถูก denormalise** ลงบน payload `tb_recipe_preparation_step.equipment` ไม่ใช่ตาราง join (ดู [recipe/01-data-model](/th/inventory/recipe/01-data-model)) หมายเหตุ: หน้าจอ create/edit สูตรปัจจุบัน (`recipe-form.tsx`) ไม่มี UI ที่อ่านหรือเขียนขั้นตอนการเตรียมเลย ดังนั้นการเชื่อมอุปกรณ์บนขั้นตอนนี้ยังเข้าถึงไม่ได้จากฟอร์มสูตรในปัจจุบัน
+- **อุปกรณ์บนขั้นตอนการเตรียมถูก denormalise** ลงบน payload `tb_recipe_preparation_step.equipment` ไม่ใช่ตาราง join (ดู [recipe/01-data-model](/th/inventory/recipe/01-data-model)) เข้าถึงได้อีกครั้งตั้งแต่ 2026-10: แท็บขั้นตอนของฟอร์มสูตร (`recipe-steps-fields.tsx`) อ่านและเขียนขั้นตอนการเตรียม และ picker อุปกรณ์ของขั้นตอนดึงจาก master นี้
 - **Badge maintenance แสดงผลเท่านั้น** `next_maintenance_date` ขับเคลื่อน badge `overdue` / `due-soon` (≤ 14 วัน) / `ok` / `unset` บน list และในสรุปรายละเอียด (`eq-maintenance.ts`, `eq-maintenance-badge.tsx`, 2026-10); ไม่มีการ validate หรือแจ้งเตือนใด ๆ และ `last_maintenance_date` / `next_maintenance_date` ยังไม่มีการตรวจข้ามฟิลด์ใน service หรือ zod DTO
 
 ---
@@ -113,7 +113,7 @@ flowchart TD
 - **FK หมวดหมู่** `NoAction` ทั้งสองทาง — application ต้อง guard การลบหมวดหมู่ในขณะที่มี ref ของอุปกรณ์
 - **การ validate** `code`, `name` จำเป็น ไม่พบการตรวจข้ามฟิลด์ระหว่าง `available_qty` / `total_qty` หรือระหว่างวันที่ maintenance ทั้งสองใน `recipe-equipment.service.ts` หรือ zod DTO ของ gateway — ทั้งสองคู่เป็นฟิลด์ integer/วันที่อิสระที่ไม่ถูก validate
 - **ความหมายของปริมาณ** `total_qty` และ `available_qty` เป็นตัวนับที่กรอกมือทั้งคู่ ไม่มี flow checkout อ่านหรือลดตัวใดตัวหนึ่ง
-- **วงจรชีวิต** อุปกรณ์ inactive อ่านได้บนประวัติ ซ่อนจาก picker ขั้นตอนใหม่ (แม้ว่าฟอร์มสูตรปัจจุบันจะไม่มี UI เพิ่มขั้นตอนเลยก็ตาม — ดู [recipe/01-data-model](/th/inventory/recipe/01-data-model))
+- **วงจรชีวิต** อุปกรณ์ inactive อ่านได้บนประวัติ ซ่อนจาก picker ขั้นตอนใหม่ในแท็บขั้นตอนของฟอร์มสูตร (ดู [recipe/01-data-model](/th/inventory/recipe/01-data-model))
 - **`category_name`** รีเฟรชเฉพาะเมื่อแถวอุปกรณ์เองถูก save และ `category_id` ถูก resolve ใหม่ — ไม่มี fan-out ที่ trigger จากฝั่งหมวดหมู่
 
 ## 7. Cross-References
