@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow
 description: Document lifecycle and persona-specific flow files for good-receive-note.
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: good-receive-note, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z

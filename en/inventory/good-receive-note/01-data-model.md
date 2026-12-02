@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Data Model
 description: Entities, fields, relationships, and enums for the good-receive-note module.
 published: true
-date: '2026-12-02T13:53:13.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: good-receive-note, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -249,7 +249,7 @@ Notes:
 ## 4. Enums
 
 - **`enum_good_received_note_status`**: document-status enum for `tb_good_received_note.doc_status`. Default `draft`. Four values:
-  - `draft` — initial editable state (placeholder `grn_no = draft-{seq}`); the receiving clerk is still entering data; no stock, PO, or GL impact. The standalone detail delete endpoint and header soft-delete are `draft`-only; line add/update/remove go through `PATCH …/:id` and are allowed on `draft` and (with restrictions) `saved`.
+  - `draft` — initial editable state (placeholder `grn_no = DRAFT-NNNNNNNN`); the receiving clerk is still entering data; no stock, PO, or GL impact. The standalone detail delete endpoint and header soft-delete are `draft`-only; line add/update/remove go through `PATCH …/:id` and are allowed on `draft` and (with restrictions) `saved`.
   - `saved` — save checklist passed, real `grn_no` issued, `received_by_*` stamped. **FIFO units:** no stock impact yet. **Average units:** the stock movement is already in the ledger (`posted_at_save = true`), the PO is not. **Editable** (since 2026-10-24) except vendor, `grn_date`, and lines another document depends on; a `PATCH` on an average-costed `saved` GRN retires and re-posts only the lines whose quantity or cost changed.
   - `committed` — the posting event has fired (`commit()` or `approve()` → `postReceipt()`): inventory on-hand incremented (if not already at save), FIFO / average cost layers written, the PO↔PR junction and `tb_purchase_order_detail.received_qty` advanced, `po_status` recomputed. **The GRN itself writes no journal** — but with `gl_setting.ap_auto_from_grn` on, the same commit transaction raises and posts the `grn_auto` AP invoice whose posting writes the GL journal (`GRN_POST_014`). Header-only edits (invoice/credit-term/`post_type`/notes) until an AP invoice takes it; cannot be voided (`GRN_COMMITTED_NOT_VOIDABLE`); corrections require a `tb_credit_note` against this GRN or a compensating [inventory-adjustment](/en/inventory/inventory-adjustment).
   - `voided` — reached from `draft` or `saved` via `DELETE …/void` or `POST …/reject`. If the movement had been posted at save, `voidGrnLedger()` soft-deletes it, clears `inventory_transaction_id`, and re-stamps the product's average (`ledger.ts:516-580`); it refuses with `GRN_RECEIPT_ALREADY_CONSUMED` (409) if any received lot was already issued.

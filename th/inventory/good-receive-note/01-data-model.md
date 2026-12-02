@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล good-receive-note
 published: true
-date: '2026-12-02T13:53:13.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: good-receive-note, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -42,7 +42,7 @@ Header เอกสาร GRN บรรจุหมายเลขอ้าง�
 | Field | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | ----------- |
 | `id` | `String @db.Uuid` | No | Primary key สร้างผ่าน `gen_random_uuid()` |
-| `grn_no` | `String @db.VarChar` | Yes | หมายเลขอ้างอิง GRN ที่มนุษย์อ่านได้ GRN ใหม่ถูกสร้างด้วย placeholder `draft-{seq}` จากตัวนับต่อ tenant ใน `tb_application_config` (`good-received-note.service.ts:105,2381`); เลข running จริงถูกออกตอน **save** (`assignRunningGrnNo`, `:2400-2418`) ดังนั้น draft ที่ถูกทิ้งจะไม่ทำให้เลขในชุดขาดช่วง |
+| `grn_no` | `String @db.VarChar` | Yes | หมายเลขอ้างอิง GRN ที่มนุษย์อ่านได้ GRN ใหม่ถูกสร้างด้วย placeholder `DRAFT-NNNNNNNN` จากตัวนับต่อ tenant ใน `tb_application_config` (`good-received-note.service.ts:105,2381`); เลข running จริงถูกออกตอน **save** (`assignRunningGrnNo`, `:2400-2418`) ดังนั้น draft ที่ถูกทิ้งจะไม่ทำให้เลขในชุดขาดช่วง |
 | `grn_date` | `DateTime @db.Timestamptz(6)` | **No** | วันที่รับ — เมื่อสินค้าได้รับการรับจริง **แก้ไข 2026-09-22:** ทำให้เป็น `NOT NULL` โดย `20260907153500_drop_grn_received_at` (แถวเดิม backfill จาก `received_at` แล้วตามด้วย `created_at`) เป็นวันที่ ledger ประทับบนการเคลื่อนไหว (`lot_at_date`, การ resolve งวด) และเป็นวันที่ตรวจสอบกับงวดสินค้าคงคลังที่เปิด `PATCH` เปลี่ยนค่านี้ได้ (`7968259a6`) |
 | `invoice_no` | `String @db.VarChar` | Yes | หมายเลขใบกำกับจากผู้ขาย **แก้ไข 2026-09-22:** **ไม่มี** uniqueness constraint หรือการตรวจสอบในโค้ดบน `(invoice_no, vendor_id)` — unique index เดียวบนตารางนี้คือ `(grn_no, deleted_at)` |
 | `invoice_date` | `DateTime @db.Timestamptz(6)` | Yes | วันที่ใบกำกับจากผู้ขาย รับใน `PATCH` ของ GRN สถานะ `draft`, `saved` หรือ `committed` (ที่ไม่มี AP) — เป็นหนึ่งในฟิลด์ส่วนหัวที่ GRN ที่ committed ยังเปลี่ยนได้ |
@@ -248,7 +248,7 @@ tb_purchase_order_detail ──1──*──► tb_good_received_note_detail
 ## 4. Enum
 
 - **`enum_good_received_note_status`**: enum สถานะเอกสารสำหรับ `tb_good_received_note.doc_status` Default `draft` มีสี่ค่า:
-  - `draft` — สถานะเริ่มต้นที่แก้ไขได้ (placeholder `grn_no = draft-{seq}`); พนักงานรับของยังกรอกข้อมูลอยู่; ไม่กระทบสต๊อก PO หรือ GL endpoint ลบ detail แบบ standalone และการ soft-delete ส่วนหัวทำได้เฉพาะ `draft`; การเพิ่ม/แก้/ลบบรรทัดผ่าน `PATCH …/:id` และทำได้บน `draft` และ (ภายใต้ข้อจำกัด) `saved`
+  - `draft` — สถานะเริ่มต้นที่แก้ไขได้ (placeholder `grn_no = DRAFT-NNNNNNNN`); พนักงานรับของยังกรอกข้อมูลอยู่; ไม่กระทบสต๊อก PO หรือ GL endpoint ลบ detail แบบ standalone และการ soft-delete ส่วนหัวทำได้เฉพาะ `draft`; การเพิ่ม/แก้/ลบบรรทัดผ่าน `PATCH …/:id` และทำได้บน `draft` และ (ภายใต้ข้อจำกัด) `saved`
   - `saved` — ผ่าน checklist ของการ save แล้ว ออกเลข `grn_no` จริง ประทับ `received_by_*` แล้ว **BU แบบ FIFO:** ยังไม่กระทบสต๊อก **BU แบบ average:** การเคลื่อนไหวสต๊อกอยู่ใน ledger แล้ว (`posted_at_save = true`) แต่ PO ยังไม่ถูกแตะ **แก้ไขได้** (ตั้งแต่ 2026-10-24) ยกเว้นผู้ขาย `grn_date` และบรรทัดที่เอกสารอื่นพึ่งพา; การ `PATCH` GRN สถานะ `saved` บน BU แบบ average จะ retire และโพสต์ใหม่เฉพาะบรรทัดที่ปริมาณหรือต้นทุนเปลี่ยน
   - `committed` — เหตุการณ์ posting เกิดขึ้นแล้ว (`commit()` หรือ `approve()` → `postReceipt()`): inventory on-hand เพิ่ม (ถ้ายังไม่ได้เพิ่มตอน save) FIFO / average cost layer ถูกเขียน junction PO↔PR และ `tb_purchase_order_detail.received_qty` เลื่อน `po_status` คำนวณใหม่ **ไม่มีการเขียน journal entry** (GRN ไม่เคยเรียกโมดูล GL; โมดูล AP Invoice โพสต์เข้ามันทีหลัง) แก้ไขได้เฉพาะส่วนหัว (ใบกำกับ/credit-term/`post_type`/หมายเหตุ) จนกว่า AP invoice จะดึงมันไป; void ไม่ได้ (`GRN_COMMITTED_NOT_VOIDABLE`); การแก้ไขต้องใช้ `tb_credit_note` กับ GRN นี้หรือการปรับชดเชยใน [inventory-adjustment](/th/inventory/inventory-adjustment)
   - `voided` — เข้าถึงจาก `draft` หรือ `saved` ผ่าน `DELETE …/void` หรือ `POST …/reject` หากการเคลื่อนไหวถูกโพสต์ไปแล้วตอน save `voidGrnLedger()` จะ soft-delete มัน ล้าง `inventory_transaction_id` และประทับ average ของสินค้าใหม่ (`ledger.ts:516-580`); จะปฏิเสธด้วย `GRN_RECEIPT_ALREADY_CONSUMED` (409) หาก lot ที่รับเข้ามาถูกเบิกไปแล้ว

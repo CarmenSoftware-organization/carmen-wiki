@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Receiver
 description: Flow ของ Receiver ในโมดูล good-receive-note — การรับที่ dock การสร้าง GRN save draft, save (validate + ออกเลข; BU แบบ AVG โพสต์สต๊อก), commit (โพสต์สต๊อกและเลื่อน PO)
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T13:58:59.000Z
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, receiver, inventory, carmen-software
 editor: markdown
@@ -69,7 +69,7 @@ Persona Receiver ครอบคลุมสอง sub-role เชิงหน�
 
 1. **เปิด PO** (หรือเริ่มการรับ manual) ที่ dock พร้อมการส่งของจริง แต่ละบรรทัดที่เติมล่วงหน้าแสดง `order_qty`, `order_price` และปริมาณ pending
 2. **ยืนยันการส่งจริงเทียบกับ PO และใบส่งของจาก vendor** — นับกล่อง ระบุการส่งขาด ส่งเกิน หรือสินค้าผิด **ก่อน** save
-3. **สร้าง GRN** ระบบเขียน `tb_good_received_note` ที่ `doc_status = draft` พร้อมเลข placeholder `draft-{seq}` ประทับ `received_by_*` จากผู้เรียก และส่งการแจ้งเตือน "GRN created"; ไม่กระทบสต๊อกหรือ PO เอกสารที่ยังไม่ครบสามารถพักไว้ด้วย **Save draft** (ไม่ validate ฟอร์ม)
+3. **สร้าง GRN** ระบบเขียน `tb_good_received_note` ที่ `doc_status = draft` พร้อมเลข placeholder `DRAFT-NNNNNNNN` ประทับ `received_by_*` จากผู้เรียก และส่งการแจ้งเตือน "GRN created"; ไม่กระทบสต๊อกหรือ PO เอกสารที่ยังไม่ครบสามารถพักไว้ด้วย **Save draft** (ไม่ validate ฟอร์ม)
 4. **กรอก `received_qty`, `foc_qty` และ `received_price` ต่อเหตุการณ์รับ** — สิ่งที่มาถึงจริงในหน่วยที่รับ (หน่วยต้องเป็นหนึ่งใน order unit ของสินค้า; conversion factor ถูก resolve ฝั่ง server) การขาดถูกบันทึกเป็น `received_qty` ที่ต่ำกว่า; frontend บังคับกรอกราคาต่อหน่วยเมื่อใดก็ตามที่มีปริมาณรับ
 5. **บันทึกวันหมดอายุ** (`expired_at`) สำหรับบรรทัดที่เน่าเสียง่าย — ไม่บังคับและจงใจไม่ตรวจสอบเทียบกับ `grn_date` **ไม่มี** ฟิลด์หมายเลข lot: lot ถูกสร้างเมื่อการรับถูกโพสต์ (`<location_code><YYMM><run>`) และมองเห็นภายหลังบนแท็บ Stock Movement
 6. **กรอก extra cost** (freight, duty…) บน panel extra-cost พร้อมโหมดการจัดสรร (`by_qty` = ส่วนเท่ากันต่อบรรทัด, `by_value` = ถ่วงตามปริมาณสต๊อก; `manual` ไม่จัดสรรอะไร) และแนบใบส่งสินค้า / รูปถ่าย (comment ระดับ header หรือระดับบรรทัด)

@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — Test Scenarios
 description: Test case ตาม persona, scenario ข้าม persona และการ map Playwright สำหรับ store-requisition
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -60,7 +60,7 @@ Scenario ข้าม persona ในส่วนที่ 4 คือชั้�
 | 13 | ~~การ reconcile period-close~~ — แก้ไขรอบนี้ | — | — | **ถูกลบ** scenario นี้ขึ้นกับการ post GL/journal-entry จาก SR ซึ่งยังไม่มี code path (โมดูล GL ไม่มี hook ของ SR) ส่วน open-period gate เองคือ Scenario 10 |
 | 14 | ~~การเปลี่ยน config Workflow / RBAC~~ — แก้ไขรอบนี้ | — | — | **แคบลง** `tb_workflow` เป็นตารางจริงที่ tenant config ได้ ใช้ร่วมกับ PR/PO/GRN — การเปลี่ยน stage definitions และ `routing_rules` ตาม amount/department/category (มีจริง ยืนยันแล้ว — `SR_XMOD_008`) เป็น action config workflow ทั่วไป ไม่ใช่ feature เฉพาะ SR ไม่พบฟิลด์ SoD-relaxation-threshold เฉพาะ SR ให้ config |
 | 15 | การลบ draft เฉพาะเจ้าของ เดี่ยวและ batch — **เพิ่ม 2026-09-22** | Requester A (เจ้าของ), Requester B | A มี draft สองใบ; B ไม่ใช่ backstage super-admin | `DELETE .../store-requisitions/:id` ของ B บน draft ของ A → `SR_DELETE_FORBIDDEN` (403); `DELETE .../batch` ของ A ที่มี draft หนึ่งใบและ id `in_progress` หนึ่งตัว → ไม่ลบเลย `SR_BATCH_DELETE_BLOCKED` (400) พร้อมรายการที่ถูกบล็อกด้วย `reason = not_draft`; batch ของ A ที่มี draft ของตนสองใบ → soft-delete ทั้งคู่ |
-| 16 | Duplicate SR — **เพิ่ม 2026-09-22** | Requester | SR ที่บันทึกแล้วใด ๆ ในโหมด view | **Duplicate** เปิด `/new?duplicate_id=<id>` โดยส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้าและฟอร์ม dirty อยู่แล้ว; **Save** สร้าง draft ใหม่พร้อมเลข `draft-<seq>` ใหม่; ต้นฉบับไม่ถูกแตะต้อง |
+| 16 | Duplicate SR — **เพิ่ม 2026-09-22** | Requester | SR ที่บันทึกแล้วใด ๆ ในโหมด view | **Duplicate** เปิด `/new?duplicate_id=<id>` โดยส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้าและฟอร์ม dirty อยู่แล้ว; **Save** สร้าง draft ใหม่พร้อมเลข `DRAFT-NNNNNNNN` ใหม่; ต้นฉบับไม่ถูกแตะต้อง |
 
 ## 5. การ Map E2E Test
 

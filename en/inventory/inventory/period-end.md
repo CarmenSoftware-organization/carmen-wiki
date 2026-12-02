@@ -2,7 +2,7 @@
 title: Period End
 description: End-of-period close — start the counting round, review open documents and physical counts, then a one-click close that carries lot balances into the next period.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: inventory, period-end, costing, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -30,7 +30,7 @@ Period End is the **run-the-close ceremony** in two irreversible steps. **Start 
 > **Start-counting gate** (`listStartCountingBlockers`, `period-end.validate.ts`) — every stock-moving document dated inside the period must be settled, otherwise the count would record an on-hand figure that is already stale:
 > - [ ] No **GRN** with `doc_status ∉ {committed, voided}` — a `draft` GRN **does** block the start
 > - [ ] No **Stock In** / **Stock Out** with `doc_status ∉ {completed, cancelled, voided}` — a `draft` SI/SO blocks
-> - [ ] No numbered **SR** (`sr_no` not `draft-…`) still `draft` or `in_progress`
+> - [ ] No numbered **SR** (`sr_no` not `DRAFT-…`) still `draft` or `in_progress`
 > - PR and PO never block the start — neither writes to the ledger
 >
 > **Close gate** (`validatePeriodEnd`) — six counters, all must be zero:
@@ -40,7 +40,7 @@ Period End is the **run-the-close ceremony** in two irreversible steps. **Start 
 > - [ ] No **Stock In** / **Stock Out** at `in_progress` (SI/SO never reach `in_progress` through their own service — `create` writes `draft`, `commit` writes `completed` — so this counter is zero in practice)
 > - [ ] Every required location (`location_type ∈ {inventory, consignment}`, `physical_count_type = yes`, active) has a **completed physical count** for this period
 >
-> **PR and PO are no longer close gates** (they were in the 2026-07 code; `validatePurchaseRequest` / `validatePurchaseOrder` still exist in `period-end.validate.ts` but `validatePeriodEnd` no longer calls them). They still appear as review cards for information. Spot checks are not a gate for either step. Documents are matched by their **document date** (`grn_date`, `si_date`, `so_date`, `sr_date`, `cn_date`) inside the period's **whole business days** — `periodDateRange` runs from 00:00 of the first day to 23:59:59.999 of the last day in the BU timezone (previously a raw `[start_at, end_at]` compare, where `end_at` is midnight of the last day and cut that day off), and only **numbered** PR/SR count — a `draft-…` placeholder number is ignored (`NUMBERED_DOC`, 2026-09-18).
+> **PR and PO are no longer close gates** (they were in the 2026-07 code; `validatePurchaseRequest` / `validatePurchaseOrder` still exist in `period-end.validate.ts` but `validatePeriodEnd` no longer calls them). They still appear as review cards for information. Spot checks are not a gate for either step. Documents are matched by their **document date** (`grn_date`, `si_date`, `so_date`, `sr_date`, `cn_date`) inside the period's **whole business days** — `periodDateRange` runs from 00:00 of the first day to 23:59:59.999 of the last day in the BU timezone (previously a raw `[start_at, end_at]` compare, where `end_at` is midnight of the last day and cut that day off), and only **numbered** PR/SR count — a `DRAFT-…` placeholder number is ignored (`NUMBERED_DOC` = `sr_no`/`pr_no` not starting with the case-sensitive prefix `DRAFT_NO_PREFIX` = `DRAFT-`, 2026-09-18).
 
 | Task | Where | Notes |
 |---|---|---|

@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow
 description: วงจรชีวิตของเอกสารและไฟล์ flow ของแต่ละ persona สำหรับ good-receive-note
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: good-receive-note, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -23,7 +23,7 @@ dateCreated: 2026-05-15T11:00:00.000Z
 
 ## 2. วงจรชีวิตของเอกสาร
 
-สถานะเอกสาร GRN เก็บใน `tb_good_received_note.doc_status` และจำกัดที่สี่ค่าที่ประกาศใน `enum_good_received_note_status`: `draft` (แก้ไขได้ เก็บแบบไม่ครบได้ เลข placeholder `draft-{seq}`; ไม่กระทบสต๊อกหรือ PO), `saved` (ผ่านการตรวจสอบและมีเลขแล้ว; **แก้ไขได้** ยกเว้นผู้ขาย `grn_date` และบรรทัดที่ถูก stock-lock; **บน BU แบบ average การเคลื่อนไหวสต๊อกถูกโพสต์แล้ว** บน BU แบบ FIFO ยังไม่มีอะไร), `committed` (**เหตุการณ์โพสต์** — เขียน ledger ถ้ายังไม่ได้เขียน เลื่อน PO; แก้ได้เฉพาะส่วนหัว ไม่มีเลยเมื่อ AP invoice ดึงไปแล้ว; void ไม่ได้) และ `voided` (การยกเลิกจาก `draft` หรือ `saved`; การเคลื่อนไหวที่โพสต์ตอน save จะถูกถอนออก) transition ด้านล่างครอบคลุมการเคลื่อนไหวที่ถูกต้องระหว่างสถานะเหล่านี้ ผลปลายน้ำที่ขับโดยการรับของ (การเลื่อน `received_qty` ของ PO และความคืบหน้าของ `po_status`, การสร้าง FIFO / average cost-layer ใน [costing](/th/inventory/costing)) ถูกจัด catalog ไว้ใน [02-business-rules.md](./02-business-rules.md) ส่วน 5
+สถานะเอกสาร GRN เก็บใน `tb_good_received_note.doc_status` และจำกัดที่สี่ค่าที่ประกาศใน `enum_good_received_note_status`: `draft` (แก้ไขได้ เก็บแบบไม่ครบได้ เลข placeholder `DRAFT-NNNNNNNN`; ไม่กระทบสต๊อกหรือ PO), `saved` (ผ่านการตรวจสอบและมีเลขแล้ว; **แก้ไขได้** ยกเว้นผู้ขาย `grn_date` และบรรทัดที่ถูก stock-lock; **บน BU แบบ average การเคลื่อนไหวสต๊อกถูกโพสต์แล้ว** บน BU แบบ FIFO ยังไม่มีอะไร), `committed` (**เหตุการณ์โพสต์** — เขียน ledger ถ้ายังไม่ได้เขียน เลื่อน PO; แก้ได้เฉพาะส่วนหัว ไม่มีเลยเมื่อ AP invoice ดึงไปแล้ว; void ไม่ได้) และ `voided` (การยกเลิกจาก `draft` หรือ `saved`; การเคลื่อนไหวที่โพสต์ตอน save จะถูกถอนออก) transition ด้านล่างครอบคลุมการเคลื่อนไหวที่ถูกต้องระหว่างสถานะเหล่านี้ ผลปลายน้ำที่ขับโดยการรับของ (การเลื่อน `received_qty` ของ PO และความคืบหน้าของ `po_status`, การสร้าง FIFO / average cost-layer ใน [costing](/th/inventory/costing)) ถูกจัด catalog ไว้ใน [02-business-rules.md](./02-business-rules.md) ส่วน 5
 
 ```mermaid
 stateDiagram-v2

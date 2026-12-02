@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow — Receiver
 description: Receiver's flow within the good-receive-note module — dock receipt, GRN creation, draft save, save (validate + number; AVG units post stock), commit (posts stock and advances the PO).
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T13:58:59.000Z
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, receiver, inventory, carmen-software
 editor: markdown

@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow
 description: วงจรชีวิตเอกสารและไฟล์ flow ตาม persona สำหรับ store-requisition
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **วงจรชีวิต workflow:** draft → in_progress (ขั้นย่อยอนุมัติ + issuance) → completed โดยมี voided เป็นทางยกเลิกทางเดียวที่ไปถึงได้จริง (reject ทั้งเอกสาร); `cancelled` มีนิยามใน enum แต่ไม่มี code path ปัจจุบันไปถึง
 > **เจาะลึก view ต่อ persona ด้านล่างสำหรับรายละเอียดระดับ action**
 > **Re-sync 2026-09-22:** `sr_type` ถูก derive จากสองสถานที่; `sr_date` / `sr_no` ถูกกำหนดขั้นสุดท้ายตอน submit; วันที่ issue ถูก resolve เทียบกับ open period (dialog date-pattern); workflow verb ทุกตัวเป็น `PATCH`; เพดานปริมาณไม่ถูกบังคับใช้; draft ลบได้โดยเจ้าของ (เดี่ยวหรือ batch); มี Duplicate และแท็บ Stock Movement
-> **Re-sync 2026-10-27:** กฎ period ใช้ **active** period; ขั้น issue มี guard (`issued ≤ approved`, ไม่มีการ issue, ตรวจสต๊อกก่อนเขียน) และ post แบบ atomic พร้อมการเปลี่ยนสถานะ; switch action ต่อ stage (`stage_actions`); เลข draft เป็น `draft-<seq>`; row scope ใช้ `store_operations.store_requisition.*`
+> **Re-sync 2026-10-27:** กฎ period ใช้ **active** period; ขั้น issue มี guard (`issued ≤ approved`, ไม่มีการ issue, ตรวจสต๊อกก่อนเขียน) และ post แบบ atomic พร้อมการเปลี่ยนสถานะ; switch action ต่อ stage (`stage_actions`); เลข draft เป็น `DRAFT-NNNNNNNN`; row scope ใช้ `store_operations.store_requisition.*`
 
 ## 1. ภาพรวม
 
@@ -55,7 +55,7 @@ stateDiagram-v2
 
 | จากสถานะ | Action | ไปสถานะ | อนุญาตให้ | เงื่อนไขล่วงหน้า |
 | -------- | ------ | -------- | --------- | ----------------- |
-| `(none)` | สร้าง | `draft` | Requester | Create DTO บังคับ `workflow_id`, `department_id`, `from_location_id`, `to_location_id`, `sr_date`; `sr_type` ถูก derive จากสองสถานที่ (`deriveSrType()` — ต้นทางแบบ `direct` ถูกปฏิเสธ); `sr_no` เป็น placeholder `draft-<seq>` บรรทัดอาจว่าง `/new` ถูกห่อด้วย `CreateWorkflowGate` — ผู้ใช้ที่ไม่มี SR workflow ที่อนุญาตให้ create เห็น `AccessDeniedBlock` ปุ่ม **Submit** เปิดใช้อยู่แล้วบนฟอร์มที่ยังไม่บันทึก: client บันทึกก่อนแล้ว submit |
+| `(none)` | สร้าง | `draft` | Requester | Create DTO บังคับ `workflow_id`, `department_id`, `from_location_id`, `to_location_id`, `sr_date`; `sr_type` ถูก derive จากสองสถานที่ (`deriveSrType()` — ต้นทางแบบ `direct` ถูกปฏิเสธ); `sr_no` เป็น placeholder `DRAFT-NNNNNNNN` บรรทัดอาจว่าง `/new` ถูกห่อด้วย `CreateWorkflowGate` — ผู้ใช้ที่ไม่มี SR workflow ที่อนุญาตให้ create เห็น `AccessDeniedBlock` ปุ่ม **Submit** เปิดใช้อยู่แล้วบนฟอร์มที่ยังไม่บันทึก: client บันทึกก่อนแล้ว submit |
 | `(none)` | auto-create จาก stock replenishment | `draft` | Requester ผ่าน `POST /api/{bu}/stock-replenishment/sr` | แถวที่ต่ำกว่า par กลายเป็น draft SR หนึ่งใบต่อคู่ `(from_location, location_id)` ผ่าน `StoreRequisitionLogic.create()` ปกติ (`SR_XMOD_011`) เส้นทาง auto-create จาก recipe ที่เคยระบุไว้ไม่มีโค้ดรองรับ (`SR_XMOD_006` ยังไม่ยืนยัน) |
 | `(none)` | duplicate | `draft` | Requester | **Duplicate** ในส่วนหัวโหมด view เปิด `/store-operation/store-requisition/new?duplicate_id=<id>` โดยส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้า (`buildSrDuplicateValues`); การบันทึกสร้าง draft ใหม่ |
 | `draft` | แก้ไข / save | `draft` | Requester (เจ้าของ) | กฎ validation ส่วนหัวและบรรทัดใน [02-business-rules.md](./02-business-rules.md) Section 2 ผ่านตอน save (warn-only บางส่วน) หรือ block ตอน submit; เอกสารยังแก้ไขได้ |

@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Requester
 description: flow ของ Requester ในโมดูล store-requisition — ระบุความต้องการสต๊อก ตั้งและ submit SR
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, user-flow, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -69,7 +69,7 @@ Requester มีสิทธิ์แก้เต็มที่ `draft` แล�
 **Flow หลัก (เส้นทาง happy path, 10 ขั้น):**
 
 1. **ระบุความต้องการ** review par level ของเอาท์เลต ตารางผลิตที่จะถึง (recipe demand, ใบ event banquet) จุด stock-out ที่ทราบ และ on-hand ที่เอาท์เลต ตัดสินใจสถานที่ต้นทาง (โดยทั่วไปคือสโตร์กลาง) และปลายทาง (เอาท์เลตของ requester เองสำหรับ `issue` หรือสโตร์ inventory อีกแห่งสำหรับ `transfer`)
-2. **เปิดโมดูล SR → New** ไม่มีสิ่งใดถูกเขียนจนกว่าจะ **Save** (หรือ **Submit** ซึ่งบันทึกก่อน) ตอนบันทึกระบบเขียน `tb_store_requisition` ที่ `doc_status = draft` พร้อม placeholder `sr_no = draft-<seq>`; `requestor_id` default เป็นผู้ใช้ที่ล็อกอิน และ `department_id` ถูกบังคับโดย create DTO (client ส่งแผนกของผู้ใช้)
+2. **เปิดโมดูล SR → New** ไม่มีสิ่งใดถูกเขียนจนกว่าจะ **Save** (หรือ **Submit** ซึ่งบันทึกก่อน) ตอนบันทึกระบบเขียน `tb_store_requisition` ที่ `doc_status = draft` พร้อม placeholder `sr_no = DRAFT-NNNNNNNN`; `requestor_id` default เป็นผู้ใช้ที่ล็อกอิน และ `department_id` ถูกบังคับโดย create DTO (client ส่งแผนกของผู้ใช้)
 3. **เลือกสถานที่ต้นทางและปลายทาง** ต้นทางคือ `from_location_id` (ต้องเป็น `inventory` หรือ `consignment` — ต้นทางแบบ `direct` ถูกปฏิเสธตอนบันทึก); ปลายทางคือ `to_location_id` ซึ่ง `location_type` เป็นตัวตัดสิน `sr_type` (`direct` → `issue`, อื่น ๆ → `transfer`) ไม่มีตัวเลือกประเภทการเคลื่อนย้ายและไม่มี compatibility error (`SR_VAL_003`)
 4. **ป้อนรายละเอียดส่วนหัว** `sr_date` (default เป็นวันนี้ — เป็นเพียง placeholder จนกว่าจะ submit), `expected_date` (ฟอร์มบังคับ ต้องเป็นวันเดียวกับหรือหลัง `sr_date`), `description` และ JSON `dimension` cost-dimension ถ้าเอาท์เลตแยกข้าม cost-centre หลายตัว
 5. **เพิ่มรายการสินค้า** ค้นหา product catalog ด้วยชื่อ รหัส หรือหมวด; เลือกสินค้า หน้าจอแสดงบล็อก enrichment เฉพาะ UI ที่แสดง on-hand ปัจจุบันที่ต้นทาง, on-order, last price, last vendor และหมวด / barcode ของสินค้า (สิ่งเหล่านี้ **ไม่** ถูกเก็บบนบรรทัด SR — ดู [store-requisition/01-data-model](/th/inventory/store-requisition/01-data-model) § 5 ข้อ 5) ป้อน `requested_qty` (รับทศนิยม; หน่วยแสดงหลังปริมาณ) — ยอดรวมบรรทัดถูกดึงจาก costing endpoint (`sr-item-cost-sync.tsx`) เพื่อแสดงผลเท่านั้น แต่ละบรรทัดเขียนหนึ่งแถวใน `tb_store_requisition_detail` ทำซ้ำสำหรับแต่ละสินค้าที่ต้องการ
