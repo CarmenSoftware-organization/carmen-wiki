@@ -2,7 +2,7 @@
 title: Inventory Period (formerly Period)
 description: Inventory periods and per-period cost snapshots (tb_inventory_period*, /system-admin/inventory-period, system_admin.inventory_period). Status changes only through period end, not the edit dialog.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T13:43:21.000Z'
 tags: system-config, period, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **Owner:** Sysadmin / Finance Manager &nbsp;·&nbsp; **Table:** `tb_inventory_period` (+ `tb_inventory_period_snapshot`, `tb_inventory_period_comment`) — renamed from `tb_period*` on 2026-09-16 &nbsp;·&nbsp; **Route:** `/system-admin/inventory-period` (old `/system-admin/period` redirects) &nbsp;·&nbsp; **Endpoint:** `api/:bu_code/inventory-periods` (old `api/:bu_code/periods` kept as a hidden alias) &nbsp;·&nbsp; **Permission / licence key:** `system_admin.inventory_period` &nbsp;·&nbsp; **Used by:** GRN, stock-in, stock-out/SR issue, physical count, costing engine, footer status bar &nbsp;·&nbsp; **Admin screen is a plain list + create/edit dialog — no dedicated Close/Lock/Reopen actions or Snapshot tab exist.**
 
 ![Period screen](/screenshots/system-config/period.png)
+
+> **Not the Accounting Period.** Since 2026-12-01 the System Admin sidebar also has **Accounting Period** (`/system-admin/accounting-period`), directly above Inventory Period. That screen closes GL, AP, AR and Asset periods on the GL calendar (`tb_gl_period` + `tb_gl_period_module`, `api/config/:bu_code/gl-periods`); it shares no table with `tb_inventory_period`, and closing one has no effect on the other. See [general-ledger](/en/inventory/general-ledger) § 1.1. The old Config → GL Period page (`/config/gl-period`) now redirects there.
 
 ## Rename notice (2026-09-16)
 

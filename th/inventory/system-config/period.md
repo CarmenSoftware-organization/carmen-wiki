@@ -2,7 +2,7 @@
 title: ช่วงงวดสินค้าคงคลัง (Inventory Period — เดิมชื่อ Period)
 description: ช่วงงวดสินค้าคงคลังและ snapshot ต้นทุนต่องวด (tb_inventory_period*, /system-admin/inventory-period) — สถานะเปลี่ยนได้ผ่านการสิ้นสุดงวด (period end) เท่านั้น ไม่ใช่ dialog แก้ไข
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:43:21.000Z'
 tags: system-config, period, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **เจ้าของ:** Sysadmin / Finance Manager &nbsp;·&nbsp; **ตาราง:** `tb_inventory_period` (+ `tb_inventory_period_snapshot`, `tb_inventory_period_comment`) — เปลี่ยนชื่อจาก `tb_period*` เมื่อ 2026-09-16 &nbsp;·&nbsp; **Route:** `/system-admin/inventory-period` (`/system-admin/period` เดิม redirect) &nbsp;·&nbsp; **Endpoint:** `api/:bu_code/inventory-periods` (`api/:bu_code/periods` เดิมคงไว้เป็น alias ที่ซ่อน) &nbsp;·&nbsp; **Permission / licence key:** `system_admin.inventory_period` &nbsp;·&nbsp; **ใช้โดย:** GRN, stock-in, stock-out/การจ่าย SR, physical count, engine ต้นทุน, status bar ที่ footer &nbsp;·&nbsp; **หน้าจอ admin คือรายการธรรมดา + dialog สร้าง/แก้ไข — ไม่มี action Close/Lock/Reopen เฉพาะ หรือ tab Snapshot เลย**
 
 ![ช่วงงวด (Period) screen](/screenshots/system-config/period.png)
+
+> **ไม่ใช่งวดบัญชี (Accounting Period)** ตั้งแต่ 2026-12-01 เมนู System Admin มี **งวดบัญชี** (Accounting Period, `/system-admin/accounting-period`) อยู่เหนือ Inventory Period ทันที หน้าจอนั้นปิดงวด GL, AP, AR และ Asset บนปฏิทิน GL (`tb_gl_period` + `tb_gl_period_module`, `api/config/:bu_code/gl-periods`) ไม่มีตารางร่วมกับ `tb_inventory_period` และการปิดฝั่งหนึ่งไม่มีผลกับอีกฝั่ง ดู [general-ledger](/th/inventory/general-ledger) § 1.1 หน้า Config → GL Period เดิม (`/config/gl-period`) ตอนนี้ redirect ไปที่นั่น
 
 ## ประกาศการเปลี่ยนชื่อ (2026-09-16)
 
