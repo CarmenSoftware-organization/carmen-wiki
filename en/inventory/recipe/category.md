@@ -2,7 +2,7 @@
 title: Recipe Category
 description: Hierarchical category taxonomy for recipes — drives menu engineering, cost-band reporting, and recipe library navigation.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: recipe, category, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -93,7 +93,7 @@ Source: tenant schema.
 | `level` | `Int` | No | Depth from root, defaults `1`. Materialised. |
 | `default_cost_settings` | `Json @db.JsonB` | No | Keys used by the UI: `target_food_cost_percentage` (copied to a recipe's target), `labor_cost_percentage`, `overhead_percentage` (display only). |
 | `default_margins` | `Json @db.JsonB` | No | Keys used by the UI: `minimum_profit_margin`, `target_profit_margin` (display only). |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

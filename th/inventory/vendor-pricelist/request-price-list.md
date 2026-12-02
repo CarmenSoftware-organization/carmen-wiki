@@ -2,7 +2,7 @@
 title: คำขอใบเสนอราคา (Request for Quotation)
 description: เอกสารคำขอราคา outbound (RFQ) ส่ง email ไปยังผู้ขายหนึ่งรายหรือมากกว่า — แต่ละรายได้ลิงก์ portal ที่หมดอายุได้; submission ลงเป็น pricelist ที่ submitted
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: vendor-pricelist, rfq, procurement, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -82,7 +82,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 | `end_date` | `DateTime? @db.Timestamptz(6)` | Yes | Deadline การ submission; ขับ reminder |
 | `custom_message` | `String? @db.Text` | Yes | ข้อความอิสระ render ในอีเมล invitation |
 | `email_template_id` | `String? @db.VarChar` | Yes | Identifier สำหรับ invitation / reminder mail |
-| `info`, `dimension`, `doc_version` | mixed | Yes | metadata มาตรฐาน |
+| `info`, `doc_version` | mixed | Yes | metadata มาตรฐาน |
 | คอลัมน์ audit | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([name, deleted_at])` map `request_for_pricing_name_u`; `@@index([pricelist_template_id])`; `@@index([name])` FK ไป `tb_pricelist_template` `onDelete: NoAction`
@@ -98,7 +98,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 | `contact_person`, `contact_phone`, `contact_email` | `String? @db.VarChar` | Yes | Contact ฝั่ง vendor สำหรับรอบนี้ |
 | `pricelist_id`, `pricelist_no` | `String? @db.Uuid` / `VarChar` | Yes | FK ไป `tb_pricelist` ที่สร้างตอน submission — null จนกว่า |
 | `pricelist_url_token` | `String? @db.VarChar` | Yes | Fragment URL ที่ tokenise สำหรับ portal invitation |
-| `comment`, `info`, `dimension`, `doc_version` | mixed | Yes | metadata มาตรฐาน |
+| `comment`, `info`, `doc_version` | mixed | Yes | metadata มาตรฐาน |
 | คอลัมน์ audit | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([request_for_pricing_id, vendor_id, deleted_at])` — หนึ่ง invitation ต่อ (RFQ, vendor); `@@index([request_for_pricing_id, vendor_id])` FK ไป `tb_request_for_pricing`, `tb_vendor`, `tb_pricelist` — ทั้งหมด `onDelete: NoAction`

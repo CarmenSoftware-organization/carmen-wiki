@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Data Model
 description: เอนทิตี, ฟิลด์, ความสัมพันธ์ และ enum สำหรับโมดูล vendor-pricelist
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:33:39.000Z
 tags: vendor-pricelist, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -22,6 +22,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma`
 >
 > Platform schema ไม่มีโมเดล vendor-pricelist; เอนทิตีทั้งหมดอยู่ใน tenant schema ไฟล์ `generated/client/schema.prisma` เป็นสำเนา auto-generated และไม่ใช่ authoritative
+
+> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจากตารางในหน้านี้ (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
 
 ## 1. ภาพรวม
 
@@ -54,7 +56,6 @@ Header ในแต่ละ tier carry enum สถานะของมัน�
 | `reminder_days` | `Json @db.JsonB` | Yes | array ของ trigger days-before-deadline เช่น `[14, 7, 3, 1]`; default `[]` |
 | `escalation_after_days` | `Int` | Yes | วันหลัง deadline ก่อน escalation; default `0` |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension สำหรับ template attribute เฉพาะ tenant; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension / classification; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | ตัวนับเวอร์ชัน optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง; default `now()` |
 | `created_by_id` | `String @db.Uuid` | Yes | id ของ user ผู้สร้างแถว |
@@ -85,7 +86,6 @@ Header ในแต่ละ tier carry enum สถานะของมัน�
 | `inventory_unit_name` | `String @db.VarChar` | Yes | Snapshot ของชื่อ inventory unit |
 | `order_unit_obj` | `Json @db.JsonB` | Yes | default order unit + นิยาม MOQ tier; structure `{ default_order: { unit_id, unit_name }, moq: [ { unit_id, unit_name, note, qty }, ... ] }`; default `{}` |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | cost dimension ต่อแถว; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | optimistic-concurrency version; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
@@ -113,7 +113,6 @@ object "campaign" ในภาษา carmen/docs ผูก template หนึ่
 | `custom_message` | `String @db.Text` | Yes | ข้อความอิสระที่ render ในเนื้อหา email และบน portal |
 | `email_template_id` | `String @db.VarChar` | Yes | การอ้างอิงชื่อหรือ id ของ tenant email template |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension / classification; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | optimistic-concurrency version; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
@@ -144,7 +143,6 @@ object "campaign" ในภาษา carmen/docs ผูก template หนึ่
 | `pricelist_no` | `String @db.VarChar` | Yes | Snapshot ของหมายเลขอ้างอิง pricelist |
 | `pricelist_url_token` | `String @db.VarChar` | Yes | Token cryptographic ต่อ invitation อนุญาตการเข้า portal |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | optimistic-concurrency version; default `0` |
 | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` | (audit มาตรฐาน) | Yes | คอลัมน์ audit มาตรฐาน |
 
@@ -176,7 +174,6 @@ Header ของ pricelist ที่ผู้ขาย submit Carry หมาย
 | `voided_at` | `DateTime @db.Timestamptz(6)` | Yes | เวลาที่ list ถูก void (สำหรับ list ที่แปลงมา: `deleted_at` เดิม) เก็บไว้หลัง restore |
 | `voided_by_id` | `String @db.Uuid` | Yes | ผู้ที่ void (สำหรับ list ที่แปลงมา: `deleted_by_id` เดิม มิฉะนั้น `updated_by_id`) banner ของ React แสดงเฉพาะเวลา + เหตุผล ไม่แสดงชื่อผู้ void |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension แบบ schemaless; default `{}` ไม่มี service ใดในปัจจุบันอ่านหรือเขียนมัน — รูปร่าง quality-score / validation-results ที่เคยบันทึกไว้ที่นี่เป็น design-target เท่านั้น (§ 5 ข้อ 7) |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | optimistic-concurrency version; default `0` |
 | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` | (audit มาตรฐาน) | Yes | คอลัมน์ audit มาตรฐาน |
 
@@ -215,7 +212,6 @@ Header ของ pricelist ที่ผู้ขาย submit Carry หมาย
 | `note` | `String @db.VarChar` | Yes | โน้ตข้อความอิสระ |
 | `comment` | `String @db.VarChar` | Yes | comment ต่อแถว |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension (ผล validate ต่อแถว, quality flag); default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | cost dimension ต่อแถว; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | optimistic-concurrency version; default `0` |
 | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` | (audit มาตรฐาน) | Yes | คอลัมน์ audit มาตรฐาน |
 
@@ -235,7 +231,7 @@ Header ของ pricelist ที่ผู้ขาย submit Carry หมาย
 | `tb_vendor.default_currency_id` / `default_currency_code` | `String @db.Uuid` / `VarChar(3)` | Yes | สกุลเงิน default สำหรับ AP invoice ที่ออกให้ผู้ขายนี้ API เท่านั้น (ไม่มี input ในฟอร์ม) ตอนเขียน code ถูกอ่านใหม่จาก `tb_currency` (`CURRENCY_NOT_FOUND` หาก id ไม่รู้จัก); `null` ล้างทั้งสอง |
 | `tb_vendor.credit_term_id` / `credit_term_name` / `credit_term_days` | `String @db.Uuid` / `VarChar` / `Int` | Yes | credit term default ที่ใช้คำนวณวันครบกำหนดของ AP invoice API เท่านั้น; ตอนเขียน name และ days (`tb_credit_term.value`) ถูก snapshot จาก id (`CREDIT_TERM_NOT_FOUND`); `null` ล้างทั้งสาม รายการผู้ขายแสดง name และ days |
 | `tb_vendor.ap_chart_of_accounts_id` | `String @db.Uuid` | Yes | บัญชี GL ที่ AP invoice ของผู้ขายนี้ post ไป ฟิลด์ในฟอร์ม (account lookup) ต้องเป็นบัญชีที่ active ไม่ถูกลบ และไม่ใช่ประเภท `header`/`summary` มิฉะนั้น `GL_ACCOUNT_NOT_POSTABLE` |
-| `tb_certificate` | model | — | เปลี่ยนชื่อจาก `tb_vendor_master_certificate` (migration `20260904133000_rename_eco_label_and_certificate`; index `certificate_code_u`, `certificate_name_u`) คอลัมน์: `code`, `name`, `description`, `note`, `is_active`, `attachments` JSON, `info`, `dimension`, audit Gateway `config_vendor-master-certificates` (`GET/POST/PATCH/DELETE /api/config/{bu}/vendor-master-certificates`, app-id `vendorMasterCertificate.*`) — URL และ app-id ยังใช้ชื่อเดิม |
+| `tb_certificate` | model | — | เปลี่ยนชื่อจาก `tb_vendor_master_certificate` (migration `20260904133000_rename_eco_label_and_certificate`; index `certificate_code_u`, `certificate_name_u`) คอลัมน์: `code`, `name`, `description`, `note`, `is_active`, `attachments` JSON, `info`, audit Gateway `config_vendor-master-certificates` (`GET/POST/PATCH/DELETE /api/config/{bu}/vendor-master-certificates`, app-id `vendorMasterCertificate.*`) — URL และ app-id ยังใช้ชื่อเดิม |
 | `tb_vendor_certificate` | model | — | รูปร่างไม่เปลี่ยน: `vendor_id`, `master_certificate_id → tb_certificate`, `certificate_no`, `issued_date`, `expiry_date`, `attachments`, `is_active`, `description`, `note` Gateway `config_vendor-certificates` (`GET …/vendor-certificates/vendor/:vendor_id`, `POST …/vendor/:vendor_id`, `PATCH/DELETE …/:id`) จัดการจาก section Certificates ของฟอร์มผู้ขาย (`vendor-certificate-section.tsx`, DataGrid ตั้งแต่ 2026-08-27) |
 
 ## 3. ความสัมพันธ์

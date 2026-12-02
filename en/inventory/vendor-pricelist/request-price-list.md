@@ -2,7 +2,7 @@
 title: Request for Quotation
 description: Outbound request-for-price (RFQ) emailed to one or more vendors — each gets an expiring portal link; submissions land as submitted pricelists.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: vendor-pricelist, rfq, procurement, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -82,7 +82,7 @@ Source: tenant schema.
 | `end_date` | `DateTime? @db.Timestamptz(6)` | Yes | Submission deadline; drives reminders. |
 | `custom_message` | `String? @db.Text` | Yes | Free text rendered in the invitation email. |
 | `email_template_id` | `String? @db.VarChar` | Yes | Identifier for invitation / reminder mails. |
-| `info`, `dimension`, `doc_version` | mixed | Yes | Standard metadata. |
+| `info`, `doc_version` | mixed | Yes | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([name, deleted_at])` map `request_for_pricing_name_u`; `@@index([pricelist_template_id])`; `@@index([name])`. FK to `tb_pricelist_template` `onDelete: NoAction`.
@@ -98,7 +98,7 @@ One row per invited vendor.
 | `contact_person`, `contact_phone`, `contact_email` | `String? @db.VarChar` | Yes | Vendor-side contact for this round. |
 | `pricelist_id`, `pricelist_no` | `String? @db.Uuid` / `VarChar` | Yes | FK to `tb_pricelist` created on submission — null until then. |
 | `pricelist_url_token` | `String? @db.VarChar` | Yes | Tokenised URL fragment for the portal invitation. |
-| `comment`, `info`, `dimension`, `doc_version` | mixed | Yes | Standard metadata. |
+| `comment`, `info`, `doc_version` | mixed | Yes | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([request_for_pricing_id, vendor_id, deleted_at])` — one invitation per (RFQ, vendor); `@@index([request_for_pricing_id, vendor_id])`. FKs to `tb_request_for_pricing`, `tb_vendor`, `tb_pricelist` — all `onDelete: NoAction`.

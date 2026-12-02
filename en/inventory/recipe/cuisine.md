@@ -2,7 +2,7 @@
 title: Cuisine
 description: Cuisine catalogue — regional / style label applied to recipes for menu segmentation (Thai, Italian, French, fusion, etc.).
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: recipe, cuisine, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -90,7 +90,7 @@ Source: tenant schema.
 | `popular_dishes` | `Json @db.JsonB` | No | Curated canonical dishes (defaults `[]`). |
 | `key_ingredients` | `Json @db.JsonB` | No | Curated characteristic ingredients (defaults `[]`). |
 | `image_file_token` | `String? @db.VarChar` | Yes | Cuisine image, set via the `recipe-cuisines.set-image` multipart flow. |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

@@ -2,7 +2,7 @@
 title: Equipment
 description: Kitchen equipment master — referenced from recipe preparation steps that require specific tools (sous-vide bath, deep fryer, smoker, etc.).
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: 2026-12-02T14:32:47.000Z
 tags: recipe, equipment, master-data, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -101,7 +101,7 @@ Source: tenant schema.
 | `available_qty`, `total_qty`, `usage_count` | `Int?` | Yes | Counters. |
 | `average_usage_time` | `Decimal? @db.Decimal(20, 5)` | Yes | Average minutes per use. |
 | `attachments`, `manuals_urls` | `Json? @db.JsonB` | Yes | File links. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

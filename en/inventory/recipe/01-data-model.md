@@ -2,7 +2,7 @@
 title: Recipe — Data Model
 description: Entities, fields, relationships, and enums for the recipe module.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: 2026-12-02T14:33:39.000Z
 tags: recipe, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -21,6 +21,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
 >
 > The `generated/client/schema.prisma` files under each package are auto-generated copies and not authoritative.
+
+> **Dimensions:** the free-form JSON `dimension` column was dropped from `tb_recipe_category` and `tb_recipe_cuisines` (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## 1. Overview
 
@@ -254,7 +256,6 @@ Master data for recipe categories. Supports a self-referential hierarchy (parent
 | `default_cost_settings` | `Json @default("{}") @db.JsonB` | No | Per-category default cost settings (target food-cost %, labor %, overhead %, etc.) that new recipes inherit. |
 | `default_margins` | `Json @default("{}") @db.JsonB` | No | Per-category default margin settings. |
 | `info` | `Json? @default("{}") @db.JsonB` | Yes | Extension bag. |
-| `dimension` | `Json? @default("[]") @db.JsonB` | Yes | Cost-dimension default for category. |
 | `doc_version` | `Int @default(0) @db.Integer` | No | Optimistic-concurrency counter. |
 | `created_at` | `DateTime? @default(now()) @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String? @db.Uuid` | Yes | Creator id. |
@@ -282,7 +283,6 @@ Master data for cuisine types. Each cuisine carries a region tag (`enum_cuisine_
 | `key_ingredients` | `Json @default("[]")` | No | Array of signature ingredients. |
 | `image_file_token` | `String? @db.VarChar` | Yes | Cuisine image, set via the `recipe-cuisines.set-image` flow. |
 | `info` | `Json? @default("{}") @db.JsonB` | Yes | Extension bag. |
-| `dimension` | `Json? @default("[]") @db.JsonB` | Yes | Cost-dimension default. |
 | `doc_version` | `Int @default(0) @db.Integer` | No | Optimistic-concurrency counter. |
 | `created_at` | `DateTime? @default(now()) @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String? @db.Uuid` | Yes | Creator id. |
