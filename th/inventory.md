@@ -2,7 +2,7 @@
 title: Carmen Blue
 description: Carmen Blue ERP — เอกสารอ้างอิงโมดูลสำหรับนักพัฒนาและทีมทดสอบ
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: book/inventory, home
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z
@@ -17,6 +17,7 @@ dateCreated: 2026-05-19T00:00:00.000Z
 | โมดูล | ครอบคลุมเรื่อง |
 |---|---|
 | [Dashboard](/th/inventory/dashboard) | สรุปและ KPI |
+| [บัญชีทดสอบ](/th/inventory/test-accounts) | บัญชีทดสอบ E2E ที่ต้องใช้ login ในแต่ละหน้า persona และ TEST business unit |
 
 ## 2. การจัดซื้อ
 
