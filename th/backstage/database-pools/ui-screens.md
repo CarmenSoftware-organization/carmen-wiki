@@ -2,7 +2,7 @@
 title: พูลฐานข้อมูล — หน้าจอ UI (UI Screens)
 description: หน้ารายการของ DatabasePoolManagement ที่ยุบทุกแถวเหลือ DSN เดียวพร้อมปุ่มคัดลอก และหน้าบันทึก/ฟอร์มของ DatabasePoolEdit — รวมถึงช่องรหัสผ่านที่มาสก์และไม่มีทางเปิดเผยค่าจริง
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:35:00.000Z
 tags: book/backstage, database-pools, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -108,5 +108,5 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 - `../carmen-backstage/src/services/databasePoolService.ts` — REST client
 - `../carmen-backstage/src/utils/databasePool.ts` — `poolDsn()`, `isDerivedName()`
 - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/database-pool/database-pool.service.ts:83` — `defaultSearchFields` ตรวจไขว้กับ comment ของ frontend ที่อ้างถึง
-- `../carmen-backstage-e2e/tests/` — ตรวจดูตรง ๆ **ไม่มีโฟลเดอร์ `database-pools`** ยืนยันคำกล่าวอ้าง "ไม่มี e2e suite" ของ[หน้าหลัก](/th/backstage/database-pools) §1
+- `../carmen-backstage-e2e/tests/database-pools/{database-pools-smoke,database-pool-create,database-pool-edit}.spec.ts` (HEAD `3170834`) — smoke (หน้า render, มีลิงก์ sidebar) บวก spec ฟอร์มสร้าง (validation ตอนบันทึกว่าง, ปุ่มแสดงรหัสผ่าน) และ spec แก้ไข (เปิดแบบอ่านอย่างเดียว, สลับด้วย Edit, บันทึกโดยไม่ใส่รหัสผ่านใหม่จะไม่ส่ง key `password`) ทั้งหมดอ่านอย่างเดียวและใช้ path `/backstage/database-pools` รายละเอียดอยู่ใน At a Glance ของ[หน้าหลัก](/th/backstage/database-pools) ไม่มีเทสใดสร้าง แก้ไข หรือลบจริง
 - ไม่มี asset ภาพหน้าจอสำหรับโมดูลนี้ (`assets/screenshots/backstage/database-pools/`) — เลื่อนออกไปตามแผน ตรงกับทุกโมดูลที่เขียนใหม่ในชุดนี้
