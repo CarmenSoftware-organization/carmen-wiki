@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล store-requisition
 published: true
-date: 2026-12-02T13:58:59.000Z
+date: 2026-12-02T14:12:48.000Z
 tags: store-requisition, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -135,6 +135,8 @@ SR วางตัว **ระหว่าง [inventory](/th/inventory/inventor
 **Constraints:** `@id` บน `id` FKs: `store_requisition_id → tb_store_requisition.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`, nullable) Back-relations: many `tb_store_requisition_detail_comment`
 **Indexes:** `@@unique([store_requisition_id, product_id, deleted_at])` ในชื่อ `SRT1_store_requisition_product_u` — หนึ่งบรรทัดที่ยังไม่ถูก soft-delete ต่อสินค้าต่อ SR ไม่ว่ามิติจะเป็นอะไร; แถวที่ถูก soft-delete ปล่อย slot ออก `@@index([store_requisition_id, product_id])` ในชื่อ `SRT2_store_requisition_product_location_idx`
 
+**Line dimensions — `tb_store_requisition_detail_dimension` (2026-11, PR #1102):** dimension ต้นทุนของแต่ละบรรทัดเป็นแถวลูกที่มีคีย์ `(store_requisition_detail_id, dimension_id)` (unique `storerequisitiondetaildimension_u`) คอลัมน์: `dimension_id` + `dimension_code` (`VarChar(20)`), `dimension_value_id` แบบไม่บังคับสำหรับ dimension ชนิดรายการ, คอลัมน์ค่าหนึ่งช่องต่อชนิดข้อมูล — `value_text` (`VarChar(20)`), `value_number` (`Decimal(20, 5)`), `value_date` (`Date`), `value_boolean` — และ `value_code` ที่ normalise แล้ว (`VarChar(30)`); พร้อม `created_at` / `created_by_id` serializer ของรายละเอียดคืนค่าเหล่านี้ต่อบรรทัดเป็น `dimensions[]` (`dimension_id`, `dimension_value_id`, ค่าตามชนิด, `data_type`, `dimension_code`, `value_code`, `dimension_name`, `value_name` เรียงตาม `dimension_code`) บน wire request รับ `dimensions: [{ dimension_id, dimension_value_id?, value? }]` ต่อบรรทัด (`LineDimensionsSchema`) dimension ที่บรรทัดหนึ่งมีได้ถูกกำหนดโดยกฎบัญชี GL ที่อธิบายใน [02-business-rules](/th/inventory/store-requisition/02-business-rules) — แถบ dimension จะแสดง / บังคับเฉพาะเมื่อ BU เปิดสวิตช์ (`dimension.sr.enabled`); เมื่อปิด จะไม่เรนเดอร์ UI ของ dimension และไม่เรียก endpoint ของกฎ
+
 ## 3. ความสัมพันธ์
 
 ```
@@ -216,7 +218,7 @@ tb_store_requisition_detail ──1──*──► tb_inventory_transaction_det
 
 ## 6. แหล่งอ้างอิง
 
-- **Backend logic ที่อ้างถึงด้านบน:** `../carmen-turborepo-backend/apps/micro-business/src/inventory/store-requisition/store-requisition.service.ts` (`create`, `submit`, `approve`, `saveStageRoleDetails`, `generateSRNo`), `logic/sr-type.helper.ts`, `logic/sr-date.helper.ts`, `logic/sr-issue-qty.helper.ts`, `logic/store-requisition.logic.ts` (`prepareCompletion`, `findIssueShortage`, `postTransferOnComplete`), `logic/sr-department.helper.ts`, `dto/store-requisition.dto.ts` (`StoreRequisitionCreateSchema`, `ValidateSRBeforeSubmitSchema`), `dto/store-requisition-detail.dto.ts`; error codes ใน `packages/error-catalog/src/catalog.ts`; migration `20260619120000_sr_issue_fields`
+- **Backend logic ที่อ้างถึงด้านบน:** `../carmen-turborepo-backend/apps/micro-business/src/inventory/store-requisition/store-requisition.service.ts` (`create`, `submit`, `approve`, `saveStageRoleDetails`, `generateSRNo`, `enforceSrDimensions`), `logic/sr-type.helper.ts`, `logic/sr-date.helper.ts`, `logic/sr-issue-qty.helper.ts`, `logic/store-requisition.logic.ts` (`prepareCompletion`, `findIssueShortage`, `postTransferOnComplete`), `logic/sr-department.helper.ts`, `dto/store-requisition.dto.ts` (`StoreRequisitionCreateSchema`, `ValidateSRBeforeSubmitSchema`), `dto/store-requisition-detail.dto.ts`; ตรรกะ line-dimension ใน `../carmen-turborepo-backend/apps/micro-business/src/master/dimension/line-dimension/` (`loadLineDimensionScope`, `resolveLineDimensionRules`, `enforceLineDimensions`); error codes ใน `packages/error-catalog/src/catalog.ts`; migration `20260619120000_sr_issue_fields`
 - **Primary (source of truth):** Prisma schemas ที่ระบุใน header callout — โดยเฉพาะ `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` (โมเดล SR ทั้งสี่, `enum_sr_type` เฉพาะ SR, `enum_doc_status` / `enum_inventory_doc_type` / `enum_comment_type` / `enum_last_action` ที่ใช้ร่วม และตระกูล `tb_inventory_transaction*` ที่เกี่ยวข้อง) และ `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` (ตรวจสอบแล้วว่าไม่มีโมเดล SR)
 - **Secondary (cross-check แนวคิด):**
   - `../carmen/docs/store-requisitions/SR-Overview.md` — วัตถุประสงค์โมดูล บริบทธุรกิจ ฟีเจอร์สำคัญ user roles; จุดที่ต่างในส่วนที่ 5 (ข้อ 2, 3, 4)
