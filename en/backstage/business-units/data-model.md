@@ -2,7 +2,7 @@
 title: Business Unit — Data Model
 description: BU entity, formatting/locale block, database-pool + schema pointer, config array, branding tokens, module activation join, and the per-BU license ledger that replaced the old max_license_users column.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:16:51.000Z
 tags: book/backstage, business-units, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -50,7 +50,8 @@ The primary business unit record. One row per operational BU, holding the identi
 | `cluster_id` | `String @db.Uuid` | No | — | FK to `tb_cluster.id`; determines which cluster owns this BU |
 | `code` | `String @db.VarChar(30)` | No | — | Short identifier for the BU. **Server-generated, not user-entered** (SPA PR #279): the create form never sends `code` — `micro-cluster`'s `business-unit.service.ts` calls `generateBusinessUnitCode()` (`business-unit-code.helper.ts`) when the caller supplies none, producing an 8-character Crockford-base32 string (alphabet excludes `I`/`L`/`O`/`U`, e.g. `7K3M9Q2X`), and retries up to `MAX_CODE_ATTEMPTS` (5) on a `code`-column unique-constraint collision before giving up. If a caller *does* supply a `code` and it collides, the request fails immediately with `BUSINESS_UNIT_ALREADY_EXISTS` rather than being retried — the code path assumes only auto-generated values are safe to regenerate. **Unique platform-wide, not per-cluster** (see Constraints below) — this reverses what the last sync documented. |
 | `name` | `String` | No | — | Full display name of the BU. Unique within its cluster among live rows — enforced by `business_unit_cluster_name_u` (Constraints below), which is also the field the create/update duplicate-submission guard keys on (a generated `code` differs on every submit, so a code-keyed guard could never catch a double submit) |
-| `alias_name` | `String? @db.VarChar(10)` | Yes | — | Short alias (up to 10 chars); shown in compact UI surfaces. Bounded independently of `tb_cluster.alias_name` (`VarChar(3)`) — the SPA's `BU_ALIAS_MAX` constant (`businessUnitEdit/types.ts`) exists specifically because `validateField` used to dispatch on the shared field *name* `alias_name` and apply the tighter cluster bound to BUs too |
+| `alias_name` | `String? @db.VarChar(10)` | Yes | — | Optional short alias, used as the BU's avatar token. **The column is still `VarChar(10)`, but the application rule since 2026-11 is 1–3 characters** (`BU_ALIAS_MAX = 3` in `businessUnitEdit/types.ts`), **unique within the cluster among live rows, compared case-insensitively** (backend error `BUSINESS_UNIT_ALIAS_TAKEN`). Migration `20261106090000_bu_alias_trim_to_3` (data only) trimmed blank aliases to `NULL` and cut live aliases longer than 3 characters to 3 where the trimmed value was unique in the cluster; rows that would collide kept their value and are listed by `GET /api-system/business-units/alias-conflicts` for a manual fix. Narrowing the column to `VarChar(3)` is planned as a separate migration |
+| `customer_id` | `String? @db.Uuid` | Yes | — | **New 2026-11.** FK → `tb_customer.id`, `onDelete: SetNull` (deleting a customer unlinks its BUs, it does not delete them); index `business_unit_customer_idx`. Linked from the BU Edit **Customer** card or from [Customers](/en/backstage/customers). The BU detail response includes the linked `customer` only for backstage-wide callers |
 | `description` | `String?` | Yes | — | Optional free-text description |
 | `info` | `Json?` | Yes | — | Free-form metadata blob; present in Prisma only — no longer carried on the `BusinessUnit` TS interface and not written or read by `BusinessUnitEdit.tsx`. Reserved for extensibility — see §5. |
 | **— Status —** | | | | |
@@ -316,6 +317,8 @@ The `BusinessUnit` interface in `../carmen-backstage/src/types/index.ts` and the
 All core identity, hotel info, company info, format, locale, and soft-delete fields align between Prisma and the SPA shapes, as does the `doc_version` counter (item 9). The two structural removals (items 3 and 5) are the most consequential changes since the last sync — anything written against the old `max_license_users`/`db_connection` shapes needs to be re-derived from §2.3/§2.4 instead.
 
 ## 7. References
+
+- Re-checked against `carmen-turborepo-backend` `0439c1646` (2026-12-02): `tb_business_unit.customer_id`, migration `20261106090000_bu_alias_trim_to_3`.
 
 **Primary (source of truth):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` (HEAD `c9d788829`, 2026-10-27) — `model tb_business_unit` (213), `model tb_business_unit_note` (311), `model tb_business_unit_license` (1395), `model tb_database_pool` (1713), `model tb_user_tb_business_unit` (826), `enum enum_user_business_unit_role`, `enum enum_calculation_method`. Line numbers shift often on this file (licensing models keep growing) — search by model name rather than trusting a cached line number.

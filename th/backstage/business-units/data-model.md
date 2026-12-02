@@ -2,7 +2,7 @@
 title: Business Unit — Data Model
 description: Entity ของ BU, ledger ที่นั่ง tb_business_unit_license, ledger interface licence (INF), database_pool_id/db_schema ที่แทน db_connection, branding file token และบันทึกภายใน
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:16:51.000Z
 tags: book/backstage, business-units, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -25,11 +25,14 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 - **`tb_business_unit_note` — บันทึกภายในของเจ้าหน้าที่ (ใหม่ 2026-10-26)**: โน้ตอิสระและไฟล์แนบที่เจ้าหน้าที่ Backstage ทิ้งไว้บน BU ไม่แสดงให้ tenant เห็นเลย เพิ่มโดย migration `20261026160000_add_business_unit_note`; permission `bu_note.view` / `bu_note.manage` join M:N เดิม `tb_business_unit_tb_module` และแค็ตตาล็อก `tb_module` ไม่มีอีกแล้ว (drop โดย migration `20260818000000_license_model`)
 - `tb_user_tb_business_unit.seat_released_at` (ใหม่ 2026-10-27, migration `20261027090000_add_user_bu_seat_released_at`) ถูกตั้งโดย action **Release seat** ของ cluster ซึ่งตั้ง `is_active = false` ด้วย
 - Role ของ BU-user join (`enum_user_business_unit_role`: `admin`/`user`) orthogonal กับโมเดล Backstage Roles ([rbac](/th/backstage/rbac))
+- **`alias_name` (ปรับ 2026-11):** คอลัมน์ยังเป็น `VarChar(10)` แต่กติกาของแอปคือ **1–3 ตัวอักษร** ไม่บังคับกรอก และ**ห้ามซ้ำใน cluster เดียวกัน (ไม่สนตัวพิมพ์เล็ก/ใหญ่)** (error `BUSINESS_UNIT_ALIAS_TAKEN`) alias ยังเป็นตัวอักษรบน avatar ของ BU ด้วย migration `20261106090000_bu_alias_trim_to_3` (แก้ข้อมูลอย่างเดียว) ตัด alias ที่ยาวเกิน 3 ตัวเหลือ 3 ตัวเฉพาะแถวที่ตัดแล้วไม่ชนกับใครใน cluster แถวที่ชนคงค่าเดิมและถูกแสดงผ่าน `GET /api-system/business-units/alias-conflicts` ให้แก้เอง
+- **`customer_id` (ใหม่ 2026-11):** FK → `tb_customer.id`, `onDelete: SetNull` (ลบลูกค้าแล้ว BU แค่หลุดลิงก์ ไม่ถูกลบ), index `business_unit_customer_idx` response รายละเอียด BU มี `customer` เฉพาะผู้เรียกที่มีสิทธิ์ระดับ backstage ทั้งระบบ ดู [Customers](/th/backstage/customers)
 
 ## 2. References
 
 - ../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma — `model tb_business_unit`, `model tb_business_unit_license` (ledger ที่นั่งใหม่), `model tb_business_unit_interface_license` (ledger interface licence, 2026-09-10), `model tb_database_pool` (ตารางใหม่ที่ `db_connection` เดิมถูกแทนที่ด้วย)
 - ../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20260821000000_drop_bu_max_license_users/ — migration ที่ลบ `max_license_users`
+- ../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20261106090000_bu_alias_trim_to_3/ — การตัด alias เหลือ 3 ตัว (ตรวจซ้ำกับ `0439c1646`, 2026-12-02)
 - ../carmen-backstage/src/types/index.ts — interface `BusinessUnit` (รวม `doc_version?: number`), `BusinessUnitConfig`, `BusinessUnitLicense`, `DatabasePool`, `PresignedImage`
 - ../carmen-backstage/src/utils/{databasePool,buLicense}.ts — ตัวสุ่มชื่อ schema และการคำนวณ ledger ที่นั่ง
 - ../carmen-backstage/src/services/businessUnitService.ts — REST client (`/api-system/business-units`) — **`revealDbPassword` ไม่มีอยู่แล้ว** เพราะ `db_connection`/password ถูกถอดออกทั้งบล็อก
