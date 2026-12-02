@@ -2,7 +2,7 @@
 title: Tenant Imports — UI Screens
 description: TenantImportWizard's four-screen sequence — pick a business unit, upload Preconfig.xlsx, review the file check, then step through the import screens.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:00:00.000Z
 tags: book/backstage, tenant-imports, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -21,7 +21,7 @@ The four screens run strictly forward. Nothing on this page is reachable out of 
 
 ## 2. Screen 1 — Pick Business Unit (`pick-bu`)
 
-**What it asks for:** nothing yet — a centered prompt ("Pick the business unit that will receive the data," `pages.tenantImport.pickBuHint`) and a "Select business unit" button that opens `BuSwitcher`, the same command-palette component [SQL Workbench](/en/backstage/sql-workbench) uses: type to filter by code/name/cluster, arrow keys to navigate, Enter to pick. This is also the header's persistent "BU: `{code}`" button on every later screen — reopening it from anywhere resets the wizard (§6).
+**What it asks for:** nothing yet — a centered prompt ("Pick the business unit that will receive the data," `pages.tenantImport.pickBuHint`) and a "Select business unit" button that opens `BuSwitcher`, the same command-palette component [SQL Workbench](/en/backstage/sql-workbench) uses: type to search, arrow keys to navigate, Enter to pick. Since 2026-11 the switcher searches business units on the server (code, name, description; 20 per page, more on scroll) and lists each BU by name with the code muted (carmen-backstage `b1ff2b77`, `b2511499`). This is also the header's persistent "BU: `{name}`" button (`pages.tenantImport.buPrefix`, the BU name, or its code when the name is empty) on every later screen — reopening it from anywhere resets the wizard (§6).
 
 **What it validates:** nothing — no file has been touched yet. In parallel with rendering this screen, the wizard fires two independent calls (`Promise.allSettled`, `TenantImportWizard.tsx`): `fetchAllBusinessUnits()` (pages through the business-unit list, 100 per page, up to 10 pages) to populate the picker, and `preconfigImportService.getSteps()` (`GET /steps`) to load the step catalog. Each failure is toasted independently and does not block the other — a session that can list business units but lacks `data_import.manage` still sees the picker populate, but with a catalog-load error banner waiting on the next screen (§3).
 
@@ -106,7 +106,7 @@ The preview/import row table renders one column per distinct key seen across the
 There is no button anywhere on the `steps` screen that returns to `check` (to look at the file-check table again) or to `upload` (to load a different file) while **keeping** the current file loaded. The only paths back to an earlier screen are:
 
 - **"Choose another file"** on the `check` screen (§4) — only reachable before "Continue" is pressed.
-- **Reopening `BuSwitcher`** (the header's "BU: `{code}`" button, available on every screen) — picking any business unit, including the one already selected, unconditionally clears the file, the check report, and every step's preview/import state, and returns to `upload`.
+- **Reopening `BuSwitcher`** (the header's "BU: `{name}`" button, available on every screen) — picking any business unit, including the one already selected, unconditionally clears the file, the check report, and every step's preview/import state, and returns to `upload`.
 
 Neither path undoes rows already committed by a completed batch during a prior import on that business unit — both only reset the wizard's own client-side view. A tester who needs to re-examine the file check after starting work on steps has to re-upload the same file (a fresh `check` call, harmless and idempotent on its own) rather than being able to step backward.
 
