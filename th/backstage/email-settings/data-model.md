@@ -2,7 +2,7 @@
 title: การตั้งค่าอีเมล — โมเดลข้อมูล (Data Model)
 description: tb_email_sender_profile (โปรไฟล์ผู้ส่ง SMTP ที่ตั้งชื่อได้ credential เข้ารหัส) และโครงสร้าง config email_routing ที่มันถูก resolve ผ่าน
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, email-settings, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -26,7 +26,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 2. Entity: `tb_email_sender_profile`
 
-Schema บรรทัด 1764-1788 (`../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`)
+Schema บรรทัด 2133-2157 (`../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`)
 
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | ----------- |
@@ -50,9 +50,9 @@ Schema บรรทัด 1764-1788 (`../carmen-turborepo-backend/packages/prism
 
 ก่อน migration `20260808130000_email_profile_master_and_routing` ตารางนี้มีคอลัมน์ `purpose` พิมพ์เป็น `enum_email_sender_purpose` (`no_reply` / `support` / `billing`) พร้อม unique index บน `(purpose, deleted_at)` — หนึ่งโปรไฟล์ที่ยังไม่ถูกลบต่อหนึ่ง purpose เท่านั้น การเพิ่มอีเมลชนิดที่สี่แปลว่าต้องเพิ่มค่า enum แล้ว deploy migration นั้นตั้งชื่อแถวเดิมแต่ละแถวตาม purpose ของมัน (`no_reply` → "No-reply" ฯลฯ) ย้าย unique constraint ไปที่ `name` ลบคอลัมน์ `purpose` และ seed แถว `email_routing` แถวแรกที่ชี้ทุกเส้นทางไปยังโปรไฟล์ "No-reply" ที่รอดมา — อ่าน migration SQL เต็มสำหรับ logic การเปลี่ยนชื่อ/backfill/แก้ชนกันที่แม่นยำ (`.../20260808130000_email_profile_master_and_routing/migration.sql`)
 
-**ตัว enum เองไม่เคยถูกลบ** `enum enum_email_sender_purpose` ยังคงประกาศอยู่ใน schema (`schema.prisma:1746-1758`) และไม่มีคอลัมน์ใดอ้างถึงมันเลย — ค้นทั่ว repository หาชื่อ type นี้พบแค่การประกาศของมันเอง มันยังไม่ใช่ enum สามค่าดั้งเดิมด้วย: migration `20260808120000_email_sender_purpose_per_flow` — หนึ่งชั่วโมง**ก่อน**การปรับดีไซน์ `20260808130000_email_profile_master_and_routing` ด้านบน ในวันเดียวกัน — เพิ่มชื่อห้าเส้นทางอีเมล (`register`, `verify_email`, `invitation`, `forgot_password`, `notification`) เข้าไปใน enum type **เดียวกัน**นี้ ตอนนี้มันจึงมีแปดค่าคาบเกี่ยวกันสองยุคของดีไซน์ ที่ไม่มีอะไรอ้างถึงเลย คอมเมนต์ของ migration ตัวก่อนหน้านั้นบอกกฎ fallback ได้ถูกต้อง*ณ ตอนที่มันรัน*: "เส้นทางที่ยังไม่มีโปรไฟล์ของตัวเองจะถอยไปใช้ `no_reply` ในโค้ด" — ถูกต้องสำหรับหนึ่งชั่วโมงระหว่างสอง migration และกลายเป็นเท็จหนึ่งชั่วโมงถัดมาเมื่อ `20260808130000` แทนที่ fallback ตายตัว `no_reply` ด้วย `default` ที่ผู้ดูแลตั้งเองใน `email_routing` (§3)
+**ตัว enum เองไม่เคยถูกลบ** `enum enum_email_sender_purpose` ยังคงประกาศอยู่ใน schema (`schema.prisma:2115-2127`) และไม่มีคอลัมน์ใดอ้างถึงมันเลย — ค้นทั่ว repository หาชื่อ type นี้พบแค่การประกาศของมันเอง มันยังไม่ใช่ enum สามค่าดั้งเดิมด้วย: migration `20260808120000_email_sender_purpose_per_flow` — หนึ่งชั่วโมง**ก่อน**การปรับดีไซน์ `20260808130000_email_profile_master_and_routing` ด้านบน ในวันเดียวกัน — เพิ่มชื่อห้าเส้นทางอีเมล (`register`, `verify_email`, `invitation`, `forgot_password`, `notification`) เข้าไปใน enum type **เดียวกัน**นี้ ตอนนี้มันจึงมีแปดค่าคาบเกี่ยวกันสองยุคของดีไซน์ ที่ไม่มีอะไรอ้างถึงเลย คอมเมนต์ของ migration ตัวก่อนหน้านั้นบอกกฎ fallback ได้ถูกต้อง*ณ ตอนที่มันรัน*: "เส้นทางที่ยังไม่มีโปรไฟล์ของตัวเองจะถอยไปใช้ `no_reply` ในโค้ด" — ถูกต้องสำหรับหนึ่งชั่วโมงระหว่างสอง migration และกลายเป็นเท็จหนึ่งชั่วโมงถัดมาเมื่อ `20260808130000` แทนที่ fallback ตายตัว `no_reply` ด้วย `default` ที่ผู้ดูแลตั้งเองใน `email_routing` (§3)
 
-**คอมเมนต์อีกสองจุดถือคำกล่าวอ้างแบบก่อนปรับดีไซน์เดียวกันนี้ ในไฟล์ที่หน้านี้อ้างถึงที่อื่นอยู่แล้ว** คอมเมนต์ของ Prisma model เหนือ `tb_email_sender_profile` โดยตรง (`schema.prisma:1760-1763`) ยังเขียนว่า "One active row per purpose... so `no_reply` can live on a different provider than support" — โมเดลหนึ่ง-purpose-ต่อ-หนึ่งแถวที่ migration คู่นี้แทนที่ไปแล้ว JSDoc ระดับ class ของ `EmailSenderProfileService` เอง (`email-sender-profile.service.ts:58-60`, micro-cluster — คำว่า "backstage-wide" มาแทน "platform-wide" ใน rename เมื่อ 2026-10 แต่คำกล่าวอ้างแบบหนึ่ง-purpose-ต่อ-หนึ่งแถวยังอยู่) กล่าวอ้างเดียวกันด้วยคำต่างกัน: "CRUD with secret encryption, masking, and one-non-deleted-row-per-purpose enforcement" ทั้งคู่เป็นเท็จเมื่อเทียบกับโค้ดข้างใต้วันนี้ — `create()`/`update()` ของ service เอง (§5) บังคับความไม่ซ้ำที่ `name` ไม่ใช่ `purpose` และ `purpose` ไม่มีเป็นคอลัมน์อีกต่อไปแล้ว อย่าใช้คอมเมนต์ทั้งสามนี้ — ของ enum ที่ถูกทิ้งร้าง, ของตาราง, หรือของ service class — เป็นคำอ้างอิงพฤติกรรม fallback หรือความไม่ซ้ำในปัจจุบัน ทั้งสามบรรยายสถาปัตยกรรมที่ migration คู่ 2026-08-08 แทนที่ไปแล้ว
+**คอมเมนต์อีกสองจุดถือคำกล่าวอ้างแบบก่อนปรับดีไซน์เดียวกันนี้ ในไฟล์ที่หน้านี้อ้างถึงที่อื่นอยู่แล้ว** คอมเมนต์ของ Prisma model เหนือ `tb_email_sender_profile` โดยตรง (`schema.prisma:2129-2132`) ยังเขียนว่า "One active row per purpose... so `no_reply` can live on a different provider than support" — โมเดลหนึ่ง-purpose-ต่อ-หนึ่งแถวที่ migration คู่นี้แทนที่ไปแล้ว JSDoc ระดับ class ของ `EmailSenderProfileService` เอง (`email-sender-profile.service.ts:58-61`, micro-cluster — คำว่า "backstage-wide" มาแทน "platform-wide" ใน rename เมื่อ 2026-10 แต่คำกล่าวอ้างแบบหนึ่ง-purpose-ต่อ-หนึ่งแถวยังอยู่) กล่าวอ้างเดียวกันด้วยคำต่างกัน: "CRUD with secret encryption, masking, and one-non-deleted-row-per-purpose enforcement" ทั้งคู่เป็นเท็จเมื่อเทียบกับโค้ดข้างใต้วันนี้ — `create()`/`update()` ของ service เอง (§5) บังคับความไม่ซ้ำที่ `name` ไม่ใช่ `purpose` และ `purpose` ไม่มีเป็นคอลัมน์อีกต่อไปแล้ว อย่าใช้คอมเมนต์ทั้งสามนี้ — ของ enum ที่ถูกทิ้งร้าง, ของตาราง, หรือของ service class — เป็นคำอ้างอิงพฤติกรรม fallback หรือความไม่ซ้ำในปัจจุบัน ทั้งสามบรรยายสถาปัตยกรรมที่ migration คู่ 2026-08-08 แทนที่ไปแล้ว
 
 ## 3. entry ของ config `email_routing`
 

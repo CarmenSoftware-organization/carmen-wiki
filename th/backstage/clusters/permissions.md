@@ -2,7 +2,7 @@
 title: Cluster — สิทธิ์ (Permissions)
 description: Route guard ด้วย permission key, ชั้น feature flag, gate <Can> ภายในหน้า, การ redirect ระหว่าง platform authority กับ cluster admin และสิ่งที่ key cluster.* แต่ละตัวเปิดให้ใช้
 published: true
-date: 2026-12-02T12:48:32.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, clusters, permissions
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -128,10 +128,11 @@ user ที่ไม่มี `cluster.read` จะไม่เห็นรา�
 | ดู list (pagination, ค้นหา, filter) | ไม่มี — route key (`cluster.read`) พอ | — |
 | Export list ของ cluster เป็น CSV | ไม่มี — ผู้ถือ `cluster.read` คนใดก็ export ได้ | — |
 | Add Cluster (ปุ่มใน header) | `<Can permission="cluster.create">` | No |
-| Add Cluster (ปุ่มใน empty-state) | `<Can permission="cluster.create">` (`ClusterManagement.tsx` บรรทัด 670–671) — หน้านี้ฉบับก่อนเคยบอกว่าปุ่มนี้ไม่มี gate; ที่จริงมี route guard `cluster.create` บน `/clusters/new` ยังเป็นชั้นที่สองที่ใช้งานจริงหากมีการเข้าถึงปุ่มโดยไม่มี permission | No |
+| Add Cluster (ปุ่มใน empty-state) | `<Can permission="cluster.create">` (`ClusterManagement.tsx` บรรทัด 742) — หน้านี้ฉบับก่อนเคยบอกว่าปุ่มนี้ไม่มี gate; ที่จริงมี route guard `cluster.create` บน `/clusters/new` ยังเป็นชั้นที่สองที่ใช้งานจริงหากมีการเข้าถึงปุ่มโดยไม่มี permission | No |
 | Edit ของแถว (dropdown ของ list) | `<Can permission="cluster.update" clusterId={row.original.id}>` | Yes |
 | **View History** ของแถว/header | `<Can permission="activity_log.read" clusterId={...}>` — **ใหม่** | Yes |
 | Delete ของแถว (dropdown ของ list) | `<Can permission="cluster.delete" clusterId={row.original.id}>` — บวก guard ฝั่ง client "มี business unit" ไม่ว่า permission จะเป็นอย่างไร | Yes |
+| คอลัมน์ checkbox เลือกหลายแถว + ปุ่ม **Delete** ในแถบที่เลือก (ใหม่ 2026-11) | `canBulkDelete = hasPermission('cluster.delete')` — ตรวจ**โดยไม่ส่ง** `clusterId` ดังนั้น grant `cluster.delete` ที่ผูกกับ cluster ใดก็ได้หนึ่งตัวจะเห็น checkbox ทุกแถว แถวที่ยังมี business unit หรือถูก soft-delete แล้วจะถูกข้าม ([UI Screens](/th/backstage/clusters/ui-screens) §2.6) | No — ต่างจาก Delete ของแถว; `DELETE /api-system/clusters/:id` (`cluster.delete`) คือด่านจริงของแต่ละแถว |
 | field identity ของ plate (name/status/code/alias), การอัปโหลด Branding | `disabled={!canEdit}`, `canEdit = hasPermission('cluster.update', { clusterId: id })` คำนวณครั้งเดียวต่อหน้า | Yes |
 | Save Changes / Cancel (แถบ sticky) | ไม่มีของตัวเอง — แถบปรากฏเมื่อ field identity ของ plate ต่างจากเดิมเท่านั้น และ field เหล่านั้นถูก gate ด้วย `canEdit` อยู่แล้ว | โดยทางอ้อม |
 | แท็บ Licensing: เนื้อหา subscription | `subscription.read` ภายใน (ใน `SubscriptionCard` ซึ่งอยู่นอกขอบเขตโมดูลนี้) — ไม่ render อะไรหากไม่มี | Yes, ตาม cluster |
@@ -166,7 +167,7 @@ Create/update รับไฟล์ได้สูงสุด 5 ไฟล์ �
 - `../carmen-backstage/src/context/FeatureFlagContext.tsx` — `flagOf`/`isReady` ที่การตรวจ `feature` ของ `PrivateRoute` ใช้
 - `../carmen-backstage/src/components/PrivateRoute.tsx`, `src/pages/Forbidden.tsx`, `src/pages/NotFound.tsx`, `src/pages/ComingSoon.tsx` — ผลลัพธ์ที่เป็นไปได้สามแบบของ route guard
 - `../carmen-backstage/src/components/Can.tsx` — component gate ภายในหน้า (`permission`, `clusterId` optional, `fallback` optional) — ไม่เปลี่ยน
-- `../carmen-backstage/src/components/nav/backstageNav.ts` — นิยาม nav item (Clusters บรรทัด 14, Business Units บรรทัด 15 และรายการลูก Tenant Migrations/Seeds/Data Import) รวม `permission`/`feature`/`groupKey`/`superAdminOnly`
+- `../carmen-backstage/src/components/nav/backstageNav.ts` — นิยาม nav item (Clusters บรรทัด 15, Business Units บรรทัด 16 และรายการลูก Tenant Migrations/Seeds/Data Import) รวม `permission`/`feature`/`groupKey`/`superAdminOnly`
 - `../carmen-backstage/src/pages/ClusterManagement.tsx` / `ClusterEdit.tsx` และ `clusterEdit/sections/*.tsx` — จุดเรียก `<Can>`/`canEdit` ที่ระบุใน §8 รวมจุด `activity_log.read` ใหม่
 
 **Cross-links:**

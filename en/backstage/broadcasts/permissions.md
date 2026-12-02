@@ -2,7 +2,7 @@
 title: Broadcasts — Permissions
 description: Four broadcast.* keys (read/send/update/delete) gate the module's List/Compose/Edit screens and their matching REST endpoints; content locks once aired.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, broadcasts, permissions
 editor: markdown
 dateCreated: 2026-06-10T13:15:00.000Z
@@ -23,9 +23,9 @@ Every key is enforced **both** client-side (`<Can>`, `PrivateRoute`) and server-
 
 | Surface | Mechanism | Key | Source |
 |---|---|---|---|
-| `/broadcasts` route + nav entry | `PrivateRoute` / nav filter | `broadcast.read` | `src/App.tsx`, `src/components/nav/backstageNav.ts` |
-| `/broadcasts/:id/edit` route (opens in view mode) | `PrivateRoute` | `broadcast.read` | `src/App.tsx` |
-| `/broadcasts/new` route | `PrivateRoute requiredPermission` | `broadcast.send` | `src/App.tsx` |
+| `/broadcasts` route + nav entry | `PrivateRoute` / nav filter | `broadcast.read` + `feature="broadcasts"` | `src/App.tsx`, `src/components/nav/backstageNav.ts` |
+| `/broadcasts/:id/edit` route (opens in view mode) | `PrivateRoute` | `broadcast.read` + `feature="broadcasts"` | `src/App.tsx` |
+| `/broadcasts/new` route | `PrivateRoute requiredPermission` | `broadcast.send` + `feature="broadcasts"` | `src/App.tsx` |
 | "New Broadcast" (List header + empty state) | `<Can>` | `broadcast.send` | `BroadcastManagement.tsx` |
 | Send button (Compose) | `<Can>` | `broadcast.send` | `BroadcastCompose.tsx` |
 | "All users" + "Specific users" audience tabs | in-component `hasPermission('broadcast.send')` | `broadcast.send` | `BroadcastCompose.tsx` — unreachable defensive code, since reaching the page at all already requires the same key |

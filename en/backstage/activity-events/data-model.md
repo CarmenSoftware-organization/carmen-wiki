@@ -2,7 +2,7 @@
 title: Activity Events — Data Model
 description: Every field of the tb_activity_event record — what writes it, what's optional, the enriched fields added only at read time — plus the 365-day retention job and daily rollup that govern how long rows live.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, activity-events, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -12,7 +12,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 This page documents `tb_activity_event`, the append-only UI-telemetry table behind [Activity Events](/en/backstage/activity-events) and its aggregate sibling [Usage Analytics](/en/backstage/usage-analytics). It is **not** `tb_activity`, the change-history/audit table behind the "View History" action elsewhere in the product — see the parent page's §2 for that distinction; nothing on this page describes `tb_activity`.
 
-The model is defined in `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:1813-1840` (HEAD `c9d788829`, 2026-10-27). Its own header comment states the design intent directly, and the write/retention paths below confirm it rather than merely repeat it: "Raw UI telemetry (append-only) — no soft-delete/audit columns by design: high volume, rows are never edited, only a retention job deletes them in bulk (micro-cronjobs)" (`schema.prisma:1818-1819`).
+The model is defined in `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:2182-2209` (HEAD `c9d788829`, 2026-10-27). Its own header comment states the design intent directly, and the write/retention paths below confirm it rather than merely repeat it: "Raw UI telemetry (append-only) — no soft-delete/audit columns by design: high volume, rows are never edited, only a retention job deletes them in bulk (micro-cronjobs)" (`schema.prisma:2187-2188`).
 
 ## 1. The Record
 
@@ -26,7 +26,7 @@ The model is defined in `../carmen-turborepo-backend/packages/prisma-shared-sche
 | `app_id` | uuid | Optional | **Server**, from the `x-app-id` request header | Same value for every row in one batch (one HTTP request = one header); `null` if the header is missing or not a UUID |
 | `domain` | string, max 253 | Optional | **Server**, from the `Origin` request header | Hostname only (scheme/port/path stripped, lowercased); `null` if `Origin` is missing or unparseable |
 | `user_agent` | string, max 512 | Optional | **Server**, from the `User-Agent` request header | Truncated to 512 characters before storage |
-| `event_type` | enum: `click` \| `page_view` | Always | Client, per event | `enum_activity_event_type` (`schema.prisma:1813-1816`) |
+| `event_type` | enum: `click` \| `page_view` | Always | Client, per event | `enum_activity_event_type` (`schema.prisma:2182-2185`) |
 | `page_path` | string, max 512 | Always | Client, per event | `window.location.pathname` at the moment of the event |
 | `element_id` | string, max 100 | Optional | Client, `click` events only | Derived, first match wins: `data-track` attribute → element `id` → `aria-label` → trimmed text content. Never set for `page_view` |
 | `element_text` | string, max 200 | Optional | Client, `click` events only | Trimmed `textContent` of the clicked element. Never set for `page_view` |
@@ -61,7 +61,7 @@ Two scheduled jobs govern this table's lifecycle, both defined in `../micro-cron
 
 ### 4.1 Retention — the answer, and its enforcement point
 
-**Raw rows are kept for 365 days, then physically deleted.** The enforcement point is `ActivityRetentionExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_retention.go`, full), dispatched when a cron job's `job_type` is `"activity_retention"` (`executor.go:84-85`). It runs as a batched delete loop, not one statement:
+**Raw rows are kept for 365 days, then physically deleted.** The enforcement point is `ActivityRetentionExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_retention.go`, full), dispatched when a cron job's `job_type` is `"activity_retention"` (`executor.go:88-89`). It runs as a batched delete loop, not one statement:
 
 ```
 DELETE FROM tb_activity_event
@@ -80,7 +80,7 @@ Because this row lives in the same table the platform's Scheduled Jobs screen ma
 
 ### 4.2 Rollup — what feeds `tb_activity_event_daily`, and who reads it
 
-Before retention runs each day, a second job aggregates recent raw rows into `tb_activity_event_daily` (`schema.prisma:1845-1860`) — a `(day, bu_code, domain, app_id, event_type, page_path, element_id)`-keyed summary of `clicks`/`sessions`/`users`. Enforcement point: `ActivityRollupExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_rollup.go`, full, 80 lines), dispatched on `job_type = "activity_rollup"` (`executor.go:82-83`), seeded active at `cron_expression = '30 3 * * *'` (03:30 daily, ahead of the 04:00 retention run), `job_data = {"days_back":2}` (`migrations/20260730092930_seed_activity_rollup_job.up.sql`). It re-aggregates one full **UTC** calendar day at a time, going back `days_back` days, and always skips the current (still in-progress) day; the upsert uses `ON CONFLICT ... DO UPDATE`, so re-running it for a day already rolled up is safe and idempotent — a design the file's own comment confirms is deliberate ("Idempotent — upserts via `ON CONFLICT` so re-running the same day is safe").
+Before retention runs each day, a second job aggregates recent raw rows into `tb_activity_event_daily` (`schema.prisma:2214-2229`) — a `(day, bu_code, domain, app_id, event_type, page_path, element_id)`-keyed summary of `clicks`/`sessions`/`users`. Enforcement point: `ActivityRollupExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_rollup.go`, full, 80 lines), dispatched on `job_type = "activity_rollup"` (`executor.go:86-87`), seeded active at `cron_expression = '30 3 * * *'` (03:30 daily, ahead of the 04:00 retention run), `job_data = {"days_back":2}` (`migrations/20260730092930_seed_activity_rollup_job.up.sql`). It re-aggregates one full **UTC** calendar day at a time, going back `days_back` days, and always skips the current (still in-progress) day; the upsert uses `ON CONFLICT ... DO UPDATE`, so re-running it for a day already rolled up is safe and idempotent — a design the file's own comment confirms is deliberate ("Idempotent — upserts via `ON CONFLICT` so re-running the same day is safe").
 
 `tb_activity_event_daily` is **never deleted** by either job, or by anything else found: a grep of the entire migration/model history for `tb_activity_event_daily` outside its own creation and the rollup's insert turns up exactly one `DELETE`, and it is not a retention mechanism — a one-time, guarded statement in a schema migration (`20260731000000_activity_event_client_context/migration.sql`) that clears the table *only if* its unique index still lacks the `domain`/`app_id` columns being added in that same migration, to prevent the next rollup from double-counting under the old key shape. It runs at most once, is a no-op on any database where it has already applied, and is unrelated to the ongoing 365-day raw-row retention.
 
@@ -95,7 +95,7 @@ Before retention runs each day, a second job aggregates recent raw rows into `tb
 
 ## 6. Reference Sources
 
-- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:1813-1860` (HEAD `c9d788829`, 2026-10-27) — `enum_activity_event_type`, `tb_activity_event`, `tb_activity_event_daily`, and their header comments.
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:2182-2229` (HEAD `c9d788829`, 2026-10-27) — `enum_activity_event_type`, `tb_activity_event`, `tb_activity_event_daily`, and their header comments.
 - `../carmen-turborepo-backend/apps/backend-gateway/src/common/dto/activity-event/activity-event.dto.ts` (full) — `ActivityEventSchema`/`ActivityEventBatchSchema`, every per-field length cap and the 1–100 event batch cap.
 - `../carmen-turborepo-backend/apps/backend-gateway/src/common/helpers/extract_client_context.ts` (full, 62 lines) — `ExtractClientContext()`, the `app_id`/`domain`/`user_agent` stamping and their caps/fallbacks.
 - `../carmen-turborepo-backend/apps/backend-gateway/src/application/analytics-events/analytics-events.controller.ts` (full) — `POST api/analytics-events`, `ExtractRequestHeader` for `user_id`, guards.
@@ -105,7 +105,7 @@ Before retention runs each day, a second job aggregates recent raw rows into `tb
 - `../carmen-frontend/lib/analytics.ts:30-42` (HEAD `72d6cd340`, 2026-09-04) — the `AnalyticsEvent` client-side shape (confirms `user_id` is absent from it).
 - `../micro-cronjobs/internal/executor/activity_retention.go` (full, HEAD `d17d8eb9bc3`, 2026-09-04) — the batched-delete retention executor.
 - `../micro-cronjobs/internal/executor/activity_rollup.go` (full, 80 lines) — the daily upsert rollup executor.
-- `../micro-cronjobs/internal/executor/executor.go:73-92` — the `job.JobType` dispatch switch, confirming both job types are wired to their executors.
+- `../micro-cronjobs/internal/executor/executor.go:77-100` — the `job.JobType` dispatch switch, confirming both job types are wired to their executors.
 - `../micro-cronjobs/migrations/20260730093731_seed_activity_retention_job.up.sql` — the seeded, active retention cron entry (365 days, 04:00 daily).
 - `../micro-cronjobs/migrations/20260730092930_seed_activity_rollup_job.up.sql` — the seeded, active rollup cron entry (03:30 daily, 2 days back).
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20260731000000_activity_event_client_context/migration.sql` — the one-time, guarded `tb_activity_event_daily` clear tied to the `domain`/`app_id` dimension-key change, not a retention mechanism.

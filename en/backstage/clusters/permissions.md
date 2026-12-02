@@ -2,7 +2,7 @@
 title: Cluster — Permissions
 description: Permission-key route guards, the feature-flag layer, in-page Can gates, the platform-authority/cluster-admin redirect, and what each cluster.* key opens.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, clusters, permissions
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -128,10 +128,11 @@ Passing the route guard does not unlock every button — the mutating actions ca
 | View list (pagination, search, filters) | None — route key (`cluster.read`) suffices | — |
 | Export cluster list as CSV | None — any `cluster.read` holder can export | — |
 | Add Cluster (header button) | `<Can permission="cluster.create">` | No |
-| Add Cluster (empty-state button) | `<Can permission="cluster.create">` (`ClusterManagement.tsx` lines 670–671) — an earlier version of this page called this button ungated; it is not. The `cluster.create` route guard on `/clusters/new` is still a live second layer if the button were ever reached without the permission | No |
+| Add Cluster (empty-state button) | `<Can permission="cluster.create">` (`ClusterManagement.tsx` lines 742) — an earlier version of this page called this button ungated; it is not. The `cluster.create` route guard on `/clusters/new` is still a live second layer if the button were ever reached without the permission | No |
 | Row Edit (list dropdown) | `<Can permission="cluster.update" clusterId={row.original.id}>` | Yes |
 | Row/header **View History** | `<Can permission="activity_log.read" clusterId={...}>` — **new** | Yes |
 | Row Delete (list dropdown) | `<Can permission="cluster.delete" clusterId={row.original.id}>` — plus a client-side "has business units" guard regardless of permission | Yes |
+| Bulk-select checkbox column + **Delete** in the selection bar (new 2026-11) | `canBulkDelete = hasPermission('cluster.delete')` — checked **without** a `clusterId`, so a `cluster.delete` grant scoped to any one cluster shows the checkboxes on every row; rows with business units or already soft-deleted are skipped ([UI Screens](/en/backstage/clusters/ui-screens) §2.6) | No — unlike the row Delete; `DELETE /api-system/clusters/:id` (`cluster.delete`) is the real check per row |
 | Plate identity fields (name/status/code/alias), Branding uploads | `disabled={!canEdit}`, `canEdit = hasPermission('cluster.update', { clusterId: id })` computed once per page | Yes |
 | Save Changes / Cancel (sticky bar) | None of their own — the bar only appears when the plate's identity fields differ, and those fields are already `canEdit`-gated | Indirectly |
 | Licensing tab: subscription content | `subscription.read` internally (inside `SubscriptionCard`, out of this module's scope) — renders nothing without it | Yes, per the cluster |
@@ -166,7 +167,7 @@ Create/update accept at most 5 files of 10 MB each (`FilesInterceptor('files', 5
 - `../carmen-backstage/src/context/FeatureFlagContext.tsx` — `flagOf`/`isReady`, consumed by `PrivateRoute`'s `feature` check.
 - `../carmen-backstage/src/components/PrivateRoute.tsx`, `src/pages/Forbidden.tsx`, `src/pages/NotFound.tsx`, `src/pages/ComingSoon.tsx` — the three possible route-guard outcomes.
 - `../carmen-backstage/src/components/Can.tsx` — the in-page gate component (`permission`, optional `clusterId`, optional `fallback`) — unchanged.
-- `../carmen-backstage/src/components/nav/backstageNav.ts` — nav item definitions (Clusters at line 14, Business Units line 15, and the Tenant Migrations/Seeds/Data Import children), including `permission`/`feature`/`groupKey`/`superAdminOnly`.
+- `../carmen-backstage/src/components/nav/backstageNav.ts` — nav item definitions (Clusters at line 15, Business Units line 16, and the Tenant Migrations/Seeds/Data Import children), including `permission`/`feature`/`groupKey`/`superAdminOnly`.
 - `../carmen-backstage/src/pages/ClusterManagement.tsx` / `ClusterEdit.tsx` and `clusterEdit/sections/*.tsx` — the `<Can>`/`canEdit` call sites listed in §8, including the new `activity_log.read` sites.
 
 **Cross-links:**
