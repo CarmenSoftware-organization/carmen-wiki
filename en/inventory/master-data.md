@@ -2,7 +2,7 @@
 title: Master Data
 description: Business master data referenced by transactional documents — units, departments, locations, shelves, vendors, currencies, tax profiles, chart of accounts, account mapping, cost centres, and related catalogs.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T13:39:58.000Z'
 tags: master-data, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -96,7 +96,8 @@ Screens under `/config/*` that are not inventory master data but sit in the same
 | --- | --- | --- | --- |
 | Account Grouping (`/config/account-grouping`) | Tree editor for `tb_gl_account_group` (create / move / delete groups, assign chart-of-accounts rows to a leaf) | `api/config/:bu_code/gl-account-groups` + `account_group_id` on chart-of-accounts | [general-ledger](/en/inventory/general-ledger); assignment rules in [chart-of-accounts](/en/inventory/master-data/chart-of-accounts) |
 | Dimension (`/config/dimension`) | GL analysis dimensions and their values; per-account `mandatory / optional / prohibited` rules are set on the chart-of-accounts form | `gl-dimensions`, `gl-dimension-values`, `gl-account-dimension-rules` (tenant tables `tb_gl_dimension`, `tb_gl_dimension_value`, `tb_gl_account_dimension_rule`) - used on GL JV, AP and AR lines; **no inventory document reads dimensions** | not documented (out of inventory scope) |
-| GL Period, JV Prefix (`/config/gl-period`, `/config/jv-prefix`) | GL calendar and journal prefixes | `gl-periods`, `gl-jv-prefixes` | [general-ledger](/en/inventory/general-ledger) |
+| JV Prefix (`/config/jv-prefix`) | Journal prefixes | `gl-jv-prefixes` | [general-ledger](/en/inventory/general-ledger) |
+| ~~GL Period~~ (`/config/gl-period`) | Removed from the Config sidebar on 2026-12-01; the URL now **redirects** to `/system-admin/accounting-period` (GL, AP, AR and Asset period close) | `gl-periods` | [general-ledger](/en/inventory/general-ledger) § 1.1 |
 | Bank Account (`/config/bank-account`) | AP bank accounts | `api/config/:bu_code/bank-accounts` | not documented (AP) |
 | Payment Type, WHT Service Type, WHT Form, Asset Category, Title Master (`/config/payment-type`, `wht-service-type`, `wht-form`, `asset-category`, `title-master`) | AP / asset reference lists | **In-repo mock only** (`mock-config-list.tsx`, `accounting-master-mock.ts`); no gateway endpoint | not documented |
 

@@ -2,7 +2,7 @@
 title: Exchange Rate
 description: Dated history of currency-to-base-currency conversion rates — every transactional document snapshots the rate effective on its document date.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T13:39:58.000Z'
 tags: master-data, exchange-rate, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -36,7 +36,8 @@ Exchange Rate stores the **dated history** of currency-to-base-currency rates. E
 | Symptom / Message | Cause | Action |
 |---|---|---|
 | "Must be at least 0" | Rate entered as negative in the Add Manual / Edit dialog (client-side Zod `min(0)`) | Re-enter zero or a positive number |
-| Duplicate rate for the same date | A row already exists for `(currency, at_date)` — `create()` rejects with "Exchange rate already exists"; `createBulk()` silently skips it instead | Edit the existing row; do NOT insert a second |
+| Duplicate rate for the same date | A row already exists for `(currency, at_date)` — `create()` rejects with "Exchange rate already exists"; `createBulk()` skips it and lists it in `skipped` with reason `Already exists` | Edit the existing row; do NOT insert a second |
+| `EXCHANGE_RATE_BASE_CURRENCY` (409) — "The base currency rate is always 1 and cannot be set" | `create()` or `update()` names the calling BU's base currency (`tb_business_unit.default_currency_id`); on update, either the stored row's or the requested `currency_id` (backend `6f57b3856`) | Don't enter a rate for the base currency — it is always 1. An existing base-currency row can still be deleted |
 | Document shows **"rate not in history"** warning | No `tb_exchange_rate` row at or before document date for that currency | Add a backdated rate, then re-open the document so resolution can run |
 | **Unconfirmed** — the backend has no validation beyond "currency exists" | `ExchangeRateCreateSchema`/`ExchangeRateUpdateSchema` (`exchange-rate.dto.ts`) only check `currency_id` resolves to a row — no positive-rate check, no future-date horizon, no active-currency check, and no period-closed check were found anywhere in `exchange-rate.service.ts` | A prior version of this page asserted "rate must be > 0", "date too far in future", "currency must be active", and "period is closed" as server-enforced errors — none were found in the backend read this pass; treat all four as **frontend-only or absent**, not server guarantees, until re-confirmed |
 
@@ -65,7 +66,7 @@ Source: tenant schema.
 | `currency_id` | `String? @db.Uuid` | Yes | FK to `tb_currency`. |
 | `currency_code` | `String? @db.VarChar(3)` | Yes | Denormalised display copy (`USD`, `THB`). |
 | `currency_name` | `String? @db.VarChar` | Yes | Denormalised display copy. |
-| `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Rate against BU default currency (default `1`). |
+| `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Rate against the BU's base (default) currency (default `1`). The base currency itself never gets a row: create/update refuse it, and the rate lookup answers 1 for it. |
 | `note` | `String? @db.VarChar` | Yes | Free text (e.g. "Daily fix from BoT"). |
 | `info`, `dimension` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`); the update DTO requires it and rejects a mismatch. |
@@ -75,12 +76,13 @@ Source: tenant schema.
 
 ## 6. Business Rules
 
-- **Uniqueness.** One non-deleted row per `(at_date, currency_id)`, DB-enforced. `create()` rejects an exact duplicate with "Exchange rate already exists" rather than updating it; `createBulk()` silently skips duplicates instead of erroring. Editing an existing row requires opening it explicitly (a separate `update()` call carrying its `doc_version`).
+- **Uniqueness.** One non-deleted row per `(at_date, currency_id)`, DB-enforced. `create()` rejects an exact duplicate with "Exchange rate already exists" rather than updating it; `createBulk()` does not error: it skips a duplicate with reason `Already exists` and a base-currency row with reason `Base currency rate is always 1`, and returns both in `skipped` (`{ currency_id, at_date, reason }`). Editing an existing row requires opening it explicitly (a separate `update()` call carrying its `doc_version`).
 - **Validation (confirmed).** `ExchangeRateCreateSchema`/`ExchangeRateUpdateSchema` (`exchange-rate.dto.ts`) only require `currency_id` to resolve to an existing `tb_currency` row (`validateCurrencyIdExists` — no `is_active` filter, so even an inactive or soft-deleted currency passes). There is no server-side check that `exchange_rate` is positive, no future-date horizon, and no period-closed check anywhere in `exchange-rate.service.ts`. The frontend's Add Manual / Edit dialogs independently enforce `exchange_rate >= 0` (Zod `min(0)`, so `0` itself is accepted) and non-empty `currency_id`/`at_date` on the manual form — client-side only.
 - **Optimistic lock.** Update carries a required `doc_version`; a stale value is rejected. Create does not need one.
 - **Precision.** Stored at `Decimal(15, 5)`; line totals round to money precision (2 dp) per the rounding convention.
 - **Rate resolution.** Engine selects the row with the largest `at_date <= document_date` for the document currency. If no row exists, fall back to `tb_currency.exchange_rate` and flag the document.
 - **Snapshot semantics.** Once a document captures a resolved rate, it's frozen. Re-approving / re-routing / re-posting does NOT re-fetch automatically; the field stays user-editable, and re-selecting the currency on the document header re-populates it from the current `tb_currency.exchange_rate` cache — there is no dedicated "Refresh FX" action anywhere in the codebase.
+- **Base currency (since 2026-11-30).** The BU's base currency rate is always 1. `create()` and `update()` refuse it with `EXCHANGE_RATE_BASE_CURRENCY` (409), `createBulk()` skips it, and `delete()` still removes an old base-currency row (`exchange-rate.service.ts`; the 409 is documented on `config_exchange-rates.controller.ts`).
 - **Currency inactivation.** Does NOT delete rate history. Soft-deleting a rate row removes it from new resolutions only.
 - **Backdated entry.** Allowed; does NOT retroactively update posted documents.
 - **Response shape (2026-09-17).** List and detail rows carry `currency: { id, code, name }` as a nested object — no flat `currency_id` / `currency_code` pair remains on the wire (`types/exchange-rate.ts:4-12`, frontend fix `75244fde`). The `currency_code` / `currency_name` snapshot columns in § 5.1 still exist in the table but are not what the UI reads.
