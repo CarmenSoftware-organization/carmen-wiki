@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow
 description: Document lifecycle and persona-specific flow files for purchase-order.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T13:22:10.000Z'
 tags: purchase-order, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -67,7 +67,7 @@ stateDiagram-v2
 | `in_progress` | send-back / review | `in_progress` (unchanged) | Any approver on the chain | Resets `workflow_current_stage` to an earlier stage (e.g. back to the creator); `po_status` does not change. Optional reason recorded as a comment. |
 | `in_progress` | reject | `voided` | Any approver on the chain | Direct, terminal transition — no intermediate state. |
 | `{in_progress, approved, sent_or_print, partial}` | close | `closed` | Any authenticated user (the React header shows **Close** on `approved` / `sent_or_print` when `canClose`, `po-header.tsx` L188-199); no role gate in `closePO()` | Vendor cannot supply the outstanding quantity; remaining open qty (`> 0`) is written to `cancelled_qty`; buyer notified. |
-| `approved` / `sent_or_print` | receive (partial) | `partial` | Receiver via GRN posting (location `can_use` required) | At least one PO line has `received_qty > 0` but `received_qty < order_qty − cancelled_qty` across the PO. State change is computed from line-level GRN postings (`updatePoStatuses`). |
+| `approved` / `sent_or_print` | receive (partial) | `partial` | Receiver via GRN posting (location `can_use` required — recorded and not deleted; the caller's location grants are not applied since BE `747e3448c`) | At least one PO line has `received_qty > 0` but `received_qty < order_qty − cancelled_qty` across the PO. State change is computed from line-level GRN postings (`updatePoStatuses`). |
 | `approved` / `sent_or_print` | receive (full) | `completed` | Receiver via GRN posting | Every line satisfies `received_qty + cancelled_qty ≥ order_qty`; all lines closed via GRN in a single transaction. |
 | `partial` | receive (additional) | `partial` | Receiver via GRN posting | Subsequent GRN posts more quantity but the PO still has at least one open line; state remains `partial`. |
 | `partial` | receive (final balance) | `completed` | Receiver via GRN posting | Final GRN clears the outstanding balance on every line; PO transitions to normal completion. |

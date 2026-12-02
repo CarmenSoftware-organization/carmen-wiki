@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Receiver
 description: Receiver's flow within the purchase-order module — physically accepts goods, raises GRN against PO, triggers receipt state transition.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: purchase-order, user-flow, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T10:00:00.000Z
 # Purchase Order — User Flow — Receiver
 
 > **At a Glance**
-> **Persona:** Receiver / Store Keeper (+ Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** approved / sent_or_print → partial → completed (+ closed via early-close) &nbsp;·&nbsp; **Key permissions:** `procurement.purchase_order: create` on the GRN-by-PO route, location `can_use` from `tb_location_user`, post GRN, early-close
+> **Persona:** Receiver / Store Keeper (+ Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** approved / sent_or_print → partial → completed (+ closed via early-close) &nbsp;·&nbsp; **Key permissions:** `procurement.purchase_order: create` on the GRN-by-PO route, location `can_use` (recorded, non-deleted location — not the caller's `tb_location_user` grants since BE `747e3448c`), post GRN, early-close
 > **What this persona does:** Physically inspects vendor deliveries, posts GRN line by line (paid and FOC quantities), and flips PO status from approved / sent_or_print to partial or completed. Re-synced 2026-09-22 — receipt is unlocked at `approved`, before the vendor email.
 >
 > **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
@@ -42,7 +42,7 @@ The Store Keeper drives the per-shipment GRN; the Inventory Manager handles the 
 | View PO (open / received) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | See PO in the GRN vendor / PO pickers (`GET .../purchase-orders/grn*`) | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Build GRN draft from PO (`GET .../purchase-orders/grn/:id`, `procurement.purchase_order: create`) | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Post GRN — Store Keeper (location `can_use = true`) | ✅ (`PO_AUTH_008`) | ✅ | ✅ | ❌ | ❌ |
+| Post GRN — Store Keeper (location `can_use = true`, i.e. recorded and not deleted) | ✅ (`PO_AUTH_008`) | ✅ | ✅ | ❌ | ❌ |
 | Enter `received_qty` and FOC received per line | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Trigger `→ partial` (`PO_POST_006`) | ✅ | ✅ | — | ❌ | ❌ |
 | Trigger `→ completed` (`PO_POST_007`) | ✅ | ✅ | ✅ | ❌ | ❌ |
@@ -58,7 +58,7 @@ The Store Keeper drives the per-shipment GRN; the Inventory Manager handles the 
 
 **Entry point:** Two equivalent paths into the GRN posting:
 
-- **From the GRN module** — start a new GRN, pick the vendor (`GET .../purchase-orders/grn/vendor` lists vendors with open POs and a `po_count`), then select the PO from `GET .../purchase-orders/grn/vendor/:vendor_id`; each location on each line carries `can_use` computed from the caller's `tb_location_user` rows (`c0b6d549f`), and `GET .../purchase-orders/grn/:id` builds the GRN draft with `remain_qty` / `foc_remain_qty` per location.
+- **From the GRN module** — start a new GRN, pick the vendor (`GET .../purchase-orders/grn/vendor` lists vendors with open POs and a `po_count`), then select the PO from `GET .../purchase-orders/grn/vendor/:vendor_id`; each location on each line carries `can_use` — since BE `747e3448c` (2026-12-02) a location is `can_use` when it is recorded on the line and not deleted — the caller's `tb_location_user` grants are **not** read, so receiving against a PO ignores per-user location scope (owner decision 2026-12-02; price lists, stock replenishment, and physical count still read the grants) — so a greyed row in the GRN wizard means a deleted or unrecorded location, not a missing grant; and `GET .../purchase-orders/grn/:id` builds the GRN draft with `remain_qty` / `foc_remain_qty` per location.
 - **From the PO detail page** — a `approved` / `sent_or_print` / `partial` PO is read-only for the Receiver; the confirmed entry to receiving is the GRN module. (A prior version of this page described a **Receive** deep-link button on the PO header — no such button exists in `po-header.tsx` at HEAD; treat it as unconfirmed.)
 
 Either entry routes into the same posting screen; the PO-side effects below are identical.
@@ -95,7 +95,7 @@ The Receiver's involvement on a given PO ends on **GRN post**. From that point t
 ## 5. References
 
 - Parent overview: [03-user-flow.md](./03-user-flow.md) — global PO state machine and cross-persona handoff table; the `{approved, sent_or_print} → partial → completed` rows and the `partial → closed` row are this persona's territory.
-- Backend: `../carmen-turborepo-backend/apps/micro-business/src/procurement/purchase-order/purchase-order.service.ts` (`findAllForGrn` L809 / `findAllForGrnByVendorId` L1380 with `can_use`, `findOnePoForGrn` L1137-1240); `apps/micro-business/src/inventory/good-received-note/good-received-note.logic.ts` (`updatePoStatuses`); Bruno `GET-find-vendors-for-grn`, `GET-find-all-for-grn-by-vendor`, `GET-find-all-for-grn`, `GET-build-grn-draft-from-po`.
+- Backend: `../carmen-turborepo-backend/apps/micro-business/src/procurement/purchase-order/purchase-order.service.ts` (`findAllForGrn`, `findAllForGrnByVendorId` with `can_use` from `findLiveLocationIds` (BE `747e3448c`), `findOnePoForGrn`); `apps/micro-business/src/inventory/good-received-note/good-received-note.logic.ts` (`updatePoStatuses`); Bruno `GET-find-vendors-for-grn`, `GET-find-all-for-grn-by-vendor`, `GET-find-all-for-grn`, `GET-build-grn-draft-from-po`.
 - Sibling: [03-user-flow-purchaser.md](./03-user-flow-purchaser.md) — upstream internal persona that transmits the PO and is notified of discrepancies at the dock for amendment / return / credit-note follow-up.
 - Sibling: [03-user-flow-procurement-manager.md](./03-user-flow-procurement-manager.md) — holds the close override authority and reviews `partial → closed` decisions alongside the Inventory Manager.
 - Sibling: [03-user-flow-vendor.md](./03-user-flow-vendor.md) — external party whose physical delivery this persona accepts at the dock.

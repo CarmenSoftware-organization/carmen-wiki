@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Receiver
 description: เส้นทางผู้ใช้งานของ Receiver ภายในโมดูล purchase-order — รับสินค้าจริง สร้าง GRN เทียบกับ PO และ trigger receipt state transition
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: purchase-order, user-flow, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T10:00:00.000Z
 # ใบสั่งซื้อ (Purchase Order) — User Flow — Receiver
 
 > **At a Glance**
-> **Persona:** Receiver / Store Keeper (+ Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** approved / sent_or_print → partial → completed (+ closed ผ่าน early-close) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.purchase_order: create` บน route GRN-by-PO, `can_use` ของ location จาก `tb_location_user`, post GRN, early-close
+> **Persona:** Receiver / Store Keeper (+ Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** approved / sent_or_print → partial → completed (+ closed ผ่าน early-close) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.purchase_order: create` บน route GRN-by-PO, `can_use` ของ location (location ที่บันทึกไว้และยังไม่ถูกลบ — ไม่ใช่สิทธิ์ `tb_location_user` ของผู้เรียกตั้งแต่ BE `747e3448c`), post GRN, early-close
 > **Persona นี้ทำอะไร:** ตรวจสอบการส่งของของ vendor จริง post GRN ทีละบรรทัด (ปริมาณจ่ายเงินและ FOC) และ flip PO status จาก approved / sent_or_print เป็น partial หรือ completed Re-sync 2026-09-22 — การรับของปลดล็อกที่ `approved` ก่อนอีเมลถึง vendor
 >
 > **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
@@ -42,7 +42,7 @@ Store Keeper ขับเคลื่อน GRN ต่อ shipment; Inventory Ma
 | ดู PO (open / received) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | เห็น PO ใน GRN vendor / PO picker (`GET .../purchase-orders/grn*`) | ✅ | ✅ | ✅ | ❌ | ❌ |
 | สร้าง GRN draft จาก PO (`GET .../purchase-orders/grn/:id`, `procurement.purchase_order: create`) | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Post GRN — Store Keeper (location `can_use = true`) | ✅ (`PO_AUTH_008`) | ✅ | ✅ | ❌ | ❌ |
+| Post GRN — Store Keeper (location `can_use = true` คือบันทึกไว้และยังไม่ถูกลบ) | ✅ (`PO_AUTH_008`) | ✅ | ✅ | ❌ | ❌ |
 | ใส่ `received_qty` และ FOC ที่รับต่อบรรทัด | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Trigger `→ partial` (`PO_POST_006`) | ✅ | ✅ | — | ❌ | ❌ |
 | Trigger `→ completed` (`PO_POST_007`) | ✅ | ✅ | ✅ | ❌ | ❌ |
@@ -58,7 +58,7 @@ Store Keeper ขับเคลื่อน GRN ต่อ shipment; Inventory Ma
 
 **Entry point:** สองเส้นทางที่เทียบเท่าเข้าสู่ GRN posting:
 
-- **จาก GRN module** — เริ่ม GRN ใหม่ เลือก vendor (`GET .../purchase-orders/grn/vendor` แสดง vendor ที่มี PO เปิดอยู่พร้อม `po_count`) จากนั้นเลือก PO จาก `GET .../purchase-orders/grn/vendor/:vendor_id`; แต่ละ location บนแต่ละบรรทัดมี `can_use` คำนวณจากแถว `tb_location_user` ของผู้เรียก (`c0b6d549f`) และ `GET .../purchase-orders/grn/:id` สร้าง GRN draft พร้อม `remain_qty` / `foc_remain_qty` ต่อ location
+- **จาก GRN module** — เริ่ม GRN ใหม่ เลือก vendor (`GET .../purchase-orders/grn/vendor` แสดง vendor ที่มี PO เปิดอยู่พร้อม `po_count`) จากนั้นเลือก PO จาก `GET .../purchase-orders/grn/vendor/:vendor_id`; แต่ละ location บนแต่ละบรรทัดมี `can_use` — ตั้งแต่ BE `747e3448c` (2026-12-02) location มี `can_use` เมื่อมีบันทึกไว้บนบรรทัดและยังไม่ถูกลบ — ระบบ **ไม่** อ่านสิทธิ์ `tb_location_user` ของผู้เรียก การรับของตาม PO จึงไม่สนขอบเขต location รายผู้ใช้ (เจ้าของตัดสิน 2026-12-02; price list, stock replenishment และ physical count ยังอ่านสิทธิ์ตามเดิม) — แถวที่จางใน wizard ของ GRN จึงหมายถึง location ที่ถูกลบหรือไม่ได้บันทึก ไม่ใช่การขาดสิทธิ์; และ `GET .../purchase-orders/grn/:id` สร้าง GRN draft พร้อม `remain_qty` / `foc_remain_qty` ต่อ location
 - **จากหน้า PO detail** — PO ที่ `approved` / `sent_or_print` / `partial` เป็น read-only สำหรับ Receiver; ทางเข้าการรับของที่ยืนยันแล้วคือโมดูล GRN (เวอร์ชันก่อนหน้าของหน้านี้อธิบายปุ่ม deep-link **Receive** บน PO header — ไม่มีปุ่มแบบนั้นใน `po-header.tsx` ที่ HEAD; ถือว่ายังไม่ยืนยัน)
 
 ทั้งสอง entry route เข้าสู่หน้า posting เดียวกัน; PO-side effects ด้านล่างเหมือนกัน
@@ -95,7 +95,7 @@ Store Keeper ขับเคลื่อน GRN ต่อ shipment; Inventory Ma
 ## 5. แหล่งอ้างอิง
 
 - ภาพรวม parent: [03-user-flow.md](./03-user-flow.md) — global PO state machine และตาราง cross-persona handoff; row `{approved, sent_or_print} → partial → completed` และ row `partial → closed` เป็นพื้นที่ของ persona นี้
-- Backend: `../carmen-turborepo-backend/apps/micro-business/src/procurement/purchase-order/purchase-order.service.ts` (`findAllForGrn` L809 / `findAllForGrnByVendorId` L1380 พร้อม `can_use`, `findOnePoForGrn` L1137-1240); `apps/micro-business/src/inventory/good-received-note/good-received-note.logic.ts` (`updatePoStatuses`); Bruno `GET-find-vendors-for-grn`, `GET-find-all-for-grn-by-vendor`, `GET-find-all-for-grn`, `GET-build-grn-draft-from-po`
+- Backend: `../carmen-turborepo-backend/apps/micro-business/src/procurement/purchase-order/purchase-order.service.ts` (`findAllForGrn`, `findAllForGrnByVendorId` พร้อม `can_use` จาก `findLiveLocationIds` (BE `747e3448c`), `findOnePoForGrn`); `apps/micro-business/src/inventory/good-received-note/good-received-note.logic.ts` (`updatePoStatuses`); Bruno `GET-find-vendors-for-grn`, `GET-find-all-for-grn-by-vendor`, `GET-find-all-for-grn`, `GET-build-grn-draft-from-po`
 - Sibling: [03-user-flow-purchaser.md](./03-user-flow-purchaser.md) — internal persona ต้นน้ำที่ส่ง PO และแจ้งเตือนเรื่องความคลาดเคลื่อนที่ dock สำหรับ amendment / return / credit-note follow-up
 - Sibling: [03-user-flow-procurement-manager.md](./03-user-flow-procurement-manager.md) — ถือ close / void override authority และ review การตัดสินใจ `partial → closed` ร่วมกับ Inventory Manager
 - Sibling: [03-user-flow-vendor.md](./03-user-flow-vendor.md) — ฝ่ายภายนอกที่ persona นี้รับการส่งของจริงที่ dock

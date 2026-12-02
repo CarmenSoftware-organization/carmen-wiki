@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow
 description: วงจรชีวิตของเอกสารและไฟล์ flow แยกตาม persona สำหรับ purchase-order
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: purchase-order, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -67,7 +67,7 @@ stateDiagram-v2
 | `in_progress` | send-back / review | `in_progress` (ไม่เปลี่ยน) | ผู้อนุมัติใด ๆ บนห่วงโซ่ | รีเซ็ต `workflow_current_stage` ไปยัง stage ก่อนหน้า (เช่น กลับไปยังผู้สร้าง); `po_status` ไม่เปลี่ยน เหตุผล (ถ้ามี) บันทึกเป็น comment |
 | `in_progress` | reject | `voided` | ผู้อนุมัติใด ๆ บนห่วงโซ่ | Transition แบบตรงและสิ้นสุด — ไม่มี state ระหว่างทาง |
 | `{in_progress, approved, sent_or_print, partial}` | close | `closed` | ผู้ใช้ที่ authenticate แล้วคนใดก็ได้ (header ของ React แสดง **Close** บน `approved` / `sent_or_print` เมื่อ `canClose`, `po-header.tsx` L188-199); ไม่มี role gate ใน `closePO()` | Vendor ไม่สามารถ supply ปริมาณที่เหลือ; open qty ที่เหลือ (`> 0`) เขียนลงใน `cancelled_qty`; แจ้งเตือน buyer |
-| `approved` / `sent_or_print` | receive (partial) | `partial` | Receiver ผ่าน GRN posting (ต้องมี `can_use` ของ location) | อย่างน้อย PO line หนึ่งมี `received_qty > 0` แต่ `received_qty < order_qty − cancelled_qty` ข้าม PO State change คำนวณจาก GRN postings ระดับบรรทัด (`updatePoStatuses`) |
+| `approved` / `sent_or_print` | receive (partial) | `partial` | Receiver ผ่าน GRN posting (ต้องมี `can_use` ของ location — บันทึกไว้และยังไม่ถูกลบ; ตั้งแต่ BE `747e3448c` ไม่ใช้สิทธิ์ location ของผู้เรียกแล้ว) | อย่างน้อย PO line หนึ่งมี `received_qty > 0` แต่ `received_qty < order_qty − cancelled_qty` ข้าม PO State change คำนวณจาก GRN postings ระดับบรรทัด (`updatePoStatuses`) |
 | `approved` / `sent_or_print` | receive (full) | `completed` | Receiver ผ่าน GRN posting | ทุกบรรทัดเป็นไปตาม `received_qty + cancelled_qty ≥ order_qty`; ทุกบรรทัดปิดผ่าน GRN ใน transaction เดียว |
 | `partial` | receive (เพิ่มเติม) | `partial` | Receiver ผ่าน GRN posting | GRN ถัดไป post quantity เพิ่ม แต่ PO ยังมีอย่างน้อยหนึ่งบรรทัดที่เปิด; state ยังคงเป็น `partial` |
 | `partial` | receive (final balance) | `completed` | Receiver ผ่าน GRN posting | GRN สุดท้าย clear outstanding balance บนทุกบรรทัด; PO transition ไปยัง normal completion |
