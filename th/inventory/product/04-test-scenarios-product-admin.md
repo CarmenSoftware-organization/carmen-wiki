@@ -2,7 +2,7 @@
 title: สินค้า (Product) — Test Scenarios — Product Admin
 description: test case ของ Product Administrator (happy path, permission, validation, lifecycle, bulk, edge case) สำหรับโมดูลสินค้า
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T14:33:58.000Z
 tags: product, test-scenarios, product-admin, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -68,7 +68,7 @@ dateCreated: 2026-05-15T15:30:00.000Z
 | PA-VAL-11 | vendor mapping ซ้ำ (`PRD_VAL_013`) | แถว `tb_product_tb_vendor` ที่มีอยู่สำหรับ `(vendor_id = V1, product_id = P1)`; พยายามเพิ่มอีก | **ปฏิเสธที่ submit** — `"Vendor V1 is already mapped to product P1."` `409 Conflict` |
 | PA-VAL-12 | tax profile inactive (`PRD_VAL_014`) | ตั้ง `tb_product.tax_profile_id` เป็น `tb_tax_profile` ที่ soft-deleted | **ปฏิเสธที่ submit** — `"Selected tax profile is inactive or deleted."` `400 Bad Request` Picker ปกติ filter |
 | PA-VAL-13 | การเปลี่ยนสถานะผิด (`PRD_VAL_015`) | API call ตรงพยายาม `product_status_type = 'archived'` (ค่าใด ๆ นอก enum สามค่า) | **ปฏิเสธที่ submit** — `"Product status must be 'active', 'inactive', or 'discontinued'."` `400 Bad Request` ค่า enum สามค่าเป็น canonical ตาม [product/01-data-model](/th/inventory/product/01-data-model) § 4 (`discontinued` เพิ่มใน pass enum-cleanup พฤษภาคม 2026 และเป็นค่าที่ใช้ได้แล้ว — wiki revision เก่าที่บอกว่าเป็นค่าผิดเป็นข้อมูลเก่า) |
-| PA-VAL-14 | JSON ผิดรูปแบบใน info / dimension / certification (`PRD_VAL_016`) | การส่ง API ด้วย JSON ผิดรูปแบบใน `info` | **ปฏิเสธที่ submit** — `400 Bad Request` (JSONB syntax error) การละเมิดกฎรูปทรงเป็น application-layer |
+| PA-VAL-14 | JSON ผิดรูปแบบใน info / certification (`PRD_VAL_016`) | การส่ง API ด้วย JSON ผิดรูปแบบใน `info` | **ปฏิเสธที่ submit** — `400 Bad Request` (JSONB syntax error) การละเมิดกฎรูปทรงเป็น application-layer |
 | PA-VAL-15 | ลบหน่วยที่ในใช้ (`PRD_VAL_017`) | พยายาม soft-delete `tb_unit` "POUND" ที่ถูกอ้างอิงโดย 12 สินค้า | **design intent เท่านั้น** — `delete()` จริงของ `units.service.ts` soft-delete แบบไม่มีเงื่อนไข ([master-data/unit](/th/inventory/master-data/unit) § 3); test วันนี้ต้องคาดหวังว่าสำเร็จ Map ไปยัง parent Scenario 14 |
 | PA-VAL-16 | ลบหมวดหมู่พร้อมลูก (`PRD_VAL_018`) | พยายาม soft-delete `tb_product_category` "Beverages" พร้อม 5 sub-category ใต้ | **ปฏิเสธที่ submit** — `"Category cannot be deleted: 5 sub-categories / N item-groups / M products still classified beneath it."` `409 Conflict` |
 

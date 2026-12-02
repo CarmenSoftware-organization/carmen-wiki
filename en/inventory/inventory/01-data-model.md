@@ -2,7 +2,7 @@
 title: Inventory — Data Model
 description: Entities, fields, relationships, and enums for the inventory module.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: 2026-12-02T14:33:39.000Z
 tags: inventory, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -21,6 +21,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
 >
 > The `generated/client/schema.prisma` files under each package are auto-generated copies and not authoritative.
+
+> **Dimensions:** the free-form JSON `dimension` column was dropped from the tables on this page (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## 1. Overview
 
@@ -72,7 +74,6 @@ The **movement header**. Every quantity change in the system creates exactly one
 | `doc_version` | `Int` | No | Optimistic-concurrency counter; default `0`. Exposed in `GET` list/detail responses for audit/versioning; the transaction row has no update endpoint, so the field never advances past `0` in practice. |
 | `note` | `String @db.VarChar` | Yes | Free-text note attached to the movement. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag for tenant-specific movement metadata; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array (project, cost-centre, job code); default `[]`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp; defaults to `now()`. |
 | `created_by_id` | `String @db.Uuid` | Yes | User id who posted the movement. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -102,7 +103,6 @@ The **per-product / per-lot ledger line**. One transaction row spawns one detail
 | `total_cost` | `Decimal @db.Decimal(20, 5)` | Yes | `qty × cost_per_unit`; default `0`. Signed alongside `qty`. |
 | `note` | `String @db.VarChar` | Yes | Free-text note. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -139,7 +139,6 @@ The **cost-flow record** — the canonical store of FIFO / weighted-average stat
 | `average_cost_per_unit` | `Decimal @db.Decimal(20, 5)` | Yes | Post-movement moving-average unit cost at `(location_id, product_id)`; default `0`. |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -167,7 +166,6 @@ The **storage / cost-centre definition**. Locations are the second key (after `p
 | `is_active` | `Boolean` | Yes | Default `true`. |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -193,7 +191,6 @@ The **per-product / per-location stock-policy row**. Holds par / min / max / reo
 | `par_qty` | `Decimal @db.Decimal(20, 5)` | Yes | Par level for outlet stocking; default `0`. |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array. |
 | `doc_version` | `Int` | No | Optimistic-concurrency counter; default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
@@ -220,7 +217,6 @@ The **accounting period header** — the time-boundary primitive that the period
 | `status` | `enum_period_status` | No | `open` (default — accepting postings), `closed` (no new movements, snapshot computed), `locked` (audited and immutable). |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -267,7 +263,6 @@ The **opening / closing balance row per period × location × product**. Written
 | `diff_amount` | `Decimal @db.Decimal(20, 5)` | Yes | Reconciliation variance (typically from physical-count adjustments captured in the period). |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |

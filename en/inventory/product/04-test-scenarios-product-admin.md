@@ -2,7 +2,7 @@
 title: Product — Test Scenarios — Product Admin
 description: Product Administrator's test cases (happy path, permission, validation, lifecycle, bulk, edge cases) for the product module.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T14:33:58.000Z
 tags: product, test-scenarios, product-admin, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -68,7 +68,7 @@ This page captures the test scenarios the Product Administrator persona directly
 | PA-VAL-11 | Duplicate vendor mapping (`PRD_VAL_013`) | Existing `tb_product_tb_vendor` row for `(vendor_id = V1, product_id = P1)`; attempt to add another. | **Reject at submit** — `"Vendor V1 is already mapped to product P1."` `409 Conflict`. |
 | PA-VAL-12 | Inactive tax profile (`PRD_VAL_014`) | Set `tb_product.tax_profile_id` to a soft-deleted `tb_tax_profile`. | **Reject at submit** — `"Selected tax profile is inactive or deleted."` `400 Bad Request`. Picker normally filters. |
 | PA-VAL-13 | Invalid status transition (`PRD_VAL_015`) | Direct API call attempts `product_status_type = 'archived'` (any value outside the three-member enum). | **Reject at submit** — `"Product status must be 'active', 'inactive', or 'discontinued'."` `400 Bad Request`. The three enum values are canonical per [product/01-data-model](/en/inventory/product/01-data-model) § 4. (`discontinued` was added in the May 2026 enum-cleanup pass and is now a valid value — earlier wiki revisions that called it out as invalid are out of date.) |
-| PA-VAL-14 | Malformed JSON in info / dimension / certification (`PRD_VAL_016`) | API submission with malformed JSON in `info`. | **Reject at submit** — `400 Bad Request` (JSONB syntax error). Shape rule violations are application-layer. |
+| PA-VAL-14 | Malformed JSON in info / certification (`PRD_VAL_016`) | API submission with malformed JSON in `info`. | **Reject at submit** — `400 Bad Request` (JSONB syntax error). Shape rule violations are application-layer. |
 | PA-VAL-15 | Delete in-use unit (`PRD_VAL_017`) | Attempt to soft-delete `tb_unit` "POUND" referenced by 12 products. | **Design intent only** — the live `units.service.ts` `delete()` soft-deletes unconditionally ([master-data/unit](/en/inventory/master-data/unit) § 3); a test today must expect success. Maps to parent Scenario 14. |
 | PA-VAL-16 | Delete category with children (`PRD_VAL_018`) | Attempt to soft-delete `tb_product_category` "Beverages" with 5 sub-categories beneath. | **Reject at submit** — `"Category cannot be deleted: 5 sub-categories / N item-groups / M products still classified beneath it."` `409 Conflict`. |
 

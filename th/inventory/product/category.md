@@ -2,7 +2,7 @@
 title: หมวดหมู่สินค้า (Product Category)
 description: taxonomy สินค้าสามระดับ (หมวดหมู่ > หมวดหมู่ย่อย > กลุ่มสินค้า) ขับเคลื่อนการนำทาง การสืบทอดค่า ค่าความคลาดเคลื่อน ค่าเริ่มต้นบัญชี GL แบบ Inventory / Direct และ flow เขียนทับ descendant
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: product, category, taxonomy, master-data, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -86,7 +86,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 | `is_used_in_recipe` | `Boolean?` | Yes | default ที่สืบทอด (default `true`) |
 | `is_sold_directly` | `Boolean?` | Yes | default ที่สืบทอด (default `false`) |
 | `tax_profile_id` / `tax_rate` | mixed | Yes | การตั้งค่าภาษี default |
-| `note`, `info`, `dimension` | — | Yes | metadata มาตรฐาน |
+| `note`, `info` | — | Yes | metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([code, deleted_at])`, `@@unique([code, name, deleted_at])` reverse relation ไปยัง `tb_product_sub_category`, `tb_product_category_comment`, `tb_tax_profile`
