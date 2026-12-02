@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Business Rules
 description: กติกา validation, การคำนวณ, authorization, การเปลี่ยนสถานะ และกติกาข้ามโมดูลสำหรับ vendor-pricelist
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:16:39.000Z
 tags: vendor-pricelist, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -35,7 +35,7 @@ dateCreated: 2026-05-15T15:00:00.000Z
 | `VPL_VAL_006` | Template | `order_unit_obj` carry `default_order` + MOQ tier อย่างน้อย 1 รายการที่ `qty > 0` เพิ่มขึ้นอย่างเข้มงวดข้าม tier | **Design-target** | `order_unit_obj` ถูกเก็บเป็น JSON blob แบบ opaque (`Json? @default("{}")`); ไม่มี service หรือ frontend schema ใด validate โครงสร้างภายในของมัน |
 | `VPL_VAL_007` | Template | `escalation_after_days >= 0` | **Design-target** | ไม่พบการตรวจสอบเช่นนี้ |
 | `VPL_VAL_008` | RFQ | `tb_request_for_pricing.name` ไม่ว่างและ unique ในแถวที่ไม่ถูก soft-delete | **Confirmed** (DB) | `@@unique([name, deleted_at])` (`request_for_pricing_name_u`) |
-| `VPL_VAL_009` | RFQ | `pricelist_template_id` อ้างอิง template ที่ `status = active` | **Design-target (partial)** | `request-for-pricing.service.ts` ใน `create()` ตรวจสอบว่า template **มีอยู่จริง** เท่านั้น ไม่ได้ตรวจว่า `status` เป็น `active` |
+| `VPL_VAL_009` | RFQ | `pricelist_template_id` อ้างอิง template ที่ `status = active` | **Design-target (partial)** | `request-for-pricing.service.ts create()` ตรวจสอบว่า template **มีอยู่จริง** เท่านั้น ไม่ได้ตรวจว่า `status` เป็น `active` |
 | `VPL_VAL_010` | RFQ | `start_date < end_date`; ทั้งสอง window ต้องถูกต้อง; response window ขั้นต่ำของ tenant (design: 3 วัน) | **Confirmed (partial)** | `create()` reject `startDate > endDate` อย่างชัดเจน (`RFP_INVALID_DATE_RANGE`); ไม่มีการตรวจสอบ "window ขั้นต่ำ" แยกต่างหาก |
 | `VPL_VAL_011` | RFQ | ต้องมีผู้ขายที่เชิญอย่างน้อย 1 รายพร้อม contact email ที่ถูกต้องก่อน "launch" | **Design-target** | ไม่มีขั้นตอน launch แยกต่างหาก — `create()` รับ array `vendors.add` ที่มีความยาวเท่าใดก็ได้ รวมถึงศูนย์ ในการเรียกเดียวกันกับที่สร้าง RFQ header; ไม่มีสิ่งใดบล็อก RFQ ที่ไม่มี vendor เลย |
 | `VPL_VAL_012` | RFQ | Vendor เดียวกันไม่สามารถถูกเชิญสองครั้ง | **Confirmed** (DB) | `@@unique([request_for_pricing_id, vendor_id, deleted_at])` |
@@ -111,7 +111,7 @@ Authorization ในโมดูลนี้หยาบ (coarse): **Vendor** (�
 
 ### 5.2 Request for Pricing (ไม่มีคอลัมน์ status)
 
-`tb_request_for_pricing` ไม่มีฟิลด์ status และไม่มีโค้ดแอปใด derive ค่านี้ สัญญาณต่อ vendor เดียวที่ UI อ่านคือ `has_submitted: !!pricelist_id` บนแต่ละแถว invitation (`request-for-pricings.service.ts` ใน `findAll()`) ไม่มีการ derive `draft`/`active`/`paused`/`completed`/`cancelled` ที่ใดเลย — ทั้ง section "campaign lifecycle" ใน draft ก่อนหน้าอธิบาย state machine ที่ไม่มีโค้ดรองรับเลยและถูกลบออกแล้ว RFQ ที่ "cancelled" เป็นเพียงแถวที่ soft-delete (`remove()`)
+`tb_request_for_pricing` ไม่มีฟิลด์ status และไม่มีโค้ดแอปใด derive ค่านี้ สัญญาณต่อ vendor เดียวที่ UI อ่านคือ `has_submitted: !!pricelist_id` บนแต่ละแถว invitation (`request-for-pricings.service.ts findAll()`) ไม่มีการ derive `draft`/`active`/`paused`/`completed`/`cancelled` ที่ใดเลย — ทั้ง section "campaign lifecycle" ใน draft ก่อนหน้าอธิบาย state machine ที่ไม่มีโค้ดรองรับเลยและถูกลบออกแล้ว RFQ ที่ "cancelled" เป็นเพียงแถวที่ soft-delete (`remove()`)
 
 ### 5.3 Price List (`enum_pricelist_status`: `draft`, `submitted`, `active`, `inactive`, `expired`, `voided`)
 
@@ -141,10 +141,10 @@ portal ยังมี Excel import (`price-list-external-import-dialog.tsx` par
 | `VPL_XMOD_004` | [purchase-order](/th/inventory/purchase-order) | บรรทัด PO ที่เบี่ยงเบนจาก pricelist active เกิน tolerance ของ tenant route ไปยัง stage approve "high-value" | **Design-target — removed.** รอบ resync ของโมดูล PO เองยืนยันแล้วว่าไม่พบ `threshold` สำหรับกลไกนี้เลย (`PO_AUTH_004`/`PO_XMOD_006`) |
 | `VPL_XMOD_005` | [good-receive-note](/th/inventory/good-receive-note) | การ post GRN สามารถเปรียบเทียบราคาต่อหน่วยกับ pricelist active และ flag variance | **Unconfirmed here** — อ่านข้อกล่าวอ้างของโมดูลนี้ร่วมกับข้อค้นพบ resync ของโมดูล GRN เอง รอบนี้ไม่ได้ตรวจสอบโค้ดฝั่ง GRN ซ้ำ |
 | `VPL_XMOD_006` | [product](/th/inventory/product) | ทุก `tb_pricelist_detail.product_id` อ้างอิง `tb_product`; แถว pricelist ที่มีอยู่ของสินค้าที่ soft-delete แล้วยัง queryable ได้ | **Confirmed (schema)** — `onDelete: NoAction`, รูปแบบ soft-delete สอดคล้องกับส่วนที่เหลือของ schema |
-| `VPL_XMOD_007` | Vendor | Vendor ที่ inactive ไม่ควรถูกเชิญไปยัง RFQ ใหม่หรือมี pricelist ใหม่ถูกสร้าง | **Design-target** — ไม่พบการตรวจสอบ `is_active` ของ vendor ใน `request-for-pricing.service.ts` `create()` หรือ `price-list.service.ts` `create()` |
+| `VPL_XMOD_007` | Vendor | Vendor ที่ inactive ไม่ควรถูกเชิญไปยัง RFQ ใหม่หรือมี pricelist ใหม่ถูกสร้าง | **Design-target** — ไม่พบการตรวจสอบ `is_active` ของ vendor ใน `request-for-pricing.service.ts create()` หรือ `price-list.service.ts create()` |
 | `VPL_XMOD_008` | Currency master | ค่า Pricelist เก็บในสกุลเงินที่เลือกไว้; การเปรียบเทียบข้ามสกุลเงิน ถ้าจำเป็น เป็นเรื่องของโมดูลปลายน้ำ | **Confirmed (by absence)** — ดู `VPL_CALC_005` |
 | `VPL_XMOD_009` | Validation engine | Engine ตรวจสอบรูปแบบ/ความสมบูรณ์/business-rule/quality-scoring validate ทุก submission | **Removed — no code.** ดู § 2 และ § 3 ข้างต้น; สิ่งที่ใกล้เคียงที่สุดที่มีจริงคือ Zod field validation ธรรมดาบนฟอร์มฝั่ง frontend |
-| `VPL_XMOD_010` | Email profiles / activity log | invitation ของ RFQ ถูกส่งโดย `POST /api/{bu}/request-for-pricings/:id/send-email` `{ profile_id, to[], cc[]?, subject, body (HTML sanitise ผ่าน allow-list), vendor_id? }` — รูปแบบเดียวกับ endpoint email ของ PO ยกเว้น `attach_pdf`; ลิงก์ portal ถูกประกอบฝั่ง client เข้า `body` (มีเพียง client ที่รู้ origin ของ portal) เมื่อสำเร็จเขียนแถว `email_sent` ลง `tb_activity` ของ RFQ (tag ด้วยแถว vendor เมื่อส่ง `vendor_id`) | **Confirmed** — `2b750267e` (2026-09-16); frontend `rfp-send-email-dialog.tsx` / `use-rfp-send-email.ts` app-id `requestForPricing.sendEmail` ต้องอยู่ใน app-id allow-list ของ tenant ตั้งแต่ 2026-10 การตั้งค่า SMTP ถูก resolve ผ่าน `resolveSmtpConfigForProfile` *ก่อน* แตะ state ใด ๆ ดังนั้น email profile ที่ต้อง authorise ใหม่จะล้มเหลวตั้งแต่ต้นพร้อมข้อความที่อ่านเข้าใจได้ของตัวเอง (`EmailProfileAuthError` → invalid-argument) แทนที่จะเป็น SMTP error ช้า ๆ |
+| `VPL_XMOD_010` | Email profiles / activity log | invitation ของ RFQ ถูกส่งโดย `POST /api/{bu}/request-for-pricings/:id/send-email` `{ profile_id, to[], cc[]?, subject, body (HTML, sanitised through an allow-list), vendor_id? }` — รูปแบบเดียวกับ endpoint email ของ PO ยกเว้น `attach_pdf`; ลิงก์ portal ถูกประกอบฝั่ง client เข้า `body` (มีเพียง client ที่รู้ origin ของ portal) เมื่อสำเร็จเขียนแถว `email_sent` ลง `tb_activity` ของ RFQ (tag ด้วยแถว vendor เมื่อส่ง `vendor_id`) | **Confirmed** — `2b750267e` (2026-09-16); frontend `rfp-send-email-dialog.tsx` / `use-rfp-send-email.ts` app-id `requestForPricing.sendEmail` ต้องอยู่ใน app-id allow-list ของ tenant ตั้งแต่ 2026-10 การตั้งค่า SMTP ถูก resolve ผ่าน `resolveSmtpConfigForProfile` *ก่อน* แตะ state ใด ๆ ดังนั้น email profile ที่ต้อง authorise ใหม่จะล้มเหลวตั้งแต่ต้นพร้อมข้อความที่อ่านเข้าใจได้ของตัวเอง (`EmailProfileAuthError` → invalid-argument) แทนที่จะเป็น SMTP error ช้า ๆ |
 | `VPL_XMOD_011` | [purchase-order](/th/inventory/purchase-order) | PO wizard *From Price List* ส่ง workflow ของมันไปยัง `GET …/pricelists/active/:vendor_id/:delivery_date?workflow_id=` และ disable บรรทัด/pricelist ที่ `can_use = false` (`VPL_CALC_007`) | **Confirmed** — `b40aa166` (frontend, 2026-09-10) |
 | `VPL_XMOD_012` | [purchase-request](/th/inventory/purchase-request) / credit note | price list ที่บรรทัด PR, credit note หรือบรรทัด RFQ ยังชี้อยู่ hard delete ไม่ได้; ให้ void แทน | **Confirmed** — `VPL_VAL_032` |
 
