@@ -2,7 +2,7 @@
 title: Widget Workspace แดชบอร์ด (Widget Workspace Dashboard)
 description: หน้า /dashboard ที่ live — widget ที่ขับเคลื่อนด้วย dataset: กริด drag-and-drop ส่วนตัว (คอลัมน์ตามความกว้างกล่อง 1/6/12/24) ส่วน widget ของ BU ที่ใช้ร่วมกัน ชื่อสองภาษา และลิงก์เอกสารใน table
 published: true
-date: '2026-11-28T04:26:51.000Z'
+date: '2026-12-02T13:45:50.000Z'
 tags: dashboard, widget-workspace, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -88,7 +88,7 @@ Dataset ที่ประกาศ `params[]` จะเปิดฟอร์ม
 
 Widget รูป table เปิดเอกสารต้นทางได้ มีสองกลไก ทั้งสองแก้ใน frontend (micro-data ส่งแค่ id — `components/dashboard-widget/table-row-link.ts`):
 
-- **ลิงก์ทั้งแถว** (`docHref`) สำหรับ dataset ใน map ขนาดเล็ก (`components/dashboard-widget/table-row-link.ts`) โดยใช้คอลัมน์ `id` ที่ซ่อนอยู่: `document.pr-table`, `document.pr-sent-back`, `document.pr-rejected`, `document.po-sent-back`, `document.po-rejected`, `document.sr-sent-back`, `document.sr-rejected`, `document.sr-awaiting-approval`, `procurement.slowest-pr-approvals`, `procurement.slowest-po-approvals`, `procurement.po-expected-deliveries`, `procurement.po-overdue`, `procurement.po-partially-received`, `procurement.po-over-received`, `procurement.pr-awaiting-po`, `workflow.my-pending-pr`, `inventory.physical-count-by-location` dataset `ranked` ของเอกสารที่พก id มาใน extras ของแถวก็คลิกได้เช่นกันเมื่อวาดเป็นตาราง (converter ยก id ขึ้นเป็นคอลัมน์ที่ซ่อน)
+- **ลิงก์ทั้งแถว** (`docHref`) สำหรับ dataset ใน map ขนาดเล็ก (`components/dashboard-widget/table-row-link.ts`) โดยใช้คอลัมน์ `id` ที่ซ่อนอยู่: `document.pr-table`, `document.pr-sent-back`, `document.pr-rejected`, `document.po-sent-back`, `document.po-rejected`, `document.sr-sent-back`, `document.sr-rejected`, `document.sr-awaiting-approval`, `document.sr-awaiting-issue`, `procurement.slowest-pr-approvals`, `procurement.slowest-po-approvals`, `procurement.po-expected-deliveries`, `procurement.po-overdue`, `procurement.po-partially-received`, `procurement.po-over-received`, `procurement.pr-awaiting-po`, `workflow.my-pending-pr`, `inventory.physical-count-by-location` dataset `ranked` ของเอกสารที่พก id มาใน extras ของแถวก็คลิกได้เช่นกันเมื่อวาดเป็นตาราง (converter ยก id ขึ้นเป็นคอลัมน์ที่ซ่อน)
 - **ลิงก์ระดับเซลล์** (`cellDocHref`, 2026-10-22) สำหรับคอลัมน์ที่มี `link { doc_type, doc_id, title? }`: เซลล์ลิงก์ไปยังเอกสารที่ระบุโดยอีกสองคอลัมน์ ประเภทที่ map: `good_received_note` → `/procurement/goods-receive-note/{id}`, `credit_note` → `/procurement/credit-note/{id}`, `store_requisition` → `/store-operation/store-requisition/{id}`, `stock_in` / `stock_out` → `/inventory-management/inventory-adjustment/{id}?type=stock-in|stock-out` ประเภทอื่นแสดงเป็นข้อความธรรมดา
 
 `inventory.slow-moving` (micro-data `service/dashboard/slow_moving.go`, shape `table`, group `inventory`) แสดง **หนึ่งแถวต่อสินค้าทั้ง BU** ของสินค้าที่สต๊อกไม่เคลื่อนไหวอย่างน้อย N วัน เรียงมูลค่าสูงสุดก่อน Params: `days` (30 / 60 / 90 / 180, ค่าเริ่มต้น 30), `limit` (10 / 20 / 50 / 100, ค่าเริ่มต้น 20) และ `calculation_method` ที่ context ฉีดให้จาก BU (`fifo`, `average`, `average_per_location`) ส่งให้ SQL function `f_inventory_slow_moving_product` "เคลื่อนไหว" = เอกสารจริงใดๆ (RC, CN, SR, SI, SO, EOP-IN, EOP-OUT) ที่ location ใดก็ได้ ตามวันที่เอกสาร; ยอดยกมาตอนเปิด/ปิดงวดไม่นับ; "slow" = การเคลื่อนไหวล่าสุดเมื่อหรือก่อนวันนี้ − N (Asia/Bangkok) หรือไม่เคยเคลื่อนไหว คอลัมน์: Product ID, Product, Last Active, Type (ลิงก์ระดับเซลล์ไปยังเอกสารล่าสุด), Idle (วัน), On Hand, Unit, Amount รายงานที่ตรงกันคือ Slow Moving Report (ดู [reporting-audit/report](/th/inventory/reporting-audit/report)) สิ่งที่เปลี่ยนใน micro-data เพิ่มเติม: dashboard ฝั่ง inventory ตอนนี้ไม่รวมเอกสารที่ void (`cadf401`, 2026-10-01) และ dataset รับ `@calculation_method` ของ BU หรือค่า `@bu_config:<key>` เป็น source parameter ได้
@@ -103,7 +103,28 @@ Widget รูป table เปิดเอกสารต้นทางได้
 | สกุลเงิน | ยอดเงินทุกตัวเป็น **สกุลหลักของ BU** (unit token `currency`); คำต่อท้ายตัวเลขบน KPI/gauge คือรหัสสกุลของ BU จากโปรไฟล์ (`useBaseCurrencyCode`, เช่น `THB`) ไม่ใช่ `฿` ที่ล็อกตาย — BU ที่ไม่รู้สกุลจะไม่พิมพ์รหัส กราฟ/ตารางยอดเงินแสดงรหัสสกุลเป็น badge ข้างชื่อการ์ดด้วย unit `"฿"` แบบเก่ายังรับไว้ |
 | ทศนิยมของเงิน | KPI/gauge ที่ unit เป็นเงินแสดง **2 ตำแหน่ง**เมื่อผู้ใช้ยังไม่ตั้ง `decimals` เอง; ผลต่างในบรรทัดเทียบปัดแบบเดียวกัน คอลัมน์ตาราง type `currency` แสดง 2 ตำแหน่งเท่ากันทุกแถว |
 | หัวคอลัมน์และแกน | หัวคอลัมน์และชื่อแกนมาจาก `meta.dimension`/`meta.series_dimension` ("สถานะ", "ผู้ขาย", …) แทนหัวกลาง "รายการ"; ค่าสถานะและความสำคัญแปลเป็นชื่อตาม locale; หัวคอลัมน์ค่าของตารางบอกหน่วย ("ยอดเงิน (THB)") |
+| เปอร์เซ็นต์ | unit `percent` (micro-data `UnitPercent` สัดส่วน 0–100 เช่น ส่งของตรงเวลา) แสดงเป็นเปอร์เซ็นต์; gauge ที่ไม่ได้ตั้ง `display.max` ใช้ scale คงที่ 0–100 แทนการประมาณ (`gaugeRange`, `widget-display.ts`) |
+| ไม่มีค่า | KPI หรือ gauge ที่ข้อมูลเป็น `{ value: null }` แสดงการ์ด "ไม่มีข้อมูล" (`isNoValueScalar`, `types/dashboard-widget.ts`) ไม่ใช่ 0 หรือ 0% |
 | ส่วนหัวการ์ด | `description` ของ dataset (โน้ตสำหรับคนตั้งค่า เช่น "(proxy)") ย้ายไปหลังไอคอน ⓘ; widget `document.*` ที่กรองตามสถานะเปลี่ยนไอคอนเป็น tile สถานะ workflow |
+
+
+### 1.8 Dataset ที่เพิ่มเมื่อ 2026-12-01
+
+micro-data `9a4fdaa`, `ca7e3ac` และ `7b7370a` (merge เป็น `656e6af`) เพิ่ม entry ในแคตตาล็อกดังนี้ ฝั่ง frontend ใส่ป้ายชื่อใน `messages/{en,th}.json` และ `widget-labels.ts` (FE `368559ae`, `6fa1dd82`, `41582172`):
+
+| Dataset id | Shape | นับอะไร |
+|---|---|---|
+| `document.sr-awaiting-issue` | `table` | SR ที่อนุมัติแล้วและรอจ่ายของ คลิกแถวเพื่อเปิด SR (ลิงก์ทั้งแถว) |
+| `document.sr-awaiting-issue-count` | `scalar` | จำนวน SR ชุดเดียวกัน |
+| `inventory.physical-count-incomplete-locations` | `scalar` | คลังที่อยู่ในการตรวจนับซึ่งการนับของงวดสินค้าคงคลังปัจจุบันยังไม่เสร็จ — ยังไม่เริ่มหรือกำลังนับ |
+| `inventory.physical-count-completed-locations` | `scalar` | คลังชุดเดียวกันที่นับเสร็จแล้ว **กฎเปลี่ยน (`7b7370a`):** ตอนนี้ใช้กฎงวดปัจจุบันเดียวกับ `-incomplete-locations` — คลังที่อยู่ในการตรวจนับคือคลังที่ active ไม่ใช่ `direct` และ `physical_count_type = yes` — ดังนั้น **เสร็จ + ยังไม่เสร็จ = จำนวนคลังในการตรวจนับ** ก่อนหน้านี้ tile ที่ค้างนับจากเอกสาร จึงอาจแสดง 0 ทั้งที่ยังมีคลังต้องนับ |
+| `inventory.value-total` / `inventory.value-by-category` | `scalar` / `categorical` | มูลค่าสินค้าคงคลังรวม และแยกตามหมวด |
+| `inventory.consumption-by-category` | `categorical` | มูลค่าการใช้แยกตามหมวด |
+| `inventory.uncommitted-docs` / `inventory.uncommitted-docs-by-type` | `scalar` / `categorical` | เอกสารที่ยังไม่ commit กราฟแยกชนิดใช้ dimension ใหม่ `document_type` (GRN draft/saved, Stock In, Stock Out, SR และ CN ที่ draft/in_progress) |
+| `procurement.po-on-time-delivery`, `procurement.po-order-completeness` | `scalar`, unit `percent` | ผลการส่งของเป็นค่า 0–100 |
+| `procurement.purchasing-by-vendor.fiscal-ytd` | `categorical` (vendor) | มูลค่า PO ต่อผู้ขายตั้งแต่ต้นปีการเงินถึงปัจจุบัน ตามวันที่สั่ง ค่าเริ่มต้น 5 แถว ส่วน `procurement.po-by-vendor-top` ยังเป็นยอดตลอดกาล |
+
+ใน `7b7370a` ยังมี: `purchasing-by-department` ใส่ป้าย `no_pr` (แสดงเป็น "ไม่ระบุ (PO ที่ไม่ได้มาจาก PR)") ให้บรรทัด PO ที่ไม่มี PR อยู่เบื้องหลัง แทน `unknown`; PR ที่ไม่มีแผนกยังเป็น `unknown`
 
 **กลุ่มผู้ใช้**
 
@@ -144,9 +165,10 @@ Widget Workspace ไม่มีชุด tile ตายตัว — กริ�
 | `GET /api/me/dashboard-widgets?bu_code=` คืน 500 | ฝั่ง backend (ดู `routes/dashboard/CLAUDE.md` ใน repo frontend — reproduce ได้ทั้งตรงและผ่าน proxy) | รายงานทีม backend; หน้า degrade เป็น error banner |
 | Workspace โหลดแต่ไม่แสดง widget | ผู้ใช้ยังไม่มี widget ที่บันทึกไว้ | คลิก "+ Add widget" เพื่อปักหมุด dataset อย่างน้อยหนึ่งรายการ |
 | picker "+ Add widget" แสดงรายการว่าง | การ fetch catalog ล้มเหลว หรือ dataset ไม่มี parameter ที่รองรับทั้งหมดถูกปักหมุดแล้ว | ตรวจ `GET /api/{bu}/dashboard-lab/datasets`; dataset ที่มี parameter ยังเพิ่มได้ |
+| KPI หรือ gauge แสดง "ไม่มีข้อมูล" | dataset ตอบ `{ value: null }` (ไม่มีอะไรให้วัด เช่น ไม่มีการส่งของในช่วงเวลานั้น) — แสดงเป็น "ไม่มีข้อมูล" ไม่ใช่ 0% | ขยายช่วงเวลา หรือตรวจเอกสารต้นทาง |
 | Card ค้างเป็น skeleton | Card ยังไม่เข้า viewport (lazy load) หรือ data query ยัง pending | Scroll ไปหา; ตรวจการเรียก `dashboard-lab/widgets/{id}/data` ต่อ widget |
 | Card แสดง "โหลดไม่สำเร็จ" พร้อมปุ่มลองใหม่ | data query ล้มเหลวด้วย error ที่ไม่ใช่ 404 (500 / เครือข่าย / param ไม่ผ่าน) | กดลองใหม่; ถ้ายังเป็นเช่นเดิม ตรวจ response ของ `dashboard-lab/widgets/{id}/data` เพื่อหาสาเหตุ |
-| Gauge แสดง scale แปลกๆ | ไม่ได้ตั้ง `display.max` — frontend ประมาณค่า max แบบปัดเศษที่สูงกว่าค่าปัจจุบัน (`gaugeRange()`, `isEstimated`) | ตั้ง `max` (และ `min`) ใน dialog gear |
+| Gauge แสดง scale แปลกๆ | ไม่ได้ตั้ง `display.max` — frontend ประมาณค่า max แบบปัดเศษที่สูงกว่าค่าปัจจุบัน (`gaugeRange()`, `isEstimated`) ยกเว้น gauge ที่เป็น `percent` ซึ่งใช้ 0–100 เสมอ | ตั้ง `max` (และ `min`) ใน dialog gear |
 | Save ใน dialog gear ล้มเหลวด้วย 400 | `display` เกิน 8 KB หรือ `params` ไม่ผ่านการ validate param ของ dataset | ลดขนาด display object; ตรวจ `params` กับ descriptor ของ dataset |
 | Drag-and-drop ไม่ทำงาน | Pointer เลื่อนน้อยกว่า 6 px ก่อน release (activation constraint) | กดแล้วลากอย่างน้อย 6 px ก่อน release |
 | ลำดับ revert หลัง refresh | PATCH request ล้มเหลว | ตรวจ browser console สำหรับ toast error; backend validate `order_index` (ต้อง ≥ 0) |
@@ -163,7 +185,7 @@ Widget Workspace ไม่มีชุด tile ตายตัว — กริ�
 - **Preview / tile ของ group** — `POST /api/{bu}/dashboard-lab/datasets/{dataset_id}` พร้อม `{ params }` → `{ meta, data }` Hook: `useDashboardDatasetPreview` Bruno: `POST-preview-dashboard-lab.bru`
 - **สร้าง widget** — `POST /api/me/dashboard-widgets?bu_code=` พร้อม `{ dataset_id, widget_type, title?, title_i18n?, order_index?, params?, display? }` → `{ id }` (201); หน้าปรับแต่งของ AddWidgetDialog ส่ง `title` + `title_i18n` เฉพาะเมื่อผู้ใช้ตั้งชื่อเอง ส่วน preset status-group ถูกสร้างด้วย `title` = ชื่อ preset และ params คงที่ Hook: `useCreateMyDashboardWidget`
 - **อัปเดต widget** — `PATCH /api/me/dashboard-widgets/{id}?bu_code=` พร้อมฟิลด์ใดก็ได้ใน `{ title, title_i18n, order_index, params, widget_type, display }` — `params` และ `display` **แทนที่**ทั้ง object (ไม่ merge); `widget_type` ถูก validate กับ shape ของ dataset (400) Hook: `useUpdateMyDashboardWidget` Bruno: `_uncategorized/dashboard-widgets/PATCH-update-dashboard-widgets-dashboard-widgets.bru`
-- **เรียงใหม่แบบ bulk** — `PATCH /api/me/dashboard-widgets/reorder?bu_code=` พร้อม `{ items: [{ id, order_index }] }` (atomic, micro-data `PersonalReorder` ใน transaction เดียว) — มีบน gateway และใน Bruno (`PATCH-reorder-dashboard-widgets.bru`) แต่หน้านี้ปัจจุบันยิง `PATCH /{id}` หนึ่งครั้งต่อ widget ที่ย้ายแทน
+- **เรียงใหม่แบบ bulk** — `PATCH /api/me/dashboard-widgets/reorder?bu_code=` พร้อม `{ items: [{ id, order_index }] }` (atomic, micro-data `PersonalReorder` ใน transaction เดียว) — มีบน gateway และใน Bruno (`PATCH-reorder-dashboard-widgets-dashboard-widgets.bru` เปลี่ยนชื่อจาก `PATCH-reorder-dashboard-widgets.bru` ใน Bruno `758dca4`) แต่หน้านี้ปัจจุบันยิง `PATCH /{id}` หนึ่งครั้งต่อ widget ที่ย้ายแทน
 - **ลบ widget** — `DELETE /api/me/dashboard-widgets/{id}?bu_code=` (soft delete) Hook: `useDeleteMyDashboardWidget`
 - **ทางเลือกแบบรวม (หน้านี้ไม่ใช้)** — `GET /api/{bu}/dashboard-widgets/me` คืน list ส่วนตัวเดียวกันพร้อม `{ meta, data }` แนบต่อรายการใน round-trip เดียว (`system-widgets.controller.ts` `@Get('me')`); ไม่มีผู้เรียกฝั่ง frontend
 - **ตาราง backend:** `tb_dashboard_personal_widget` (tenant schema) — `id`, `user_id`, `dataset_id` (VarChar 100), `widget_type` (`enum_dashboard_widget_type`), `title`, `order_index` (default 0), `params` (JSONB), `display` (JSONB เพิ่มโดย `20260907143700_add_dashboard_widget_display` / micro-data `130_dash_widget_display.up.sql` ใช้ `IF NOT EXISTS` ทั้งสองฝั่งเพื่อให้ migration ทางไหนรันก่อนก็ได้), `doc_version`, คอลัมน์ audit มาตรฐาน; index `[user_id, deleted_at]` ให้บริการโดย **micro-data** (`controller/dashboard_controller.go` → `service/widget_service.go` → `db/widget_repo.go`) หน้าด่านโดย `DashboardPersonalWidgetsController` ของ `backend-gateway` (`api/me/dashboard-widgets`, `KeycloakGuard` + `x-app-id`) ซึ่ง service `fetch` ไปที่ `http://DATASET_SERVICE_HOST:DATASET_SERVICE_HTTP_PORT/api/dashboard/personal-widgets…` พร้อม header `x-internal-token` ไม่มี default/seed layout
@@ -195,5 +217,5 @@ Widget Workspace ไม่มีชุด tile ตายตัว — กริ�
 - **Gateway:** `../carmen-turborepo-backend/apps/backend-gateway/src/application/dashboard-widgets/dashboard-personal-widgets.controller.ts` + `.service.ts` (HTTP proxy, `x-internal-token`), `swagger/response.ts` (`WidgetUpdateRequestDto.widget_type`/`display`), `dashboard-lab/dashboard-lab.controller.ts` (`GET widgets/:widget_id/data`)
 - **micro-data:** `../micro-data/controller/dashboard_controller.go`, `service/widget_service.go` (`validateRender`, `validateDisplay`, cap 8 KB), `service/dashboard/dashboard.go` (`SupportedRenders`), `service/dashboard/lab.go` (catalog พร้อม `params`/`supported_renders`), `service/dashboard/delta.go` (`delta_kind` ที่อยู่เบื้องหลังคำบรรยายใน §1.7), `service/dashboard/dimension.go` (token มิติที่อยู่เบื้องหลังหัวการ์ด/แกน), `service/dashboard/document.go` (dataset `document.*`, row ตารางพร้อม `id`), `model/dashboard.go`, `migrations/tenant/130_dash_widget_display.up.sql`
 - **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_dashboard_personal_widget`, `tb_dashboard_bu_widget`, `tb_dashboard_bu_widget_deploy` (`:7040`), `enum_dashboard_widget_type`; migration `20260907143700_add_dashboard_widget_display`
-- **Bruno:** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/_uncategorized/dashboard-lab/*`, `_uncategorized/dashboard-widgets/*` (`GET-me`, `PATCH-reorder`, `PATCH-update`, `POST-create`, `GET-module-config`)
+- **Bruno:** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/_uncategorized/dashboard-lab/*`, `_uncategorized/dashboard-widgets/*` (`GET-me`, `PATCH-reorder-dashboard-widgets-dashboard-widgets`, `PATCH-update`, `POST-create`, `GET-module-config`)
 - **Backend design (ประวัติศาสตร์):** `../carmen-turborepo-backend/docs/superpowers/archive/widget/2026-05-12-widget-backend-design.md`

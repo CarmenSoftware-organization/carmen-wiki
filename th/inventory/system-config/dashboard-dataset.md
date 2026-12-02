@@ -2,7 +2,7 @@
 title: ชุดข้อมูลแดชบอร์ด (Dashboard Dataset)
 description: แคตตาล็อก read-only ของ data feed ที่ลงทะเบียนในโค้ดของ micro-data (95 definition, เจ็ด shape รวม table, supported_renders ต่อ shape) ที่ widget บนแดชบอร์ดดึงข้อมูลจาก
 published: true
-date: '2026-12-02T09:30:00.000Z'
+date: '2026-12-02T13:45:50.000Z'
 tags: system-config, dashboard, dataset, widget, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -24,6 +24,7 @@ dateCreated: 2026-06-04T00:00:00.000Z
 - **shape `table` ใช้งานจริงแล้ว** (micro-data, ต.ค. 2026): `inventory.slow-moving` คืนหนึ่งแถวต่อสินค้า (`f_inventory_slow_moving_product`, migration 164-165) พร้อมช่วงเวลา idle ที่ปรับได้ (`days`: 30/60/90/180, ค่าเริ่มต้น 30) และเพดานจำนวนแถว (`limit`: 10/20/50/100, ค่าเริ่มต้น 20); `calculation_method` ของ BU ถูกฉีดเป็น context param (`CtxCalculationMethod`) เพราะ tenant schema ไม่เก็บมัน "การเคลื่อนไหวล่าสุด" = เอกสารจริงใด ๆ (RC / CN / SR / SI / SO / EOP-IN / EOP-OUT) ตามวันที่เอกสาร; การยกยอดเปิด/ปิดงวดไม่นับเป็นการเคลื่อนไหว (`service/dashboard/slow_moving.go`) `SupportedRenders(table)` คือ `["table"]` (`dashboard.go:161-185`)
 - **ข้อมูล widget โหลดผ่านคิวฝั่ง client ขนาด 3** (`runWidgetDataTask`, `createConcurrencyLimiter(3)`, `hooks/use-dashboard-dataset.ts`, FE `9acb2b9b`): การดึง detail ของ dataset ถูกปล่อยทีละสามตัวตามลำดับที่ card เข้า viewport แทนที่จะพร้อมกันทั้งหมด QA: tile ด้านบนควรแสดงข้อมูลก่อน; ไม่เปลี่ยน endpoint หรือ cache key
 - tile KPI "pending" ของ PR/PO/SR/GRN ย้ายจาก function `fn_dash_*_pending` ต่อเอกสารไปเป็น entry `document.{pr,po,sr,grn}-pending` เหนือ view `v_dash_*_base` ที่ใช้ร่วมกัน (comment ใน registry `:20-25`); id รูปแบบ `workflow.<doc>-pending-approval` สำหรับสี่ตัวนั้นไม่มีอยู่แล้ว
+- **dataset ใหม่ 2026-12-01** (micro-data `9a4fdaa`, `ca7e3ac`, `7b7370a`): `document.sr-awaiting-issue` (+ `-count`), `inventory.physical-count-incomplete-locations`, `inventory.value-total`, `inventory.value-by-category`, `inventory.consumption-by-category`, `inventory.uncommitted-docs` (+ `-by-type`, dimension ใหม่ `document_type`), `procurement.po-on-time-delivery` และ `procurement.po-order-completeness` (unit `percent`) และ `procurement.purchasing-by-vendor.fiscal-ytd` ส่วน `inventory.physical-count-completed-locations` เปลี่ยนมาใช้กฎคลังของงวดปัจจุบันเดียวกับตัวนับที่ยังไม่เสร็จ ทั้งสองจึงรวมกันได้เท่ากับจำนวนคลังในการตรวจนับ จำนวนรวม (95) ใน description นับไว้ก่อน dataset ชุดนี้ รายละเอียด: [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) § 1.8
 
 ## 1. คืออะไรและใครใช้
 

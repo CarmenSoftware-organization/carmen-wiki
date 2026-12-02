@@ -2,7 +2,7 @@
 title: Inventory Dashboard
 description: "REMOVED 2026-06-27, historical reference only: Inventory operations cockpit — status pipeline, slow-moving / replenishment / PST tables filtered by location, value by material group, expired-items alert, and consumption charts by location and category."
 published: true
-date: 2026-07-16T01:35:43.000Z
+date: '2026-12-02T13:45:50.000Z'
 tags: dashboard, inventory, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-16T15:00:00.000Z
 ## Implementation status (verified 2026-07-16)
 
 This page documents `dashboard-inventory.tsx` (formerly `routes/dashboard/_components/dashboard-inventory.tsx`) and its `mock/inventory.ts` fixture. `/dashboard/inventory` never existed in `routes/router.tsx` — the Dashboard sidebar entry has only ever resolved to one component, today's [dashboard/widget-workspace](/en/inventory/dashboard/widget-workspace). The demo file was deleted, with 7 siblings, in commit `03891e3d` ("refactor(dashboard): convert to idiomatic structure, drop dead demo code", `carmen-frontend`, 2026-06-27), whose message states it and its mock fixture had "no importers anywhere." Everything below describes that deleted, never-routed demo screen — kept only as historical reference. Treat every "mock-data today," "when live," and route claim in the rest of this page as void; none of it will go live under this page.
+
+> **Live equivalents (2026-12-01).** The demo's Status Pipeline cards now exist as datasets a user can pin on [dashboard/widget-workspace](/en/inventory/dashboard/widget-workspace) (§ 1.8): Stock-Take Not Complete → `inventory.physical-count-incomplete-locations`, Stock-Take Complete → `inventory.physical-count-completed-locations`, Uncommitted Docs → `inventory.uncommitted-docs` (+ `-by-type`), Inventory Value → `inventory.value-total` (+ `inventory.value-by-category` for the material-group chart), Consumption by Category → `inventory.consumption-by-category`, the SR callout → closest is `document.sr-awaiting-issue` (SRs awaiting issue, not receipt). The two stock-take counts use one rule — locations that are active, not `direct`, with `physical_count_type = yes`, judged on the current inventory period — so **completed + not completed = the locations in the stock take**.
 
 ![Inventory Dashboard screen](/screenshots/dashboard/inventory.png)
 
