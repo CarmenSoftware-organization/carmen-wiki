@@ -2,7 +2,7 @@
 title: General Ledger
 description: GL and AP subledger, documented only where they touch inventory. Inventory never posts to the ledger directly; the one inventory-fed voucher is an AP invoice built from committed GRN lines.
 published: true
-date: '2026-12-02T13:54:12.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: general-ledger, inventory, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -63,7 +63,7 @@ From `packages/prisma-shared-schema-tenant/prisma/schema.prisma` at backend `dea
 | `tb_gl_account_group` (3215) | Report grouping tree for accounts, ≤ 4 levels, one `category` per subtree. |
 | `tb_gl_period` (3250) | Fiscal calendar: `fiscal_year`, `period_no` 1–13 (13 = year-end adjustment period sharing period 12's last instant), `start_at`, `end_at`, `status`, `closed_at/by`. **No relation to `tb_inventory_period`.** |
 | `tb_gl_period_module` (3295 at backend `0439c1646`) | Per-module close state of GL periods 1–12: one row per (`gl_period_id`, `module` `ap`/`ar`/`asset`), `status` `open`/`closed`, `closed_at/by`. Added 2026-12-01 (`20261201120000_gl_period_module`); cascades with its GL period. |
-| `tb_gl_jv_header` (4880) | Voucher header: `jv_no` (stored **without** the prefix — `yyMM#####`-style number from the `JOURNAL-VOUCHER` running code; full display number `<prefix>-<jv_no>` via `formatJvNo`; drafts hold `DRAFT-########` until they leave draft) + `prefix_code`, `jv_date`, `is_adjustment`, `source` (`enum_gl_jv_source`), `source_ref_type/id`, `template_id`, `post_at` / `posted_at`, `is_auto_reverse` / `reverse_at`, `reversal_of_jv_id` / `reversed_by_jv_id`, `void_*`, `total_debit/credit`, `jv_status`, plus the standard `workflow_*` / `user_action` / `last_action*` columns every workflow document carries. Guarded by DB trigger `gl_jv_posted_guard`. |
+| `tb_gl_jv_header` (4880) | Voucher header: `jv_no` (stored **without** the prefix — `yyMM#####`-style number from the `JOURNAL-VOUCHER` running code; full display number `<prefix>-<jv_no>` via `formatJvNo`; drafts hold `DRAFT-NNNNNNNN` until they leave draft) + `prefix_code`, `jv_date`, `is_adjustment`, `source` (`enum_gl_jv_source`), `source_ref_type/id`, `template_id`, `post_at` / `posted_at`, `is_auto_reverse` / `reverse_at`, `reversal_of_jv_id` / `reversed_by_jv_id`, `void_*`, `total_debit/credit`, `jv_status`, plus the standard `workflow_*` / `user_action` / `last_action*` columns every workflow document carries. Guarded by DB trigger `gl_jv_posted_guard`. |
 | `tb_gl_jv_detail` (4638) | Voucher line: `chart_of_accounts_id` (+ denormalised `account_code/name`), `cost_center_id` (+ code/name), `debit` XOR `credit`, `exchange_rate`, `base_debit/credit`, `quantity`. |
 | `tb_gl_balance` (4694) | Derived balance per (`gl_period_id`, `cost_center_id` or nil-uuid, `chart_of_accounts_id`): `opening`, `debit`, `credit`. No soft-delete, no `doc_version`. Written only by `GlPostingService` and rebuilt by `recalculate`. |
 | `tb_gl_budget` (4751), `tb_gl_budget_detail` (4779), `tb_gl_budget_detail_dimension` (7177, new 2026-11-30) — line numbers at backend `0439c1646` | Budget set per (fiscal year, revision 0–4); one line per (cost center?, account, `dimension_key`, period 1–12) — `dimension_key` (default `''`) joined the unique key in `20261130120000_gl_budget_detail_dimension`, and `tb_gl_budget_detail_dimension` holds the line's dimension values with code snapshots. |
@@ -102,7 +102,7 @@ Accounting left `routes/accounting/`'s single `/accounting/*` URL space on 2026-
 | AP / AR / accounting dashboards and cash forecast | **Mock** — `dashboard-mock-data.ts`; role audiences `accountant` / `controller` / `executive` (`dashboard-access.ts`); e2e `820` only smoke-checks that a figure renders |
 | Financial reports and the template/recurring/allocation **document** list pages (`/general-ledger/financial-reports`, `documents/`) | **Mock** — `documents/accounting-document-model.ts` (the shell renders `mock` for every kind except journal voucher) |
 
-The 2026-10-27 "known frontend/back-end mismatch" is fixed: `types/journal-voucher.ts` now mirrors the backend `enum_jv_status` (`draft, in_review, scheduled, posted, void`), approve/reject/send-back buttons come from the backend's `allowed_actions` (`journal-voucher-source.ts`), and draft vouchers carry `DRAFT-########` numbers — the backend issues the real `<prefix>-<jv_no>` when the voucher enters review or posts.
+The 2026-10-27 "known frontend/back-end mismatch" is fixed: `types/journal-voucher.ts` now mirrors the backend `enum_jv_status` (`draft, in_review, scheduled, posted, void`), approve/reject/send-back buttons come from the backend's `allowed_actions` (`journal-voucher-source.ts`), and draft vouchers carry `DRAFT-NNNNNNNN` numbers — the backend issues the real `<prefix>-<jv_no>` when the voucher enters review or posts.
 
 E2E: accounting is now covered — `801-ap-invoice`, `802-ap-doc-types`, `803-ap-payment`, `804-ap-payment-approvals`, `805-ap-from-grn`, `806-ar-invoice`, `810-journal-voucher`, `811-jv-template`, `820-accounting-settings` under `../carmen-frontend-e2e/tests/`; `COVERAGE.md` lists `/accounts-payable` and `/general-ledger` as spec-covered. The `900`–`924` suite covers the **inventory** period close, not this module.
 

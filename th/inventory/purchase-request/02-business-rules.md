@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Business Rules
 description: กฎการตรวจสอบ การคำนวณ การให้สิทธิ์ และการ posting ของโมดูล purchase-request
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: purchase-request, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -26,7 +26,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 
 | Rule ID | เงื่อนไข | บังคับเมื่อใด | ข้อผิดพลาด / พฤติกรรม |
 | ------- | --------- | ------------- | ----------------- |
-| `PR_VAL_001` | `tb_purchase_request.pr_no` ต้องมีและไม่ซ้ำในเซตที่ active (`deleted_at IS NULL`) สร้างฝั่ง server เป็นสองขั้น: **draft** ถูกสร้างด้วย placeholder `DRAFT-` + เลข 8 หลักเติมศูนย์ ดึงจากตัวนับต่อผู้เช่าใน `tb_application_config` (`nextDraftNo`, config key `pr_running_no`, กันซ้อนด้วย advisory lock ระดับ transaction — มาตรฐาน `DRAFT-########` และ migration ที่แปลงค่า `draft-{n}` เดิมลงเมื่อ 2026-11-24, `20261124100000_draft_no_standard`) และ **การ submit ครั้งแรก** สลับเป็นเลขจริงที่ออกโดย running-code engine (`reserveDocumentNumbers`, type `PURCHASE-REQUEST`, ระบุวันที่ด้วย `pr_date` ในปฏิทินของ BU) การ duplicate draft ได้ placeholder ใหม่ การ duplicate เอกสารที่ไม่ใช่ draft ได้เลขจริง; format ของเลขจริงตั้งค่าที่ [system-config/running-code](/th/inventory/system-config/running-code) | ตอน create (insert header) | ปฏิเสธด้วย `"PR reference number is required and must be unique"` รองรับโดย unique index `PR0_pr_no_u` บน `(pr_no, deleted_at)` |
+| `PR_VAL_001` | `tb_purchase_request.pr_no` ต้องมีและไม่ซ้ำในเซตที่ active (`deleted_at IS NULL`) สร้างฝั่ง server เป็นสองขั้น: **draft** ถูกสร้างด้วย placeholder `DRAFT-` + เลข 8 หลักเติมศูนย์ ดึงจากตัวนับต่อผู้เช่าใน `tb_application_config` (`nextDraftNo`, config key `pr_running_no`, กันซ้อนด้วย advisory lock ระดับ transaction — มาตรฐาน `DRAFT-NNNNNNNN` และ migration ที่แปลงค่า `draft-{n}` เดิมลงเมื่อ 2026-11-24, `20261124100000_draft_no_standard`) และ **การ submit ครั้งแรก** สลับเป็นเลขจริงที่ออกโดย running-code engine (`reserveDocumentNumbers`, type `PURCHASE-REQUEST`, ระบุวันที่ด้วย `pr_date` ในปฏิทินของ BU) การ duplicate draft ได้ placeholder ใหม่ การ duplicate เอกสารที่ไม่ใช่ draft ได้เลขจริง; format ของเลขจริงตั้งค่าที่ [system-config/running-code](/th/inventory/system-config/running-code) | ตอน create (insert header) | ปฏิเสธด้วย `"PR reference number is required and must be unique"` รองรับโดย unique index `PR0_pr_no_u` บน `(pr_no, deleted_at)` |
 | `PR_VAL_002` | `requestor_id` ต้องอ้างถึงผู้ใช้ที่ active; snapshot `requestor_name` ต้องถูก populate ไปด้วยกัน | ตอน create / ตอน submit | ปฏิเสธด้วย `"Requestor is required"` |
 | `PR_VAL_003` | `department_id` ต้องถูก set (`purchase-request.validate.ts:31-38`, `PR_ERROR.DEPARTMENT_REQUIRED`) frontend ก็บังคับก่อน Save (`pr-form-schema.ts:128`) *การเช็ค membership ("requestor ต้องสังกัดแผนกนั้น") — ยังไม่ยืนยัน ไม่มี code path; delegation — ยังไม่ยืนยัน ดู `PR_AUTH_006`* | ตอน submit (server) / ตอน save (client) | ปฏิเสธด้วย `"Department is required"` |
 | `PR_VAL_004` | `workflow_id` ต้องมี (`validate.ts:13-20`, `PR_ERROR.WORKFLOW_REQUIRED`); client เสนอเฉพาะ workflow ที่ผู้ใช้สร้างภายใต้ได้ (`pr-new-content.tsx` / `pr-component.tsx` "noCreatableWorkflow" — `pr-form-actions.tsx` เดิมถูกลบเมื่อ 2026-10 ปุ่มของมันตอนนี้อยู่ใน `FormToolbar` ของ `pr-header.tsx`) *การเช็คฝั่ง server ว่าแถว active และ scope เป็น `purchase_request` — ยังไม่ยืนยัน* | ตอน submit | ปฏิเสธด้วย `"Workflow is required before submitting PR"` `workflow_name` ที่เลือกถูก snapshot ลงบน header |

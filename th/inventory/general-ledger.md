@@ -2,7 +2,7 @@
 title: บัญชีแยกประเภททั่วไป (General Ledger)
 description: ระบบย่อย GL และ AP subledger บันทึกเฉพาะส่วนที่แตะ inventory Inventory ไม่ post เข้า ledger โดยตรง voucher เดียวที่ inventory ป้อนคือ AP invoice ที่สร้างจาก GRN ที่ commit แล้ว
 published: true
-date: '2026-12-02T13:54:12.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: general-ledger, inventory, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -63,7 +63,7 @@ Licence feature: `accounting.gl` (parent `accounting`), `accounting.gl.budget` �
 | `tb_gl_account_group` (3215) | tree การจัดกลุ่มบัญชีสำหรับรายงาน ≤ 4 ระดับ `category` เดียวต่อ subtree |
 | `tb_gl_period` (3250) | ปฏิทินการเงิน: `fiscal_year`, `period_no` 1–13 (13 = งวดปรับปรุงสิ้นปีที่ใช้ instant สุดท้ายร่วมกับงวด 12), `start_at`, `end_at`, `status`, `closed_at/by` **ไม่มี relation กับ `tb_inventory_period`** |
 | `tb_gl_period_module` (3295 ที่ backend `0439c1646`) | สถานะการปิดรายโมดูลของงวด GL 1–12: หนึ่งแถวต่อ (`gl_period_id`, `module` `ap`/`ar`/`asset`), `status` `open`/`closed`, `closed_at/by` เพิ่มเมื่อ 2026-12-01 (`20261201120000_gl_period_module`); ลบตามงวด GL แม่ (cascade) |
-| `tb_gl_jv_header` (4880) | header ของ voucher: `jv_no` (**เก็บโดยไม่มี prefix** — เลขแบบ `yyMM#####` จาก running code `JOURNAL-VOUCHER`; เลขเต็มที่แสดงคือ `<prefix>-<jv_no>` ผ่าน `formatJvNo`; ใบร่างถือเลข `DRAFT-########` จนกว่าจะออกจาก draft) + `prefix_code`, `jv_date`, `is_adjustment`, `source` (`enum_gl_jv_source`), `source_ref_type/id`, `template_id`, `post_at` / `posted_at`, `is_auto_reverse` / `reverse_at`, `reversal_of_jv_id` / `reversed_by_jv_id`, `void_*`, `total_debit/credit`, `jv_status` บวกคอลัมน์มาตรฐาน `workflow_*` / `user_action` / `last_action*` ที่ทุกเอกสาร workflow มี ป้องกันโดย DB trigger `gl_jv_posted_guard` |
+| `tb_gl_jv_header` (4880) | header ของ voucher: `jv_no` (**เก็บโดยไม่มี prefix** — เลขแบบ `yyMM#####` จาก running code `JOURNAL-VOUCHER`; เลขเต็มที่แสดงคือ `<prefix>-<jv_no>` ผ่าน `formatJvNo`; ใบร่างถือเลข `DRAFT-NNNNNNNN` จนกว่าจะออกจาก draft) + `prefix_code`, `jv_date`, `is_adjustment`, `source` (`enum_gl_jv_source`), `source_ref_type/id`, `template_id`, `post_at` / `posted_at`, `is_auto_reverse` / `reverse_at`, `reversal_of_jv_id` / `reversed_by_jv_id`, `void_*`, `total_debit/credit`, `jv_status` บวกคอลัมน์มาตรฐาน `workflow_*` / `user_action` / `last_action*` ที่ทุกเอกสาร workflow มี ป้องกันโดย DB trigger `gl_jv_posted_guard` |
 | `tb_gl_jv_detail` (4638) | บรรทัดของ voucher: `chart_of_accounts_id` (+ `account_code/name` แบบ denormalise), `cost_center_id` (+ code/name), `debit` XOR `credit`, `exchange_rate`, `base_debit/credit`, `quantity` |
 | `tb_gl_balance` (4694) | ยอดคงเหลือที่ derive ต่อ (`gl_period_id`, `cost_center_id` หรือ nil-uuid, `chart_of_accounts_id`): `opening`, `debit`, `credit` ไม่มี soft-delete ไม่มี `doc_version` เขียนโดย `GlPostingService` เท่านั้นและสร้างใหม่ด้วย `recalculate` |
 | `tb_gl_budget` (4751), `tb_gl_budget_detail` (4779), `tb_gl_budget_detail_dimension` (7177, ใหม่ 2026-11-30) — เลขบรรทัดที่ backend `0439c1646` | ชุด budget ต่อ (ปีการเงิน, revision 0–4); หนึ่งบรรทัดต่อ (cost center?, บัญชี, `dimension_key`, งวด 1–12) — `dimension_key` (default `''`) เข้าไปอยู่ใน unique key ใน `20261130120000_gl_budget_detail_dimension` และ `tb_gl_budget_detail_dimension` เก็บค่ามิติของบรรทัดพร้อม snapshot รหัส |
@@ -102,7 +102,7 @@ Enum: `enum_jv_status` (schema 136) `draft, in_review, scheduled, posted, void` 
 | dashboard AP / AR / บัญชี และ cash forecast | **Mock** — `dashboard-mock-data.ts`; กลุ่มผู้ชมตาม role `accountant` / `controller` / `executive` (`dashboard-access.ts`); e2e `820` ตรวจแค่ smoke ว่ามีตัวเลขแสดง |
 | รายงานการเงิน และหน้าเอกสาร template/recurring/allocation voucher (`/general-ledger/financial-reports`, `documents/`) | **Mock** — `documents/accounting-document-model.ts` (shell แสดง `mock`ทุกชนิดยกเว้น journal voucher) |
 
-"ความไม่ตรงกันระหว่าง frontend/backend" ที่บันทึกไว้ 2026-10-27 แก้แล้ว: `types/journal-voucher.ts` ตอนนี้สะท้อน `enum_jv_status` ของ backend (`draft, in_review, scheduled, posted, void`), ปุ่ม approve/reject/ส่งกลับมาจาก `allowed_actions` ของ backend (`journal-voucher-source.ts`) และใบร่างถือเลข `DRAFT-########` — backend จะออกเลขจริง `<prefix>-<jv_no>` เมื่อใบเข้ารีวิวหรือ post
+"ความไม่ตรงกันระหว่าง frontend/backend" ที่บันทึกไว้ 2026-10-27 แก้แล้ว: `types/journal-voucher.ts` ตอนนี้สะท้อน `enum_jv_status` ของ backend (`draft, in_review, scheduled, posted, void`), ปุ่ม approve/reject/ส่งกลับมาจาก `allowed_actions` ของ backend (`journal-voucher-source.ts`) และใบร่างถือเลข `DRAFT-NNNNNNNN` — backend จะออกเลขจริง `<prefix>-<jv_no>` เมื่อใบเข้ารีวิวหรือ post
 
 E2E: บัญชีถูกครอบคลุมแล้ว — `801-ap-invoice`, `802-ap-doc-types`, `803-ap-payment`, `804-ap-payment-approvals`, `805-ap-from-grn`, `806-ar-invoice`, `810-journal-voucher`, `811-jv-template`, `820-accounting-settings` ใต้ `../carmen-frontend-e2e/tests/`; `COVERAGE.md` ระบุ `/accounts-payable` และ `/general-ledger` ว่ามี spec ครอบคลุม suite `900`–`924` ครอบคลุม **การปิดงวด inventory** ไม่ใช่โมดูลนี้
 

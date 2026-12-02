@@ -2,7 +2,7 @@
 title: GL Posting และรอยต่อกับ Inventory
 description: journal voucher ไปถึง tb_gl_balance ได้อย่างไร (post/void/reverse/year-end), AP/AR subledger facade, lifecycle JV, cron gl_run_due และเหตุที่ไม่มีธุรกรรม inventory ใด post เข้า GL โดยตรง
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: general-ledger, inventory, costing, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -197,7 +197,7 @@ Migration `20260914030000_gl_core_jv_ledger:151-231` ติดตั้ง `gl_j
 
 ## 4. lifecycle สถานะ JV
 
-`enum_jv_status` (schema `:136`; `in_review`, `scheduled`, `void` เพิ่มโดย `20260914030000_gl_core_jv_ledger:23-25`) ปรับใหม่เมื่อ 2026-11-25 (BE PR #1116, FE PR #737): ใบร่างถือ **เลข `DRAFT-########`** และจะได้เลขจริง `<prefix>-<jv_no>` เฉพาะตอนออกจาก draft (submit เข้ารีวิว หรือตอน post); `reject` ตอนนี้ void ทั้งใบแทนการคืนเป็น draft; เพิ่ม action `review` ส่งใบกลับไปขั้นก่อนหน้าของ workflow; และ submit บน workflow ที่ **ไม่มีขั้นอนุมัติจะ post ทันที** แทนการค้าง `in_review` ที่ขั้นจบซึ่งไม่มีใครทำอะไรได้:
+`enum_jv_status` (schema `:136`; `in_review`, `scheduled`, `void` เพิ่มโดย `20260914030000_gl_core_jv_ledger:23-25`) ปรับใหม่เมื่อ 2026-11-25 (BE PR #1116, FE PR #737): ใบร่างถือ **เลข `DRAFT-NNNNNNNN`** และจะได้เลขจริง `<prefix>-<jv_no>` เฉพาะตอนออกจาก draft (submit เข้ารีวิว หรือตอน post); `reject` ตอนนี้ void ทั้งใบแทนการคืนเป็น draft; เพิ่ม action `review` ส่งใบกลับไปขั้นก่อนหน้าของ workflow; และ submit บน workflow ที่ **ไม่มีขั้นอนุมัติจะ post ทันที** แทนการค้าง `in_review` ที่ขั้นจบซึ่งไม่มีใครทำอะไรได้:
 
 ```
                  submit (workflow with approval stages; DRAFT- no → real no)   final approve, post_at empty/past

@@ -2,7 +2,7 @@
 title: GL Posting and the Inventory Seam
 description: How a journal voucher reaches tb_gl_balance (post/void/reverse/year-end), the AP/AR subledger facade, JV lifecycle, the gl_run_due cron, and why no inventory transaction posts to the GL directly.
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: general-ledger, inventory, costing, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -197,7 +197,7 @@ Migration `20260914030000_gl_core_jv_ledger:151-231` installs `gl_jv_posted_guar
 
 ## 4. JV status lifecycle
 
-`enum_jv_status` (schema `:136`; `in_review`, `scheduled`, `void` added by `20260914030000_gl_core_jv_ledger:23-25`). Reworked 2026-11-25 (BE PR #1116, FE PR #737): drafts hold a **`DRAFT-########` number** and only receive their real `<prefix>-<jv_no>` when they leave draft (submit into review, or post); `reject` now voids the whole voucher instead of returning it to draft; a new `review` action sends a voucher back to an earlier workflow stage; and a submit whose workflow has **no approval stage posts immediately** instead of getting stuck `in_review` on a terminal stage nobody can act on:
+`enum_jv_status` (schema `:136`; `in_review`, `scheduled`, `void` added by `20260914030000_gl_core_jv_ledger:23-25`). Reworked 2026-11-25 (BE PR #1116, FE PR #737): drafts hold a **`DRAFT-NNNNNNNN` number** and only receive their real `<prefix>-<jv_no>` when they leave draft (submit into review, or post); `reject` now voids the whole voucher instead of returning it to draft; a new `review` action sends a voucher back to an earlier workflow stage; and a submit whose workflow has **no approval stage posts immediately** instead of getting stuck `in_review` on a terminal stage nobody can act on:
 
 ```
                  submit (workflow with approval stages; DRAFT- no → real no)   final approve, post_at empty/past
