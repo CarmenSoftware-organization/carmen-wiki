@@ -2,7 +2,7 @@
 title: DB Objects — Permissions
 description: คีย์ใดคุมแต่ละส่วนและ endpoint ของ DB Objects (sql_workbench.* สำหรับ route สแกนและ apply; db_object.* สำหรับที่เก็บกลาง) ผู้ถือที่ seed ไว้ และความไม่ตรงกันระหว่าง route กับรายการที่ QA ควรคาดไว้
 published: true
-date: 2026-12-02T12:16:04.000Z
+date: 2026-12-02T12:25:10.000Z
 tags: book/backstage, db-objects, permissions
 editor: markdown
 dateCreated: 2026-12-02T12:16:04.000Z
@@ -50,10 +50,11 @@ role ที่ seed ไว้ไม่เจอกรณีนี้ (Backstage 
 | Backstage Admin | มี | มี |
 | Support Manager | ไม่มี | ไม่มี |
 | Support Staff | ไม่มี | ไม่มี |
+| Security Officer | ไม่มี | ไม่มี |
 
 ## 5. แหล่งข้อมูลอ้างอิง
 
 - `../carmen-backstage/src/App.tsx`, `src/components/nav/backstageNav.ts`, `src/pages/dbObjectFleet/DbObjectFleet.tsx`
 - `../carmen-turborepo-backend/apps/backend-gateway/src/config/config_sql-query/db-object-registry.controller.ts`, `config_sql-query.controller.ts`
-- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts`
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-role-permission.data.ts` — สิทธิ์ของแต่ละ role (§4); นิยามคีย์อยู่ใน `seed.backstage-permission.data.ts`
 - [DB Objects](/th/backstage/db-objects), [RBAC: Permissions](/th/backstage/rbac/permissions)

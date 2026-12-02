@@ -2,7 +2,7 @@
 title: Storage Usage — UI Screens
 description: StorageUsageList — fleet total cards, the five-tile summary band, the per-BU table with usage bars, Quota from and Status badges, Measure all with progress polling, and the CSV export.
 published: true
-date: 2026-12-02T12:10:57.000Z
+date: 2026-12-02T12:25:10.000Z
 tags: book/backstage, storage-usage, ui-screens
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -26,10 +26,12 @@ Two cards: **Total database storage** and **Total attachment storage**, each "of
 | Tile | Counts BUs that… |
 |---|---|
 | Business units | All (clears the filter) |
-| Near limit (≥ 80%) | Have a kind at 80% or more of its quota |
+| Near limit (≥ 80%) | Have a kind at 80% or more of its quota, up to but not including 100% |
 | Over quota | Have a kind at or over 100% |
 | Blocked | Are currently blocked |
 | On a storage licence | Take their quota from an STQ licence rather than the default |
+
+A kind at 100% or more counts under **Over quota**, not Near limit, so a BU whose only flagged kind is over 100% appears under Over quota only. A BU with one kind near the limit and the other over quota appears under both.
 
 ## 4. Table
 

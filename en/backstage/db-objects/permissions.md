@@ -2,7 +2,7 @@
 title: DB Objects — Permissions
 description: Which key gates each DB Objects surface and endpoint (sql_workbench.* for the route, scan and apply; db_object.* for the central store), seeded holders, and the route-versus-list gate mismatch QA should expect.
 published: true
-date: 2026-12-02T12:16:04.000Z
+date: 2026-12-02T12:25:10.000Z
 tags: book/backstage, db-objects, permissions
 editor: markdown
 dateCreated: 2026-12-02T12:16:04.000Z
@@ -50,10 +50,11 @@ Seeded roles never hit this (Backstage Admin holds both families; Support Manage
 | Backstage Admin | Yes | Yes |
 | Support Manager | No | No |
 | Support Staff | No | No |
+| Security Officer | No | No |
 
 ## 5. References
 
 - `../carmen-backstage/src/App.tsx`, `src/components/nav/backstageNav.ts`, `src/pages/dbObjectFleet/DbObjectFleet.tsx`
 - `../carmen-turborepo-backend/apps/backend-gateway/src/config/config_sql-query/db-object-registry.controller.ts`, `config_sql-query.controller.ts`
-- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts`
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-role-permission.data.ts` — role grants (§4); key definitions in `seed.backstage-permission.data.ts`
 - [DB Objects](/en/backstage/db-objects), [RBAC: Permissions](/en/backstage/rbac/permissions)

@@ -2,7 +2,7 @@
 title: Storage Usage — UI Screens
 description: StorageUsageList — การ์ดยอดรวมทั้ง fleet แถบสรุปห้าช่อง ตารางราย BU พร้อมแถบการใช้ Quota from และ badge สถานะ Measure all ที่ poll ความคืบหน้า และการส่งออก CSV
 published: true
-date: 2026-12-02T12:10:57.000Z
+date: 2026-12-02T12:25:10.000Z
 tags: book/backstage, storage-usage, ui-screens
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -26,10 +26,12 @@ dateCreated: 2026-12-02T12:10:57.000Z
 | ช่อง | นับ BU ที่… |
 |---|---|
 | Business units | ทั้งหมด (ล้างตัวกรอง) |
-| Near limit (≥ 80%) | มีชนิดใดใช้ถึง 80% ของโควตาขึ้นไป |
+| Near limit (≥ 80%) | มีชนิดใดใช้ตั้งแต่ 80% ของโควตาขึ้นไปแต่ยังไม่ถึง 100% |
 | Over quota | มีชนิดใดถึงหรือเกิน 100% |
 | Blocked | ถูกบล็อกอยู่ |
 | On a storage licence | ใช้โควตาจากใบ STQ ไม่ใช่ค่าเริ่มต้น |
+
+ชนิดที่ใช้ถึง 100% ขึ้นไปนับใน **Over quota** ไม่นับใน Near limit BU ที่มีชนิดเกิน 100% เพียงชนิดเดียวที่ติดธงจึงอยู่ใน Over quota เท่านั้น ส่วน BU ที่ชนิดหนึ่งใกล้เต็มและอีกชนิดเกินโควตาจะอยู่ในทั้งสองช่อง
 
 ## 4. ตาราง
 
