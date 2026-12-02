@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Purchaser
 description: Flow ของ Purchaser ในโมดูล good-receive-note — การ review GRN บน PO ของตัวเอง และการประสานกับ vendor Department Manager review cost-centre
 published: true
-date: '2026-12-02T13:53:13.000Z'
+date: 2026-12-02T14:58:50.000Z
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, purchaser, inventory, carmen-software
 editor: markdown
@@ -24,7 +24,7 @@ Persona **Purchaser** ครอบคลุม **Purchaser / Procurement Officer
 **ตรวจซ้ำ 2026-10-27 — ยังไม่มีในโค้ด:**
 - **การแยกหน้าที่ (Receiver ≠ Purchaser):** ไม่มีการตรวจ `buyer_id` ไขว้ใน `good-received-note.service.ts` / `.logic.ts`; ใครก็ตามที่ถือ `procurement.goods_received_note.commit` สามารถ save และ commit GRN ใดก็ได้ ตรงกับ `PO_AUTH_010` ของโมดูล PO
 - **ความคลาดเคลื่อนของราคาเทียบกับ vendor pricelist:** ไม่มีการ lookup pricelist ภายในโมดูล GRN (`GRN_XMOD_008`) สิ่งที่มีแทนคือ **เพดาน deviation เทียบราคา PO** บังคับใช้ตอน save (`GRN_VAL_007`, `tb_product.price_deviation_limit`) ดังนั้นการรับของที่ราคาสูงกว่า PO เกิน limit ของสินค้าจะไม่มีวันมาถึง Purchaser ในฐานะเอกสาร `saved`
-- **Handoff Finance / credit note สำหรับสินค้าเสียหายหรือความคลาดเคลื่อนของราคา:** GRN ไม่มี hand-off ดังกล่าว; โมดูล AP Invoice ใน backend จับคู่บรรทัด GRN ที่ committed ได้ทีหลัง (ดู [03-user-flow-finance.md](./03-user-flow-finance.md)) เอกสารแก้ไขจริงคือ credit note (หนึ่งใบต่อสินค้าต่อ GRN) ซึ่งล็อกบรรทัด GRN ที่ถูกออก credit note ไม่ให้แก้ไขด้วย
+- **Handoff Finance / credit note สำหรับสินค้าเสียหายหรือความคลาดเคลื่อนของราคา:** GRN ไม่มี hand-off ดังกล่าว; โมดูล AP Invoice ใน backend จับคู่บรรทัด GRN ที่ committed ได้ทีหลัง — สร้างโดยเจ้าหน้าที่ AP หรืออัตโนมัติตอน commit เมื่อ `gl_setting.ap_auto_from_grn` เปิดอยู่ (ดู [03-user-flow-finance.md](./03-user-flow-finance.md)) เอกสารแก้ไขจริงคือ credit note (หนึ่งใบต่อสินค้าต่อ GRN) ซึ่งล็อกบรรทัด GRN ที่ถูกออก credit note ไม่ให้แก้ไขด้วย
 - **การมองเห็นในขอบเขตของ Purchaser:** backend ไม่ได้กรอง list GRN ให้เหลือเฉพาะ PO ของ Purchaser เอง (`findAll` ไม่มีตัวกรอง `buyer_id`); การ review "PO ของตัวเอง" ด้านล่างเป็นธรรมเนียมการทำงาน ไม่ใช่ขอบเขตที่บังคับใช้
 
 ### ตำแหน่ง Workflow (Purchaser highlighted)

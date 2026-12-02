@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition)
 description: เอกสารคำขอภายในเพื่อเบิกสต๊อกจากคลังหรือสโตร์กลางไปยังจุดที่บริโภค (ครัว บาร์ เอาท์เลต)
 published: true
-date: 2026-12-02T14:03:31.000Z
+date: 2026-12-02T14:58:50.000Z
 tags: store-requisition, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -71,7 +71,7 @@ Costing ใช้วิธีปัจจุบันของสถานที
 - [master-data/location](/th/inventory/master-data/location) — สถานที่ต้นทาง (issuing) และปลายทาง (receiving) บนส่วนหัว requisition
 - [master-data/department](/th/inventory/master-data/department) — แผนกผู้ขอ / cost-centre ที่ต้นทุนที่จ่ายไปลง
 - [system-config/workflow](/th/inventory/system-config/workflow) — นิยาม workflow อนุมัติสำหรับการอนุญาต requisition
-- [system-config/dimension](/th/inventory/system-config/dimension) — มิติเชิงวิเคราะห์ที่ stamp บนบรรทัดของ requisition
+- [system-config/dimension](/th/inventory/system-config/dimension) — มิติเชิงวิเคราะห์ต่อบรรทัด: สวิตช์ระดับ BU (`dimension.sr.enabled`) แสดงแถบ chip ใต้แต่ละบรรทัดของ requisition และตรวจกับกฎบัญชี GL ของบรรทัดนั้นตอน submit และตอนอนุมัติขั้นสุดท้าย
 - [system-config/running-code](/th/inventory/system-config/running-code) — การกำหนดลำดับเลขเอกสาร SR (type `STORE-REQUISITION`; เลขที่ถูกออกตอน submit จาก `sr_date` ที่ freeze แล้ว, draft ใช้ `DRAFT-NNNNNNNN`)
 - [system-config/inventory-period](/th/inventory/system-config/period) — การตรวจสอบ active-period เบื้องหลัง `sr_date_pattern` / `issue_date_pattern`
 - [access-control/user-location](/th/inventory/access-control/user-location) — จำกัดสถานที่ต้นทางและปลายทางที่ผู้ใช้ทำธุรกรรมระหว่างกันได้
