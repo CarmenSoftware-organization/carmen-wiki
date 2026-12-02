@@ -2,7 +2,7 @@
 title: Test Accounts
 description: Which E2E test account to log in as for each Inventory persona page, plus the TEST business units testers work in.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-02T11:00:00.000Z'
 tags: test-accounts, e2e, qa, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-12-02T07:45:02.000Z
@@ -45,6 +45,8 @@ All nine accounts work in all three TEST BUs.
 > ⚠️ **Shared with automation.** These BUs are rebuilt by `bun run data:reset --bu <code|all>` and the period-close suite (`9xx-period-close-*`) changes them in ways that are partly irreversible. Data you create by hand can be wiped or shifted by an automated run — note document numbers before relying on them. The E2E suite targets the frontend at `E2E_BASE_URL` (default `http://localhost:3000`); no shared environment is defined in the E2E repo.
 
 The opt-in `movement` and `period-close` suites use a **separate** account set (`admin@`, `requestor@`, `purchase@`, `hod@`, `fc@carmen.com`) on the CARMEN-AVG / CARMEN-FIFO BUs (`tests/movement-users.ts`). Pages in this book use the nine accounts above unless they say otherwise.
+
+> **`BLAVG` is a stale BU name.** Older E2E test titles, annotations, helper comments and the persona docs in the E2E repo (`docs/persona-doc/`) say "BU = BLAVG". The test accounts are not in a BLAVG business unit: they work in the TEST BUs above, and the suite points `BU_CODE` at `BU-GR2VYNKQ`. Read "BLAVG" as `BU-GR2VYNKQ`. `SEED_BU_CODE=BLAVG` in `.env.example` is ignored by `data:reset`, which always uses a TEST BU and its admin account.
 
 ## 3. Persona → account map
 
@@ -112,6 +114,7 @@ The opt-in `movement` and `period-close` suites use a **separate** account set (
 | Correction / status page | No account — the page documents what does **not** exist |
 | `bann@`, `pa@`, `sk@blueledgers.com` in older rows | No current test account maps to these; use the page's Login-as account |
 | Scenario depends on cost method | Switch to the matching TEST BU (§2) |
+| An E2E test or persona doc says "BU = BLAVG" | Stale name — use `BU-GR2VYNKQ` (§2). If many cases fail at once, open the failure screenshot before blaming the BU |
 
 ## 5. Recommendations
 

@@ -2,7 +2,7 @@
 title: บัญชีทดสอบ (Test Accounts)
 description: บัญชีทดสอบ E2E ที่ต้องใช้ login สำหรับแต่ละหน้า persona ใน Inventory และ TEST business unit ที่ใช้ทดสอบ
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-02T11:00:00.000Z'
 tags: test-accounts, e2e, qa, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-12-02T07:45:02.000Z
@@ -45,6 +45,8 @@ dateCreated: 2026-12-02T07:45:02.000Z
 > ⚠️ **ใช้ร่วมกับ automation** BU เหล่านี้ถูกสร้างข้อมูลใหม่ด้วย `bun run data:reset --bu <code|all>` และชุดทดสอบปิดงวด (`9xx-period-close-*`) แก้ข้อมูลบางส่วนแบบย้อนกลับไม่ได้ ข้อมูลที่สร้างเองด้วยมืออาจถูกล้างหรือเปลี่ยนเมื่อ automation รัน — จดเลขเอกสารไว้ก่อนใช้อ้างอิง ชุด E2E ทดสอบ frontend ที่ `E2E_BASE_URL` (ค่าเริ่มต้น `http://localhost:3000`); repo E2E ไม่ได้กำหนด environment กลางไว้
 
 ชุดทดสอบ `movement` และ `period-close` (ต้องเปิดใช้เอง) ใช้บัญชี**อีกชุดหนึ่ง** (`admin@`, `requestor@`, `purchase@`, `hod@`, `fc@carmen.com`) บน BU CARMEN-AVG / CARMEN-FIFO (`tests/movement-users.ts`) หน้าใน book นี้ใช้ 9 บัญชีข้างบน เว้นแต่จะระบุไว้
+
+> **`BLAVG` เป็นชื่อ BU เก่า** ชื่อเทส E2E, annotation, comment ใน helper และ persona doc ใน repo E2E (`docs/persona-doc/`) รุ่นเก่ายังเขียนว่า "BU = BLAVG" แต่บัญชีทดสอบไม่ได้อยู่ใน BU ชื่อ BLAVG บัญชีทั้งหมดใช้ TEST BU ข้างบน และชุดเทสตั้ง `BU_CODE` เป็น `BU-GR2VYNKQ` ให้อ่าน "BLAVG" เป็น `BU-GR2VYNKQ` ส่วน `SEED_BU_CODE=BLAVG` ใน `.env.example` ไม่มีผลกับ `data:reset` เพราะคำสั่งนี้ใช้ TEST BU และบัญชี admin ของ BU นั้นเสมอ
 
 ## 3. ตาราง persona → บัญชี
 
@@ -112,6 +114,7 @@ dateCreated: 2026-12-02T07:45:02.000Z
 | หน้า correction / status | ไม่มีบัญชี — หน้าเหล่านี้บันทึกสิ่งที่**ไม่มี**อยู่จริง |
 | `bann@`, `pa@`, `sk@blueledgers.com` ในแถวเก่า | ไม่มีบัญชีทดสอบปัจจุบันที่ตรงกัน; ใช้บัญชีตามบรรทัด เข้าสู่ระบบด้วย ของหน้า |
 | Scenario ขึ้นกับวิธีคิดต้นทุน | สลับไปใช้ TEST BU ที่ตรงกัน (§2) |
+| เทส E2E หรือ persona doc เขียนว่า "BU = BLAVG" | ชื่อเก่า — ใช้ `BU-GR2VYNKQ` (§2) ถ้า case fail พร้อมกันหลายตัว ให้เปิด screenshot ของ failure ดูก่อนจะสรุปว่าเป็นเพราะ BU |
 
 ## 5. Recommendations
 
