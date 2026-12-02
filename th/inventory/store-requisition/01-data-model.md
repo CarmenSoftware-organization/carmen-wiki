@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล store-requisition
 published: true
-date: 2026-12-02T14:12:48.000Z
+date: 2026-12-02T14:20:40.000Z
 tags: store-requisition, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -71,7 +71,6 @@ SR วางตัว **ระหว่าง [inventory](/th/inventory/inventor
 | `department_id` | `String @db.Uuid` | Yes | department id ของเอาท์เลตผู้ขอ ไม่ประกาศ Prisma `@relation` ยอม null ใน Prisma แต่ create DTO บังคับตั้งแต่ 2026-09-17 (`1dbaf76b1`); หาก draft เก่ายังไม่มีค่า `submit()` จะ derive จากสมาชิกภาพ `tb_department_user` ของผู้ขอ (`logic/sr-department.helper.ts`) — หนึ่งสมาชิกภาพ → stamp, ศูนย์ → `SR_DEPARTMENT_NOT_FOUND`, มากกว่าหนึ่ง → `SR_DEPARTMENT_AMBIGUOUS` (422 พร้อมรายชื่อ) |
 | `department_name` | `String @db.VarChar` | Yes | Snapshot ของชื่อแผนก |
 | `info` | `Json @db.JsonB` | Yes | Extension bag สำหรับ attribute ส่วนหัวเฉพาะ tenant; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array (project, cost-centre, job code, ฯลฯ); default `[]` |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version counter; default `0` |
 | `issue_by_id` | `String @db.Uuid` | Yes | ผู้ใช้ที่ issue สต๊อก (migration `20260619120000_sr_issue_fields`) ถูกเขียนโดย `approve()` เมื่อขั้นที่กระทำคือ `enum_stage_role.issue` และโดย `updateByIssue()` เมื่อบันทึกที่ขั้น issue ไม่มี Prisma `@relation`; detail endpoint expand เป็น object `issue_by` |
 | `issue_at` | `DateTime @db.Timestamptz(6)` | Yes | วันที่ issue ที่ resolve แล้ว (migration เดียวกัน) ตั้งพร้อมกับ `issue_by_id`; เท่ากับค่าที่ `resolveIssueDate()` คืน — วันนี้เมื่อวันนี้อยู่ใน active period มิฉะนั้นวันสุดท้ายของ active period (`issue_date_pattern = open-period`); period ของใบเบิกเองต้อง *เป็น* active period มิฉะนั้นการ issue ถูกปฏิเสธ วันที่นี้ถูกส่งต่อให้ inventory transaction เป็น `doc_date` ดังนั้น stock movement จึงถูกวางใน period ของวันที่นั้น (`resolveDocumentPeriod`) |
@@ -123,7 +122,6 @@ SR วางตัว **ระหว่าง [inventory](/th/inventory/inventor
 | `stages_status` | `Json @db.JsonB` | Yes | Snapshot สถานะต่อขั้น; default `{}` แต่ละ entry: `{ seq, name, status }` |
 | `current_stage_status` | `String @db.VarChar` | Yes | ฟิลด์ชั่วคราวเก็บสตริงสถานะขั้นปัจจุบัน Prisma schema ประกาศ `enum_stage_action { submit, approve, reject, review, pending }` (pass enum-cleanup พฤษภาคม 2026) ที่เจตนาใช้ type คอลัมน์นี้; ตัวคอลัมน์ยังเป็น `String?` จนกว่า migration ที่วางแผนไว้จะ validate ค่าประวัติและ retype ถือว่าค่านอก `enum_stage_action` เป็นข้อมูล legacy ที่ migration จะ normalise |
 | `info` | `Json @db.JsonB` | Yes | Extension bag สำหรับ attribute บรรทัดเฉพาะ tenant; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array (project, cost-centre, job code); default `[]` ใช้ใน unique index |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version counter; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp สร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
