@@ -2,7 +2,7 @@
 title: Applications — UI Screens
 description: The ApplicationManagement list and the ApplicationEdit form, including the grouped-accordion API Names selector and its ChipInput fallback.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, applications, ui
 editor: markdown
 dateCreated: 2026-06-10T12:30:00.000Z

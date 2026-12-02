@@ -2,7 +2,7 @@
 title: Backstage Roles — หน้าจอ UI (UI Screens)
 description: RoleManagement/RoleEdit พร้อม RolesAccessSummary และ PermissionGrid แบบแถวต่อ resource, Permission Catalog แบบ read-only และ (ระดับสรุป) ทะเบียน Super Admins กับหน้าจอ assignment ของ Backstage Users
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, rbac, ui
 editor: markdown
 dateCreated: 2026-06-10T15:00:00.000Z

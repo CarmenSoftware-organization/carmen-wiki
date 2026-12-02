@@ -2,7 +2,7 @@
 title: เทมเพลตรายงาน — Form Groups
 description: หน้าจอ /report-form-groups ตอนนี้มีโมดูลระดับบนสุดของตัวเองแล้ว — หน้านี้ครอบคลุมเฉพาะส่วนที่ยังเฉพาะเจาะจงกับ Report Templates คือคอลัมน์ tb_report_template ที่ใช้ร่วมกันและการส่งต่อ Add/Edit ระหว่างสองหน้าจอ
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, report-templates, form-groups
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z

@@ -2,7 +2,7 @@
 title: ผู้ใช้ (Users)
 description: บัญชีผู้ใช้ระดับแพลตฟอร์ม — identity, avatar และการ assign cluster/BU ที่กำหนดขอบเขตว่าผู้ใช้เข้าถึงอะไรได้ใน inventory app ส่วนสิทธิ์เข้า Backstage มอบผ่าน role assignment ของ RBAC
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/users, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z

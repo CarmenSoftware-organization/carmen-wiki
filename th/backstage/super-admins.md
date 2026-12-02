@@ -2,7 +2,7 @@
 title: ผู้ดูแลระบบสูงสุด (Super Admins)
 description: บัญชีดำ god-mode ของแพลตฟอร์ม — SuperAdminManagement (/backstage/super-admins) กั้นด้วย superAdminOnly โดยไม่มี RBAC permission key เลย พร้อมตาราง tb_backstage_super_admin สามคอลัมน์ที่แท้จริง
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, super-admins
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'

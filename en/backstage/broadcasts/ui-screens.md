@@ -2,7 +2,7 @@
 title: Broadcasts — UI Screens
 description: The three Broadcasts screens — BroadcastManagement (list/filters/CSV export), BroadcastCompose (target/expiry/preview), and BroadcastEdit (content lock).
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, broadcasts, ui
 editor: markdown
 dateCreated: 2026-06-10T13:15:00.000Z

@@ -2,7 +2,7 @@
 title: Changelog
 description: The platform's versioned changelog — a JSON-sourced, public /changelog page (now searchable) reached via a version badge in the sidebar and on the landing page.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage, changelog, versioning, carmen-software
 editor: markdown
 dateCreated: 2026-06-09T00:00:00.000Z

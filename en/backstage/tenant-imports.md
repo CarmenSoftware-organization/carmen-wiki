@@ -2,7 +2,7 @@
 title: Tenant Imports
 description: TenantImportWizard at /tenant-imports, gated by the manage-not-read key data_import.manage — loads Preconfig.xlsx master data into one business unit's tenant database.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, tenant-imports
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'

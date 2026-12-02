@@ -2,7 +2,7 @@
 title: Report Templates — Form Groups
 description: The /report-form-groups screen now has its own top-level module — this page covers only what remains specific to Report Templates, the shared tb_report_template columns and the Add/Edit hand-off between the two screens.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, report-templates, form-groups
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z

@@ -2,7 +2,7 @@
 title: การนำเข้าเทแนนต์ (Tenant Imports)
 description: TenantImportWizard ที่ /tenant-imports — sidebar ใช้ป้าย "Data Import" gate ด้วย data_import.manage — นำข้อมูลหลักจาก Preconfig.xlsx เข้าฐานข้อมูล tenant ทีละขั้นตอน
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, tenant-imports
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'

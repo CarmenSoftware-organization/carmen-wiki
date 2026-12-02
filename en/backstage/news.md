@@ -2,7 +2,7 @@
 title: News
 description: News module overview — markdown announcements with optional image, tags, a draft → published → archived lifecycle, global or per-BU targeting, and bulk publish/archive/delete — authored in the admin SPA and delivered through anonymous public endpoints.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/news, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T13:00:00.000Z

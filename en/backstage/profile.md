@@ -2,7 +2,7 @@
 title: Profile
 description: Self-service page where a signed-in user views and edits their own identity fields and changes their password. Mounted at two routes sharing one component.
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/profile, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z

@@ -2,7 +2,7 @@
 title: ผู้ใช้ Backstage (Backstage Users)
 description: มอบ role แบบ RBAC — ทั้งแพลตฟอร์มหรือเฉพาะ cluster — ให้บัญชีผู้ใช้ที่มีอยู่แล้ว หน้าจอทะเบียนสิทธิ์ที่แยกออกมาจาก RBAC และ Users
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, user-backstage
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'

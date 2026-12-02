@@ -2,7 +2,7 @@
 title: News — UI Screens
 description: The NewsroomSummary masthead, NewsManagement list (filters, CSV export, bulk actions), and the masthead-based NewsEdit form with its Publish rail.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, news, ui
 editor: markdown
 dateCreated: 2026-06-10T13:00:00.000Z

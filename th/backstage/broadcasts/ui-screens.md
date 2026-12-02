@@ -2,7 +2,7 @@
 title: Broadcasts — หน้าจอ UI (UI Screens)
 description: สามหน้าจอของ Broadcasts — BroadcastManagement (list, filter, CSV export), BroadcastCompose (target, preset วันหมดอายุ, preview) และ BroadcastEdit
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, broadcasts, ui
 editor: markdown
 dateCreated: 2026-06-10T16:00:00.000Z

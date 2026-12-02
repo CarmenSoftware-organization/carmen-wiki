@@ -2,7 +2,7 @@
 title: Broadcasts
 description: Broadcasts module overview — three screens covering push notifications with three target modes, a mandatory expiry, and a full sender-side lifecycle.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/broadcasts, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T13:15:00.000Z

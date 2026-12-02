@@ -2,7 +2,7 @@
 title: Super Admins
 description: The platform's god-mode allowlist — SuperAdminManagement (/backstage/super-admins), gated by superAdminOnly with no RBAC permission key at all, and its three-column tb_backstage_super_admin table.
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, super-admins
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'

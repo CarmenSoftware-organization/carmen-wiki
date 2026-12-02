@@ -2,7 +2,7 @@
 title: ข่าวสาร (News)
 description: ภาพรวมโมดูล News — ประกาศ markdown พร้อมรูป tags สถานะ draft/published/archived การกำหนดเป้าหมาย global หรือราย BU และ bulk action เขียนใน admin SPA ส่งผ่าน public endpoint แบบ anonymous
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/news, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T15:45:00.000Z

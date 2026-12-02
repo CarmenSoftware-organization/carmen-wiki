@@ -2,7 +2,7 @@
 title: Applications — หน้าจอ UI (UI Screens)
 description: list ApplicationManagement และฟอร์ม ApplicationEdit รวมถึง API Names selector แบบ accordion จัดกลุ่มและ fallback แบบ ChipInput ของมัน
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, applications, ui
 editor: markdown
 dateCreated: 2026-06-10T15:15:00.000Z

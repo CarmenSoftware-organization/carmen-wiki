@@ -2,7 +2,7 @@
 title: Backstage Users
 description: Assigns RBAC platform roles — platform-wide or per-cluster — to existing user accounts, the privilege-registry screen split out of RBAC and Users.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, user-backstage
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'

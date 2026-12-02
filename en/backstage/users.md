@@ -2,7 +2,7 @@
 title: Users
 description: Platform-level user accounts — identity, avatars, and the cluster/BU assignments that scope what the user can reach in the inventory app. Platform-admin access itself is granted via RBAC role assignments.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/users, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z

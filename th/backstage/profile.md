@@ -2,7 +2,7 @@
 title: โปรไฟล์ (Profile)
 description: หน้าจัดการตนเองสำหรับผู้ใช้ที่ล็อกอินอยู่ ดูและแก้ไขข้อมูลตัวตนของตน รวมถึงเปลี่ยนรหัสผ่าน mount อยู่สอง route ที่ใช้ component เดียวกัน
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/profile, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z

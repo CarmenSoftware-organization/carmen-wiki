@@ -2,7 +2,7 @@
 title: Backstage Roles — UI Screens
 description: RoleManagement/RoleEdit with the catalog-anchored RolesAccessSummary and the resource-row PermissionGrid, the read-only Permission Catalog, and (summary-level) the redesigned Super Admins roster and Backstage Users assignment screens.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, rbac, ui
 editor: markdown
 dateCreated: 2026-06-10T12:00:00.000Z
