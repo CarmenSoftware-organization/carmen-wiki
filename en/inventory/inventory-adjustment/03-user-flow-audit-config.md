@@ -2,13 +2,15 @@
 title: Inventory Adjustment — User Flow — Audit & Config
 description: Correction notice — no dedicated Auditor or System Administrator surface exists for this module beyond the generic reason-code master.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, audit, sysadmin, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
 ---
 
 # Inventory Adjustment — User Flow — Audit & Config
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Correction notice.** This page previously described a System Administrator configuring reason-code GL mappings, tenant thresholds, and RBAC, plus an Auditor running SoD-compliance checks, lot-recall traces, and void-chain verification specific to this module. None of it exists in the current source, beyond the real (and much smaller) reason-code master-data screen.
 

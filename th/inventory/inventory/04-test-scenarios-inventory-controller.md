@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — Test Scenarios — Inventory Controller
 description: Test cases ของ Inventory Controller สำหรับการ review และการ close ปิดงวด
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **Persona:** Inventory Controller (ผู้ดำเนินการ period-end) &nbsp;·&nbsp; **โมดูล:** [inventory](/th/inventory/inventory) &nbsp;·&nbsp; **พื้นผิว:** `/inventory-management/period-end` + `/review`
 > **E2E:** `../carmen-frontend-e2e/tests/900-period-end.spec.ts` — เทสหน้า list รันได้; describes ของ close-workflow ถูกทำเครื่องหมายว่า "Feature pending" แคตตาล็อก gap แบบ manual `docs/test-cases/gaps/900-period-end-gap.md` (43 เคส: TC-PE-01 list, TC-PE-02 review, TC-PE-03 start counting, TC-PE-04 close, TC-PE-31 physical-count unlock, TC-PE-32 document links)
 > **Correction (2026-07-15):** ~26 scenarios เดิม (queue อนุมัติ adjustment, การ commit count-variance, editor ของ stock-policy, การเซ็นรับรอง variance) อธิบายพื้นผิวที่ไม่มีอยู่ในโมดูลนี้; scenarios ด้านล่างครอบคลุม flow review/close ที่มีอยู่จริง
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. Happy Path
 

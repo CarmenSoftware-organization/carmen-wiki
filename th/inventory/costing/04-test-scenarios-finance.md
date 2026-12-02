@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing) — Test Scenarios — Finance (แก้ไข)
 description: หน้าแก้ไข — ชุด test ของ Finance ที่เคยเอกสารไว้ที่นี่เล็งไปที่พื้นผิว (valuation-policy console, GL reconciliation, credit-note approval queue, period lock) ที่ไม่มีอยู่จริง
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, test-scenarios, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-22 — ~34 scenarios ที่เคยอยู่บนหน้านี้ (credit-note approval queue, sub-ledger ↔ GL reconciliation พร้อม tolerance และ compensating journal, period-end orchestration, period lock/re-open เฉพาะ Finance Manager, standard-cost cadence) เล็งไปที่พื้นผิวที่ **ไม่มีที่มาจากซอร์ส** และถูกลบออกแทนการกุขึ้นใหม่
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. ทำไม scenarios เหล่านี้ถูกลบ
 

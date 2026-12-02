@@ -2,7 +2,7 @@
 title: Inventory — User Flow — Finance (correction)
 description: Correction page — no Finance role, GL reconciliation, or period-lock flow exists in the inventory module; this page documents what replaced the earlier draft.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **Status:** corrected 2026-07-15 — the Finance persona flow previously documented here (cost-impact approval queue, inventory-to-GL reconciliation dashboard, period-lock progression) **does not exist in the product**.
 > **What is real:** the period-end close, executable by any user holding `inventory_management.period_end.execute` — documented in [period-end](/en/inventory/inventory/period-end) and [03-user-flow-inventory-controller](/en/inventory/inventory/03-user-flow-inventory-controller).
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What this page previously claimed, and why it was removed
 

@@ -2,7 +2,7 @@
 title: การนับสต๊อกประจำงวด (Physical Count) — Test Scenarios — Audit & Config (Correction)
 description: บันทึก correction — ไม่มี surface ของ Approver/Finance, Auditor หรือ Sysadmin สำหรับการนับสต๊อกประจำงวด
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, test-scenarios, audit, config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 
 > **At a Glance**
 > **Status:** กลุ่ม persona ที่ยืนยันแล้วว่าไม่มีอยู่จริง &nbsp;·&nbsp; **โมดูล:** [physical-count](/th/inventory/physical-count) &nbsp;·&nbsp; **สิ่งที่แทนที่หน้านี้:** [04-test-scenarios-count-lead](/th/inventory/physical-count/04-test-scenarios-count-lead) และ [04-test-scenarios-counter](/th/inventory/physical-count/04-test-scenarios-counter)
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่หน้านี้เคยอ้าง
 

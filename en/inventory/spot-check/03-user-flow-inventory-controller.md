@@ -2,7 +2,7 @@
 title: Spot Check — User Flow — List & Create Screens
 description: The location-list and create screens where a spot check is started, scoped, and sampled.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, user-flow, inventory-controller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 > **At a Glance**
 > **Screens:** `spot-check` (`sc-component.tsx`) and `spot-check/location/:location_id` (`sc-form.tsx` via `spot-check-by-location-content.tsx`) &nbsp;·&nbsp; **Module:** [spot-check](/en/inventory/spot-check) &nbsp;·&nbsp; **Role:** any user holding `inventory_management.spot_check` — the same single role documented in [03-user-flow-counter.md](/en/inventory/spot-check/03-user-flow-counter), viewed from the list/create screens rather than the entry/review screens
 > **What these screens do:** show every location's spot-check status (grouped into Resume / Not Started, plus a full History tab), and start a new spot check for a not-yet-checked location.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Screen Scope
 

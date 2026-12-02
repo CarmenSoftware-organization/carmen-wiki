@@ -2,7 +2,7 @@
 title: Costing — Test Scenarios — Inventory Controller (correction)
 description: Correction page — the Inventory Controller test suite previously documented here targeted a cost-pick-preview adjustment-approval queue that does not exist.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, test-scenarios, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 
 > **At a Glance**
 > **Status:** corrected 2026-07-22 — the scenarios previously on this page (cost-pick-preview review on adjustment approval, new-lot cost-basis vs vendor-pricelist tolerance check, Finance-escalated variance investigation, cost-anomaly dashboard triage) targeted surfaces with **no source backing** and were removed rather than re-fabricated.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Why these scenarios were removed
 

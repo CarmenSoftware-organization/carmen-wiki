@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — User Flow — Store Keeper
 description: Flow ของ Store Keeper ในโมดูล inventory — อ่าน transaction ledger เพื่อตรวจสอบว่าการ post จากเอกสาร source ลงอย่างถูกต้อง
 published: true
-date: '2026-09-28T12:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **Persona:** Store Keeper &nbsp;·&nbsp; **โมดูล:** [inventory](/th/inventory/inventory) &nbsp;·&nbsp; **Surface ในโมดูลนี้:** Transaction Log แบบ **read-only** (`/inventory-management/transaction`, `inventory_management.view`) — ตรวจสอบว่าการ post จาก GRN / SR / adjustment ลงแล้ว &nbsp;·&nbsp; **ไม่อยู่ในโมดูลนี้:** การ author adjustment (อยู่ใน [inventory-adjustment](/th/inventory/inventory-adjustment)) และการนับ (อยู่ใน [physical-count](/th/inventory/physical-count) / [spot-check](/th/inventory/spot-check))
 > **การแก้ไข (2026-07-15):** flow การ author stock-in/stock-out พร้อม auto-approve ตาม threshold และการ route ไปยัง Controller ที่เคยบันทึกไว้ที่นี่ **ไม่มี source รองรับ** — ไม่มี threshold อยู่ที่ใดใน backend และหน้าจอ adjustment เป็นของโมดูล inventory-adjustment ไม่ใช่ของโมดูลนี้
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

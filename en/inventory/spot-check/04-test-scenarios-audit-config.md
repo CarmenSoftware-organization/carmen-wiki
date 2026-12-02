@@ -2,7 +2,7 @@
 title: Spot Check — Test Scenarios — Audit & Config (Correction)
 description: Correction notice — no Approver/Finance, Auditor, or Sysadmin surface exists for spot check.
 published: true
-date: 2026-07-15T18:38:42.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, test-scenarios, audit, config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 
 > **At a Glance**
 > **Status:** confirmed-absent persona group &nbsp;·&nbsp; **Module:** [spot-check](/en/inventory/spot-check) &nbsp;·&nbsp; **What replaces it:** [04-test-scenarios-inventory-controller](/en/inventory/spot-check/04-test-scenarios-inventory-controller) and [04-test-scenarios-counter](/en/inventory/spot-check/04-test-scenarios-counter)
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What This Page Used to Claim
 

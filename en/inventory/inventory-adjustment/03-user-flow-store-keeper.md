@@ -2,7 +2,7 @@
 title: Inventory Adjustment — User Flow — Store Keeper
 description: The day-to-day flow for entering a Stock-In or Stock-Out adjustment — Save keeps a draft, Commit posts it to the ledger.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **At a Glance**
 > **Persona:** Store Keeper (any user with `inventory_management.inventory_adjustment.view`) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment) &nbsp;·&nbsp; **What happens:** fill the form, **Save** a `draft` (nothing moves), **Commit** to post — `PATCH /{id}/commit` writes the ledger and locks the document &nbsp;·&nbsp; **Key permission:** `inventory_management.inventory_adjustment.view` (resource-level; no dedicated create/commit permission is checked in this module's routes)
 > **What this persona does:** Opens Add Stock-In / Add Stock-Out, picks a reason and location, enters product lines, saves, commits.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ### Workflow position
 

@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing) — Test Scenarios — Auditor (แก้ไข)
 description: หน้าแก้ไข — ชุด test ของ Auditor ที่เคยเอกสารไว้ที่นี่เล็งไปที่ chain-of-custody trace tool, snapshot verification tool, และ shadow-drift audit ที่ไม่มีอยู่จริง
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, test-scenarios, auditor, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-22 — scenarios ที่เคยอยู่บนหน้านี้ (lot-level chain-of-custody trace tool, period-end snapshot verification tool, FIFO-vs-Average shadow-drift audit, configuration-history audit) เล็งไปที่พื้นผิวที่ **ไม่มีที่มาจากซอร์ส** และถูกลบออกแทนการกุขึ้นใหม่
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. ทำไม scenarios เหล่านี้ถูกลบ
 

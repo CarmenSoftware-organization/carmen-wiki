@@ -2,7 +2,7 @@
 title: Inventory — User Flow — Inventory Controller
 description: Inventory Controller's flow within the inventory module — running the period-end review and close.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **Persona:** Inventory Controller (period-end operator) &nbsp;·&nbsp; **Module:** [inventory](/en/inventory/inventory) &nbsp;·&nbsp; **Surface in this module:** the Period End screens (`/inventory-management/period-end` + `/review`, permissions `inventory_management.period_end.view` / `.execute`) and the read-only Transaction Log &nbsp;·&nbsp; **Key actions:** **Start Period Close** (opens the counting round — gated by open stock-moving documents) and **Close Period** (gated by mid-state SR/GRN/CN/SI/SO + completed physical counts)
 > **Correction (2026-07-15):** the approval queue, count-variance commit console, stock-policy dashboard, and threshold routing previously documented here were **not backed by source** — none of those screens exist. What remains for this persona in this module is the period-end review/close and ledger verification.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

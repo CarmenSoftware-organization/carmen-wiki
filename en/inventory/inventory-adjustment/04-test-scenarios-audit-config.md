@@ -2,13 +2,15 @@
 title: Inventory Adjustment — Test Scenarios — Audit & Config
 description: Correction notice — no dedicated Auditor or config-threshold surface exists for this module; see the real reason-code master's own E2E spec instead.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, test-scenarios, audit, sysadmin, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
 ---
 
 # Inventory Adjustment — Test Scenarios — Audit & Config
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Correction notice.** This page previously catalogued ~38 test scenarios for a System Administrator threshold/GL/RBAC console and an Auditor SoD/lot-recall/void-chain workspace specific to this module. Neither exists — see [03 — User Flow — Audit / Config](./03-user-flow-audit-config.md) for the full correction notice and what was checked.
 

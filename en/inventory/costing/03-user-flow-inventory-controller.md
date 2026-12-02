@@ -2,7 +2,7 @@
 title: Costing — User Flow — Inventory Controller (correction)
 description: Correction page — no cost-pick-preview adjustment-approval queue exists in the costing module; stock-in/stock-out are drafts until the same permission holder commits them.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 > **At a Glance**
 > **Status:** corrected 2026-07-22 — the "adjustment approval queue with cost-pick preview" previously documented here (Store Keeper-initiated, Controller reviews FIFO/Average cost preview, approves or rejects) **does not exist in the product**.
 > **What is real:** the only concrete Inventory-Controller-facing surface this engine plugs into is the period-end review/close, documented on [inventory/period-end](/en/inventory/inventory/period-end) and [inventory/03-user-flow-inventory-controller](/en/inventory/inventory/03-user-flow-inventory-controller).
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What this page previously claimed, and why it was removed
 

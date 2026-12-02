@@ -2,7 +2,7 @@
 title: การนับสต๊อกประจำงวด (Physical Count) — User Flow — หน้า Entry & Review
 description: หน้าป้อนบรรทัดและหน้า review variance ที่ใช้ทำและ submit การนับสต๊อกประจำงวดจริง
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, user-flow, counter, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 > **At a Glance**
 > **หน้าจอ:** `physical-count/:id/entry` (`pc-entry-component.tsx`) และ `physical-count/:id/review` (`pc-review-component.tsx`) &nbsp;·&nbsp; **โมดูล:** [physical-count](/th/inventory/physical-count) &nbsp;·&nbsp; **Role:** ผู้ใช้คนเดียวที่ผ่าน gate `inventory_management.physical_count` ซึ่งเป็นคนเดียวกับที่บันทึกใน [03-user-flow-count-lead.md](/th/inventory/physical-count/03-user-flow-count-lead)
 > **สิ่งที่ persona นี้ทำ:** ป้อน `actual_qty` ต่อบรรทัดสินค้า แนบ note/photo ต่อบรรทัดถ้าต้องการ บันทึก save ความคืบหน้า submit เพื่อ review และยืนยัน submit สุดท้าย
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. ขอบเขตหน้าจอ
 

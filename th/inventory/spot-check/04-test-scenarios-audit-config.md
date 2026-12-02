@@ -2,7 +2,7 @@
 title: การสุ่มตรวจ (Spot Check) — Test Scenarios — Audit & Config (Correction)
 description: ประกาศแก้ไข — ไม่มี surface ของ Approver/Finance, Auditor หรือ Sysadmin สำหรับการสุ่มตรวจ
 published: true
-date: 2026-07-15T18:38:42.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, test-scenarios, audit, config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 
 > **At a Glance**
 > **Status:** กลุ่ม persona ที่ยืนยันแล้วว่าไม่มีอยู่จริง &nbsp;·&nbsp; **โมดูล:** [spot-check](/th/inventory/spot-check) &nbsp;·&nbsp; **สิ่งที่แทนที่:** [04-test-scenarios-inventory-controller](/th/inventory/spot-check/04-test-scenarios-inventory-controller) และ [04-test-scenarios-counter](/th/inventory/spot-check/04-test-scenarios-counter)
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่หน้านี้เคยกล่าวอ้าง
 

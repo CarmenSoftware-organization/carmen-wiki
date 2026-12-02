@@ -2,7 +2,7 @@
 title: Costing — Test Scenarios — Auditor (correction)
 description: Correction page — the Auditor test suite previously documented here targeted a chain-of-custody trace tool, snapshot verification tool, and shadow-drift audit that do not exist.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, test-scenarios, auditor, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 
 > **At a Glance**
 > **Status:** corrected 2026-07-22 — the scenarios previously on this page (lot-level chain-of-custody trace tool, period-end snapshot verification tool, FIFO-vs-Average shadow-drift audit, configuration-history audit) targeted surfaces with **no source backing** and were removed rather than re-fabricated.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Why these scenarios were removed
 

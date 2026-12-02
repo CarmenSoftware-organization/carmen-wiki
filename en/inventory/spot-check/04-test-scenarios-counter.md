@@ -2,7 +2,7 @@
 title: Spot Check — Test Scenarios — Entry & Review Screens
 description: Entry- and review-screen test cases for the spot-check module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, test-scenarios, counter, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 > **Screens:** `spot-check/:id` (`sc-entry-component.tsx`), `spot-check/:id/review` (`sc-review-component.tsx`) &nbsp;·&nbsp; **Module:** [spot-check](/en/inventory/spot-check) &nbsp;·&nbsp; **Role:** same role as [04-test-scenarios-inventory-controller.md](/en/inventory/spot-check/04-test-scenarios-inventory-controller)
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **Executable coverage:** no `spot-check` Playwright spec exists; manual catalog `../carmen-frontend-e2e/docs/test-cases/760-spot-check.md` (44 cases, re-verified 2026-09-20; `TC-SPC-06*` entry / `TC-SPC-07*` review rows) — see [04-test-scenarios](/en/inventory/spot-check/04-test-scenarios) § 5.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Scope
 

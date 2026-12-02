@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing) — User Flow — Inventory Controller (แก้ไข)
 description: หน้าแก้ไข — ไม่มี approval queue สำหรับ cost-pick preview ในโมดูล costing; stock-in/stock-out เป็น draft จนกว่าผู้ถือ permission เดียวกันจะ commit
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-22 — "adjustment approval queue พร้อม cost-pick preview" ที่เคยเอกสารไว้ที่นี่ (Store Keeper สร้าง, Controller ทบทวน FIFO/Average cost preview, อนุมัติหรือปฏิเสธ) **ไม่มีอยู่จริงในผลิตภัณฑ์**
 > **สิ่งที่มีจริง:** พื้นผิวเดียวที่ Inventory Controller เกี่ยวข้องกับ engine นี้จริง ๆ คือการทบทวน/ปิดงวด period-end ตามที่เอกสารไว้ที่ [inventory/period-end](/th/inventory/inventory/period-end) และ [inventory/03-user-flow-inventory-controller](/th/inventory/inventory/03-user-flow-inventory-controller)
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่หน้านี้เคย claim และทำไมถูกลบ
 

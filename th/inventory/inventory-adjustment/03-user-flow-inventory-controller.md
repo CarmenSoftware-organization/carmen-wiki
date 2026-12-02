@@ -2,7 +2,7 @@
 title: การปรับสต๊อก (Inventory Adjustment) — User Flow — Inventory Controller
 description: Review draft ก่อน commit, void ความผิดพลาด และอ่านเอกสารที่ completed, stock movements และผลพิมพ์ — หน้าจอและสิทธิ์เดียวกับ Store Keeper
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **At a Glance**
 > **Persona:** Inventory Controller (ผู้ใช้ใดก็ตามที่มีสิทธิ์ `inventory_management.inventory_adjustment.view` — สิทธิ์เดียวกับ Store Keeper) &nbsp;·&nbsp; **โมดูล:** [inventory-adjustment](/th/inventory/inventory-adjustment) &nbsp;·&nbsp; **สิ่งที่ persona นี้ทำได้ที่ Store Keeper ทำไม่ได้:** ไม่มีอะไรที่ถูกบังคับ — ไม่มี action อนุมัติหรือ permission key ที่แยกทั้งสอง; *ธรรมเนียมปฏิบัติ* คือ Controller commit สิ่งที่คนอื่น draft ไว้และกลับรายการสิ่งที่ผิดพลาด
 > **สิ่งที่ persona นี้ทำจริง:** กรองหน้ารายการเป็น `Draft` เปิดแต่ละ draft แก้ไข / ลบ / void หรือ **Commit** มัน; อ่านเอกสารที่ completed (รายละเอียด, **Stock movements**, Print); void เอกสารที่ post แล้วผ่าน API เมื่อต้องกลับรายการ
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ### ตำแหน่งเทียบกับวงจรชีวิต
 

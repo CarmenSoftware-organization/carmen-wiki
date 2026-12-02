@@ -2,7 +2,7 @@
 title: Inventory Adjustment — Test Scenarios — Store Keeper
 description: Test cases for entering a Stock-In / Stock-Out adjustment — save a draft, commit to post, with the period-date and on-hand guards.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, test-scenarios, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **Persona:** Store Keeper &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment)
 > **Categories:** Happy Path &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **Executable coverage:** `tests/731-inventory-adjustment.spec.ts` (TC-IADJ-70xxxx Stock In / 71xxxx Stock Out document flow) and `tests/732-inventory-adjustment-stock.spec.ts` (TC-IADJ-80xxxx / 81xxxx stock and cost outcomes) on the TEST BU as Admin — manual catalog `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (60 cases; TC-IADJ-03xxxx new form, TC-IADJ-05xxxx items, TC-IADJ-06xxxx commit/void); see [04-test-scenarios](/en/inventory/inventory-adjustment/04-test-scenarios) § 5
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Happy Path
 

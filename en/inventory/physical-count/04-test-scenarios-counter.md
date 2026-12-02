@@ -2,7 +2,7 @@
 title: Physical Count — Test Scenarios — Entry & Review Screens
 description: Entry- and review-screen test cases for the physical-count module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, test-scenarios, counter, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 > **Screens:** `physical-count/:id/entry` (`pc-entry-component.tsx`), `physical-count/:id/review` (`pc-review-component.tsx`) &nbsp;·&nbsp; **Module:** [physical-count](/en/inventory/physical-count) &nbsp;·&nbsp; **Role:** same role as [04-test-scenarios-count-lead.md](/en/inventory/physical-count/04-test-scenarios-count-lead)
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **Executable coverage:** no `physical-count` Playwright spec exists; manual catalog `../carmen-frontend-e2e/docs/test-cases/750-physical-count.md` (41 cases; entry / review / submit rows) — see [04-test-scenarios](/en/inventory/physical-count/04-test-scenarios) § 5.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Scope
 

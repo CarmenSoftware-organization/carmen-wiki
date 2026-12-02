@@ -2,7 +2,7 @@
 title: Physical Count — Test Scenarios — List Screen
 description: List-screen test cases for the physical-count module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, test-scenarios, count-lead, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 > **Screen:** `physical-count` (`pc-component.tsx`) &nbsp;·&nbsp; **Module:** [physical-count](/en/inventory/physical-count) &nbsp;·&nbsp; **Role:** any user holding `inventory_management.physical_count` (same role as [04-test-scenarios-counter.md](/en/inventory/physical-count/04-test-scenarios-counter))
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **Executable coverage:** no `physical-count` Playwright spec exists; manual catalog `../carmen-frontend-e2e/docs/test-cases/750-physical-count.md` (41 cases; list-screen and "Counting has not started" rows) — see [04-test-scenarios](/en/inventory/physical-count/04-test-scenarios) § 5.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Scope
 

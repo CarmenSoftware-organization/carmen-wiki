@@ -2,7 +2,7 @@
 title: Physical Count — User Flow — Audit & Config (Correction)
 description: Correction notice — no Approver/Finance, Auditor, or Sysadmin surface exists for physical count.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, user-flow, audit, config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 
 > **At a Glance**
 > **Status:** confirmed-absent persona group &nbsp;·&nbsp; **Module:** [physical-count](/en/inventory/physical-count) &nbsp;·&nbsp; **What replaces it:** [03-user-flow-count-lead](/en/inventory/physical-count/03-user-flow-count-lead) and [03-user-flow-counter](/en/inventory/physical-count/03-user-flow-counter) document the module's one real, permission-gated role
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What This Page Used to Claim
 

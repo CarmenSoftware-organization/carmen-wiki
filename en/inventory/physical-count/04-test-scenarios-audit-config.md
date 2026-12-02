@@ -2,7 +2,7 @@
 title: Physical Count — Test Scenarios — Audit & Config (Correction)
 description: Correction notice — no Approver/Finance, Auditor, or Sysadmin surface exists for physical count.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, test-scenarios, audit, config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 
 > **At a Glance**
 > **Status:** confirmed-absent persona group &nbsp;·&nbsp; **Module:** [physical-count](/en/inventory/physical-count) &nbsp;·&nbsp; **What replaces it:** [04-test-scenarios-count-lead](/en/inventory/physical-count/04-test-scenarios-count-lead) and [04-test-scenarios-counter](/en/inventory/physical-count/04-test-scenarios-counter)
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What This Page Used to Claim
 

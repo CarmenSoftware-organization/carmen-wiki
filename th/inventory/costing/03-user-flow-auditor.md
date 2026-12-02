@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing) — User Flow — Auditor (แก้ไข)
 description: หน้าแก้ไข — ไม่มี read-only audit workspace, chain-of-custody trace tool, หรือ FIFO-vs-Average shadow-drift audit screen ในโมดูล costing
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, user-flow, auditor, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-22 — persona Auditor และ "costing audit workspace" เฉพาะที่เคยเอกสารไว้ที่นี่ (chain-of-custody trace tool, period-end snapshot verification tool, FIFO-vs-Average shadow-drift audit, configuration-history audit) **ไม่มีอยู่จริงในผลิตภัณฑ์**
 > **สิ่งที่มีจริง:** ข้อมูลที่อยู่เบื้องหลังอ่านได้ผ่านหน้าจอเดียวกับที่ user คนอื่นอ่าน — Transaction Log, period-end review, และ activity log ของ [reporting-audit](/th/inventory/reporting-audit) — ไม่มีอันไหน gate ด้วย role "Auditor"
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่หน้านี้เคย claim และทำไมถูกลบ
 
