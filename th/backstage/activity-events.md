@@ -2,7 +2,7 @@
 title: บันทึกกิจกรรม (Activity Events)
 description: หน้า explorer ของ UI telemetry รายอีเวนต์ที่ /activity-events — ตัวกรอง คอลัมน์ สิทธิ์ activity_event.detail ที่ใช้ร่วมกับ Usage Analytics และเหตุผลที่ไม่ใช่ audit trail ของ activity_log
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:05:00.000Z
 tags: book/backstage, activity-events
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -22,7 +22,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 1. page header พร้อม subtitle "Per-event UI telemetry — who clicked what, on which page, and when" (`pages.activityEvents.subtitle`, `src/i18n/en.ts:4783`) และปุ่ม **Export CSV** (ปิดใช้งานระหว่างโหลด)
 2. แถบตัวกรอง: ช่องค้นหาแบบ free-text (debounce 400ms), ตัวเลือกช่วงวันที่ใช้ร่วมกับ Usage Analytics (`DateRangeFilter`, ค่าเริ่มต้น 7 วันล่าสุดผ่าน `presetRange(7)`) และปุ่ม **Filters** ที่เปิด side sheet
-3. sheet ตัวกรอง: Event type (`click`/`page_view`, dropdown — ไม่ใช่พิมพ์เอง เพื่อกันพิมพ์ผิดแล้วไม่พบ event โดยไม่รู้สาเหตุ), dropdown Business Unit, dropdown Application, ช่อง free-text User (User ID), ช่อง free-text Page path, และช่อง free-text Session ID
+3. sheet ตัวกรอง: Event type (`click`/`page_view`, dropdown — ไม่ใช่พิมพ์เอง เพื่อกันพิมพ์ผิดแล้วไม่พบ event โดยไม่รู้สาเหตุ), ตัวเลือก Business Unit (ค้นหาฝั่ง server), dropdown Application, ช่อง free-text User (User ID), ช่อง free-text Page path, และช่อง free-text Session ID
 4. chip ตัวกรองที่ใช้งานอยู่ใต้แถบ หนึ่งอันต่อตัวกรองที่ไม่ว่าง แต่ละอันเคลียร์ได้แยกกัน
 5. banner error ที่แสดงเฉพาะตอน fetch ล้มเหลวเท่านั้น
 6. ตารางข้อมูล (คอลัมน์ดูที่ §3.1) พร้อมการแบ่งหน้าและเรียงลำดับฝั่ง server หรือ `TableSkeleton`/`EmptyState` แทนที่ระหว่างโหลดหรือเมื่อไม่มีแถวที่ตรงเงื่อนไข
@@ -79,7 +79,7 @@ permission catalog ระบุความแตกต่างนี้ไว�
 ### 3.2 ตัวกรอง การค้นหา และการแบ่งหน้า
 
 - **Search** จับคู่ `page_path`, `element_id`, หรือ `element_text` ผ่าน SQL `ILIKE '%term%'` (`buildWhere()`, `activity-event.query.ts:26-31`) — ยืนยันจากตัวสร้าง query โดยตรง ไม่ใช่แค่จากคอมเมนต์ของ endpoint
-- **Event type**, **Business Unit**, และ **Application** เป็น dropdown (ตัวเลือก BU/Application โหลดครั้งเดียว จำกัดที่ 100 แถวเท่ากันทั้งคู่ ใช้ hook `useAnalyticsFilterOptions` ตัวเดียวกับ Usage Analytics)
+- **Event type** และ **Application** เป็น dropdown ส่วน **Business Unit** เป็น `BusinessUnitCodePicker` ที่ค้นหา BU ทั้งหมดฝั่ง server (ตั้งแต่ 2026-11, carmen-backstage `ddc1881b` เพดาน 100 แถวเดิมถูกเอาออก) ตัวเลือก Application โหลดครั้งเดียวผ่าน hook `useAnalyticsFilterOptions` ตัวเดียวกับ Usage Analytics ซึ่งตอนนี้ดึงทุกหน้า (ได้ถึง 1,000 รายการ) chip ตัวกรอง BU แสดงชื่อ BU โดยค้นจาก code เองเมื่อ sheet ยังปิดอยู่ตอนโหลดหน้าครั้งแรก
 - **User ID**, **Page path**, และ **Session ID** เป็น free-text; `page_path` และ `session_id` จับคู่แบบ **ตรงตัวเป๊ะ** (`page_path = ...`, `session_id = ...`) ไม่ใช่แบบ substring เหมือนช่อง Search
 - ตัวกรองข้อความทั้งสี่ตัว (search, page path, session ID, user ID) debounce 400ms ก่อนยิง fetch และรีเซ็ตกลับหน้า 1 ในจังหวะเดียวกันกับตอนค่า debounce นิ่งจริง เพื่อไม่ให้ยิง fetch ทิ้งหนึ่งครั้งด้วยตัวกรอง/หน้าที่ยังไม่ตรงกัน (`ActivityEventManagement.tsx:94-105`)
 - ขนาดหน้าเริ่มต้นที่ 25 และจำค่าไว้ต่อเบราว์เซอร์ผ่าน `localStorage` (`perpage_activity_events`)
@@ -119,7 +119,7 @@ permission catalog ระบุความแตกต่างนี้ไว�
 
 - [Usage Analytics](/th/backstage/usage-analytics) — โมดูลพี่น้องที่เป็นแดชบอร์ดสรุปที่ `/analytics` gate ด้วย `activity_event.read`; เป็นเจ้าของการอธิบายสิทธิ์/guard/การจำกัดขอบเขตตาม cluster แบบเต็มที่ §4 ของหน้านี้อ้างถึง
 - [Backstage Roles](/th/backstage/rbac) — permission catalog และนิยาม role bundle ที่อ้างถึงใน §2 และ §4
-- [Business Units](/th/backstage/business-units) และ [Applications](/th/backstage/applications) — เป็นแหล่งข้อมูลของ dropdown ตัวกรอง BU และ Application (§3.2) หน้านี้ไม่ได้เป็นเจ้าของ list ทั้งสอง
+- [Business Units](/th/backstage/business-units) และ [Applications](/th/backstage/applications) — เป็นแหล่งข้อมูลของตัวเลือก BU และ dropdown Application (§3.2) หน้านี้ไม่ได้เป็นเจ้าของ list ทั้งสอง
 - [Scheduled Jobs](/th/backstage/cronjobs) — หน้าจัดการ scheduled job ของแพลตฟอร์มเอง ซึ่ง (ตามที่ `backstage_cronjobs.service.ts` ของ `../carmen-turborepo-backend` อ่านและเขียนตาราง `"CRONJOBS"."Cronjob"` เดียวกัน) เป็น store เดียวกับที่เก็บนิยามงาน retention และ rollup ที่บันทึกไว้ในหน้า [Data Model](/th/backstage/activity-events/data-model)
 
 ## 6. แหล่งอ้างอิง

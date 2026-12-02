@@ -2,7 +2,7 @@
 title: Activity Events
 description: The raw, per-event UI-telemetry explorer at /activity-events — every filter and column, the activity_event.detail permission it shares (but does not duplicate) with Usage Analytics, and why it is not the activity_log "View History" audit trail.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:05:00.000Z
 tags: book/backstage, activity-events
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -22,7 +22,7 @@ The page (`ActivityEventManagement.tsx`, 436 lines, read in full) renders, top t
 
 1. A page header with subtitle "Per-event UI telemetry — who clicked what, on which page, and when" (`pages.activityEvents.subtitle`, `src/i18n/en.ts:4783`) and an **Export CSV** button (disabled while loading).
 2. A filter bar: a free-text search box (debounced 400ms), a date-range control shared with Usage Analytics (`DateRangeFilter`, default last 7 days via `presetRange(7)`), and a **Filters** button opening a side sheet.
-3. The filter sheet: Event type (`click`/`page_view`, dropdown — not free text, to avoid a silent no-match from a typo), Business Unit dropdown, Application dropdown, a free-text User (User ID) field, a free-text Page path field, and a free-text Session ID field.
+3. The filter sheet: Event type (`click`/`page_view`, dropdown — not free text, to avoid a silent no-match from a typo), Business Unit picker (server search), Application dropdown, a free-text User (User ID) field, a free-text Page path field, and a free-text Session ID field.
 4. Active-filter chips below the bar, one per non-empty filter, each individually clearable.
 5. An error banner, shown only when the fetch itself failed.
 6. A data table (columns in §3.2) with server-side pagination and sorting, or a `TableSkeleton`/`EmptyState` in place of it while loading or when zero rows match.
@@ -79,7 +79,7 @@ Clicking a column header cycles the table through ascending → descending → u
 ### 3.2 Filters, search, and pagination
 
 - **Search** matches `page_path`, `element_id`, or `element_text` via SQL `ILIKE '%term%'` (`buildWhere()`, `activity-event.query.ts:26-31`) — confirmed from the query builder itself, not the endpoint's doc comment alone.
-- **Event type**, **Business Unit**, and **Application** are dropdowns (BU/Application options load once, capped at 100 rows each, same `useAnalyticsFilterOptions` hook Usage Analytics uses).
+- **Event type** and **Application** are dropdowns; **Business Unit** is a `BusinessUnitCodePicker` that searches all BUs on the server (since 2026-11, carmen-backstage `ddc1881b`; the old 100-row cap is gone). Application options load once through the same `useAnalyticsFilterOptions` hook Usage Analytics uses, now paging through every application (up to 1,000). The BU filter chip shows the BU name, looked up by code when the sheet is closed on a cold load.
 - **User ID**, **Page path**, and **Session ID** are free-text; `page_path` and `session_id` match **exactly** (`page_path = ...`, `session_id = ...`), not by substring — unlike the Search box.
 - The four text filters (search, page path, session ID, user ID) each debounce 400ms before triggering a fetch and resetting to page 1 in the same render pass as the debounced value settling, specifically to avoid firing one throwaway fetch with a half-updated filter/page combination (`ActivityEventManagement.tsx:94-105`).
 - Page size defaults to 25 and is remembered per browser in `localStorage` (`perpage_activity_events`).
@@ -119,7 +119,7 @@ Holding `activity_event.detail` opens this screen outright — a caller does not
 
 - [Usage Analytics](/en/backstage/usage-analytics) — the aggregate dashboard sibling at `/analytics`, gated by `activity_event.read`; owns the full permission/guard/cluster-scoping writeup this page's §4 defers to.
 - [Backstage Roles](/en/backstage/rbac) — the permission catalog and role-bundle definitions referenced in §2 and §4.
-- [Business Units](/en/backstage/business-units) and [Applications](/en/backstage/applications) — supply the BU and Application filter dropdowns (§3.2); this page does not own either list.
+- [Business Units](/en/backstage/business-units) and [Applications](/en/backstage/applications) — supply the BU picker and the Application dropdown (§3.2); this page does not own either list.
 - [Scheduled Jobs](/en/backstage/cronjobs) — the platform's own scheduled-job admin screen, which (per the same `"CRONJOBS"."Cronjob"` table `../carmen-turborepo-backend`'s `backstage_cronjobs.service.ts` reads and writes) is the same store that holds the retention and rollup job definitions documented on the [Data Model](/en/backstage/activity-events/data-model) page.
 
 ## 6. Reference Sources
