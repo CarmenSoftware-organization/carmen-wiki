@@ -2,7 +2,7 @@
 title: Chart of Account Mapping
 description: The location x item-group x movement table that decides which GL account and cost center an inventory movement (GRN, credit note, adjustment, store requisition) is exported against - resolution order, override rules, generate, review, and the API.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T13:22:10.000Z'
 tags: master-data, account-mapping, chart-of-accounts, general-ledger, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -22,9 +22,17 @@ Inventory documents carry no GL account. The **account mapping** is the lookup t
 | **AP** | `grn`, `cn` | The payable-side account of a goods-receipt / credit-note (the other side of the inventory debit) |
 | **GL** | `grn`, `cn`, `sr_in`, `sr_out`, `adjustment` | The inventory/direct-side account of the same movements, the store-requisition in/out legs, and one row per adjustment type for stock-in/out adjustments |
 
-The only live consumer found is the external export API (`GET api/ext/v1/gl-journals` for SR / stock-in / stock-out, `GET api/ext/v1/ap-invoices` for GRN / CN), which calls `AccountMappingService.resolveKeys` through `export-core.service.ts` - **read-only, never creates rows**. `resolveForPosting` (insert missing keys with `origin = auto_posting`, `is_reviewed = false`) exists but its own comment says it has **no caller yet**. In-app inventory posting still writes no ledger entries (see [general-ledger/gl-posting](/en/inventory/general-ledger/gl-posting)).
+Two read-only consumers are live. **(1) Line-dimension resolution** (BE `ebd2e5cf0`, `e500b6434`; `apps/micro-business/src/master/dimension/line-dimension/resolve-line-dimension-rules.ts`) finds each document line's account here and applies that account's dimension rules. Each document type reads one side only:
 
-**Maintained by** Sysadmin / Finance. **Read by** the accounting export; the cost center default comes from [location](/en/inventory/master-data/location) and the account defaults from the [product category tree](/en/inventory/product/category).
+| Document line | `mapping_type` | `movement` |
+|---|---|---|
+| Purchase request, purchase order, GRN | AP | `grn` |
+| Store requisition | GL | `sr_out` and `sr_in` |
+| Inventory adjustment | GL | `adjustment` (+ the line's `adjustment_type_id`) |
+
+The resolve response's `accounts[]` names the `mapping_type` and `movement` it used. On dev/local builds the line's source chip reads "AP grn …" or "GL …" and links to the matching tab of this screen (`components/dimension/line-dimension-source-chip.tsx`, rendered only when `isDevAppEnv`). **(2) The external export API** (`GET api/ext/v1/gl-journals` for SR / stock-in / stock-out, `GET api/ext/v1/ap-invoices` for GRN / CN), which calls `AccountMappingService.resolveKeys` through `export-core.service.ts` - **read-only, never creates rows**. `resolveForPosting` (insert missing keys with `origin = auto_posting`, `is_reviewed = false`) exists but its own comment says it has **no caller yet**. In-app inventory posting still writes no ledger entries (see [general-ledger/gl-posting](/en/inventory/general-ledger/gl-posting)).
+
+**Maintained by** Sysadmin / Finance. **Read by** line-dimension resolution and the accounting export; the cost center default comes from [location](/en/inventory/master-data/location) and the account defaults from the [product category tree](/en/inventory/product/category).
 
 ## 2. Common Tasks
 
