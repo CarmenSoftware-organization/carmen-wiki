@@ -2,7 +2,7 @@
 title: งานตามกำหนดเวลา — หน้าจอ UI (UI Screens)
 description: หน้ารายการ ตัวกรอง และสถิติสรุปของ CronJobManagement การ์ด basics/schedule/execution/type-config ของ CronJobEdit และตัวสร้างตารางเวลาหกโหมดของ CronScheduleField
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:32:30.000Z
 tags: book/backstage, cronjobs, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -96,12 +96,12 @@ export **เฉพาะหน้าที่โหลดอยู่เท่�
 
 ### 3.4 Type Config
 
-render หนึ่งในหกคอมโพเนนต์ (`jobConfig/`) เลือกตาม `job_type` (คอนโซลไม่มีสำหรับ `gl_run_due` หรือ `pos_simphony_pull`; ดู [หน้า landing](/th/backstage/cronjobs) §3.1) แต่ละตัวรองรับฟิลด์ใน [Data Model](/th/backstage/cronjobs/data-model) §3:
+render หนึ่งในหกคอมโพเนนต์ (`jobConfig/`) เลือกตาม `job_type` (คอนโซลไม่มีสำหรับ `gl_run_due`, `pos_simphony_pull`, `storage_measure` หรือ `ai_credit_expire`; ดู [หน้า landing](/th/backstage/cronjobs) §3.1) แต่ละตัวรองรับฟิลด์ใน [Data Model](/th/backstage/cronjobs/data-model) §3:
 
 | `job_type` | คอมโพเนนต์ | พฤติกรรม UI ที่น่าสังเกต |
 |---|---|---|
-| `report` | `ReportConfigFields` | โหลดเทมเพลตรายงานและผู้ใช้แบบสดสำหรับสอง picker (dropdown เทมเพลต, multi-select ค้นหาได้ของผู้รับตามชื่อ/email — ไม่ใช่ช่องพิมพ์เอง) ทั้งสองรายการถูกดึงด้วย `fetchAllPages` (ขนาดหน้า 100, สูงสุด 10 หน้า; ผู้ใช้เรียง `username:asc`) แทนการเรียก `perpage: 200` ครั้งเดียวที่ทิ้งทุกอย่างหลังแถวที่ 200 เงียบ ๆ — เกิน 1,000 แถวตัวโหลดจะหยุดและ log คำเตือนตอน dev; Select **Delivery Type** (`file`/`viewer_url`); **ไม่มีช่องสำหรับ endpoint ของ `viewer_url` เลย** โดยตั้งใจ (ดู SSRF note ที่ [Data Model](/th/backstage/cronjobs/data-model) §3.1) |
-| `notification` | `NotificationConfigFields` | รูปแบบ multi-select ค้นหาได้แบบเดียวกันสำหรับ `user_ids` (ตัวโหลดผู้ใช้ `fetchAllPages` เดียวกัน); hint ระบุว่าฟิลด์นี้จำเป็น แก้จาก hint เดิมที่คัดลอกมาจาก `dashboard_refresh` ซึ่งบอกผิด ๆ ว่าว่างคือ "ทุกคน" |
+| `report` | `ReportConfigFields` | **เปลี่ยนเมื่อ 2026-11** (carmen-backstage `6ea0724e`, `f7c3ca90`): ไม่โหลดรายการล่วงหน้าอีกแล้ว เลือกเทมเพลตด้วย `ReportTemplatePicker` ที่ค้นหาเทมเพลตฝั่ง server (ชื่อ คำอธิบาย กลุ่มรายงาน; หน้าละ 20 เรียงตามชื่อ โหลดเพิ่มเมื่อเลื่อน) และโหลดชื่อของ `template_id` ที่บันทึกไว้เอง ผู้รับใช้ `UserIdsField` → `UserMultiSelect` ที่ค้นหาผู้ใช้ฝั่ง server ด้วย username หรือ email (หน้าละ 20) และโหลดชื่อของ user ID ที่บันทึกไว้ ID ที่หาไม่พบยังแสดงเป็น chip ที่ลบหรือลองใหม่ได้ ไม่ถูกทิ้งเงียบ ๆ ตัวโหลด `fetchAllPages` เดิม (และจุดหยุดที่ 1,000 แถว) ถูกเอาออกแล้ว; Select **Delivery Type** (`file`/`viewer_url`); **ไม่มีช่องสำหรับ endpoint ของ `viewer_url` เลย** โดยตั้งใจ (ดู SSRF note ที่ [Data Model](/th/backstage/cronjobs/data-model) §3.1) |
+| `notification` | `NotificationConfigFields` | multi-select `UserIdsField` ที่ค้นหาฝั่ง server แบบเดียวกันสำหรับ `user_ids`; hint ระบุว่าฟิลด์นี้จำเป็น แก้จาก hint เดิมที่คัดลอกมาจาก `dashboard_refresh` ซึ่งบอกผิด ๆ ว่าว่างคือ "ทุกคน" |
 | `cleanup` | `CleanupConfigFields` | ช่องพิมพ์เองสามช่อง (`action`, `type`, `older_than`) ไม่มีการ validate — ตรงกับฝั่ง backend ที่ก็ไม่ validate อะไรเช่นกัน |
 | `dashboard_refresh` | `DashboardRefreshConfigFields` | multi-select business unit (ว่างหมายถึง "ทุก BU ที่ active" จริง — ประเภทเดียวที่ hint นี้ถูกต้อง) และ Select Tier (`operational`/`breakdown`/`matrix`/"All") |
 | `activity_rollup` | `ActivityRollupConfigFields` | ช่องตัวเลขหนึ่งช่อง `days_back` (default 2) |
@@ -156,4 +156,5 @@ render `AuditMeta` — เฉพาะ `created_at`/`created_by_id`/`updated_at`
 - `../carmen-backstage/src/components/Can.tsx` — helper render ตามสิทธิ์ที่อ้างถึงตลอดทั้งหน้า
 - [Data Model](/th/backstage/cronjobs/data-model) — ตารางฟิลด์และกลไก scheduler ที่การพาชมหน้าจอนี้ชี้กลับไปตลอด
 - [หน้า landing ของ Scheduled Jobs](/th/backstage/cronjobs) §4 — ด่านสิทธิ์เบื้องหลังทุกปุ่มที่อ้างถึงในหน้านี้
-- ยืนยันกับ `carmen-backstage` HEAD `157a65e` (2026-09-04)
+- ยืนยันกับ `carmen-backstage` HEAD `157a65e` (2026-09-04); picker ใน §3.4 ตรวจซ้ำกับ `d0ee59d1` (2026-12-02): `src/pages/cronjobs/jobConfig/{ReportConfigFields,NotificationConfigFields,UserIdsField}.tsx`, `src/components/{ReportTemplatePicker,UserMultiSelect}.tsx`, `src/hooks/{useReportTemplateSearch,useUserSearch}.ts`
+- e2e: `../carmen-backstage-e2e/tests/cronjobs/{cronjobs-smoke,cronjob-create,cronjob-edit}.spec.ts` — smoke บวก test ฟอร์มสร้าง/แก้ไขแบบไม่บันทึก (ดู [หน้า landing](/th/backstage/cronjobs) §6)

@@ -2,7 +2,7 @@
 title: Scheduled Jobs — Data Model
 description: The full "CRONJOBS"."Cronjob" field table (owned by micro-cronjobs' own SQL migrations, not Prisma), every job type's config shape, scheduler mechanics, and exactly where a failed run becomes visible.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:32:30.000Z
 tags: book/backstage, cronjobs, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -12,8 +12,8 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 > **Source of truth:** read these before updating this page.
 > - `../micro-cronjobs/internal/model/cronjob.go` — the Go struct and its GORM column mapping (read in full)
-> - `../micro-cronjobs/migrations/*.up.sql` — every DDL change to `"CRONJOBS"."Cronjob"`, in order (all nine files read)
-> - `../micro-cronjobs/internal/executor/{executor.go,report.go,notification.go,cleanup.go,dashboard.go,activity_rollup.go,activity_retention.go,gl_run_due.go,pos_simphony_pull.go}` — the eight dispatch targets (the last two are not creatable from the console, §3.7)
+> - `../micro-cronjobs/migrations/*.up.sql` — every DDL change to `"CRONJOBS"."Cronjob"`, in order (all eleven files read)
+> - `../micro-cronjobs/internal/executor/{executor.go,report.go,notification.go,cleanup.go,dashboard.go,activity_rollup.go,activity_retention.go,gl_run_due.go,pos_simphony_pull.go,storage_measure.go,ai_credit_expire.go}` — the ten dispatch targets (the last four are not creatable from the console, §3.7)
 > - `../micro-cronjobs/internal/model/skipped.go` — the `SkippedError` that makes a refused report run non-retryable (§4.3)
 > - `../micro-cronjobs/internal/scheduler/scheduler.go`, `cmd/server/main.go` — polling, retry, timezone (read in full)
 > - `../micro-cronjobs/internal/handler/cronjob_handler.go`, `internal/repository/cronjob_repo.go` — the REST surface and the row-level write path (read in full)
@@ -65,10 +65,12 @@ The table has been renamed and restructured twice since its first migration, ent
 6. `20260824100000_add_notify_at_column.up.sql` — added `"notifyAt"`, migrated any pre-existing value out of `jobData->schedule_config->notify_time` (backfilled only if it already matched `HH:mm`), then deleted that key from `jobData`.
 7. `20260902104533_add_doc_version.up.sql` — added `"docVersion"` (default 1) for optimistic locking on human edits.
 8. `20260903100000_add_notify_day_offset.up.sql` — added `"notifyDayOffset"` (default 0, `CHECK 0..7`), explicitly framed by its own comment as a fact about the schedule, not a value inferred at run time — see §6.
+9. `20261103100000_seed_storage_measure_job.up.sql` — seeded "Storage measure (nightly)" (`storage_measure`, `0 2 * * *`, `timeoutSeconds` 14400, `jobData` `{}`), only if no live row of that type exists; no schema change.
+10. `20261119100000_seed_ai_credit_expire_job.up.sql` — seeded "AI credit expire reservations" (`ai_credit_expire`, `*/5 * * * *`, `timeoutSeconds` 300, `jobData` `{}`), same guard; no schema change.
 
 ## 3. Job Types and Their Configs
 
-`job_config` is a discriminated-by-`job_type` JSON blob with no shared shape across the types (the frontend's own `CronJobConfig` union has almost no overlapping property names — `../carmen-backstage/src/types/index.ts:1946-1953`; it models six of the eight, §3.7). Every field below is optional at the Go struct level; the executor is what actually enforces which ones are required at run time.
+`job_config` is a discriminated-by-`job_type` JSON blob with no shared shape across the types (the frontend's own `CronJobConfig` union has almost no overlapping property names — `../carmen-backstage/src/types/index.ts:2337-2346`; it models six of the ten, §3.7). Every field below is optional at the Go struct level; the executor is what actually enforces which ones are required at run time.
 
 ### 3.1 `report`
 
@@ -127,7 +129,11 @@ Full write path and enforcement point documented in [Activity Events — Data Mo
 
 Full write path and enforcement point documented in [Activity Events — Data Model](/en/backstage/activity-events/data-model) §4.1; this page agrees with that account (landing page §3.2).
 
-### 3.7 `gl_run_due` and `pos_simphony_pull` (worker-only)
+### 3.7 Worker-only types: `gl_run_due`, `pos_simphony_pull`, `storage_measure`, `ai_credit_expire`
+
+The console knows six types; the worker runs ten. This section covers the four the console does not know.
+
+#### `gl_run_due` and `pos_simphony_pull`
 
 | Field | Required at run time? | Notes |
 |---|---|---|
@@ -135,6 +141,17 @@ Full write path and enforcement point documented in [Activity Events — Data Mo
 | `user_id` | **Yes** — both return an error naming the missing key if empty | `gl_run_due`: actor stamped on auto-posted vouchers. `pos_simphony_pull`: actor recorded on created POS imports and recipient of the failure notification; must be a member of **every** BU listed |
 
 Both call back into the gateway (`GATEWAY_URL`) with the `x-internal-token` header (`INTERNAL_JOB_TOKEN`); a missing URL or token is a hard error. Failures are collected per BU and returned together (`errors.Join`), so one failing BU never stops the rest, but the job's `last_error` carries all of them. `gl_run_due` allows 120 s per BU and `pos_simphony_pull` 60 s, inside the row's own `timeout_seconds` (default 300), so size `timeout_seconds` to `len(bu_codes) × per-BU budget`. For `pos_simphony_pull` only an outcome of `failed` fails a BU; `unlicensed`, `not_configured` and "not due yet" are normal, and a 2xx response with no `outcome` is logged as a warning only. Source: `internal/executor/{gl_run_due.go,pos_simphony_pull.go}`, `internal/model/cronjob.go` (`GlRunDueJobConfig`, `PosSimphonyPullJobConfig`), `README.md` job-config table. The SPA's `CronJobType` union and the gateway's create DTO enum list only the first six types, so these two cannot be created or edited with a proper form from this console.
+
+#### `storage_measure` and `ai_credit_expire`
+
+Both take no config (`jobData` is `{}`), both are seeded by migration (§2.1 items 9 and 10), and both, like the two above, need `GATEWAY_URL` and `INTERNAL_JOB_TOKEN` (a missing value is a hard error).
+
+| Type | What one run does | Time budget | Failure behaviour |
+|---|---|---|---|
+| `storage_measure` (`storage_measure.go`, added `5e64b71`) | `GET /api/internal/storage/bu-codes` (30 s) for the active BUs, then `POST /api/internal/storage/measure` with `{ "bu_code": ... }` once per BU, in order. No BUs = logged and returns success | 5 min per BU; the seeded row's `timeout_seconds` is 14400 (4 h) to cover many BUs | A failing BU is logged and the loop moves on; at the end the run fails with "storage_measure failed for N of M business units" and every BU's error joined. Results land in the storage-usage tables read by [Storage Usage](/en/backstage/storage-usage) |
+| `ai_credit_expire` (`ai_credit_expire.go`, added `95b5c24`) | One `POST /api/internal/ai-credit/expire-reservations`; the gateway releases AI credit reservations still `pending` past their expiry and answers `{ data: { released: n } }`, which is logged | 2 min per call; row `timeout_seconds` 300 | Any non-2xx response or an unreadable body fails the run (see [AI Credits](/en/backstage/ai-credits)) |
+
+Neither type is in `CronJobType` or the gateway DTO enum, so their seeded rows show in the console with a raw type label and no config form. The console-versus-worker gap (six types against ten) is logged as a code finding in the re-sync progress log.
 
 ## 4. Scheduler Behavior
 
@@ -197,7 +214,7 @@ The list page's summary band shows **"Active in Scheduler"** from `GET /api/cron
 | A `cleanup` job is scheduled and runs | Logs its config, reports success, deletes nothing — the executor has no implementation | `cleanup.go` (full, `// TODO`) |
 | `dashboard_refresh` partially fails (some materialized views error) | Job still reports success; `last_error` stays `NULL`; per-MV errors are logged only, not surfaced in the console | `dashboard.go` (§5.4) |
 | An operator wants to change when a `report` job's recipients are notified relative to the run, on a day other than the run day | Cannot — the create/edit form has no field for `notify_day_offset`; every job authored through this console keeps the column's default (0, same-day) even though the backend and executor fully support 0–7 | `types/index.ts:1990-2010` (no field in `CronJobWriteInput`), `CronJobEdit.tsx` (no input rendered) |
-| A `cronjob.read`-only session opens `/cronjobs/new` | Sees and can fill every field of the create form; cannot submit — Save is not rendered, and `handleSave()` returns before calling the API | `CronJobEdit.tsx:171`, `App.tsx:577-600` |
+| A `cronjob.read`-only session opens `/cronjobs/new` | Sees and can fill every field of the create form; cannot submit — Save is not rendered, and `handleSave()` returns before calling the API | `CronJobEdit.tsx:171`, `App.tsx:659-682` |
 | The gateway responds `409 FOREIGN_OWNED_JOB` | Frontend still has a branch for this code, but the current gateway's `update()`/`delete()` run no ownership check and cannot produce it — dead code kept for backward compatibility with an older gateway build | `CronJobEdit.tsx` (comment), `backstage_cronjobs.service.ts` ("No ownership check") |
 | An operator wants to see every currently-failing job across the whole table, not just the loaded page | No server-side filter exists for "has `last_error`"; the "With Errors" stat and the sortable columns do not include one | `CronJobManagement.tsx` (§5.2), `backstage_cronjobs.service.ts` (`SORTABLE` set has no error column) |
 | A schedule is edited and saved | Applied to the in-memory scheduler on the next `ForceSync()` (typically near-immediate) or, failing that, the next poll (up to ~1 minute later) — no confirmation of either is returned to the browser | `scheduler.go` (`ForceSync`, `syncJobs`) |
@@ -214,13 +231,13 @@ The list page's summary band shows **"Active in Scheduler"** from `GET /api/cron
 ## 8. References
 
 - `../micro-cronjobs/internal/model/cronjob.go` (159 lines) — the Go struct, table name, and every job-type config struct.
-- `../micro-cronjobs/internal/executor/executor.go` (93 lines), `report.go` (433 lines), `notification.go` (102 lines), `cleanup.go` (40 lines), `dashboard.go` (98 lines), `activity_rollup.go` (80 lines), `activity_retention.go` (64 lines) — all read in full.
+- `../micro-cronjobs/internal/executor/executor.go` (101 lines), `storage_measure.go` (152 lines), `ai_credit_expire.go` (83 lines), `report.go` (433 lines), `notification.go` (102 lines), `cleanup.go` (40 lines), `dashboard.go` (98 lines), `activity_rollup.go` (80 lines), `activity_retention.go` (64 lines) — all read in full.
 - `../micro-cronjobs/internal/scheduler/scheduler.go` (357 lines) — polling, reconciliation, retry, `ForceSync`, `ExecuteNow`.
 - `../micro-cronjobs/internal/handler/cronjob_handler.go` (451 lines) — the REST surface (`list`, `status`, `getByID`, `create`, `update`, `delete`, `start`, `stop`, `execute`, `getBySource`, `updateBySource`, `deleteBySource`).
 - `../micro-cronjobs/internal/repository/cronjob_repo.go` (207 lines) — `UpdateLastRun`, optimistic-lock `Update`, `FindActive`/`FindBySource`.
 - `../micro-cronjobs/cmd/server/main.go` (174 lines) — wiring, timezone resolution.
-- `../micro-cronjobs/migrations/{20260405120000,20260406010000,20260406135707,20260610120000,20260730092930,20260730093731,20260824100000,20260902104533,20260903100000}_*.up.sql` — all nine migration files, read in full.
+- `../micro-cronjobs/migrations/{20260405120000,20260406010000,20260406135707,20260610120000,20260730092930,20260730093731,20260824100000,20260902104533,20260903100000,20261103100000,20261119100000}_*.up.sql` — all eleven migration files, read in full.
 - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_cronjobs/backstage_cronjobs.service.ts` — the ownership-check removal comments (§6, edge cases).
-- `../carmen-backstage/src/types/index.ts:1915-2010` — frontend type shapes, cross-checked against the Go struct field-for-field.
+- `../carmen-backstage/src/types/index.ts:2308-2392` — frontend type shapes, cross-checked against the Go struct field-for-field.
 - [Activity Events — Data Model](/en/backstage/activity-events/data-model) §4 — the `activity_rollup`/`activity_retention` account this page agrees with.
 - [Database Pools — Data Model](/en/backstage/database-pools/data-model) §2 — the sibling module's name-uniqueness enforcement, contrasted in §2 above.
