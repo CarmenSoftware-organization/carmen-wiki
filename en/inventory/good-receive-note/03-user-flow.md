@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow
 description: Document lifecycle and persona-specific flow files for good-receive-note.
 published: true
-date: '2026-11-28T05:48:37.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: good-receive-note, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -42,7 +42,7 @@ stateDiagram-v2
 
 | From state | Action | To state | Allowed for | Pre-conditions |
 | ---------- | ------ | -------- | ----------- | -------------- |
-| `(none)` | create (against PO) | `draft` | `procurement.goods_received_note.create` | `doc_type = purchase_order`; source PO(s) at `po_status ∈ {approved, sent_or_print, partial}` sharing vendor and currency (wizard `from-po-content.tsx`); header populated from the PO snapshot; each line carries `purchase_order_detail_id`, `order_qty`, `order_price`. The wizard itself creates nothing — the form at `/new` does. |
+| `(none)` | create (against PO) | `draft` | `procurement.goods_received_note.create` | `doc_type = purchase_order`; source PO(s) at `po_status ∈ {approved, sent_or_print, partial}` sharing vendor and currency, picked in the three-step wizard `from-po-content.tsx` (Select Vendor → Select PO → Receive Items; 2026-12) — a PO is selectable when it has a recorded, non-deleted location (`can_use`; the caller's location grants are not applied since BE `747e3448c`); header populated from the PO snapshot; each line carries `purchase_order_detail_id`, `order_qty`, `order_price`. The wizard itself creates nothing — the form at `/new` does. **Skip, fill in myself** after step 1 opens the form with only the vendor (no lines, currency unlocked). After an AI delivery-note scan the create body also carries `ocr_scan_file_token` and the file is attached as a system comment (`GRN_VAL_029`). |
 | `(none)` | create (manual) | `draft` | same | `doc_type = manual`; vendor / currency / `grn_date` entered directly; no `purchase_order_detail_id` on any line; `order_price = NULL` so no price-deviation check applies. |
 | `draft` | save draft | `draft` | `…update` | **No form validation** (`use-grn-form-actions.ts`, `b67c6a38`): a receiver who does not yet know the price or invoice number can store what they have. Server still resolves references and recomputes money fields. |
 | `draft` | save | `saved` | `…commit` (gateway guard `goodReceivedNote.commit` on `PATCH …/save`) | Frontend zod schema passes (product, location, unit, unit price, invoice no/date — max 50 characters — vendor, currency, ≥1 line); server save checklist passes (deviation ceilings `GRN_VAL_006`/`007`, amount caps `GRN_VAL_008`, dimensions `GRN_VAL_026` when configured); real `grn_no` issued. **Average units:** `grn_date` must be in an open period; stock movement posted with `posted_at_save` (held until the period is brought forward when `grn_date` is in a later period). **FIFO units** additionally refuse a `grn_date` earlier than the latest receipt of the same product/location in the period (`GRN_DATE_BEFORE_LATEST_RECEIPT`). **UI:** a non-blocking confirm dialog warns before Save when `grn_date` is still in the future (`grn-future-date-dialog.tsx`). PO untouched. |

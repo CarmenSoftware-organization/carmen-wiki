@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow
 description: วงจรชีวิตของเอกสารและไฟล์ flow ของแต่ละ persona สำหรับ good-receive-note
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: good-receive-note, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -42,7 +42,7 @@ stateDiagram-v2
 
 | จากสถานะ | Action | ไปสถานะ | อนุญาตสำหรับ | เงื่อนไขก่อน |
 | ---------- | ------ | -------- | ----------- | -------------- |
-| `(none)` | create (กับ PO) | `draft` | `procurement.goods_received_note.create` | `doc_type = purchase_order`; PO ต้นทางที่ `po_status ∈ {approved, sent_or_print, partial}` ที่มี vendor และสกุลเงินเดียวกัน (wizard `from-po-content.tsx`); header populate จาก snapshot ของ PO; แต่ละบรรทัดบรรจุ `purchase_order_detail_id`, `order_qty`, `order_price` wizard เองไม่ได้สร้างอะไร — ฟอร์มที่ `/new` เป็นผู้สร้าง |
+| `(none)` | create (กับ PO) | `draft` | `procurement.goods_received_note.create` | `doc_type = purchase_order`; PO ต้นทางที่ `po_status ∈ {approved, sent_or_print, partial}` ที่มี vendor และสกุลเงินเดียวกัน เลือกใน wizard 3 ขั้น `from-po-content.tsx` (เลือกผู้จำหน่าย → เลือกใบสั่งซื้อ → รายการรับ; 2026-12) — PO เลือกได้เมื่อมี location ที่บันทึกไว้และยังไม่ถูกลบ (`can_use`; ตั้งแต่ BE `747e3448c` ไม่ใช้สิทธิ์ location ของผู้เรียกแล้ว); header populate จาก snapshot ของ PO; แต่ละบรรทัดบรรจุ `purchase_order_detail_id`, `order_qty`, `order_price` wizard เองไม่ได้สร้างอะไร — ฟอร์มที่ `/new` เป็นผู้สร้าง ปุ่ม **ข้าม กรอกเอง** หลังขั้น 1 เปิดฟอร์มที่มีแค่ผู้ขาย (ไม่มีบรรทัด สกุลเงินไม่ล็อก) หลังสแกนใบส่งของด้วย AI body ของการสร้างจะแนบ `ocr_scan_file_token` และไฟล์ถูกแนบเป็น comment แบบ system (`GRN_VAL_029`) |
 | `(none)` | create (manual) | `draft` | เดียวกัน | `doc_type = manual`; vendor / สกุลเงิน / `grn_date` กรอกโดยตรง; ไม่มี `purchase_order_detail_id` บนบรรทัดใด; `order_price = NULL` จึงไม่มีการตรวจ price-deviation |
 | `draft` | save draft | `draft` | `…update` | **ไม่มีการ validate ฟอร์ม** (`use-grn-form-actions.ts:425-440`, `b67c6a38`): receiver ที่ยังไม่รู้ราคาหรือเลขใบกำกับสามารถเก็บสิ่งที่มีได้ server ยัง resolve reference และคำนวณฟิลด์เงินใหม่ |
 | `draft` | save | `saved` | `…commit` (gateway guard `goodReceivedNote.commit` บน `PATCH …/save`) | zod schema ของ frontend ผ่าน (product, location, unit, unit price, invoice no/date, vendor, currency, ≥1 บรรทัด); checklist save ของ server ผ่าน (เพดาน deviation `GRN_VAL_006`/`007`, เพดานจำนวนเงิน `GRN_VAL_008`); ออก `grn_no` จริง **BU แบบ average:** `grn_date` ต้องอยู่ในงวดเปิด; โพสต์การเคลื่อนไหวสต๊อกพร้อม `posted_at_save` (ถูกถือไว้จนกว่างวดจะยกยอดเมื่อ `grn_date` อยู่ในงวดที่ใหม่กว่า) **BU แบบ FIFO** ยังปฏิเสธ `grn_date` ที่เร็วกว่าใบรับล่าสุดของสินค้า/location เดียวกันในงวด (`GRN_DATE_BEFORE_LATEST_RECEIPT`) **BU แบบ FIFO:** ไม่เขียน ledger PO ไม่ถูกแตะ |

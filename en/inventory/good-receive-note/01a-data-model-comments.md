@@ -2,7 +2,7 @@
 title: Goods Receive Note — Data Model — Comment Tables
 description: Document-level and line-level comment / attachment tables for the Goods Receive Note module — message text, attachments JSON, and the user/system comment-type enum.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T13:22:10.000Z'
 tags: good-receive-note, data-model, inventory, carmen-software, comments, attachments
 editor: markdown
 dateCreated: 2026-05-20T00:00:00.000Z
@@ -56,6 +56,16 @@ Workflow / activity-log entries attached to a GRN header. There is no dedicated 
 
 **Constraints:** `@id` on `id`. FK `good_received_note_id → tb_good_received_note.id` (`NoAction` on delete/update).
 **Indexes:** None declared beyond the primary key.
+
+**System comment written on create (new 2026-12).** When a GRN is created from the From-PO wizard after an AI delivery-note scan, the create request carries `ocr_scan_file_token`. After the header is written, the gateway (`attachOcrScanFile`, `apps/backend-gateway/src/application/good-received-notes/good-received-notes.service.ts`) verifies the token (signed for the same user and BU, 24-hour expiry) and adds one row here:
+
+```
+type        = system
+message     = "ใบส่งของที่สแกนด้วย AI / Delivery note scanned by AI"
+attachments = [ { fileName, fileToken, fileUrl, contentType, size } ]   -- the scanned delivery note
+```
+
+The file is then tagged with `reference_type = good_received_note` and the GRN id. Any failure (bad or expired token, file not found, comment insert refused) is logged as a warning and the GRN keeps no attachment; the create still succeeds. See [Good Receive Note](/en/inventory/good-receive-note) §1.2 and [02 — Business Rules](/en/inventory/good-receive-note/02-business-rules) `GRN_VAL_029`.
 
 ### 3.2 tb_good_received_note_detail_comment
 

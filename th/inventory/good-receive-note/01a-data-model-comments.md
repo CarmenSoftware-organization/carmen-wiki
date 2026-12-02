@@ -2,7 +2,7 @@
 title: ใบรับสินค้า — โมเดลข้อมูล — ตารางคอมเมนต์
 description: ตารางคอมเมนต์ / ไฟล์แนบระดับเอกสารและระดับบรรทัดสำหรับโมดูลใบรับสินค้า — ข้อความ, JSON ไฟล์แนบ, และ enum ประเภทคอมเมนต์ (user/system)
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: good-receive-note, data-model, inventory, carmen-software, comments, attachments
 editor: markdown
 dateCreated: 2026-05-20T00:00:00.000Z
@@ -56,6 +56,16 @@ updated_by_id       uuid / FK to tb_user
 
 **ข้อจำกัด:** `@id` บน `id` FK `good_received_note_id → tb_good_received_note.id` (`NoAction` on delete/update)
 **Indexes:** ไม่ประกาศนอกเหนือจาก primary key
+
+**comment แบบ system ที่เขียนตอนสร้าง (ใหม่ 2026-12)** เมื่อสร้าง GRN จาก wizard From-PO หลังสแกนใบส่งของด้วย AI คำขอสร้างจะแนบ `ocr_scan_file_token` หลังเขียน header แล้ว gateway (`attachOcrScanFile`, `apps/backend-gateway/src/application/good-received-notes/good-received-notes.service.ts`) ตรวจ token (ลงลายเซ็นผูกกับผู้ใช้และ BU เดียวกัน อายุ 24 ชั่วโมง) แล้วเพิ่มแถวในตารางนี้หนึ่งแถว:
+
+```
+type        = system
+message     = "ใบส่งของที่สแกนด้วย AI / Delivery note scanned by AI"
+attachments = [ { fileName, fileToken, fileUrl, contentType, size } ]   -- ใบส่งของที่สแกน
+```
+
+จากนั้นไฟล์ถูก tag ด้วย `reference_type = good_received_note` และ id ของ GRN ความล้มเหลวใด ๆ (token ผิดหรือหมดอายุ, หาไฟล์ไม่เจอ, insert comment ไม่สำเร็จ) ถูก log เป็น warning และ GRN ไม่มีไฟล์แนบ แต่การสร้างยังสำเร็จ ดู [ใบรับสินค้า](/th/inventory/good-receive-note) §1.2 และ [02 — กฎทางธุรกิจ](/th/inventory/good-receive-note/02-business-rules) `GRN_VAL_029`
 
 ### 3.2 tb_good_received_note_detail_comment
 
