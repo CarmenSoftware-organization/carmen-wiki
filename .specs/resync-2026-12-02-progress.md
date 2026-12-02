@@ -83,7 +83,20 @@ None found. `../carmen/docs` (last change `f30267b`, 2025-12-09) has no pages on
 
 ### Spot-check
 
-_(Task 4)_
+Checked 10 pages against `carmen-backstage` `d0ee59d1`, `carmen-turborepo-backend` `0439c1646`, `micro-cronjobs` origin/main and Bruno. Fixes in `e8ce6cd` (EN+TH).
+
+| page | what was checked | result |
+|---|---|---|
+| `applications/permissions` | route/nav gates, every `<Can>` site, secret-card keys, gateway guards on status/bypass/secret routes, seeded roles | fixed: nav line ref (45 → 49) |
+| `clusters/permissions` | route guards + `feature`, `PrivateRoute` order (authority → permission → super-admin → flag), bootstrap shortcut, row/empty-state `<Can>`, BU key reuse, `DELETE :cluster_id` guard | fixed: added the bulk-delete gate (`canBulkDelete = hasPermission('cluster.delete')`, unscoped) to §8; line refs |
+| `broadcasts/permissions` | route/nav keys, `<Can>` sites, six gateway routes, `BackstagePermissionService.has()` coarse check, seeded roles | fixed: routes also carry `feature="broadcasts"` |
+| `news/permissions` | route/nav keys, list/bulk/edit gates, write-only `BackstagePermissionGuard`, read routes on `AppIdGuard` only, public controller has no guard | fixed: `PLATFORM_SCOPED_RECORD` does not exist → `BACKSTAGE_SCOPED_RECORD`; `feature="news"` on routes; line refs |
+| `licenses/permissions` | all `/licenses*` route keys, in-page `subscription.manage` gates, gateway guards on cluster/BU licence controllers, `license.manage` scope | fixed: added `/licenses/storage/new` and `/licenses/storage/:id/edit` (`StorageLicenseForm`); five `/new` routes in §1 and edge case 2; noted `subscription.approve` gates only License Intakes; line refs |
+| `user-backstage/permissions` | both routes, four `<Can>` sites, five gateway routes (incl. `GET …/roles` on `user.read`), `backstage-user.controller` `user.read` endpoints, `load()` order | fixed: line refs and pinned SHAs (claims all hold) |
+| `users/lifecycle` | soft/hard delete gates, super-admin-only bulk select, 6-char bulk code, Fetch Keycloak on `user.create`, reset-password min 6 + body (Bruno `PUT-reset-user-password`), `onDelete: NoAction` on both join tables | ok |
+| `dashboard-templates/lifecycle` | endpoint keys + `BackstageWidePermissionGuard`, cache invalidation per kind (always on delete), `deployStatusOf` order, Bruno `GET-status` | ok |
+| `activity-events/data-model` | `tb_activity_event` columns/enum, rollup + retention seeds (03:30 / 04:00, 365 d, 10 000 batch), dispatch, no reader of `tb_activity_event_daily` | fixed: `schema.prisma` and `executor.go` line refs |
+| `email-settings/data-model` | `tb_email_sender_profile` columns, 8-value orphan enum, stale model/service doc-comments, partial unique `email_sender_profile_name_live_u` | fixed: `schema.prisma` and service line refs |
 
 ### Screenshots
 
@@ -107,3 +120,4 @@ _(Task 5)_
 - **`LICENSE_INTAKE_NOTHING_SOLD` message omits AI top-up (B7, batch 3c):** the catalog text (8150003) reads "The sale must include seats, a license group, or a storage quota", but the push service also accepts a sale whose only item is `ai_credit_topup` (`apps/micro-cluster/src/cluster/license-intake/license-intake.service.ts:96-103`). Checked `LICENSE_INTAKE_NOT_PENDING` (8150007, "This license intake is no longer pending") too — its text is fine, only NOTHING_SOLD is affected. Not on the wiki.
 - **External license-intake contract is stale (B7, batch 3c):** `carmen-turborepo-backend/docs/external-api/license-intake.md` predates the push fields `storage_db_gb`, `storage_file_gb`, `ai_credits_per_month`, `ai_credit_topup`; the DTO `apps/backend-gateway/src/common/dto/license-intake/license-intake.dto.ts` has them. Wiki: `license-intakes/lifecycle` §2 says the DTO is authoritative.
 - **Change-map B25 cites a superseded commit (batch 3c):** the B25 row's BS `3dd34e60` ("hide New object / read-only", `CAN_AUTHOR_SQL`) was superseded by `362d1e07`, `d9fd72fc`, `3fd560f9`. At `d0ee59d1` there is no `CAN_AUTHOR_SQL`: Add from a migration file and Import show for `db_object.manage` (`canAuthor`), the body is editable only with `canAuthor` + a structured spec. The `db-objects` pages document the `d0ee59d1` behaviour.
+- **Cluster bulk delete is not cluster-scoped (Task 4):** `ClusterManagement.tsx` shows the bulk-select column on `canBulkDelete = hasPermission('cluster.delete')` with no `clusterId`, while the row Delete uses `<Can … clusterId={row.original.id}>`. A role with `cluster.delete` on one cluster can tick and submit any cluster; the gateway's `BackstagePermissionGuard` on `DELETE api-system/clusters/:cluster_id` also passes on any one cluster's grant (`BackstagePermissionService.has()`). `BusinessUnitManagement.tsx` has the same shape (`canBulkDelete`, line 252). Wiki: `clusters/permissions` §8.
