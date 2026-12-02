@@ -2,7 +2,7 @@
 title: การปรับสต๊อก (Inventory Adjustment) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล inventory-adjustment
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T13:54:48.000Z'
 tags: inventory-adjustment, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -285,7 +285,7 @@ tb_inventory_transaction  (header: inventory_doc_type ∈ {stock_in, stock_out},
 | # | กรอบของ carmen/docs | สิ่งที่โค้ดทำจริง |
 |---|------|------|
 | 1 | เอนทิตี `InventoryAdjustment` เดี่ยวพร้อม discriminator `type: 'IN' \| 'OUT'` | สองตารางอิสระ `tb_stock_in` และ `tb_stock_out` ไม่มี parent ร่วม — กรอบนี้ถูกต้องและคงไว้ ดู § 3 |
-| 2 | Interface `AdjustmentReason` พร้อม `type: 'IN' \| 'OUT' \| 'BOTH'`, `requiresDocument`, `requiresQualityCheck`, `glAccount` | `tb_adjustment_type` มีเพียง `code`, `name`, `type` (`enum_adjustment_type`, ไม่มีค่า `BOTH`), `description`, `is_active`, `note` ไม่มีฟิลด์ `glAccount`/`requiresDocument`/`requiresQualityCheck` และไม่มีโค้ดใดในทั้ง frontend และ backend อ่านหรือเขียน key ชื่อเหล่านี้ใน JSON `info`/`dimension` เลย — นี่ไม่ใช่แค่ความแตกต่างระหว่าง JSON กับคอลัมน์ แต่แนวคิดนี้ไม่มีอยู่จริง |
+| 2 | Interface `AdjustmentReason` พร้อม `type: 'IN' \| 'OUT' \| 'BOTH'`, `requiresDocument`, `requiresQualityCheck`, `glAccount` | `tb_adjustment_type` มีเพียง `code`, `name`, `type` (`enum_adjustment_type`, ไม่มีค่า `BOTH`), `description`, `is_active`, `note` ไม่มีฟิลด์ `glAccount`/`requiresDocument`/`requiresQualityCheck` และไม่มีโค้ดใดในทั้ง frontend และ backend อ่านหรือเขียน key ชื่อเหล่านี้ใน JSON `info` เลย (คอลัมน์ JSON `dimension` ของตารางถูกลบใน migration `20261117150000_drop_dimension_json`) — นี่ไม่ใช่แค่ความแตกต่างระหว่าง JSON กับคอลัมน์ แต่แนวคิดนี้ไม่มีอยู่จริง |
 | 3 | วงจรชีวิตสามสถานะ `Draft → Posted → Void` พร้อมห่วงอนุมัติที่ gate ด้วย threshold ไปยัง Inventory Controller / Finance | ตอนนี้สามสถานะเป็นของจริงแล้ว (`draft` → `completed` ผ่าน commit → `voided` ผ่าน void) แต่ไม่มีการ route อนุมัติเลย: ใครก็ตามที่ถือ permission ของโมดูล commit ได้; การค้นหาทั่ว repo ไม่พบคำว่า `threshold` ในโค้ด backend ของโมดูลนี้เลย ดู § 4 |
 | 4 | `journalEntries: JournalEntry[]` ที่ embed | ไม่มีโค้ด GL/journal ที่ไหนในโมดูลนี้ (หรือตามรอบก่อนหน้าของ module map นี้ — ไม่มีที่ไหนใน backend สำหรับ GRN/PO/SR เช่นกัน) Adjustment เป็นการเคลื่อนไหวปริมาณ/มูลค่า ledger ล้วน ๆ |
 | 5 | เลขที่อ้างอิงถูกนัยว่าเป็น `id` ของ record | เลขที่อ้างอิงที่อ่านได้คือ `si_no` / `so_no` สร้างผ่าน running-code service; `id` คือ UUID primary key |
