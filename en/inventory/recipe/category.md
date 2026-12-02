@@ -2,7 +2,7 @@
 title: Recipe Category
 description: Hierarchical category taxonomy for recipes — drives menu engineering, cost-band reporting, and recipe library navigation.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: '2026-12-02T10:30:00.000Z'
 tags: recipe, category, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -16,6 +16,11 @@ dateCreated: 2026-05-16T15:00:00.000Z
 ![Recipe Category screen](/screenshots/recipe/category.png)
 
 ![Recipe Category detail screen](/screenshots/recipe/category-detail.png)
+
+**Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
+
+![Add Category as Requestor](/screenshots/category/new--Requestor.png)
+*Requestor: the Add Category form opens, but **Create** stays disabled.*
 
 > **Re-verified 2026-09-22.** Schema and service rules below are unchanged. API contract changes: list/detail responses are serialized through `RecipeCategoryResponseSchema` (`config_recipe-categories/swagger/*`, 2026-09-17) — the parent comes back as `parent: { id, name } | null` and there is **no `parent_id` on the wire** on read (`types/recipe-category.ts`; the grid/form read it from the object since `768af593`); create/update/patch still send `parent_id`. Reads are enriched with an `audit` object instead of raw `created_*`/`updated_*`; `image_url` is included. `GET /api/config/{bu}/recipe-categories` defaults to `sort=code:asc` (`b375b078b`). E2E: `tests/110-op-category.spec.ts` (13 tests, 2026-09-20).
 

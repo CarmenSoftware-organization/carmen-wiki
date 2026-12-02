@@ -2,7 +2,7 @@
 title: Request for Quotation
 description: Outbound request-for-price (RFQ) emailed to one or more vendors — each gets an expiring portal link; submissions land as submitted pricelists.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T10:30:00.000Z'
 tags: vendor-pricelist, rfq, procurement, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -18,6 +18,11 @@ dateCreated: 2026-05-16T15:00:00.000Z
 ![Request for Quotation screen](/screenshots/vendor-pricelist/request-price-list.png)
 
 ![Request for Quotation detail screen](/screenshots/vendor-pricelist/request-price-list-detail.png)
+
+**Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
+
+![New request for pricing as StoreManager](/screenshots/request-price-list/new--StoreManager.png)
+*StoreManager: the new request form opens, but **Create** stays disabled.*
 
 ## 1. What & Who
 

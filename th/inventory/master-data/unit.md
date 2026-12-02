@@ -2,7 +2,7 @@
 title: หน่วยนับ (Unit)
 description: หน่วยนับและการแปลงระหว่างหน่วยที่ใช้โดยเอกสารธุรกรรมและระเบียนสินค้าทุกใบ
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, unit, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,11 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **เจ้าของ:** Product Admin &nbsp;·&nbsp; **ตาราง:** `tb_unit`, `tb_unit_conversion` &nbsp;·&nbsp; **ใช้โดย:** product, recipe, PR / PO / GRN / SR / inventory / costing &nbsp;·&nbsp; หน่วย inventory + order และตัวคูณระหว่างกัน
 
 ![หน่วยนับ (Unit) screen](/screenshots/master-data/unit.png)
+
+**มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
+
+![Units of Measurement — Requestor](/screenshots/unit/index--Requestor.png)
+*Requestor: รายการแสดงได้ แต่ปุ่ม **Add Unit** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้
 

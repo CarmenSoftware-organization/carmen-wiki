@@ -2,7 +2,7 @@
 title: Unit
 description: Units of measure and inter-unit conversions used by every transactional document and product record.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, unit, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,11 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **Owner:** Product Admin &nbsp;·&nbsp; **Tables:** `tb_unit`, `tb_unit_conversion` &nbsp;·&nbsp; **Used by:** product, recipe, PR / PO / GRN / SR / inventory / costing &nbsp;·&nbsp; Inventory + order units and the multipliers between them.
 
 ![Unit screen](/screenshots/master-data/unit.png)
+
+**Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
+
+![Units of Measurement as Requestor](/screenshots/unit/index--Requestor.png)
+*Requestor: the list loads, but **Add Unit** is disabled.*
 
 ## 1. What & Who
 

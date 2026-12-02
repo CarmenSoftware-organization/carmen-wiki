@@ -2,7 +2,7 @@
 title: เทมเพลตรายการราคา (Price List Template)
 description: scaffold RFQ / pricelist ที่ใช้ซ้ำได้ นิยาม currency, validity, คำแนะนำ vendor, และรายการสินค้า/MOQ — template ต้นทางที่รอบ Request for Pricing ถูกออกจากมัน
 published: true
-date: '2026-11-28T04:31:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: templates, price-list, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -16,6 +16,11 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ![เทมเพลตรายการราคา (Price List Template) screen](/screenshots/templates/price-list.png)
 
 ![เทมเพลตรายการราคา (Price List Template) detail screen](/screenshots/templates/price-list-detail.png)
+
+**มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
+
+![New price list template — StoreManager](/screenshots/price-list-template/new--StoreManager.png)
+*StoreManager: เปิดฟอร์มสร้าง template ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 > **ตรวจสอบซ้ำ 2026-11-28:** ไม่มีการเปลี่ยน schema หรือรูปแบบ API ตั้งแต่ 2026-10-27; `price-list-template.service.ts` ฝั่ง backend ไม่ถูกแตะ การเปลี่ยนฟีเจอร์เดียวเป็นฝั่ง frontend ล้วน ๆ — **template ตอนนี้มีพื้นที่ Comments แล้ว**: ปุ่ม `Comment` ข้าง `Activity` บนฟอร์มเปิด `EntityCommentSheet` ที่ใช้ร่วมกัน ยิงไป `pricelist-template-comments` (ตาราง backend `tb_pricelist_template_comment` มีอยู่แล้ว; commit `5312b833`, 2026-11-02; แสดงเฉพาะ template ที่บันทึกแล้ว) ส่วนอย่างอื่นตั้งแต่ 10-27 เป็นการจัดหน้าตาใหม่ล้วน (การ์ด, ชิป data-grid, การซ่อนคอลัมน์) **ก่อนหน้านั้น 2026-10-27:** มีการเปลี่ยนพฤติกรรมหนึ่งอย่าง — **การตรวจชื่อซ้ำย้ายออกจาก Zod schema ของ update ไปอยู่ใน service** (`create()` และ `update()` ทำ `findFirst` แบบไม่สนตัวพิมพ์เล็กใหญ่ในกลุ่ม template ที่ไม่ถูกลบ และตอบ `409` พร้อม catalog code `PRICE_LIST_TEMPLATE_NAME_ALREADY_EXISTS`; การตรวจซ้ำใน Zod ถูกเอาออกเพราะมันดักหน้า 409 ด้วย 400 แบบ generic และ `update()` ตรวจเฉพาะเมื่อชื่อเปลี่ยน) ฝั่ง Frontend: list แสดงบรรทัด description ใต้ชื่อและคอลัมน์จำนวนสินค้า (template ว่างถูกทำเครื่องหมายเพราะส่งไปขอราคาไม่ได้), product tree ถูกดึงเฉพาะในโหมดแก้ไข และการกลับไป list กู้คืน filter / sort / หน้า ตาราง schema ไม่เปลี่ยน **ก่อนหน้านั้น 2026-09-22:** ไม่มี feature commit ฝั่ง backend แตะโมดูลนี้ตั้งแต่ 2026-07-29; contract ที่เปลี่ยนมีอย่างเดียวคือ gateway serialise entity reference เป็น object แล้ว (`@Serialize(PricelistTemplateDetailResponseSchema)` / `PricelistTemplateListItemResponseSchema`, `pricelist-templates.controller.ts:90,153`): `currency: { id, code }`, สินค้าแต่ละตัวเป็น `product: { id, name, … }` และ unit ของ MOQ tier แต่ละชั้นเป็น `unit: { id, name }` (FE `types/price-list-template.ts:17-20`, commit `bf9f2c3a`, 2026-09-17) **request** ของ create / update ยังส่ง `product_id` / `unit_id` แบบ flat (`types/price-list-template.ts:48-52`) และโมดูล RFP ยังคืน `moq[]` ที่มี `unit_id` / `unit_name` แบบ flat ทุกอย่างอื่นใน callout ด้านล่างยังคงเป็นจริง
 
