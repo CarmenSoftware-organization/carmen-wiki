@@ -1,5 +1,5 @@
 ---
-title: DB Objects — Data Model
+title: DB Objects — แบบจำลองข้อมูล (Data Model)
 description: tb_db_object (spec แบบโครงสร้าง hash การอนุมัติ soft delete และ unique ของ type+name+args ที่ยังไม่ถูกลบ) และ tb_db_object_deploy_log แบบ append-only พร้อม enum migration และ endpoint
 published: true
 date: 2026-12-02T12:16:04.000Z

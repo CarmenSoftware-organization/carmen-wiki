@@ -1,5 +1,5 @@
 ---
-title: DB Objects — Permissions
+title: DB Objects — สิทธิ์ (Permissions)
 description: คีย์ใดคุมแต่ละส่วนและ endpoint ของ DB Objects (sql_workbench.* สำหรับ route สแกนและ apply; db_object.* สำหรับที่เก็บกลาง) ผู้ถือที่ seed ไว้ และความไม่ตรงกันระหว่าง route กับรายการที่ QA ควรคาดไว้
 published: true
 date: 2026-12-02T12:25:10.000Z

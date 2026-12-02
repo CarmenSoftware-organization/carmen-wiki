@@ -1,5 +1,5 @@
 ---
-title: Storage Usage — UI Screens
+title: Storage Usage — หน้าจอ UI (UI Screens)
 description: StorageUsageList — การ์ดยอดรวมทั้ง fleet แถบสรุปห้าช่อง ตารางราย BU พร้อมแถบการใช้ Quota from และ badge สถานะ Measure all ที่ poll ความคืบหน้า และการส่งออก CSV
 published: true
 date: 2026-12-02T12:25:10.000Z

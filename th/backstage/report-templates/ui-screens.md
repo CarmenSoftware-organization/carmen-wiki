@@ -319,7 +319,7 @@ Backup ถูกเขียนโดย `buildBackup` (`utils/reportTemplateBac
 
 ## 7. Screenshots
 
-จับภาพไว้ใต้ `assets/screenshots/backstage/report-templates/` (`ui-screens.png` สำหรับ list, `ui-screens-form.png` สำหรับฟอร์ม edit ฝังไว้ด้านบนของหน้านี้); ไม่ได้จับภาพใหม่ใน re-sync 2026-10-27 จึงเก่ากว่า layout ที่อธิบายใน §4
+จับภาพไว้ใต้ `assets/screenshots/backstage/report-templates/` (`ui-screens.png` สำหรับ list, `ui-screens-form.png` สำหรับฟอร์ม edit ฝังไว้ด้านบนของหน้านี้); จับภาพใหม่เมื่อ 2026-12-02 กับ carmen-backstage d0ee59d1
 
 ## 8. References
 

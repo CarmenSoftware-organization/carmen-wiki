@@ -319,7 +319,7 @@ There is no Standard/Custom filter and therefore no `filters_report_templates_st
 
 ## 7. Screenshots
 
-Captured under `assets/screenshots/backstage/report-templates/` (`ui-screens.png` for the list, `ui-screens-form.png` for the edit form, embedded at the top of this page); not recaptured in the 2026-10-27 re-sync, so they predate the layout described in §4.
+Captured under `assets/screenshots/backstage/report-templates/` (`ui-screens.png` for the list, `ui-screens-form.png` for the edit form, embedded at the top of this page); recaptured 2026-12-02 against carmen-backstage d0ee59d1.
 
 ## 8. References
 

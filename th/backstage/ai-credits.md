@@ -1,5 +1,5 @@
 ---
-title: AI Credits (เครดิต AI)
+title: เครดิต AI (AI Credits)
 description: เครดิต AI ราย BU — โควตารายเดือนที่อยู่บน subscription บวกใบ top-up (AIC) ที่ไม่หมดอายุ ใช้โดยฟีเจอร์ OCR ซ่อนไว้โดยค่าเริ่มต้นหลัง flag license_ai_credit และไม่มีแถวเมนูของตัวเอง
 published: true
 date: 2026-12-02T12:12:54.000Z

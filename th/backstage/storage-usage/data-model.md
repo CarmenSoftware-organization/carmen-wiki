@@ -1,5 +1,5 @@
 ---
-title: Storage Usage — Data Model
+title: Storage Usage — แบบจำลองข้อมูล (Data Model)
 description: tb_business_unit_storage_usage (ราย BU และชนิด — ที่ใช้ โควตา ขั้น exceeded_at ธง) tb_business_unit_storage_quota (exempt และ note) tb_storage_reclaim_job คีย์ config storage_quota และ endpoint ของ storage
 published: true
 date: 2026-12-02T12:10:57.000Z

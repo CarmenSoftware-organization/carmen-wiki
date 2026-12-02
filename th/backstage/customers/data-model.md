@@ -1,5 +1,5 @@
 ---
-title: Customers — Data Model
+title: Customers — แบบจำลองข้อมูล (Data Model)
 description: tb_customer (เลข AR ไม่ซ้ำเฉพาะแถวที่ยังไม่ถูกลบ, enum สถานะ, ที่อยู่ออกบิลเป็น JSON), การผูก tb_business_unit.customer_id, รูปแบบ API รายการ/รายละเอียด และรหัส error BACKSTAGE_CUSTOMER_*
 published: true
 date: 2026-12-02T12:03:41.000Z

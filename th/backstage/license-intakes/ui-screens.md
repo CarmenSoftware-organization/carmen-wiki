@@ -1,5 +1,5 @@
 ---
-title: License Intakes — UI Screens
+title: License Intakes — หน้าจอ UI (UI Screens)
 description: คิว intake (แถบสถานะที่เริ่มต้นที่ Pending ค้นหา CSV) และหน้ารายละเอียด intake (การ์ดสิ่งที่ขาย BU picker พร้อม BU ที่แนะนำ แผงการทับซ้อน dialog Confirm และ Reject บันทึกการตัดสินและไลเซนส์ที่ออก)
 published: true
 date: 2026-12-02T12:08:02.000Z

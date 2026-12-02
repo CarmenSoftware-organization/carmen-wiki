@@ -1,5 +1,5 @@
 ---
-title: Customers — UI Screens
+title: Customers — หน้าจอ UI (UI Screens)
 description: หน้ารายการ Customers (แถบสรุป ค้นหา CSV เมนูของแถว) และหน้าแก้ไขลูกค้า (ฟอร์ม การ์ดผูก/เลิกผูก Business units การ์ด Licenses แบบอ่านอย่างเดียว) พร้อมคีย์ localStorage ที่หน้ารายการเขียน
 published: true
 date: 2026-12-02T12:03:41.000Z

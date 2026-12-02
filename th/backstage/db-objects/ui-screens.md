@@ -1,5 +1,5 @@
 ---
-title: DB Objects — UI Screens
+title: DB Objects — หน้าจอ UI (UI Screens)
 description: DbObjectFleet — ช่องสรุป รายการ object พร้อมตัวกรองชนิดและการค้นหา แผงรายละเอียด (นิยาม การอนุมัติ สถานะราย BU dry-run apply remove ประวัติ rollout) แผงไฟล์ migration และนำเข้า และ activity log
 published: true
 date: 2026-12-02T12:16:04.000Z

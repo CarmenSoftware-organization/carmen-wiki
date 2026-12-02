@@ -1,5 +1,5 @@
 ---
-title: License Intakes — Data Model
+title: License Intakes — แบบจำลองข้อมูล (Data Model)
 description: tb_license_intake (enum สถานะ payload ดิบและแบบรูปมาตรฐาน คอลัมน์การตัดสิน ตัวเลข storage และ AI credit) คอลัมน์ license_intake_id บนตารางไลเซนส์ห้าตาราง และรหัส error LICENSE_INTAKE_*
 published: true
 date: 2026-12-02T12:08:02.000Z

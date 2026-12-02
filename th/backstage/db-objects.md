@@ -1,5 +1,5 @@
 ---
-title: DB Objects (นิยาม object กลางของ tenant)
+title: นิยาม object กลางของ tenant (DB Objects)
 description: ที่เก็บกลางของ view, function และ procedure ของ tenant — เทียบทุก BU กับนิยามแต่ละตัว อนุมัติ ลองแบบ dry-run แล้ว apply หรือ drop ข้าม BU นำเข้าจาก BU และเพิ่ม object ใหม่จากไฟล์ migration
 published: true
 date: 2026-12-02T12:16:04.000Z

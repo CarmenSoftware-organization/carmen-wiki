@@ -1,5 +1,5 @@
 ---
-title: License Intakes — Lifecycle
+title: License Intakes — วงจรชีวิต (Lifecycle)
 description: intake เปลี่ยนสถานะอย่างไร — สัญญาการ push ของเครื่อง (ฟิลด์ การทำให้เป็นรูปมาตรฐาน idempotency error และ rate limit) transaction ของการยืนยันและลำดับการเขียน และการปฏิเสธ
 published: true
 date: 2026-12-02T12:08:02.000Z

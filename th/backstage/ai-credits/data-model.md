@@ -1,5 +1,5 @@
 ---
-title: AI Credits — Data Model
+title: AI Credits — แบบจำลองข้อมูล (Data Model)
 description: tb_bu_ai_credit_license (ใบ top-up AIC) tb_bu_ai_credit_balance (แถวสำหรับ lock) tb_bu_ai_credit_reservation และ tb_bu_ai_credit_ledger แบบ append-only พร้อม tb_subscription.ai_credits_per_month, endpoint และ AI_CREDIT_INSUFFICIENT
 published: true
 date: 2026-12-02T12:12:54.000Z

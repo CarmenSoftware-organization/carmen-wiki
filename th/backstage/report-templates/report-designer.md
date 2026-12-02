@@ -1,5 +1,5 @@
 ---
-title: Report Template — Report Designer
+title: Report Template — ตัวออกแบบรายงาน (Report Designer)
 description: รูปแบบ Carmen Report Designer — template_format และการล็อก overlay ของ designer ในตัวแอปและ data source โครงสร้าง XML CarmenReport และวิธีที่ micro-report render เทมเพลต designer เป็น PDF
 published: true
 date: 2026-12-02T12:19:10.000Z

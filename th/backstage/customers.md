@@ -1,5 +1,5 @@
 ---
-title: Customers (ลูกค้า AR)
+title: ลูกค้า AR (Customers)
 description: ลูกค้า AR ของฝ่ายบัญชี (tb_customer) และ business unit ที่เรียกเก็บเงินจากลูกค้าแต่ละราย — ทะเบียนเลข AR, การผูก/เลิกผูก BU, สรุปไลเซนส์แบบอ่านอย่างเดียว และเป็นปลายทางที่คิว license intake ใช้จับคู่เลข AR
 published: true
 date: 2026-12-02T12:03:41.000Z

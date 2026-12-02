@@ -109,4 +109,4 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 - `../carmen-backstage/src/utils/databasePool.ts` — `poolDsn()`, `isDerivedName()`
 - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/database-pool/database-pool.service.ts:83` — `defaultSearchFields` ตรวจไขว้กับ comment ของ frontend ที่อ้างถึง
 - `../carmen-backstage-e2e/tests/database-pools/{database-pools-smoke,database-pool-create,database-pool-edit}.spec.ts` (HEAD `3170834`) — smoke (หน้า render, มีลิงก์ sidebar) บวก spec ฟอร์มสร้าง (validation ตอนบันทึกว่าง, ปุ่มแสดงรหัสผ่าน) และ spec แก้ไข (เปิดแบบอ่านอย่างเดียว, สลับด้วย Edit, บันทึกโดยไม่ใส่รหัสผ่านใหม่จะไม่ส่ง key `password`) ทั้งหมดอ่านอย่างเดียวและใช้ path `/backstage/database-pools` รายละเอียดอยู่ใน At a Glance ของ[หน้าหลัก](/th/backstage/database-pools) ไม่มีเทสใดสร้าง แก้ไข หรือลบจริง
-- ไม่มี asset ภาพหน้าจอสำหรับโมดูลนี้ (`assets/screenshots/backstage/database-pools/`) — เลื่อนออกไปตามแผน ตรงกับทุกโมดูลที่เขียนใหม่ในชุดนี้
+- ภาพหน้าจอของโมดูลนี้อยู่ใต้ `assets/screenshots/backstage/database-pools/` (`index.png`, `ui-screens.png`, `ui-screens-form.png`) ฝังไว้ด้านบนของหน้านี้

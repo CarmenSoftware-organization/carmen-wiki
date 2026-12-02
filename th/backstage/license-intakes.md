@@ -1,5 +1,5 @@
 ---
-title: License Intakes (คิวใบขายไลเซนส์)
+title: คิวใบขายไลเซนส์ (License Intakes)
 description: คิวใบขายไลเซนส์ที่ license master ส่งเข้ามา — ใบขายทุกใบรอเป็น pending จนกว่าเจ้าหน้าที่จะเลือก business unit ตรวจการทับซ้อน แล้วยืนยัน (ออกไลเซนส์) หรือปฏิเสธ มีทั้ง API push สำหรับเครื่องและคิวสำหรับเจ้าหน้าที่
 published: true
 date: 2026-12-02T12:08:02.000Z

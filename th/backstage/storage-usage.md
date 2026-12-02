@@ -1,5 +1,5 @@
 ---
-title: Storage Usage (การใช้พื้นที่จัดเก็บ)
+title: การใช้พื้นที่จัดเก็บ (Storage Usage)
 description: มุมมองทั้ง fleet ของการใช้พื้นที่ฐานข้อมูลและไฟล์แนบของทุก business unit เทียบกับโควตา — ขั้นการเตือน ช่วงผ่อนผันและการบล็อก Measure all และที่มาของโควตา (ใบ storage หรือค่าเริ่มต้นใน config)
 published: true
 date: 2026-12-02T12:10:57.000Z
