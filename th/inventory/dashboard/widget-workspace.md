@@ -2,7 +2,7 @@
 title: Widget Workspace แดชบอร์ด (Widget Workspace Dashboard)
 description: หน้า /dashboard ที่ live — widget ที่ขับเคลื่อนด้วย dataset: กริด drag-and-drop ส่วนตัว (คอลัมน์ตามความกว้างกล่อง 1/6/12/24) ส่วน widget ของ BU ที่ใช้ร่วมกัน ชื่อสองภาษา และลิงก์เอกสารใน table
 published: true
-date: '2026-12-02T13:45:50.000Z'
+date: '2026-12-02T13:54:12.000Z'
 tags: dashboard, widget-workspace, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -117,7 +117,7 @@ micro-data `9a4fdaa`, `ca7e3ac` และ `7b7370a` (merge เป็น `656e6af
 | `document.sr-awaiting-issue` | `table` | SR ที่อนุมัติแล้วและรอจ่ายของ คลิกแถวเพื่อเปิด SR (ลิงก์ทั้งแถว) |
 | `document.sr-awaiting-issue-count` | `scalar` | จำนวน SR ชุดเดียวกัน |
 | `inventory.physical-count-incomplete-locations` | `scalar` | คลังที่อยู่ในการตรวจนับซึ่งการนับของงวดสินค้าคงคลังปัจจุบันยังไม่เสร็จ — ยังไม่เริ่มหรือกำลังนับ |
-| `inventory.physical-count-completed-locations` | `scalar` | คลังชุดเดียวกันที่นับเสร็จแล้ว **กฎเปลี่ยน (`7b7370a`):** ตอนนี้ใช้กฎงวดปัจจุบันเดียวกับ `-incomplete-locations` — คลังที่อยู่ในการตรวจนับคือคลังที่ active ไม่ใช่ `direct` และ `physical_count_type = yes` — ดังนั้น **เสร็จ + ยังไม่เสร็จ = จำนวนคลังในการตรวจนับ** ก่อนหน้านี้ tile ที่ค้างนับจากเอกสาร จึงอาจแสดง 0 ทั้งที่ยังมีคลังต้องนับ |
+| `inventory.physical-count-completed-locations` | `scalar` | คลังชุดเดียวกันที่นับเสร็จแล้ว **กฎเปลี่ยน (`7b7370a`):** ตอนนี้ใช้กฎงวดปัจจุบันเดียวกับ `-incomplete-locations` — คลังที่อยู่ในการตรวจนับคือคลังที่ active ไม่ใช่ `direct` และ `physical_count_type = yes` — ดังนั้น **เสร็จ + ยังไม่เสร็จ = จำนวนคลังในการตรวจนับ** ก่อนหน้านี้ ตัวนับเสร็จนับคลังที่ **สถานะของใบนับล่าสุด** เป็น `completed` และ tile ที่ค้างนับนับจากเอกสาร จึงอาจแสดง 0 ทั้งที่ยังมีคลังต้องนับ |
 | `inventory.value-total` / `inventory.value-by-category` | `scalar` / `categorical` | มูลค่าสินค้าคงคลังรวม และแยกตามหมวด |
 | `inventory.consumption-by-category` | `categorical` | มูลค่าการใช้แยกตามหมวด |
 | `inventory.uncommitted-docs` / `inventory.uncommitted-docs-by-type` | `scalar` / `categorical` | เอกสารที่ยังไม่ commit กราฟแยกชนิดใช้ dimension ใหม่ `document_type` (GRN draft/saved, Stock In, Stock Out, SR และ CN ที่ draft/in_progress) |

@@ -2,7 +2,7 @@
 title: Widget Workspace Dashboard
 description: The live /dashboard — a personalised drag-and-drop workspace (container-width 1/6/12/24-column grid) where each user pins dataset-backed widgets (KPI, gauge, pie, bar, line, area, table) and status-pipeline cards from the micro-data catalog.
 published: true
-date: '2026-12-02T13:45:50.000Z'
+date: '2026-12-02T13:54:12.000Z'
 tags: dashboard, widget-workspace, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -117,7 +117,7 @@ micro-data `9a4fdaa`, `ca7e3ac` and `7b7370a` (merged as `656e6af`) added these 
 | `document.sr-awaiting-issue` | `table` | SRs approved and waiting to be issued; a row opens the SR (whole-row link) |
 | `document.sr-awaiting-issue-count` | `scalar` | Count of the same SRs |
 | `inventory.physical-count-incomplete-locations` | `scalar` | Locations that take part in the stock take whose count for the current inventory period is not completed — not started yet or still counting |
-| `inventory.physical-count-completed-locations` | `scalar` | Same location set, count completed. **Rule change (`7b7370a`):** it now uses the same active-period rule as `-incomplete-locations` — a location takes part when it is active, not `direct`, and has `physical_count_type = yes` — so **completed + incomplete = the locations in the stock take**. Before, the pending tile was document-based and could show 0 while locations were still to be counted |
+| `inventory.physical-count-completed-locations` | `scalar` | Same location set, count completed. **Rule change (`7b7370a`):** it now uses the same active-period rule as `-incomplete-locations` — a location takes part when it is active, not `direct`, and has `physical_count_type = yes` — so **completed + incomplete = the locations in the stock take**. Before, completed counted the locations whose **latest count's status** was `completed`, and the pending tile was document-based, so it could show 0 while locations were still to be counted |
 | `inventory.value-total` / `inventory.value-by-category` | `scalar` / `categorical` | Inventory value, in total and by category |
 | `inventory.consumption-by-category` | `categorical` | Consumption value by category |
 | `inventory.uncommitted-docs` / `inventory.uncommitted-docs-by-type` | `scalar` / `categorical` | Documents not yet committed; the by-type chart uses the new dimension `document_type` (GRN draft/saved, Stock In, Stock Out, SR and CN in draft/in_progress) |
