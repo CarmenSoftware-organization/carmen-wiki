@@ -2,7 +2,7 @@
 title: Recipe — Test Scenarios — Audit & Config
 description: System Administrator and Auditor test cases (config, RBAC, versioning audit, pricing-history audit, integration health) for the recipe module.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **Persona:** Audit / Config (System Administrator config + Auditor read-only) &nbsp;·&nbsp; **Module:** [recipe](/en/inventory/recipe) &nbsp;·&nbsp; **Scenarios:** ~31
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** the master-data screens of this persona — `tests/110-op-category.spec.ts` (13), `tests/111-cuisine.spec.ts` (17), `tests/121-recipe-equipment-category.spec.ts` (12, + 3 manual gap cases), `tests/131-equipment-category.spec.ts` (12, + 4 gap cases); equipment itself is catalog-only (`docs/test-cases/130-equipment.md`, 45 cases). The module's POS screens are also automated since 2026-10-27 (`140-import-pos`, `141-sales-consumption`), though they are not this persona's flows. Re-verified 2026-11-28 — see [04-test-scenarios](/en/inventory/recipe/04-test-scenarios) for the full map
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Implementation status (re-verified 2026-10-27).** Split verdict. **Real and testable:** the four master-data screens (category, cuisine, equipment, equipment-category) with backend guards — case-insensitive code uniqueness / `RECIPE_CATEGORY_CODE_ALREADY_EXISTS`, name uniqueness / `RECIPE_CUISINE_ALREADY_EXISTS` + `RECIPE_EQUIPMENT_CATEGORY_ALREADY_EXISTS`, in-use delete blocks (`RECIPE_CATEGORY_IN_USE`, `RECIPE_CATEGORY_HAS_SUBCATEGORIES`, `RECIPE_CUISINE_IN_USE`), parent validation + `level` computation, `doc_version` locking, and set-image flows. **Not real:** persona-level `recipe:*` RBAC administration (only the generic `operation_plan.*.{view,create,update,delete}` keys exist, enforced in the gateway for recipe routes only), publish-gate / un-publish / co-approval tenant policies, integration wiring (no theoretical consumption or SR auto-create), and every Auditor scenario reading `tb_recipe_version` / `tb_recipe_pricing_history` (no writers — those tables are always empty). Retention-period soft-delete policy is also unimplemented (delete is available at any status, guarded only by sub-recipe usage).
 

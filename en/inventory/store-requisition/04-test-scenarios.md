@@ -2,7 +2,7 @@
 title: Store Requisition — Test Scenarios
 description: Test cases by persona, cross-persona scenarios, and Playwright mapping for store-requisition.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -18,7 +18,7 @@ dateCreated: 2026-05-15T13:30:00.000Z
 
 ## 1. Overview
 
-This page is the **overview entry point** for the test-scenarios set of the `store-requisition` module. It groups SR coverage by the personas that interact with the document across its lifecycle, inventories the per-persona test files, captures the cross-persona handoff scenarios that stitch individual paths together, and points at the executable specs (`701-sr.spec.ts`, `720-stock-issue.spec.ts`) rather than mirroring them. The scope is deliberately wider than a pure functional pass: each persona file includes **functional happy paths**, **RBAC / permission-denial cases** (driven by the `requestor@blueledgers.com` fixture), and **edge cases** (empty / invalid / large input, soft vs hard source-availability mode).
+This page is the **overview entry point** for the test-scenarios set of the `store-requisition` module. It groups SR coverage by the personas that interact with the document across its lifecycle, inventories the per-persona test files, captures the cross-persona handoff scenarios that stitch individual paths together, and points at the executable specs (`701-sr.spec.ts`, `720-stock-issue.spec.ts`) rather than mirroring them. The scope is deliberately wider than a pure functional pass: each persona file includes **functional happy paths**, **RBAC / permission-denial cases** (driven by the `carmensoftware.dev+requestor@gmail.com` fixture), and **edge cases** (empty / invalid / large input, soft vs hard source-availability mode).
 
 > ⚠️ **Corrected this pass.** Three claim classes that ran through every persona file were checked against `store-requisition.service.ts`, `store-requisition.logic.ts`, and the frontend and found unconfirmed: (1) **segregation of duties** — no `requestor_id` / `approved_by_id` cross-check exists anywhere in the SR service, so "Requester ≠ Approver" and "Approver ≠ Fulfiller" scenarios are not enforced controls; (2) **`cancelled` as a reachable status** — no service method ever assigns it; the only confirmed cancellation path is the whole-document `reject` action, which sets `voided`, available to whoever holds the current workflow stage (not an admin-only "void"); (3) **manual lot selection, approval delegation, SLA time-out escalation, a budget-module integration, and SR-triggered GL/journal-entry posting** — none were found in current source (lot assignment is automatic FIFO; the rest returned zero hits for `delegat` or a budget route, and the GL module that now exists has no SR hook). **Updated 2026-09-22:** the closed-period block that the 2026-07-15 pass could not find is now real (`sr-date.helper.ts`, `SR_VAL_014`), and a fourth claim class fell: the three-quantity caps (`issued ≤ approved ≤ requested`) are not enforced by any layer (`SR_VAL_008`). **Multi-tier value-threshold escalation, however, was itself wrongly marked unconfirmed by an earlier version of this correction** — a follow-up search confirms the assigned workflow's `routing_rules` can route on `total_amount` (computed for SR by `sr-workflow.mapper.ts`) to skip or jump stages, the same generic mechanism documented for PR/PO (`SR_XMOD_008`). Rows below are corrected in place; see [01-data-model.md](./01-data-model.md) §5 and [02-business-rules.md](./02-business-rules.md) for the full trail.
 
@@ -64,7 +64,7 @@ The table below is the integration layer. Each row spans at least one handoff fr
 
 ## 5. E2E Test Mapping
 
-Two Playwright files drive the SR route: `701-sr.spec.ts` (form: create / edit / per-line decisions / submit-approve-reject-send-back-issue; multi-role through `createAuthTest`, `purchase@blueledgers.com` for the functional path and `requestor@blueledgers.com` for permission denial) and `720-stock-issue.spec.ts` (list, header, More/Duplicate/Print, role-based column visibility, Issue button, totals, Stock Movement tab). Per `docs/test-cases/gaps/701-sr-gap.md`, most `701` cases walk the UI without asserting anything (2 `expect()`s in the file) and several page-object locators target buttons that do not exist ("Save as Draft", "Submit for Approval", "Record Issuance", "Delegate Approvals", auto-save) — the gap report's 62 cases are the oracle-backed scenarios. The describe-block map below is kept for orientation only.
+Two Playwright files drive the SR route: `701-sr.spec.ts` (form: create / edit / per-line decisions / submit-approve-reject-send-back-issue; multi-role through `createAuthTest`, `carmensoftware.dev+purchase@gmail.com` for the functional path and `carmensoftware.dev+requestor@gmail.com` for permission denial) and `720-stock-issue.spec.ts` (list, header, More/Duplicate/Print, role-based column visibility, Issue button, totals, Stock Movement tab). Per `docs/test-cases/gaps/701-sr-gap.md`, most `701` cases walk the UI without asserting anything (2 `expect()`s in the file) and several page-object locators target buttons that do not exist ("Save as Draft", "Submit for Approval", "Record Issuance", "Delegate Approvals", auto-save) — the gap report's 62 cases are the oracle-backed scenarios. The describe-block map below is kept for orientation only.
 
 | `701-sr.spec.ts` describe block (TC group) | Cross-persona scenarios covered (Section 4) |
 | ------------------------------------------- | ------------------------------------------- |
@@ -76,7 +76,7 @@ Two Playwright files drive the SR route: `701-sr.spec.ts` (form: create / edit /
 | `Store Requisition — Submit` (TC-SR-050001–050005) | 1, 2 (submit gates) |
 | `Store Requisition — Approver list actions` (TC-SR-060001–060005) | 1, 3, 4 (approver queue navigation; bulk action) |
 | `Store Requisition — Approve` (TC-SR-070001–070003) | 1 (full approval); test annotations describe a budget-exceeded warning that was not confirmed against current source — see [04-test-scenarios-approver.md](./04-test-scenarios-approver.md) |
-| `Store Requisition — Approve Item-level` (TC-SR-080001+) | 3, 4 (per-line approve / trim / reject); permission-denial via `requestor@blueledgers.com` |
+| `Store Requisition — Approve Item-level` (TC-SR-080001+) | 3, 4 (per-line approve / trim / reject); permission-denial via `carmensoftware.dev+requestor@gmail.com` |
 | `Store Requisition — Adjust approved quantity` (TC-SR-090001+) | 3 (approver trim down from `requested_qty`) |
 | `Store Requisition — Request Review` (TC-SR-100001+) | 4 (send-back for correction with `review_message`) |
 | `Store Requisition — Reject` (TC-SR-110001+) | 5 (whole-document reject → `voided`; the test annotations' "Rejected" / "Partially Rejected" status wording is illustrative test-plan copy, not confirmed against the Prisma `enum_doc_status`) |

@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Fulfiller
 description: Fulfiller's flow within the store-requisition module — records issued_qty and advances the SR's final workflow stage; lot assignment is automatic.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, fulfiller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **Re-synced 2026-09-22:** the issue date is resolved against the open inventory period (`resolveIssueDate()`, `issue_date_pattern` dialog) and stamped as `issue_at` / `issue_by_id`; the cap `issued_qty ≤ approved_qty` was **not enforced** (superseded 2026-10-27, above); the closed-period block that the 2026-07-15 pass could not find is now real; the Stock Movement tab shows the posted lots.
 > **Re-synced 2026-10-27:** the issue stage is now guarded and atomic — `issued_qty ≤ approved_qty` is enforced (`SR_ISSUED_QTY_EXCEEDS_APPROVED`), an issue with no issued line is refused (`SR_ISSUE_NOTHING_ISSUED`), the source's drawable stock as of the issue date is checked before any write (`SR_ISSUE_INSUFFICIENT_STOCK`), and the header, lines and ledger posting commit together (the "header `completed` before the on-hand check can throw" hazard is fixed); the SR's own period must be the **active** period (`SR_ISSUE_PERIOD_NOT_CURRENT`); a stage can have approve/reject/send-back switched off. A completed SR now shows the **posted** cost per line (from its Stock Movement), not a re-estimated price.
 > ⚠️ **Corrected this pass.** The prior version of this page described a distinct "commit" action, a manual lot-selection sub-form, an enforced Approver ≠ Fulfiller segregation of duties with a configurable low-value threshold, and GL posting. None of these were confirmed — see the callout below and the Section 1 rewrite.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

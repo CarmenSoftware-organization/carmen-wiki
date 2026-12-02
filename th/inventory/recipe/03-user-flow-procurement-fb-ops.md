@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — User Flow — Procurement F&B Ops
 description: flow ของ Procurement และ F&B Operations Manager ในโมดูลสูตร — ขนาด PO จาก demand สูตร ตรวจสอบการมีอยู่ของวัตถุดิบ อนุมัติ menu-item linkage เซ็นอนุมัติ menu engineering
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, procurement-fb-ops, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Procurement Department + F&B Operations Manager &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **ขั้นตอน workflow:** off-path — กลยุทธ์ต้นน้ำ (approve menu-item linkage) + การซื้อปลายน้ำ (ขนาด PO) &nbsp;·&nbsp; **สิทธิ์สำคัญ (เป้าหมายการออกแบบ — ดูหมายเหตุสถานะ):** อ่านสูตร, approve-menu-link (F&B Ops), ยกคำขอทดแทน (Procurement)
 > **persona นี้ทำอะไร:** Procurement ขนาด PO จาก demand สูตรและแสดงคำขอทดแทน; F&B Ops อนุมัติ menu-item linkage และรัน menu engineering
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการติดตั้งใช้งานจริง (ตรวจสอบซ้ำ 2026-10-27).** ไม่มี permission `recipe:read` / `recipe:approve-menu-link` (มีเพียง `operation_plan.recipe.*` ทั่วไป) บรรทัดวัตถุดิบถูก persist แล้ว และมี recipe explosion สำหรับยอดขาย POS ([Sales Consumption](/th/inventory/recipe/sales-consumption) — explode เพื่อตัดสต็อกเท่านั้น ไม่ใช่เพื่อกำหนดขนาด PO) แต่ไม่มีการคำนวณขนาด PO จากสูตร, ไม่มีช่องทาง substitution-request และไม่มี entity menu-item (ลิงก์เดียวคือการ map POS item `tb_pos_item.recipe_id`) ใบสั่งซื้อ (purchase order) เองมีจริง ([purchase-order](/th/inventory/purchase-order)) แต่กำหนดขนาดจาก PR ไม่ใช่จากสูตร flow ด้านล่างคือ operating model เป้าหมายของ carmen/docs
 

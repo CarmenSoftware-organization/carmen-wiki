@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Test Scenarios — Cost Controller
 description: test case ของ Cost Controller (cost review, drift, co-approval, variance, pricing-history) สำหรับโมดูล recipe
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, test-scenarios, cost-controller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **Persona:** Cost Controller (+ Cost Control Department) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **scenario:** ~26
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **การครอบคลุม E2E:** ไม่มีสำหรับ flow ของ Cost-Controller — spec อัตโนมัติมีสำหรับหน้าจอ master-data (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`) และหน้าจอ POS (`140-import-pos`, `141-sales-consumption`); หน้าจอสูตรเองมีแค่ catalog (`docs/test-cases/120-recipe.md`) ตรวจสอบซ้ำ 2026-11-28 — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios)
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)** ชุดฟีเจอร์ Cost Controller ที่ scenario เหล่านี้ทดสอบยังไม่มีอยู่: ไม่มี permission `recipe:edit-cost` หรือโหมดแก้เฉพาะคอลัมน์ต้นทุน, ไม่มี co-approval gate, ไม่มี dashboard cost-drift หรือ variance, ไม่มีการเขียน `tb_recipe_pricing_history`, ไม่มี cost cascade สิ่งที่ test ได้วันนี้คือแท็บต้นทุนสามส่วนของ recipe form (ต้นทุน · ราคาขาย · กำไรขั้นต้น) บวกเกจสองตัวในส่วนหัว — ยอดรวมวัตถุดิบที่คิดต้นทุนฝั่ง server (บรรทัดใส่ **ต้นทุนบรรทัด** เองได้; ปุ่ม *Update price* ใช้ต้นทุนรับเข้า GRN ครั้งล่าสุด), labor / overhead ที่กรอกเอง, ราคา Net/Gross และตัวเลขที่ client คำนวณ (`use-recipe-cost-calc.ts`: `actual_food_cost_percentage = ต้นทุนวัตถุดิบทั้งสูตร / ราคาขาย`, ราคาแนะนำ = ต้นทุนวัตถุดิบทั้งสูตร / % เป้าหมาย, ราคาขั้นต่ำจากเพดาน food-cost) — ภายใต้ผู้ใช้ที่มี `operation_plan.recipe.*` ส่วนที่เหลือให้ถือเป็นแผน acceptance ของดีไซน์
 

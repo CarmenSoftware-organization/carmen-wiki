@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — Test Scenarios — Audit & Config
 description: test case ของ Inventory Controller, Finance, Sysadmin และ Auditor — ส่วนใหญ่เป็น persona ที่ยังไม่ยืนยัน; อธิบายว่าทำไมชุด scenario เดิมไม่ตรงกับ source ปัจจุบัน
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **Persona:** Inventory Controller + Finance + Sysadmin + Auditor — **ส่วนใหญ่ยังไม่ยืนยันว่าเป็น persona แยกของโมดูล SR ใน source ปัจจุบัน** &nbsp;·&nbsp; **โมดูล:** [store-requisition](/th/inventory/store-requisition)
 > **Executable coverage (2026-09-22):** ดู [04-test-scenarios](/th/inventory/store-requisition/04-test-scenarios) — `tests/701-sr.spec.ts`, `tests/720-stock-issue.spec.ts` และรายงาน gap `docs/test-cases/gaps/701-sr-gap.md` (62) / `720-stock-issue-gap.md` (44) ใน `../carmen-frontend-e2e/`; ไม่มีสิ่งใดในนั้นที่มุ่งเป้าไปยัง persona นี้
 > ⚠️ **แก้ไขครั้งใหญ่รอบนี้** หน้านี้เคยระบุ test scenario ~27 รายการสำหรับ admin-void console, Finance closed-period gate พร้อมการยืนยัน journal-entry, Sysadmin RBAC/workflow/SoD-threshold configuration console และเครื่องมือ Auditor signature-trace [03-user-flow-audit-config.md](./03-user-flow-audit-config.md) บันทึกร่องรอยการตรวจสอบ source เต็ม: ไม่มี admin-void method ใดแยกจาก `reject` ทั้งเอกสารตามปกติ (ซึ่งผู้กระทำขั้นปัจจุบันคนใดก็เรียกได้); ไม่มี code journal ที่ต่อสายกับ SR (โมดูล GL ที่มีอยู่ตอนนี้ไม่มี hook ของ SR); open-period gate ที่รอบ 2026-07-15 หาไม่พบ **ตอนนี้มีจริงแล้ว** (`logic/sr-date.helper.ts`, `SR_VAL_014`) แต่เป็นกฎวันที่ทั่วไปตอน submit/issue ไม่ใช่ console ของ Finance; และไม่มีผลลัพธ์ `delegat` ใด ๆ ในโมดูลนี้หรือ workflow orchestrator ดังนั้นจึงไม่มีอะไรแยกให้เขียน test scenario ต่อสำหรับ sub-role ทั้งสี่นี้ **ข้อยกเว้นหนึ่งข้อ แก้ไขในรอบนี้:** `routing_rules` ของ workflow แบบทั่วไปตาม amount (ที่การแก้ไขรุ่นก่อนหน้าเคยรวมเข้ากับข้อค้นพบ "ผลศูนย์รายการ" ผิดพลาด — การค้นหานั้นครอบคลุมเฉพาะคำตรงตัว `threshold`) มีจริงและมีผลต่อการ route stage ของ SR (`SR_XMOD_008`) แต่เป็น functionality system-config ที่ใช้ร่วมกับ PR/PO ไม่ใช่ console เฉพาะของ Sysadmin สำหรับ SR — จึงยังไม่มีอะไรแยกให้ persona Audit/Config ของโมดูลนี้ test
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่มาแทน Scenario เหล่านี้
 

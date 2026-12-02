@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Fulfiller
 description: flow ของ Fulfiller ในโมดูล store-requisition — หยิบ issue และเดินขั้นสุดท้ายของ SR
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, fulfiller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **Re-sync 2026-09-22:** วันที่ issue ถูก resolve เทียบกับ inventory period ที่เปิด (`resolveIssueDate()`, dialog `issue_date_pattern`) และ stamp เป็น `issue_at` / `issue_by_id`; เพดาน `issued_qty ≤ approved_qty` *ไม่ถูกบังคับใช้* (ถูกแทนที่เมื่อ 2026-10-27 ด้านล่าง); การ block งวดปิดที่รอบ 2026-07-15 หาไม่พบตอนนี้มีจริงแล้ว; แท็บ Stock Movement แสดง lot ที่ post แล้ว
 > **Re-sync 2026-10-27:** ขั้น issue ตอนนี้มี guard และเป็น atomic — บังคับ `issued_qty ≤ approved_qty` (`SR_ISSUED_QTY_EXCEEDS_APPROVED`), ปฏิเสธการ issue ที่ไม่มีบรรทัดที่จ่ายจริง (`SR_ISSUE_NOTHING_ISSUED`), ตรวจสต๊อกที่จ่ายได้ของต้นทาง ณ วันที่ issue ก่อนเขียนข้อมูลใด ๆ (`SR_ISSUE_INSUFFICIENT_STOCK`) และส่วนหัว บรรทัด และการ post ledger commit ด้วยกัน (ความเสี่ยง "ส่วนหัวเป็น `completed` ก่อนที่การตรวจ on-hand จะ throw ได้" แก้ไขแล้ว); period ของ SR เองต้องเป็น **active** period (`SR_ISSUE_PERIOD_NOT_CURRENT`); stage สามารถปิด approve/reject/send-back ได้ SR ที่ completed แล้วจะแสดงต้นทุนที่ **post แล้ว** ต่อบรรทัด (จาก Stock Movement) ไม่ใช่ราคาที่ประมาณใหม่
 > ⚠️ **แก้ไขรอบนี้.** เวอร์ชันก่อนหน้าของหน้านี้บรรยาย action "commit" แยกต่างหาก, sub-form เลือก lot ด้วยมือ, segregation of duties ที่บังคับใช้ระหว่าง Approver กับ Fulfiller พร้อม threshold มูลค่าต่ำที่ config ได้ และการ post GL ไม่มีข้อความใดยืนยันได้ — ดู callout ด้านล่างและการเขียนใหม่ในส่วนที่ 1
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

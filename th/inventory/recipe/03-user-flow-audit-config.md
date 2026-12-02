@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — User Flow — Audit & Config
 description: flow ของ System Administrator + Auditor ในโมดูลสูตร — config (หมวดหมู่ ประเภทอาหาร RBAC integration) versioning audit compliance review
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** System Administrator + Auditor &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **ขั้นตอน workflow:** off-path — ตั้งค่า (หมวดหมู่ / ประเภทอาหาร / อุปกรณ์ / RBAC / publish-gate / integration) และ audit (versioning, pricing history) &nbsp;·&nbsp; **สิทธิ์สำคัญ (เป้าหมายการออกแบบ — ดูหมายเหตุสถานะ):** เขียน config (Sysadmin), read-history (Auditor), soft-delete archived (Sysadmin)
 > **persona นี้ทำอะไร:** Sysadmin เป็นเจ้าของข้อมูลหลัก RBAC และการ wire integration; Auditor review trail เวอร์ชันและ pricing-history สำหรับ compliance
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการติดตั้งใช้งานจริง (ตรวจสอบซ้ำ 2026-10-27).** **ครึ่ง master-data ของ persona นี้มีจริง**: หน้าจอ setup ของ Operation Plan ทั้งสี่ — [category](/th/inventory/recipe/category), [cuisine](/th/inventory/recipe/cuisine), [equipment](/th/inventory/recipe/equipment), [equipment-category](/th/inventory/recipe/equipment-category) — เป็น CRUD ที่ใช้งานจริงพร้อม guard ฝั่ง backend (uniqueness ของ code/name, block การลบเมื่อถูกใช้งาน, locking ด้วย `doc_version`) และนี่คือ surface *config* เดียวของโมดูล recipe ที่มี E2E coverage (spec `110`, `111`, `121`, `131`; หน้าจอ POS ของโมดูลได้ spec `140-import-pos` / `141-sales-consumption` ของตัวเองเมื่อ 2026-10-27) RBAC: catalog ตอนนี้มี `operation_plan.{recipe,category,cuisine,equipment,equipment_category}.{view,create,update,delete}` (admin กำหนดให้ role) และมีเพียง route ของ recipe เท่านั้นที่ gateway บังคับใช้ การตั้งค่า POS interface (`interface_pos_simphony`, `interface_pos_micros3700`) เป็น surface ใหม่สำหรับ sysadmin — ดู [Import POS](/th/inventory/recipe/import-pos) ส่วนที่เหลือไม่มีจริง: ไม่มีนโยบาย tenant publish-gate, ไม่มีการ wire integration สำหรับ SR auto-create และไม่มีอะไรให้ Auditor trace ใน `tb_recipe_version` / `tb_recipe_pricing_history` เพราะไม่มีโค้ดใดเขียนตารางเหล่านั้น — การ review audit วันนี้จำกัดอยู่ที่คอลัมน์ `created_*`/`updated_*` ต่อแถว, sheet Activity ของสูตร และ comment thread
 

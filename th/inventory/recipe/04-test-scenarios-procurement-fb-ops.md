@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Test Scenarios — Procurement F&B Ops
 description: test case ของ Procurement และ F&B Ops (การขนาด PO, การทดแทน, การอนุมัติ menu-item linkage, menu engineering) สำหรับโมดูล recipe
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, test-scenarios, procurement-fb-ops, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **Persona:** Procurement / F&B Ops (Procurement Department + F&B Operations Manager) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **scenario:** ~25
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **การครอบคลุม E2E:** ไม่มีสำหรับภายในสูตร; spec อัตโนมัติมีสำหรับหน้าจอ master-data (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`) และ ตั้งแต่ 2026-10-27 หน้าจอ POS (`140-import-pos`, `141-sales-consumption`) spec E2E ของ PO ครอบคลุม flow PR→PO ซึ่งไม่มี input จากสูตร ตรวจสอบซ้ำ 2026-11-28 — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios)
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)** ชุดฟีเจอร์ที่ scenario เหล่านี้ทดสอบยังไม่มีอยู่: ไม่มีการกำหนดขนาด PO จากสูตร (บรรทัดวัตถุดิบถูก persist แล้ว และมี explosion สำหรับตัดสต็อกจาก POS ใน [Sales Consumption](/th/inventory/recipe/sales-consumption) แต่ไม่มีอะไรป้อนเข้าฝ่ายจัดซื้อ), ไม่มีช่องทาง substitution-request, ไม่มี entity menu-item หรือ permission `recipe:approve-menu-link` และไม่มี view menu-engineering scenario ด้านล่างให้ถือเป็นแผน acceptance ของดีไซน์
 

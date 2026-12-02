@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Requester
 description: flow ของ Requester ในโมดูล store-requisition — ระบุความต้องการสต๊อก ตั้งและ submit SR
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > ⚠️ **แก้ไขรอบนี้:** "ถอนที่ขั้นอนุมัติแรก" และข้อความเรื่อง SoD ด้านล่างไม่มีหลักฐานรองรับใน source ปัจจุบัน — ดู callout ในส่วนที่ 1
 > **persona นี้ทำอะไร:** ตั้ง SR — เลือกต้นทาง/ปลายทาง (ประเภทการเคลื่อนย้ายถูก derive), เพิ่มบรรทัดพร้อม requested_qty, submit เพื่อขออนุมัติ (ตอบ prompt วันที่ open-period เมื่อถูกถาม) และแก้ตอน send-back
 > **Re-sync 2026-09-22:** ไม่มีตัวเลือก `sr_type` (derive ฝั่ง server), `sr_no`/`sr_date` ถูกกำหนดขั้นสุดท้ายตอน submit, แผนก derive จาก requester, ไม่มีการตรวจความพร้อมต้นทางตอน submit, Submit ใช้ได้บนฟอร์มที่ยังไม่บันทึก, Duplicate, ลบเดี่ยว/batch เฉพาะเจ้าของ, ไม่มี auto-save
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

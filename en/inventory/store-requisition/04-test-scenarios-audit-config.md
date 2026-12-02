@@ -2,7 +2,7 @@
 title: Store Requisition — Test Scenarios — Audit & Config
 description: Inventory Controller, Finance, Sysadmin, and Auditor test cases — largely unconfirmed persona; documents why the prior scenario set does not match current source.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **Persona:** Inventory Controller + Finance + Sysadmin + Auditor — **largely unconfirmed as distinct SR-module personas in current source** &nbsp;·&nbsp; **Module:** [store-requisition](/en/inventory/store-requisition)
 > **Executable coverage (2026-09-22):** see [04-test-scenarios](/en/inventory/store-requisition/04-test-scenarios) — `tests/701-sr.spec.ts`, `tests/720-stock-issue.spec.ts` and the gap reports `docs/test-cases/gaps/701-sr-gap.md` (62) / `720-stock-issue-gap.md` (44) in `../carmen-frontend-e2e/`; nothing in them targets this persona.
 > ⚠️ **Major correction this pass.** This page previously listed ~27 test scenarios for an admin-void console, a Finance closed-period gate with journal-entry verification, a Sysadmin RBAC/workflow/SoD-threshold configuration console, and an Auditor signature-trace tool. [03-user-flow-audit-config.md](./03-user-flow-audit-config.md) documents the full source-check trail: no admin-void method exists separate from the ordinary whole-document `reject` (which any current-stage actor can invoke); no SR-wired journal code exists (the GL module that now exists has no SR hook); the open-period gate that the 2026-07-15 pass could not find **is now real** (`logic/sr-date.helper.ts`, `SR_VAL_014`) but is a generic date rule on submit/issue, not a Finance console; and no `delegat` hits exist anywhere in this module or the workflow orchestrator. There is therefore nothing distinct to write test scenarios against for these four sub-roles. **One exception, corrected this pass:** the generic amount-based workflow `routing_rules` (which an earlier version of this correction wrongly folded into the "zero hits" finding — that search covered only the literal word `threshold`) is real and does affect SR stage routing (`SR_XMOD_008`), but it is system-config functionality shared with PR/PO, not a dedicated Sysadmin console for SR specifically — so it still doesn't give this module's Audit/Config persona anything distinct to test.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What Replaces These Scenarios
 

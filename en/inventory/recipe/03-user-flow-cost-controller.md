@@ -2,7 +2,7 @@
 title: Recipe — User Flow — Cost Controller
 description: Cost Controller's flow within the recipe module — reviews recipe cost, target margins, selling price, gross margin; monitors drift; signs off changes.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, cost-controller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Cost Controller (+ Cost Control Department) &nbsp;·&nbsp; **Module:** [recipe](/en/inventory/recipe) &nbsp;·&nbsp; **Workflow stages:** DRAFT / PUBLISHED (cost-only edit + off-target publish co-approve) &nbsp;·&nbsp; **Key permissions (design-target — see status note):** edit-cost (target %, labor / overhead, selling price), publish co-approve (off-target), read across library
 > **What this persona does:** Reviews recipe cost rollups and margins, edits cost / pricing columns, monitors drift, and co-approves off-target publishes.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 > **Implementation status (re-verified 2026-11-28).** No `recipe:edit-cost` or co-approval permission exists — access is the generic `operation_plan.recipe.*` set and any user who can open the form can edit **all** fields (there is no cost-columns-only edit mode). No cost-drift dashboard, no theoretical-vs-actual variance dashboard, no `tb_recipe_pricing_history` writes, and no off-target publish gate exist in code. The concrete cost surface today is the Cost tab in three sections (Cost · Selling price · Gross margin) plus two header gauges (Actual Food Cost vs target, Gross Margin): `total_ingredient_cost` comes from the saved ingredient lines (costed server-side; each line can carry a typed **Line cost** that overrides the lookup; *Update price* re-prices product lines from the latest GRN receiving cost instead of the saved snapshot), `labor_cost` / `overhead_cost` are typed (the category's rates offer a fill button), the price is the **whole-recipe net** price with service charge + VAT shown as gross (either side editable; Net/Gross Cost % inputs also set it), and the client computes `cost_per_portion`, the recommended price at the target food cost (whole-recipe ingredient cost ÷ target %), a minimum price from the optional food-cost ceiling, margins and `actual_food_cost_percentage` (whole-recipe ingredient cost ÷ selling price — `use-recipe-cost-calc.ts`). The flow below is the carmen/docs target operating model.
 
