@@ -2,7 +2,7 @@
 title: Inventory Dashboard
 description: "REMOVED 2026-06-27, historical reference only: Inventory operations cockpit — status pipeline, slow-moving / replenishment / PST tables filtered by location, value by material group, expired-items alert, and consumption charts by location and category."
 published: true
-date: '2026-12-02T13:45:50.000Z'
+date: '2026-12-02T13:46:48.000Z'
 tags: dashboard, inventory, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
