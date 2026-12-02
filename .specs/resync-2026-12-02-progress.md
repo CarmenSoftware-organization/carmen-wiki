@@ -87,7 +87,20 @@ Sources: carmen-frontend `25536c17`, carmen-turborepo-backend `0439c1646`, Bruno
 
 ### Screenshots
 
-_(Task 10)_
+Task 10 recaptured the ui-changed routes against `https://carmen-inventory.vercel.app` (App v2.10.0 `6e0996b`, API v4.1.0-build.20261201). The run used `WIKI_CAPTURE_WIKI_ONLY=1` with the default test users and role matrix, and `WIKI_CAPTURE_EMAIL` was not set. The capture spec has no route filter, so the whole WIKI_ONLY set ran (115 screens, written to 168 PNG files) and the out-of-scope files were restored from HEAD.
+
+- **Counts:** 168 PNG files written. 83 were out of scope and restored from HEAD. 85 were kept: wiki targets, catalog files and role variants for `/config/*`, `/system-admin/*` and `/dashboard`. 0 were rejected on review.
+- **Sidebar check:** every System Admin shot shows "Accounting Period" above "Inventory Period", and no Config shot shows "GL Period".
+- **Not recaptured:**
+  - `/procurement/purchase-order/:id`, `/procurement/goods-receive-note/:id`: no seedId. `discover-seeds.ts` resolved 0 of 29 dynamic routes for the admin user in TEST BU, so the capture skipped every detail route. The PNGs from HEAD stay.
+  - `/procurement/goods-receive-note/new`: the manifest entry has no `wikiTarget`, so WIKI_ONLY does not shoot it.
+  - `/general-ledger/journal-voucher`, the only `/general-ledger/*` shot: it is missing from `role-matrix.json`, so capture marked it "no role could reach this page". The new GL sidebar ("Budget", "Close Period") is not shown in any wiki image yet. A fresh `bun run wiki:probe` would fix this.
+- **Manifest gaps** (no entry, not captured, e2e repo not edited): `/procurement/goods-receive-note/from-po`, `/system-admin/accounting-period`, `/general-ledger/close-period`, `/general-ledger/budget`.
+- **TEST BU denied or unlicensed:** no unlicensed screen came back. Role variants that capture refused as "permission denied / error page" were not written:
+  - Budget: 10 `/config/*` lists, `/inventory-management/spot-check`, `/inventory-management/transaction`
+  - Requestor: inventory-adjustment, period-end, physical-count, spot-check
+  - StoreManager: `/system-admin/email-profile`, `/system-admin/company-profile`
+- **Embed:** `embed_screenshots.py --book inventory` planned and inserted 0. File names did not change, so no page edits and no `date` bumps.
 
 ### Code findings
 
