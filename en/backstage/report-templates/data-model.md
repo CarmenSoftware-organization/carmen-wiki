@@ -2,7 +2,7 @@
 title: Report Template — Data Model
 description: tb_report_template and tb_report_template_version: dialog/content/export XML, EN/TH names, source binding, BU and costing-method scope, run/export switches, template_type, is_default, printed revision and doc_version.
 published: true
-date: 2026-12-02T11:26:26.000Z
+date: 2026-12-02T12:19:10.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-05-19T18:30:00.000Z
@@ -42,6 +42,7 @@ One row per report or print template. The field table below follows the Prisma d
 | `description_i18n` | `Json? @db.JsonB` | Yes | — | Localized descriptions `{ en?, th? }`; `description` remains the EN value of record |
 | `report_group` | `String @db.VarChar(100)` | No | — | Grouping key used to organise templates in the management list (e.g. `"Receiving"`, `"Inventory"`) |
 | `template_type` | `String @default("list") @db.Text` | No | `"list"` | Template category: `"list"` (tabular analytical report, was `"report"`) or `"form"` (single-record document layout, was `"print"`). Renamed from `kind` by migration `20260723120000_print_form_default` (2026-07-23); values changed at the same time |
+| `template_format` | `String @default("fastreport") @db.VarChar(32)` | No | `"fastreport"` | **New 2026-11-30** (migration `20261130100000_report_template_format`, which also marked existing designer content as `carmen_report_designer`). How `content` is authored: `"fastreport"` (`.frx` XML) or `"carmen_report_designer"` (`<CarmenReport>` XML). Chosen on create and locked afterwards: an update or restore with a different format answers `REPORT_TEMPLATE_FORMAT_LOCKED`, content that does not match the format answers `REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH`. See [Report Designer](/en/backstage/report-templates/report-designer) |
 | **— XML Payloads —** | | | | |
 | `dialog` | `String @db.Text` | No | — | XML string defining the parameter form rendered by the report runtime. Not nullable — an empty string `""` is the valid "no dialog" value. Detailed XML structure documented in [XML Spec §2](/en/backstage/report-templates/xml-spec) |
 | `content` | `String @db.Text` | No | — | XML string defining the report output layout rendered by the report runtime. Not nullable — `""` is valid for a new template. The Content tab in the editor also accepts `.frx` / `.xml` / `.txt` file uploads (legacy FastReport migration). Detailed structure in [XML Spec §3](/en/backstage/report-templates/xml-spec) |
@@ -99,7 +100,7 @@ One immutable snapshot row per write to a template. Added in the 2026-10 rounds 
 | `id` | `String @db.Uuid` | No | Primary key (`gen_random_uuid()`) |
 | `report_template_id` | `String @db.Uuid` | No | FK to `tb_report_template.id` |
 | `version` | `Int` | No | The template's `doc_version` **after** the write; unique per template (`report_template_version_template_version_u`) |
-| `snapshot` | `Json @db.JsonB` | No | The editable fields (`SNAPSHOT_FIELDS`): `name`, `name_i18n`, `description`, `description_i18n`, `report_group`, `template_type`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `builder_key`, `view_name`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `is_standard`, `is_default`, `is_active`, `allow_business_unit`, `deny_business_unit`, `calculation_methods` |
+| `snapshot` | `Json @db.JsonB` | No | The editable fields (`SNAPSHOT_FIELDS`): `name`, `name_i18n`, `description`, `description_i18n`, `report_group`, `template_type`, `template_format`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `builder_key`, `view_name`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `is_standard`, `is_default`, `is_active`, `allow_business_unit`, `deny_business_unit`, `calculation_methods` |
 | `change_type` | `String @db.VarChar(20)` | No | `create` \| `update` \| `restore` \| `import` (`import` is set when the payload carries `change_type: "import"`, which the SPA's Import dialog does) |
 | `restored_from_version` | `Int?` | Yes | Source version when `change_type = "restore"` |
 | `revision` | `String? @db.VarChar(20)` | Yes | **New 2026-11-24.** The template's printed revision right after this write (`"1.2"`, built by `formatRevision`). The migration set the newest version row of each template to `"1.0"`; older rows stay `NULL`, and the versions sheet shows no `Rev.` for them |

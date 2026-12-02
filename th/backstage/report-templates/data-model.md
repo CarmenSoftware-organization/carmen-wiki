@@ -2,7 +2,7 @@
 title: Report Templates — แบบจำลองข้อมูล (Data Model)
 description: tb_report_template และ tb_report_template_version — XML ของ dialog/content/export ชื่อ EN/TH การผูก source ขอบเขต BU และวิธีคิดต้นทุน สวิตช์ run/export template_type is_default เลข revision ที่พิมพ์ และ doc_version
 published: true
-date: 2026-12-02T11:26:26.000Z
+date: 2026-12-02T12:19:10.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-06-10T17:00:00.000Z
@@ -42,6 +42,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 | `description_i18n` | `Json? @db.JsonB` | Yes | — | คำอธิบายที่แปลแล้ว `{ en?, th? }`; `description` ยังเป็นค่า EN ที่เป็นบันทึกหลัก |
 | `report_group` | `String @db.VarChar(100)` | No | — | key สำหรับจัดกลุ่ม ใช้จัดระเบียบเทมเพลตในหน้า list ของการจัดการ (เช่น `"Receiving"`, `"Inventory"`) |
 | `template_type` | `String @default("list") @db.Text` | No | `"list"` | หมวดของเทมเพลต: `"list"` (รายงานเชิงวิเคราะห์แบบตาราง เดิม `"report"`) หรือ `"form"` (layout เอกสารเดี่ยว เดิม `"print"`) เปลี่ยนชื่อจาก `kind` โดย migration `20260723120000_print_form_default` (2026-07-23); ค่าก็เปลี่ยนพร้อมกัน |
+| `template_format` | `String @default("fastreport") @db.VarChar(32)` | No | `"fastreport"` | **ใหม่ 2026-11-30** (migration `20261130100000_report_template_format` ซึ่งตั้งเนื้อหาแบบ designer ที่มีอยู่เป็น `carmen_report_designer` ด้วย) บอกว่า `content` เขียนแบบใด: `"fastreport"` (XML `.frx`) หรือ `"carmen_report_designer"` (XML `<CarmenReport>`) เลือกตอนสร้างแล้วล็อกไว้: update หรือ restore ที่รูปแบบต่างกันได้ `REPORT_TEMPLATE_FORMAT_LOCKED` และ content ที่ไม่ตรงกับรูปแบบได้ `REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH` ดู [Report Designer](/th/backstage/report-templates/report-designer) |
 | **— XML Payloads —** | | | | |
 | `dialog` | `String @db.Text` | No | — | string XML ที่นิยามฟอร์ม parameter ซึ่ง report runtime render ไม่เป็น nullable — string ว่าง `""` คือค่า "ไม่มี dialog" ที่ valid โครงสร้าง XML โดยละเอียด document ไว้ใน [XML Spec §2](/th/backstage/report-templates/xml-spec) |
 | `content` | `String @db.Text` | No | — | string XML ที่นิยาม layout ผลลัพธ์ของรายงานซึ่ง report runtime render ไม่เป็น nullable — `""` valid สำหรับเทมเพลตที่สร้างใหม่ แท็บ Content ใน editor ยังรับการอัพโหลดไฟล์ `.frx` / `.xml` / `.txt` ด้วย (การ migrate ไฟล์ FastReport รุ่นเก่า) โครงสร้างโดยละเอียดอยู่ใน [XML Spec §3](/th/backstage/report-templates/xml-spec) |
@@ -99,7 +100,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 | `id` | `String @db.Uuid` | No | Primary key (`gen_random_uuid()`) |
 | `report_template_id` | `String @db.Uuid` | No | FK ไป `tb_report_template.id` |
 | `version` | `Int` | No | `doc_version` ของเทมเพลต **หลัง**การเขียน; unique ต่อเทมเพลต (`report_template_version_template_version_u`) |
-| `snapshot` | `Json @db.JsonB` | No | ฟิลด์ที่แก้ไขได้ (`SNAPSHOT_FIELDS`): `name`, `name_i18n`, `description`, `description_i18n`, `report_group`, `template_type`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `builder_key`, `view_name`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `is_standard`, `is_default`, `is_active`, `allow_business_unit`, `deny_business_unit`, `calculation_methods` |
+| `snapshot` | `Json @db.JsonB` | No | ฟิลด์ที่แก้ไขได้ (`SNAPSHOT_FIELDS`): `name`, `name_i18n`, `description`, `description_i18n`, `report_group`, `template_type`, `template_format`, `dialog`, `content`, `export_xml`, `allow_run`, `allow_export`, `builder_key`, `view_name`, `source_type`, `source_name`, `source_params`, `orientation`, `signature_config`, `is_standard`, `is_default`, `is_active`, `allow_business_unit`, `deny_business_unit`, `calculation_methods` |
 | `change_type` | `String @db.VarChar(20)` | No | `create` \| `update` \| `restore` \| `import` (`import` ถูกตั้งเมื่อ payload มี `change_type: "import"` ซึ่ง dialog Import ของ SPA ส่งมา) |
 | `restored_from_version` | `Int?` | Yes | เวอร์ชันต้นทางเมื่อ `change_type = "restore"` |
 | `revision` | `String? @db.VarChar(20)` | Yes | **ใหม่ 2026-11-24** เลข revision ที่พิมพ์ของเทมเพลตทันทีหลังการเขียนนี้ (`"1.2"` สร้างโดย `formatRevision`) migration ตั้งแถวเวอร์ชันล่าสุดของแต่ละเทมเพลตเป็น `"1.0"` แถวที่เก่ากว่านั้นเป็น `NULL` และ sheet เวอร์ชันไม่แสดง `Rev.` ให้แถวเหล่านั้น |

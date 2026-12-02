@@ -2,7 +2,7 @@
 title: Report Template — XML Spec
 description: Dialog XML element catalogue (Label/Date/Lookup/Group, Cols/ColSpan, From/To ranges, source_params), Content XML storage, Export XML CSV mapping, validation categories, and a worked example.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:19:10.000Z
 tags: book/backstage, report-templates, xml
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 # Report Template — XML Spec
 
 > **At a Glance**
-> **Three payloads:** Dialog XML (parameter form) &nbsp;·&nbsp; Content XML (report output) &nbsp;·&nbsp; Export XML (optional CSV column mapping) &nbsp;·&nbsp; **Storage:** `dialog` / `content` are non-null `String @db.Text` columns, `export_xml` is nullable (see [Data Model §5.1–5.2](./data-model.md)) &nbsp;·&nbsp; **Editor:** CodeMirror 6 (XML mode, folding, search, parse-error markers, line count, no line wrapping) &nbsp;·&nbsp; **Uploads:** Dialog and Export `.xml`, `.txt`; Content `.frx`, `.xml`, `.txt` (legacy FastReport migration) &nbsp;·&nbsp; **Validation:** browser `DOMParser` — inline parse error with line/column markers, plus non-blocking Export XML lint &nbsp;·&nbsp; **Preview:** Dialog tab only — becomes a drag-and-drop layout editor while editing; Content XML has no SPA preview renderer &nbsp;·&nbsp; **Dialog readers:** four codebases must agree (§2.5) &nbsp;·&nbsp; **Worked example:** §7 contains a minimal complete pair
+> **Three payloads:** Dialog XML (parameter form) &nbsp;·&nbsp; Content XML (report output — FastReport `.frx` XML or `<CarmenReport>` XML, per `template_format`) &nbsp;·&nbsp; Export XML (optional CSV column mapping) &nbsp;·&nbsp; **Storage:** `dialog` / `content` are non-null `String @db.Text` columns, `export_xml` is nullable (see [Data Model §5.1–5.2](./data-model.md)) &nbsp;·&nbsp; **Editor:** CodeMirror 6 (XML mode, folding, search, parse-error markers, line count, no line wrapping) &nbsp;·&nbsp; **Uploads:** Dialog and Export `.xml`, `.txt`; Content `.frx`, `.xml`, `.txt` (legacy FastReport migration) &nbsp;·&nbsp; **Validation:** browser `DOMParser` — inline parse error with line/column markers, plus non-blocking Export XML lint &nbsp;·&nbsp; **Preview:** inside the Dialog XML tab — becomes a drag-and-drop layout editor while editing; FastReport Content XML has no SPA preview renderer (designer content is previewed in the designer) &nbsp;·&nbsp; **Dialog readers:** four codebases must agree (§2.5) &nbsp;·&nbsp; **Worked example:** §7 contains a minimal complete pair
 
 ## 1. Overview
 
@@ -104,6 +104,10 @@ The Dialog and Export tabs' upload accept list is `.xml,.txt` only — `.frx` is
 ### 3.3 Empty content
 
 An empty string `""` is valid for the `content` column (new templates before content is added). The SPA does not block saving a template with empty content; validation is the runtime's responsibility.
+
+### 3.4 Carmen Report Designer content (added 2026-11)
+
+§3.1–3.3 describe **FastReport** content (`template_format = "fastreport"`). A template created as **Carmen Report Designer** (`template_format = "carmen_report_designer"`) stores a second content format in the same column: `<CarmenReport>` XML (or legacy designer JSON with a `bands` array), produced by the visual designer rather than typed by hand. Unlike FastReport content, the SPA does parse it — with the designer's own parser — and refuses to save content it cannot read, reporting the line and column. The backend checks that content matches the template's format (`REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH`). Layout, element types and rendering are on [Report Designer](/en/backstage/report-templates/report-designer) §4–5.
 
 ## 4. Export XML
 

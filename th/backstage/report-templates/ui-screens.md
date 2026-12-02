@@ -2,7 +2,7 @@
 title: Report Template — UI Screens
 description: Editor XML แบบ CodeMirror, Preview และ Dialog layout editor, sheet เวอร์ชัน, backup/import, duplicate และแปลงเป็น Carmen Report, โหมดขอบเขต BU, เลือก revision Minor/Major ตอนบันทึก และ gate <Can> ของ report_template.*
 published: true
-date: 2026-12-02T11:26:26.000Z
+date: 2026-12-02T12:19:10.000Z
 tags: book/backstage, report-templates, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -18,7 +18,10 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 - Editor CodeMirror สามตัว (Dialog, Content, Export XML) พร้อม syntax highlighting + folding + search
 - Validate แบบ live พร้อม marker บรรทัด/คอลัมน์
-- แท็บ Preview ที่ render Dialog เป็น form แบบ disabled และกลายเป็น Dialog layout editor แบบลากวาง (ต้องมี viewport อย่างน้อย 768px) ระหว่างแก้ไข; แถบ data-lineage ใต้ชื่อหน้า; sheet **Versions** (ประวัติ, diff, Restore); dialog **Import** และ backup แบบ JSON
+- **แท็บของคอลัมน์ขวา (เปลี่ยนเมื่อ 2026-11, `f42305e4`):** Dialog XML (มีตัวอย่าง Dialog อยู่ในแท็บเดียวกัน ข้างกันตั้งแต่ 1536px ซ้อนบน-ล่างเมื่อแคบกว่า) · Carmen Report Designer (เฉพาะเทมเพลตรูปแบบ designer) · Content XML · Export XML ไม่มีแท็บ Preview แยกแล้ว ตัวอย่าง Dialog กลายเป็น Dialog layout editor แบบลากวาง (ต้องมี viewport อย่างน้อย 768px) ระหว่างแก้ไข
+- **แท็บ Carmen Report Designer (เพิ่มเมื่อ 2026-11):** แสดงสถานะ ปุ่ม **Open Carmen Report Designer** / **Build with Carmen Report Designer** ขณะแก้ไข (โหมดดูแสดง "Press Edit to open the Carmen Report Designer.") และที่มาของ data source รายละเอียดที่ [Report Designer](/th/backstage/report-templates/report-designer) §3
+- **Template format ตอนสร้าง (เพิ่มเมื่อ 2026-11):** เลือก FastReport หรือ Carmen Report Designer (บังคับ) แล้วเปลี่ยนไม่ได้หลังบันทึก
+- แถบ data-lineage ใต้ชื่อหน้า; sheet **Versions** (ประวัติ, diff, Restore); dialog **Import** และ backup แบบ JSON
 - **ขอบเขต BU (เปลี่ยนเมื่อ 2026-11):** chip input Allow/Deny สองช่องถูกแทนด้วย `BuScopeField` — เลือกโหมดเดียว **All business units** / **Only selected** / **All except selected** แล้วเลือก BU จาก `BusinessUnitMultiSelect` ที่ค้นหาฝั่ง server (ค้นด้วยชื่อหรือรหัส) ยังเก็บเป็น `allow_business_unit` / `deny_business_unit` (`buScopePayload`: only → allow, except → deny, all → ว่างทั้งคู่) เทมเพลตที่เดิมมีทั้งสองรายการจะแสดงหมายเหตุและถูกบันทึกเป็นรายการเดียวที่ให้ผลเท่าเดิม โหมด only/except ที่ไม่เลือก BU เลยบันทึกไม่ได้ เพราะรายการว่างแปลว่าทุก BU ที่ backend
 - **กลุ่มรายงานของ list template (เปลี่ยนเมื่อ 2026-11):** `ReportGroupCombobox` เลือกกลุ่มที่ list template ใช้อยู่ (พร้อมจำนวนเทมเพลต) หรือพิมพ์ชื่อใหม่ ชื่อที่ตรงกับกลุ่มเดิมแบบไม่สนตัวพิมพ์จะถูกปรับเป็นตัวสะกดของกลุ่มเดิมตอน blur และตอน submit
 - **ข้อมูลตัวอย่างจาก BU (เปลี่ยนเมื่อ 2026-11-30):** ช่อง "Browse in BU" ที่พิมพ์รหัสเอง + ปุ่ม Load ถูกแทนด้วย **Sample data from** (`BusinessUnitCodePicker` ค้นหาด้วยชื่อหรือรหัส) เลือกแล้วโหลด view/function/procedure ของ BU ทันที ล้างค่าแล้วจะล้างรายการและลบคีย์ `report_template_probe_bu`
