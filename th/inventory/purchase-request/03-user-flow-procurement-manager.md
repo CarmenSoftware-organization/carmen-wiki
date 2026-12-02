@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Procurement Manager
 description: เส้นทางการใช้งานของ Procurement Manager ในโมดูล purchase-request — stage อนุมัติแบบ escalated / มูลค่าสูง
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Procurement Manager / General Manager &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Stage ของ workflow:** in_progress (stage approve แบบ escalated / มูลค่าสูง) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** approve / send-back / reject / split-reject ที่ stage escalated เหมือน stage Approver ใด ๆ
 > **persona นี้ทำอะไร:** เป็น authority ของการ approve สุดท้ายแบบ escalated สำหรับ PR มูลค่าสูงหรือมีความสำคัญเชิงกลยุทธ์ โดยใช้ UI review-and-decide เดียวกันกับ chain Approver ที่เหลือ
+>
+> **เข้าสู่ระบบด้วย:** GM — `carmensoftware.dev+gm@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

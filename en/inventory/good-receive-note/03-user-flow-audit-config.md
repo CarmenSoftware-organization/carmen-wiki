@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow — Audit & Config
 description: Why no dedicated GRN configuration console or lot-recall tool was confirmed for good-receive-note in current source, and what is actually confirmed.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, audit-config, inventory, carmen-software
 editor: markdown
@@ -12,6 +12,8 @@ editor: markdown
 
 > **At a Glance**
 > **What this page documents:** why the previously-described "Audit / Config" flow (a GRN-specific configuration console with lot-number-format, RBAC, tax/currency/reason-code, and integration panels, plus a dedicated Auditor lot-recall tool with sensitive-field export approval) does not match current source, and what is actually confirmed.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass (2026-07-15).** The previous version of this page described a "GRN configuration console" (Sysadmin panels for lot-number format, RBAC roles and approval thresholds, tax / currency / reason codes, and PO / Inventory / Finance / Vendor integration endpoints) and an Auditor lot-recall trace tool with a Controller/DPO sensitive-field-export approval workflow. No matching route, frontend component, or backend endpoint was found in `carmen-frontend` or `carmen-turborepo-backend`, and no such route appears in `.specs/resync-2026-07-15-routes-inventory.txt`.
 

@@ -2,7 +2,7 @@
 title: สินค้า (Product) — User Flow — Product Admin
 description: flow ของ Product Administrator ในโมดูลสินค้า — CRUD เต็มบนข้อมูลหลัก การจำแนก หน่วย การแปลง location และ vendor mapping วงจรชีวิต และ bulk import/export
 published: true
-date: '2026-09-28T12:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: product, user-flow, product-admin, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T15:30:00.000Z
 > **At a Glance**
 > **Persona:** Product Administrator &nbsp;·&nbsp; **โมดูล:** [product](/th/inventory/product) &nbsp;·&nbsp; **ขั้นตอน workflow:** สร้าง / แก้ `tb_product` (`active`) &nbsp;·&nbsp; ห่วงโซ่การจำแนก (category / sub-category / item-group) &nbsp;·&nbsp; หน่วยและการแปลง &nbsp;·&nbsp; location และ vendor mapping &nbsp;·&nbsp; bulk import / export &nbsp;·&nbsp; ปิดใช้ / re-activate / soft-delete / restore &nbsp;·&nbsp; ตอบ comment ขาเข้า &nbsp;·&nbsp; **สิทธิ์สำคัญ:** CRUD เต็มบนข้อมูลหลัก (`PRD_AUTH_001` / `PRD_AUTH_003` / `PRD_AUTH_004`); SoD บนการเปลี่ยน `standard_cost` เกินเกณฑ์ tenant (`PRD_AUTH_012` — Cost Controller / Finance signature ที่สอง)
 > **persona นี้ทำอะไร:** เป็นเจ้าของแคตตาล็อก — สร้าง / ดูแลสินค้า การจำแนก หน่วย mapping และรันวงจรชีวิตของ record สินค้า
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

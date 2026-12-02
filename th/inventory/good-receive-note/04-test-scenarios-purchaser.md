@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Test Scenarios — Purchaser
 description: เคสทดสอบของ Purchaser (happy path, permission, validation, edge case) สำหรับ good-receive-note
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, purchaser, inventory, carmen-software
 editor: markdown
@@ -15,6 +15,8 @@ editor: markdown
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **ความครอบคลุม E2E:** map ไปยัง `501-grn.spec.ts` ใน `../carmen-frontend-e2e/`
 > **ตรวจสอบซ้ำ 2026-10-27 (ไม่เปลี่ยนตั้งแต่ 2026-09-22 ยกเว้นตามที่ระบุใน PUR-VAL-02 / PUR-PERM-03):** PO เลื่อนตอน **commit** ไม่ใช่ตอน save; สถานะ PO คือ `approved` / `sent_or_print` / `partial` / `completed`; ตอนนี้มีการตรวจ price-deviation เทียบ **ราคา PO** ตอน save (`GRN_VAL_007`) — ยังไม่มีการตรวจ pricelist ไม่มี `accepted_qty` ไม่มี three-way match และไม่มี segregation of duties
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **ความครอบคลุมที่รันได้:** `../carmen-frontend-e2e/tests/501-grn.spec.ts` (76 case; กลุ่มที่เกี่ยวกับ Purchaser list ใน §5) และ `docs/test-cases/gaps/501-grn-core-gap.md` (62) — case permission-denial ใช้ fixture บทบาท Requestor
 

@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Purchaser
 description: เส้นทางผู้ใช้งานของ Purchaser ภายในโมดูล purchase-order
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Purchaser / Procurement Officer &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** draft → in_progress → approved → sent_or_print (Send to vendor) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** create, edit, submit, send email, cancel, ลบ draft ของตัวเอง
 > **Persona นี้ทำอะไร:** สร้าง PO แบบ manual, PR-sourced หรือ price-list, validate ราคาและ vendor, submit สำหรับ approval, และ — เมื่อ PO เป็น `approved` แล้ว — ส่งอีเมลให้ vendor ซึ่งเป็นขั้นตอนที่ย้ายมันไป `sent_or_print` Re-sync 2026-09-22
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

@@ -2,13 +2,15 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Audit & Config (แก้ไข)
 description: หน้าแก้ไข — ไม่มี Audit workspace หรือ Configuration console เฉพาะทางอยู่ในโมดูล vendor-pricelist
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, audit-config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
 ---
 
 # รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Audit & Config (แก้ไข)
+
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > **หน้านี้เคยอธิบาย persona Auditor** (workspace query-builder เหนือ template/campaign/invitation/pricelist พร้อมการเช็ค segregation-of-duties และ quality-score) **และ persona System Administrator** (การกำหนดเลข, RBAC, นโยบาย portal-token, การเชื่อม email, registry กติกา validation, การตั้งค่าแหล่ง FX และการ revoke token ต่อ invitation แต่ละหน้าการตั้งค่าของตัวเอง) การอ่าน service ทั้งสี่ของโมดูลโดยตรงอีกครั้ง (2026-07-16) ไม่พบโค้ดที่ตรงกับสิ่งใดเลย — สอดคล้องกับ pattern ที่ยืนยันว่าไม่มีอยู่จริงซึ่งมีเอกสารไว้แล้วสำหรับหน้า "Audit / Config" ที่เทียบเท่ากันในโมดูล `purchase-order`, `good-receive-note`, `store-requisition`, `inventory`, `inventory-adjustment`, `physical-count` และ `spot-check`
 

@@ -2,13 +2,15 @@
 title: Vendor Pricelist — Test Scenarios — Audit & Config (Correction)
 description: Correction page — no dedicated Audit workspace or Configuration console exists in the vendor-pricelist module; no test scenarios apply.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, test-scenarios, audit-config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
 ---
 
 # Vendor Pricelist — Test Scenarios — Audit & Config (Correction)
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** none targets this persona — see [04-test-scenarios](/en/inventory/vendor-pricelist/04-test-scenarios) for the module's specs and gap reports.
 

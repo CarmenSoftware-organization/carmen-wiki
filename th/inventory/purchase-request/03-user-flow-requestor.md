@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Requestor
 description: เส้นทางการใช้งานของ Requestor ในโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Requestor (พนักงานโรงแรม / แผนก) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Stage ของ workflow:** draft → submit → in_progress (+ การกลับเข้าจาก send-back ที่ stage `create`, การลบจาก draft) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.purchase_request.view` (+ `view_department` / `view_all` สำหรับ scope ของ list), สร้าง / แก้ / ลบ draft ของตัวเอง, submit, resubmit หลัง send-back &nbsp;·&nbsp; **ตรวจสอบซ้ำ 2026-11-28** (การเปลี่ยนแปลง 2026-11: เลข placeholder `DRAFT-########`, แถบ dimension รายบรรทัดใต้ Comment ของบรรทัดแต่ละบรรทัด; 2026-10: toolbar ของ header, badge send-back) กับ `routes/procurement/purchase-request/` และ `purchase-request.validate.ts` — หน้านี้เขียนครั้งล่าสุดจาก concept docs เมื่อ 2026-05-20 และมีหน้าจอหลายอย่างที่ไม่มีอยู่จริง (ประเภท PR, แท็บ Review, budget validation, `Alt+N`, auto-save); ถูกตัดออกด้านล่างแล้ว
 > **persona นี้ทำอะไร:** ตั้ง PR — กรอก header และ list บรรทัด, แนบเอกสารประกอบ, submit ขออนุมัติ และแก้ไขเมื่อถูก send back
+>
+> **เข้าสู่ระบบด้วย:** Requestor — `carmensoftware.dev+requestor@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

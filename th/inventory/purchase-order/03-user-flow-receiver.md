@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Receiver
 description: เส้นทางผู้ใช้งานของ Receiver ภายในโมดูล purchase-order — รับสินค้าจริง สร้าง GRN เทียบกับ PO และ trigger receipt state transition
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Receiver / Store Keeper (+ Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** approved / sent_or_print → partial → completed (+ closed ผ่าน early-close) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.purchase_order: create` บน route GRN-by-PO, `can_use` ของ location จาก `tb_location_user`, post GRN, early-close
 > **Persona นี้ทำอะไร:** ตรวจสอบการส่งของของ vendor จริง post GRN ทีละบรรทัด (ปริมาณจ่ายเงินและ FOC) และ flip PO status จาก approved / sent_or_print เป็น partial หรือ completed Re-sync 2026-09-22 — การรับของปลดล็อกที่ `approved` ก่อนอีเมลถึง vendor
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

@@ -2,7 +2,7 @@
 title: Vendor Pricelist — User Flow — Vendor
 description: Vendor's flow within the vendor-pricelist module — external, token-authenticated portal; open, price, save, import, submit; link expires at the RFQ end date.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Persona:** Vendor (external — token-authenticated portal, no Carmen Blue login) &nbsp;·&nbsp; **Module:** [vendor-pricelist](/en/inventory/vendor-pricelist)
 > **Re-synced 2026-10-27:** the portal has a Thai / English toggle (header and expired page), prices are entered **before tax** with read-only Tax Rate and a computed Total, and the Excel import matches rows by a hidden Row ID.
 > **Re-synced 2026-09-22:** the Save/Submit gap reported on 2026-07-16 is **closed** — `PATCH /api/pricelist-external/:url_token` and `POST …/:url_token/submit` exist (`pricelist-external.controller.ts`), the link expires at the RFQ `end_date` (`UrlTokenGuard`), and every portal action is logged to `tb_activity`.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

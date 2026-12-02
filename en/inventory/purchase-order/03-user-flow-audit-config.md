@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Audit & Config
 description: Auditor (read-only activity log) and System Administrator (workflow / RBAC / numbering configuration) flows for purchase-order.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Confirmed surface:** generic per-document activity/history view (Auditor, read-only); generic workflow-stage, amount/department/category routing-rule, and running-code (numbering) configuration shared across document types (System Administrator — the routing-rule tab is the same generic Routing tab used by PR/PO/SR, not PO-specific) &nbsp;·&nbsp; **Not confirmed:** a dedicated cross-document "audit workspace" query builder, or a PO-specific configuration workbench (numbering scheme editor, vendor-ranking editor, PR-to-PO grouping-rule editor, delegation-window manager)
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass.** The previous version of this page described a dedicated **"Procurement Activity Queries"** audit workspace (query templates, filter chips, export-approval workflow, case-file notes) and a dedicated **"Configuration workspace"** with child surfaces for PO Numbering & Templates, PO Workflow Settings (including a high-value threshold and approval delegations), RBAC & Roles, Integration Settings, and PR-to-PO Rules. The audit workspace, the PO-specific configuration workbench, and the approval-delegation feature were not found in current source:
 > - No route or component matching an "audit workspace," "activity queries," or a PO-specific configuration workbench was located in `carmen-frontend`.

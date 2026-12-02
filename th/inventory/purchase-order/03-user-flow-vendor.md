@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Vendor
 description: เส้นทางผู้ใช้งานของ Vendor ภายในโมดูล purchase-order — ฝ่ายภายนอก (ไม่มี system login); รับ PO ตอบรับ ส่งของ และออก invoice
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Vendor (ภายนอก — ไม่มี Carmen Blue login) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** sent_or_print (จุดสัมผัส) → partial / completed / closed &nbsp;·&nbsp; **สิทธิ์สำคัญ:** ไม่มีโดยตรง — events บันทึกโดย Purchaser / Receiver แทน vendor
 > **Persona นี้ทำอะไร:** รับ PO ทางอีเมล (พร้อม PDF แบบ optional) หรือการส่งมอบแบบพิมพ์ / แฟกซ์ที่ Purchaser บันทึกด้วย `mark-sent` จากนั้น fulfil การส่งของ — ทุก system effect ถูก capture โดย internal persona Re-sync 2026-09-22
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

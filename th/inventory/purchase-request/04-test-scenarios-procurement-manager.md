@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios — Procurement Manager
 description: Test case ของ Procurement Manager (อนุมัติมูลค่าสูงแบบ escalated) สำหรับโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, test-scenarios, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **Persona:** Procurement Manager / General Manager (stage approve แบบ escalated / มูลค่าสูง — UI เดียวกับ chain Approver พื้นฐาน) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Scenario:** ~7
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation
 > **E2E coverage:** ยังไม่มี persona-journey spec เฉพาะของ Procurement Manager; เส้นทาง escalation / มูลค่าสูงถูกทดสอบผ่าน fixture `gmTest` ใน `tests/301-pr.spec.ts` ใน `../carmen-frontend-e2e/`
+>
+> **เข้าสู่ระบบด้วย:** GM — `carmensoftware.dev+gm@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22; นับ spec 301 ซ้ำ 2026-11-28)** มีเพียง block `gmTest` ของ `../carmen-frontend-e2e/tests/301-pr.spec.ts` (รวม 106 test) ที่แตะ persona นี้; case ที่ catalogue ไว้ใน gap อยู่ใน `docs/test-cases/gaps/301-pr-core-gap.md` (46 case) และ `gaps/303-pr-approver-journey-gap.md` (37 — UI เดียวกัน) ไม่มี spec, gap report หรือ story `3xx-pr-procurement-manager`
 

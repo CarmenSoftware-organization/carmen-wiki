@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Test Scenarios
 description: Test cases by persona, cross-persona scenarios, and Playwright mapping for good-receive-note.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, inventory, carmen-software
 editor: markdown
@@ -82,7 +82,7 @@ The table below spans a handoff recorded in [03-user-flow.md](./03-user-flow.md)
 | `GRN — Attachments` (TC-GRN-160001+) | 1 (packing-list evidence) |
 | `GRN — Activity Log` (TC-GRN-170001+) | 1 (audit trail across save / commit / void) |
 | `GRN — Bulk Approval` (TC-GRN-180001+) | **Unconfirmed** — this describe block's annotations describe a per-line "APPROVED" status that does not exist in the schema (`tb_good_received_note_detail_item` has no status column); the test bodies have no assertions. Not mapped to any scenario above. |
-| `GRN — * — Permission denial` (all `requestor@blueledgers.com` blocks) | RBAC layer across every scenario; the two persona files in Section 3 catalogue the persona-specific denial paths. |
+| `GRN — * — Permission denial` (all `carmensoftware.dev+requestor@gmail.com` blocks) | RBAC layer across every scenario; the two persona files in Section 3 catalogue the persona-specific denial paths. |
 
 ## 6. References
 

@@ -2,7 +2,7 @@
 title: Purchase Order — Test Scenarios — Vendor
 description: Vendor's test cases (happy path, edge cases) for purchase-order. External party — no in-system permission scenarios; no PO-level invoice/AP-matching feature.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **Persona:** Vendor (external party — no Carmen Blue login) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Scenarios:** ~8
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission (N/A) &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** no dedicated vendor spec (no Carmen Blue login); vendor-driven events exercised indirectly via `tests/401-po.spec.ts` (TC-PO-030001..030004 send-to-vendor, TC-PO-340001..340003 GRN-sync) in `../carmen-frontend-e2e/`
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** catalog `../carmen-frontend-e2e/docs/user-stories/401-po.md` (60 cases; gap `docs/test-cases/gaps/401-po-create-flows-gap.md`, 29) and `docs/user-stories/402-po-purchaser-journey.md` TC-PO-060501/060502 (**Send to vendor**, `approved → sent_or_print`). No spec exercises `POST .../purchase-orders/:id/send-email` or `mark-sent` end-to-end yet; the mail path is verifiable only through `tb_activity` (`email_sent`) and the status flip. Scenarios below corrected to source HEAD.
 

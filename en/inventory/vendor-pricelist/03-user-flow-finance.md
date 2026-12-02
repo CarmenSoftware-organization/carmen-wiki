@@ -2,13 +2,15 @@
 title: Vendor Pricelist — User Flow — Finance (Correction)
 description: Correction page — Finance is not a distinct persona in the vendor-pricelist module; no co-signoff or variance-audit mechanism exists here.
 published: true
-date: 2026-07-16T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, finance, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
 ---
 
 # Vendor Pricelist — User Flow — Finance (Correction)
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **This page previously described a full Finance Officer / Finance Manager persona** — a multi-currency / high-value pre-activation co-signoff gate and a post-receipt variance-audit dashboard joining pricelist rows to GRN and invoice records. Re-reading `price-list.service.ts`, `price-list-template.service.ts`, and `request-for-pricing.service.ts` directly (2026-07-16) found no matching code for any of it, and no `enum_stage_role` member for `finance` exists anywhere in the schema — mirroring the identical, already-confirmed finding for the `purchase-order` and `good-receive-note` modules' own Finance-persona pages.
 

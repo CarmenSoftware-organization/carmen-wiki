@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Test Scenarios — Finance
 description: test scenario ของ Finance อยู่ที่ใดนอกโมดูล GRN, สิ่งที่โมดูล AP Invoice ใน backend ครอบคลุมแล้ว และสิ่งที่ควรทดสอบฝั่ง GRN ของลิงก์
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, finance, inventory, carmen-software
 editor: markdown
@@ -12,6 +12,8 @@ editor: markdown
 
 > **At a Glance**
 > **สถานะ:** หน้าสถานะ — โมดูล GRN ไม่มี persona หรือหน้าจอ Finance โดยเฉพาะ ตั้งแต่ 2026-10 โมดูล AP Invoice ใน backend จับคู่บรรทัด GRN ที่ committed และโพสต์เข้า GL ([AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn)); การทดสอบของมันอยู่กับโมดูลนั้น ผลฝั่ง GRN ที่ควรทดสอบแสดงไว้ด้านล่าง
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **แก้ไขใหญ่ในรอบนี้ (2026-07-15)** เวอร์ชันก่อนหน้าของหน้านี้ list scenario ราว 30 รายการ (FIN-HP-01 ถึง FIN-EDGE-06) ครอบคลุมการปรับการจัดสรร extra-cost ก่อน AP, three-way match กับใบกำกับผู้ขาย, การ post journal ฝั่ง AP (`Dr GRN Clearing / Cr AP-Trade`), การ post ปรับ FX และการกระทบยอดปิดงวด ไม่มีสิ่งใดในนี้ map กับซอร์สปัจจุบัน:
 

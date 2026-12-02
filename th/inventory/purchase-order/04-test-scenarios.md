@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — Test Scenarios
 description: Test cases แยกตาม persona, scenarios ข้าม persona และ Playwright mapping สำหรับ purchase-order
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -69,7 +69,7 @@ Scenarios ด้านล่าง trace PO ข้าม personas หลาย�
 
 ### 5.1 `401-po.spec.ts` — General / shared coverage (60 case; gap report `gaps/401-po-create-flows-gap.md`, 29)
 
-Mixed-persona spec รันทั้ง `purchase@blueledgers.com` (Purchaser) และ `requestor@blueledgers.com` (no-PO-permission negative cases) ครอบคลุม:
+Mixed-persona spec รันทั้ง `carmensoftware.dev+purchase@gmail.com` (Purchaser) และ `carmensoftware.dev+requestor@gmail.com` (no-PO-permission negative cases) ครอบคลุม:
 
 - TC-PO-010001 — สร้าง PO จาก PR ที่อนุมัติ (happy path)
 - TC-PO-010003 — Edge case เมื่อไม่มี approved PRs
@@ -81,7 +81,7 @@ Cross-persona coverage: X-PO-02 (manual PO entry point), X-PO-01 (PR-sourced PO 
 
 ### 5.2 `402-po-purchaser-journey.spec.ts` — Purchaser persona (32 case; gap report `gaps/402-po-purchaser-journey-gap.md`, 39)
 
-รันเป็น `purchase@blueledgers.com` มาจาก `docs/persona-doc/Purchase Order/Purchaser/INDEX.md` ครอบคลุม Steps 1–5 บวก Golden Journey (TC-PO-060101 ถึง TC-PO-060901):
+รันเป็น `carmensoftware.dev+purchase@gmail.com` มาจาก `docs/persona-doc/Purchase Order/Purchaser/INDEX.md` ครอบคลุม Steps 1–5 บวก Golden Journey (TC-PO-060101 ถึง TC-PO-060901):
 
 - Step 1 — PO list (load, tab switch, filter, search, sort)
 - Step 2 — Create PO ผ่าน Blank / From Price List / From PR wizards
@@ -94,7 +94,7 @@ Cross-persona coverage: X-PO-01 (happy path PR-sourced), X-PO-02 (manual flow), 
 
 ### 5.3 `403-po-approver-journey.spec.ts` — Procurement Manager (FC Approver) persona (19 case; gap report `gaps/403-po-approver-journey-gap.md`, 49)
 
-รันเป็น `fc@blueledgers.com`; เปิด `/procurement/my-approvals` (fallback ไป route ของ PR) ซึ่งที่ HEAD คือคิวรวม `GET /api/my-pending` มาจาก `docs/persona-doc/Purchase Order/Approver/INDEX.md` ครอบคลุม Steps 1–3 บวก Golden Journey (TC-PO-070101 ถึง TC-PO-070901):
+รันเป็น `carmensoftware.dev+fc@gmail.com`; เปิด `/procurement/my-approvals` (fallback ไป route ของ PR) ซึ่งที่ HEAD คือคิวรวม `GET /api/my-pending` มาจาก `docs/persona-doc/Purchase Order/Approver/INDEX.md` ครอบคลุม Steps 1–3 บวก Golden Journey (TC-PO-070101 ถึง TC-PO-070901):
 
 - Step 1 — My Approval dashboard (load, PO filter tab, row click to detail)
 - Step 2 — PO detail (FC view) — header read-only, Edit + Comment visible, status badge `IN PROGRESS`

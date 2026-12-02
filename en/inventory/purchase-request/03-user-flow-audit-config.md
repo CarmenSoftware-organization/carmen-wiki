@@ -2,7 +2,7 @@
 title: Purchase Request — User Flow — Audit & Config
 description: Auditor (read-only activity log) and System Administrator (generic workflow / master-data configuration) flows for purchase-request — no PR-specific audit workspace or configuration workbench exists.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Confirmed surface:** generic per-document activity log (Auditor, read-only — `/system-admin/activity-log`); generic workflow-stage editor with a **Routing** tab that supports amount/department/category-threshold stage routing (`/system-admin/workflow`), tax-profile (`/config/tax-profile`), currency + exchange-rate (`/config/currency`, `/config/exchange-rate`), and user / role screens (`/system-admin/user`, `/system-admin/role`) shared across every document type, not PR-specific (System Administrator) &nbsp;·&nbsp; **Not confirmed:** a PR-specific "Audit workspace" query builder, a PR-specific "Configuration workspace," delegation windows, per-PR-type defaults, **or an administrative void of a PR** (re-checked 2026-09-22: `purchase-requests.controller.ts` has no void route; `voided` is written only by Reject)
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass.** The previous version of this page described a dedicated sidebar **"Audit"** workspace with a **"PR Activity Queries"** query builder (audit templates, filter chips, case-file flagging, export-approval workflow) and a dedicated sidebar **"Configuration"** workspace with child pages — **PR Workflow Settings** (stage editor plus a Threshold Rules panel, preview/forecast panel, and `effective_from` versioning), **PR Type Defaults**, **Delegation Rules**, **Tax Codes**, and **Currency Rates**. This was settled against current source in `.specs/resync-2026-07-15-progress.md` (commit `df8ab13`, "settle PR audit-config deferral vs system-admin screens"), which read every route in `router.tsx` and every screen component under `routes/system-admin/` and `routes/config/`:
 > - **No route or component matching an "audit workspace," "PR Activity Queries," or a PR-specific configuration workbench exists anywhere** in `carmen-frontend`. There is also no "PR detail → Activity Log tab" — the PR detail page has a comment sheet only.

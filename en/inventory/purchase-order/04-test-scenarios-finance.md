@@ -2,7 +2,7 @@
 title: Purchase Order — Test Scenarios — Finance
 description: Why no three-way-match / AP test scenarios exist for purchase-order in current source, and what is confirmed instead.
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, finance, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Finance — **unconfirmed as a distinct persona in current source** &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order)
 > **E2E coverage:** none confirmed. A prior version of this page cited `403-po-finance-ap-match.spec.ts`, which **does not exist** in `../carmen-frontend-e2e/tests/`.
+>
+> **Login as:** FC — `carmensoftware.dev+fc@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Re-checked 2026-10-27 (e2e @ d795a25):** still no finance / AP / invoice spec for the PO module, although an AP module now exists in the backend (GRN-based, see [03-user-flow-finance.md](./03-user-flow-finance.md)); no AP route appears in the e2e `tests/` directory.
 

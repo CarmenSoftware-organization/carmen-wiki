@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Purchaser
 description: Flow ของ Purchaser ในโมดูล good-receive-note — การ review GRN บน PO ของตัวเอง และการประสานกับ vendor Department Manager review cost-centre
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, purchaser, inventory, carmen-software
 editor: markdown
@@ -14,6 +14,8 @@ editor: markdown
 > **Persona:** Purchaser / Procurement Officer (+ subset Department Manager) &nbsp;·&nbsp; **โมดูล:** [good-receive-note](/th/inventory/good-receive-note) &nbsp;·&nbsp; **ขั้น workflow:** ได้รับแจ้งเมื่อ GRN เป็น `saved` หรือ `committed` บน PO ของตัวเอง — review อ่านอย่างเดียวของการรับเทียบกับ PO, ข้อมูล lot, ใบส่งของ; ตาม vendor (chase / replacement) สำหรับ variance &nbsp;·&nbsp; **สิทธิ์สำคัญ:** read-only บนเอกสาร GRN
 > **persona นี้ทำอะไร:** Review GRN บน PO ของตัวเองสำหรับ variance การรับและขับเคลื่อนการแก้ไขฝั่ง vendor; ไม่เปลี่ยนสถานะเอกสาร GRN
 > **แก้ไขในรอบนี้ (2026-07-15):** เวอร์ชันก่อนหน้าของหน้านี้อ้างอิงฟิลด์ `accepted_qty` (ไม่มีฟิลด์นี้อยู่ — ดู [01-data-model.md](./01-data-model.md)), กฎการแยกหน้าที่ที่บังคับใช้ในโค้ด (ยังไม่ยืนยัน — ไม่พบ guard ที่ตรงกัน) และ handoff Finance/three-way-match สำหรับ credit note (ยังไม่ยืนยัน — ดู [03-user-flow-finance.md](./03-user-flow-finance.md)) การแก้ไขอยู่ในเนื้อหาด้านล่าง
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

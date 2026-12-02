@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Finance
 description: Finance's flow within the purchase-order module — unconfirmed persona; documents what is and is not verified in current source.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, finance, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,11 +13,13 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Finance — **unconfirmed as a distinct persona in current source** &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order)
 > **What this page documents:** why the previously-described "Finance" flow (pre-transmission sign-off + three-way match + AP posting) does not match current source, and what is actually confirmed.
+>
+> **Login as:** FC — `carmensoftware.dev+fc@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass.** The previous version of this page described a **Finance Manager** pre-transmission review stage and a **Finance Officer / AP** persona running a three-way match (PO ↔ GRN ↔ vendor invoice) with GL account postings, purchase-price-variance handling, and FX-adjustment entries. None of this was found in current source:
 > - A repo-wide search of `carmen-turborepo-backend` and `carmen-frontend` for `three-way`, `threeWay`, `vendor_invoice`, `VendorInvoice`, and `tb_invoice` returned **zero hits**. There is no vendor-invoice-capture screen, no AP-posting endpoint, and no match algorithm anywhere in the current codebase.
 > - `enum_stage_role` (`create`, `approve`, `purchase`, `issue`, `view_only`) has no `finance`-specific member — a "Finance stage" would just be a generic `approve` stage assigned to a Finance-titled user, same as any other approver.
-> - The one piece of corroborating evidence for a Finance-adjacent actor is the e2e fixture user `fc@blueledgers.com`, which `04-test-scenarios.md` documents as the **Procurement Manager (FC Approver)** persona — i.e. current test fixtures treat "FC" and "Procurement Manager" as the same approval-stage actor, not as a separate Finance persona.
+> - The one piece of corroborating evidence for a Finance-adjacent actor is the e2e fixture user `carmensoftware.dev+fc@gmail.com`, which `04-test-scenarios.md` documents as the **Procurement Manager (FC Approver)** persona — i.e. current test fixtures treat "FC" and "Procurement Manager" as the same approval-stage actor, not as a separate Finance persona.
 > - The one **real**, adjacent AP-touching feature in this module is [Credit Note](/en/inventory/purchase-order/credit-note) — a genuine, implemented document (`tb_credit_note`, real Prisma line numbers, real routes) that offsets a prior GRN and reverses / revalues its inventory cost layer. **It does not post an AP debit memo** — re-verified 2026-09-22: no AP or GL write exists anywhere in `credit-note.service.ts` / `credit-note.logic.ts` (a prior version of this bullet said it did). It is not a three-way match and does not involve vendor-invoice capture.
 > - Re-checked 2026-09-22 against source HEAD: still zero hits for `three-way`, `vendor_invoice`, `tb_invoice` in both repos. The only new finance-adjacent code since the baseline is the GL core-master work (`tb_gl_jv_*`, `tb_chart_of_accounts`, budget / JV templates, 2026-08 → 2026-09), which has **no** hook from the PO module — no PO status transition writes a journal.
 >

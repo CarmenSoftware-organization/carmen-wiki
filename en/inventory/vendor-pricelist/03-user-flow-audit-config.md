@@ -2,13 +2,15 @@
 title: Vendor Pricelist — User Flow — Audit & Config (Correction)
 description: Correction page — no dedicated Audit workspace or Configuration console exists in the vendor-pricelist module.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, audit-config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
 ---
 
 # Vendor Pricelist — User Flow — Audit & Config (Correction)
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **This page previously described an Auditor persona** (a query-builder workspace over templates/campaigns/invitations/pricelists, with segregation-of-duties and quality-score checks) **and a System Administrator persona** (numbering, RBAC, portal-token policy, email integration, validation-rule registry, FX-source configuration, and per-invitation token revocation, each its own configuration page). Re-reading the module's four services directly (2026-07-16) found no matching code for any of it — mirroring the established, confirmed-absent pattern already documented for the equivalent "Audit / Config" pages in the `purchase-order`, `good-receive-note`, `store-requisition`, `inventory`, `inventory-adjustment`, `physical-count`, and `spot-check` modules.
 

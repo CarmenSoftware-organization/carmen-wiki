@@ -2,7 +2,7 @@
 title: Purchase Request — Test Scenarios — Procurement Manager
 description: Procurement Manager's test cases (escalated / high-value approval) for purchase-request.
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, test-scenarios, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **Persona:** Procurement Manager / General Manager (escalated / high-value approve stage — same UI as the base Approver chain) &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Scenarios:** ~7
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation
 > **E2E coverage:** no dedicated Procurement Manager persona-journey spec exists yet; escalation / high-value paths are exercised via the `gmTest` fixture in `tests/301-pr.spec.ts` in `../carmen-frontend-e2e/`
+>
+> **Login as:** GM — `carmensoftware.dev+gm@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22; 301 spec re-counted 2026-11-28).** Only the `gmTest` blocks of `../carmen-frontend-e2e/tests/301-pr.spec.ts` (106 tests overall) touch this persona; the catalogued gap cases are in `docs/test-cases/gaps/301-pr-core-gap.md` (46 cases) and `gaps/303-pr-approver-journey-gap.md` (37 — same UI). No `3xx-pr-procurement-manager` spec, gap report or story exists.
 

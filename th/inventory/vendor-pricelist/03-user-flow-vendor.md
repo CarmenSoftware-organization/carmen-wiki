@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Vendor
 description: Flow ของ Vendor ภายในโมดูล vendor-pricelist — external party ที่มีการเข้าถึง portal-token (ไม่มี Carmen Blue system login); เปิด ตั้งราคา save import submit; ลิงก์หมดอายุที่ end date ของ RFQ
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Re-sync 2026-10-27:** portal มีตัวสลับภาษาไทย / อังกฤษ (ส่วนหัวและหน้า expired), กรอกราคา **ก่อนภาษี** พร้อม Tax Rate แบบ read-only และ Total ที่คำนวณ และ Excel import จับคู่แถวด้วย Row ID ที่ซ่อนอยู่
 >
 > **Re-sync 2026-09-22:** gap เรื่อง Save/Submit ที่รายงานเมื่อ 2026-07-16 **ปิดแล้ว** — `PATCH /api/pricelist-external/:url_token` และ `POST …/:url_token/submit` มีอยู่จริง (`pricelist-external.controller.ts`), ลิงก์หมดอายุที่ `end_date` ของ RFQ (`UrlTokenGuard`) และทุก action ของ portal ถูก log ลง `tb_activity`
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. Role ในโมดูลนี้
 

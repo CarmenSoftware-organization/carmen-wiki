@@ -2,7 +2,7 @@
 title: Purchase Order — Test Scenarios — Audit & Config
 description: Why no dedicated audit-workspace or PO-specific configuration test scenarios exist for purchase-order in current source, and what is confirmed instead.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) — **no dedicated audit-workspace or PO-specific configuration workbench confirmed in current source** &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order)
 > **E2E coverage:** none confirmed for a dedicated workspace; the underlying activity-log fields (`workflow_history`, `tb_purchase_order_comment`) are exercised incidentally by every other persona's spec.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** no audit / config PO catalog; `docs/test-cases/COVERAGE.md` maps `/procurement/purchase-order` to `401-po`, `402-po-purchaser-journey`, `403-po-approver-journey` (60 / 32 / 19 cases; gaps 29 / 39 / 49 in `docs/test-cases/gaps/`) and the generic config screens to `1103-workflow.md`, `1110-running-code.md`, `1116-email-profile.md`, `1109-activity-log.md`. The new audit surfaces — `GET .../purchase-orders/detail/:detail_id/history` and the `tb_activity` `email_sent` / mark-sent rows — have no spec yet.
 

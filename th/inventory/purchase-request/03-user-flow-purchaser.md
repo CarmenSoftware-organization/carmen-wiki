@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Purchaser
 description: เส้นทางการใช้งานของ Purchaser ในโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Purchaser / Purchasing Staff — ถือ stage `enum_stage_role = purchase` ภายในสายอนุมัติของ PR เอง และแยกต่างหากเป็นผู้ใช้งาน dialog แปลง PR→PO ในโมดูล Purchase Order &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Stage ของ workflow:** in_progress (stage `purchase` ของตัวเอง: แก้ vendor/pricing แล้วตัดสินใจแบบ bulk เหมือน stage อื่น) → approved → completed (ผ่าน dialog Convert-to-PO แยกต่างหาก) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** แก้ vendor / ราคาต่อหน่วย / ส่วนลด / tax profile ที่ stage `purchase`, Auto Allocate, Price Comparison (พร้อมราคาซื้อล่าสุดตั้งแต่ 2026-09-22), bulk Approve / Reject / Send for Review / Split, เลือก PR ที่ approved แล้วเพื่อแปลงเป็น PO &nbsp;·&nbsp; **ตรวจสอบซ้ำ 2026-11-28** (2026-11: คอลัมน์ Inc VAT / Net Price ใน Price Comparison, dimension รายบรรทัดในขั้น review ของ From-PR)
 > **persona นี้ทำอะไร:** ที่ stage ของตนในสายอนุมัติของ PR เอง ตั้งหรือตรวจสอบ vendor และราคาต่อบรรทัดแล้วตัดสินใจแบบ bulk เหมือนผู้อนุมัติคนอื่น แยกต่างหาก เมื่อ PR เป็น `approved` แล้ว จะเปิดจาก โมดูล Purchase Order และเลือก PR ที่ approved แล้วหนึ่งใบหรือมากกว่าเพื่อแปลงเป็นใบสั่งซื้อ (group อัตโนมัติตาม vendor, วันส่งของ และสกุลเงิน)
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios — Requestor
 description: Test case ของ Requestor (happy path, permission, validation, edge case) สำหรับโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, test-scenarios, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **Persona:** Requestor &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Scenario:** ~36
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** map ไปยัง `tests/302-pr-creator-journey.spec.ts`, `tests/311-pr-returned-flow.spec.ts` และ `tests/301-pr.spec.ts` (fixture requestorTest / noAuthTest) ใน `../carmen-frontend-e2e/`
+>
+> **เข้าสู่ระบบด้วย:** Requestor — `carmensoftware.dev+requestor@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22)** Spec `../carmen-frontend-e2e/tests/302-pr-creator-journey.spec.ts` (70 test) + `tests/311-pr-returned-flow.spec.ts` (21) + block requestor ของ `tests/301-pr.spec.ts` (197) case ที่ catalogue ไว้แต่ยังไม่ automate: `docs/test-cases/gaps/302-pr-creator-journey-gap.md` (34 case), `gaps/301-pr-from-template-gap.md` (25), `gaps/311-pr-returned-flow-gap.md` (30), `gaps/301-pr-core-gap.md` (46); story ที่ generate `docs/user-stories/302-pr-creator-journey.md`, `311-pr-returned-flow.md` ไม่มีหน้า catalogue `docs/test-cases/302-*.md` แถวด้านล่างถูกแก้ตรงที่ HEAD ขัดแย้ง (qty `0` ตอน save, บรรทัด FOC-only, delete กับ void, ไม่มี budget, send-back คง `in_progress`)
 
@@ -23,7 +25,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 
 | # | Scenario | Pre-condition | Steps | คาดหวัง |
 | - | -------- | ------------- | ----- | -------- |
-| REQ-HP-01 | สร้างและ submit PR ขั้นต่ำ (บรรทัดเดียว สกุลเงินฐาน) | Requestor `requestor@blueledgers.com` ล็อกอินอยู่; `tb_workflow` ที่สร้างได้สำหรับ `purchase_request`; มี `tb_product` active อย่างน้อยหนึ่ง; สกุลเงินฐาน THB | 1. PR list → **New** → **Blank** 2. กรอก header: เลือก `workflow_id`, ยืนยัน `department_id`, ใส่ description (`pr_date` default วันนี้) 3. เพิ่ม 1 บรรทัดด้วยสินค้า, location, delivery point, `delivery_date`, `requested_qty > 0`, `requested_unit_id`, สกุลเงิน 4. **Save** 5. **Submit** → ยืนยัน | แถวใหม่ใน `tb_purchase_request` ด้วย `pr_status = draft → in_progress`; `pr_no` สร้างอัตโนมัติและไม่ซ้ำ; `last_action = submitted`; `workflow_current_stage` = stage แรก; ผู้ใช้ของ stage แรกถูกเขียนลง `user_action.execute[]`; PR เห็นได้บน list และ (สำหรับ requestor) ใน `sys_v_my_pending` ขณะอยู่ที่ stage ที่ระบุชื่อพวกเขา |
+| REQ-HP-01 | สร้างและ submit PR ขั้นต่ำ (บรรทัดเดียว สกุลเงินฐาน) | Requestor `carmensoftware.dev+requestor@gmail.com` ล็อกอินอยู่; `tb_workflow` ที่สร้างได้สำหรับ `purchase_request`; มี `tb_product` active อย่างน้อยหนึ่ง; สกุลเงินฐาน THB | 1. PR list → **New** → **Blank** 2. กรอก header: เลือก `workflow_id`, ยืนยัน `department_id`, ใส่ description (`pr_date` default วันนี้) 3. เพิ่ม 1 บรรทัดด้วยสินค้า, location, delivery point, `delivery_date`, `requested_qty > 0`, `requested_unit_id`, สกุลเงิน 4. **Save** 5. **Submit** → ยืนยัน | แถวใหม่ใน `tb_purchase_request` ด้วย `pr_status = draft → in_progress`; `pr_no` สร้างอัตโนมัติและไม่ซ้ำ; `last_action = submitted`; `workflow_current_stage` = stage แรก; ผู้ใช้ของ stage แรกถูกเขียนลง `user_action.execute[]`; PR เห็นได้บน list และ (สำหรับ requestor) ใน `sys_v_my_pending` ขณะอยู่ที่ stage ที่ระบุชื่อพวกเขา |
 | REQ-HP-02 | สร้างและ submit PR หลายบรรทัดพร้อม comment ที่มี attachment | เหมือน REQ-HP-01; ใบเสนอราคา vendor PDF พร้อม; สินค้า active สองตัว | 1. **New**, กรอก header 2. เพิ่มบรรทัด 1 (Product A, qty, UoM) 3. เพิ่มบรรทัด 2 (Product B, store location ต่างกัน, FOC qty > 0 พร้อมหน่วย FOC) 4. เปิด sheet comment → เพิ่ม comment พร้อมแนบ PDF 5. Save แล้ว Submit | สองแถวที่ไม่ลบใน `tb_purchase_request_detail` (`PR_VAL_006` ผ่าน); แถว `tb_purchase_request_comment` พร้อม token ของ attachment; header `base_net_amount` / `base_total_amount` เท่ากับ roll-up บรรทัดที่ 5 dp; PR transition ไป `in_progress` |
 | REQ-HP-03 | Save draft ที่ไม่ครบวันนี้, กลับมาแก้วันถัดไป, แล้ว submit | Requestor ล็อกอินอยู่; ยังไม่ submit | 1. **New**, กรอก header, เพิ่ม 1 บรรทัดและทิ้ง `requested_qty = 0` 2. คลิก **Save** → PR persist ด้วย `pr_status = draft` (อนุญาตตั้งแต่ 2026-09-21, `PR_VAL_008`) 3. Logout 4. วันถัดไปเปิด PR จาก list 5. ตั้งจำนวน, แก้ description (`PR_AUTH_001` อนุญาตเพราะยัง `draft` และ Requestor เป็นเจ้าของ) 6. Submit | Draft เห็นได้ตอน login ครั้งถัดไปด้วยสถานะที่ save ล่าสุด; save ด้วย qty `0` สำเร็จ; ตอน submit `doc_version` increment ตาม `PR_VAL_016`; สถานะ transition `draft → in_progress` |
 | REQ-HP-04 | ตอบสนอง send-back และ resubmit | PR ถูก submit โดย Requestor นี้และผู้อนุมัติ stage แรกคลิก **Send Back** โดยเป้าหมายคือ stage `create`; PR เป็น `pr_status = in_progress` ด้วย `workflow_current_stage` ที่ stage create และ Requestor กลับเข้า `user_action.execute[]` | 1. เปิด PR จาก list / คิว My Approval 2. อ่าน comment ของผู้อนุมัติใน Workflow History 3. แก้ฟิลด์ที่มีปัญหา 4. คลิก **Submit** อีกครั้ง | Edit สำเร็จเพราะ Requestor กลับมาอยู่ใน stage `create`; `last_action = submitted` ประทับใหม่, `workflow_current_stage` เลื่อนไป stage อนุมัติแรกอีกครั้ง; `pr_status` ไม่เคยออกจาก `in_progress`; ประวัติการแก้ไขเก็บ submit + send-back comment ก่อนหน้า (`PR_POST_008`) |
@@ -43,7 +45,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 | REQ-PERM-05 | Requestor cancel / delete PR ของตนเองที่ `draft` | **Allow.** Soft delete เฉพาะเจ้าของบนเอกสารที่ยังไม่ submit (`PR_VAL_018`); ไม่มี stage workflow ที่เลื่อน |
 | REQ-PERM-06 | Requestor พยายาม cancel / delete PR ของตนเองหลัง submit (`in_progress` หรือ `approved`) | **Deny.** `DELETE` ตอบ "Only draft purchase requests can be deleted"; หน้า detail ไม่แสดง control Delete PR ที่ submit แล้วถูกส่งกลับไป stage create ได้โดยผู้อนุมัติหรือถูก reject โดยผู้อนุมัติเท่านั้น (`PR_AUTH_004` → `voided`) *(void โดย Finance / sys-admin — ยังไม่ยืนยัน `PR_AUTH_007`)* |
 | REQ-PERM-07 | Requestor พยายาม approve PR ของตนเอง | **Deny.** Segregation of duties — role stage `create` และ role stage `approve` ปลายน้ำ disjoint ตามนิยาม workflow (ดู [02-business-rules.md](./02-business-rules.md) Section 4 chain default) แม้ Requestor ถูกตั้งชื่อบน approver stage โดย misconfig `user_action.execute[]` ถูกคำนวณใหม่ต่อ stage และเจ้าของ create-stage ถูก filter ออก |
-| REQ-PERM-08 | Requestor ด้วย fixture `noAuth` / session หมดอายุเปิด URL PR ใด ๆ | **Deny — redirect ไป login.** นอก auth context ไม่มี `auth.user.id` ที่จะ match กับ `requestor_id`; `PR_AUTH_001` ใช้ไม่ได้ Covered โดย fixture `noAuthTest` ใน `301-pr.spec.ts` |
+| REQ-PERM-08 | Requestor ด้วย fixture `noAuth` / session หมดอายุเปิด URL PR ใด ๆ — **เข้าสู่ระบบด้วย:** ไม่ login | **Deny — redirect ไป login.** นอก auth context ไม่มี `auth.user.id` ที่จะ match กับ `requestor_id`; `PR_AUTH_001` ใช้ไม่ได้ Covered โดย fixture `noAuthTest` ใน `301-pr.spec.ts` |
 
 ## 3. Validation / Error
 

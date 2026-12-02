@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Procurement Manager
 description: เส้นทางผู้ใช้งานของ Procurement Manager ภายในโมดูล purchase-order — การอนุมัติตาม workflow-stage และ override authority
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Procurement Manager &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** Approve ที่ stage ใดก็ตามที่ workflow ที่ assign ให้ (`in_progress → approved` ที่ stage สุดท้ายตาม `PO_POST_004` — การอนุมัติไม่ส่งอีกต่อไป), send-back (stage cursor reset, `po_status` ไม่เปลี่ยน, `PO_POST_005`), หรือ reject เป็น `voided` (ตรง, terminal); Close / Cancel &nbsp;·&nbsp; **สิทธิ์สำคัญ:** stage-gated approval (`PO_AUTH_011`); swipe-approve (`PO_AUTH_012`)
 > **Persona นี้ทำอะไร:** ทำหน้าที่เป็น approver บน workflow stage ใดก็ตามที่ตั้งค่าไว้สำหรับ role นี้ Re-sync 2026-09-22 — delete-in-draft เป็นสิทธิ์ของเจ้าของ ไม่ใช่ของ Manager
+>
+> **เข้าสู่ระบบด้วย:** FC — `carmensoftware.dev+fc@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > ⚠️ **แก้ไขในรอบนี้ — สองรอบซ้อน** เวอร์ชันก่อนหน้าของหน้านี้อธิบาย "high-value approval gate" เฉพาะของ Procurement Manager ที่ trigger โดย `total_amount` เกิน tenant threshold หรือ pricelist-deviation percentage บวกกับ "configurational surface" ทั้งชุด (rule-tuning workbench สำหรับ vendor ranking, Convert-to-PO grouping, unit-conversion factors, pricelist tolerance, และ threshold เอง), "void จาก non-terminal state ใด ๆ" ที่สงวนไว้เฉพาะ Manager, และ bulk void/close actions configurational surface, void ที่สงวนเฉพาะ Manager, pricelist-deviation-percentage routing, และ bulk actions ไม่พบใน source ปัจจุบัน: การค้นหาทั่ว repo ใน `carmen-turborepo-backend` และ `carmen-frontend` สำหรับ `segregation`, vendor-ranking, และ code ของ bulk-action ไม่คืนผลลัพธ์ที่เกี่ยวข้อง; `enum_stage_role` ไม่มี member ที่ awareness deviation; และเส้นทางเดียวสู่ `voided` คือ reject แบบตรง `in_progress → voided` ซึ่งใช้ได้กับ approver คนใดก็ตามที่ holds stage ปัจจุบัน ไม่ได้สงวนไว้เฉพาะ role นี้
 >

@@ -2,7 +2,7 @@
 title: Purchase Request — User Flow — Requestor
 description: Requestor's flow within the purchase-request module.
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Requestor (hotel / department staff) &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Workflow stages:** draft → submit → in_progress (+ send-back re-entry at the `create` stage, delete from draft) &nbsp;·&nbsp; **Key permissions:** `procurement.purchase_request.view` (+ `view_department` / `view_all` for list scope), create / edit / delete own draft, submit, resubmit after send-back &nbsp;·&nbsp; **Re-verified 2026-11-28** (2026-11 changes: `DRAFT-########` placeholder numbers, per-line dimension strip under each line's Comment; 2026-10: header toolbar, send-back badge) against `routes/procurement/purchase-request/` and `purchase-request.validate.ts` — this page was last written from the concept docs on 2026-05-20 and carried several screens that do not exist (PR type, Review tab, budget validation, `Alt+N`, auto-save); they are removed below
 > **What this persona does:** Originates the PR — fills header and line list, attaches supporting docs, submits for approval, and revises on send-back.
+>
+> **Login as:** Requestor — `carmensoftware.dev+requestor@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

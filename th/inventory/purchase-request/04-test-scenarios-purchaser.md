@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios — Purchaser
 description: Test case ของ Purchaser (happy path, permission, validation, edge case) สำหรับโมดูล purchase-request
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, test-scenarios, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **Persona:** Purchaser (Purchasing Staff — stage role `enum_stage_role = purchase` ในสายอนุมัติของ PR เอง บวกผู้ใช้งาน dialog Convert-to-PO แยกต่างหาก) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Scenario:** ~18
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** `tests/304-pr-purchaser-journey.spec.ts` (`TC-PR-0701xx`–`TC-PR-0709xx`, แหล่งหลัก) บวก block ของ purchase-role ใน `tests/301-pr.spec.ts` (`TC-PR-470xxx` edit pricing, `TC-PR-490xxx` submit after allocation, `TC-PR-600xxx` reject, `TC-PR-410xxx` convert to PO) ใน `../carmen-frontend-e2e/`
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22)** Spec `../carmen-frontend-e2e/tests/304-pr-purchaser-journey.spec.ts` (61 test) + block purchase ของ `tests/301-pr.spec.ts` (197) case ที่ catalogue ไว้แต่ยังไม่ automate: `docs/test-cases/gaps/304-pr-purchaser-journey-gap.md` (36 case — ระบุว่า block ราคาของ Step 3 ใน spec `purchaseTest.skip` เมื่อ row รายการถูกพับ ดังนั้นการแก้ vendor / ราคา / ส่วนลด / ภาษีในทางปฏิบัติยังไม่ automate วันนี้); story `docs/user-stories/304-pr-purchaser-journey.md` Convert-to-PO ตอนนี้อยู่ที่ `/procurement/purchase-order/from-pr` (`routes/procurement/purchase-order/from-pr/`) ไม่ใช่ dialog เพิ่มด้านล่าง: `PUR-VAL-05` (เพดานยอดต่อบรรทัด) และคอลัมน์ราคาซื้อล่าสุดใน dialog เปรียบเทียบ
 
@@ -41,7 +43,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 | PUR-PERM-01 | Purchaser เปิด PR ที่อยู่ที่ stage ซึ่งมอบหมายให้ตน | **Allow** view + Edit Mode + bulk toolbar action `PR_AUTH_002` ผ่านเพราะผู้ใช้ที่ล็อกอินอยู่ใน `user_action.execute[]` ของ stage ปัจจุบัน |
 | PUR-PERM-02 | Purchaser เปิด PR ที่ stage ไม่ใช่ Purchase (เช่นยังอยู่ที่ HOD) | **Deny edit** ไม่มีปุ่ม Edit หรือฟิลด์ vendor ใน Edit Mode ยังคง disabled (`TC-PR-070405`) — Purchaser ไม่ใช่ผู้ใช้ที่มอบหมายของ stage ปัจจุบัน |
 | PUR-PERM-03 | Purchaser พยายามแก้ `approved_qty` | **Deny.** ฟิลด์ read-only สำหรับ stage role `purchase`; ถูกตั้งโดย chain Approver ตาม `PR_VAL_013` |
-| PUR-PERM-04 | ผู้ใช้ non-purchase (Requestor / HOD) พยายามเปิด dialog Convert-to-PO | **ไม่พบการบังคับสิทธิ์ใน source ปัจจุบัน** เอกสาร Bruno ของ `group-pr` / `confirm-pr` ระบุ `Permissions: None` ทั้งคู่, controller ฝั่ง backend ไม่มี role guard และสาย dialog (`po-create-dialog.tsx` → `po-from-pr-dialog.tsx`) ไม่มีการตรวจ `hasPermission` — catalog `PERMISSIONS` นิยาม `procurement.purchase_order` เป็น view-only โดยไม่มี key create และไม่ถูกอ้างอิงโดย dialog การเข้าถึงถูกจำกัดเพียงด้วยการเข้าถึง UI ของโมดูล Purchase Order เท่านั้น `TC-PR-410004` ("No Permission to Convert PR") มีอยู่ใน `301-pr.spec.ts` แต่ไม่ assert การ deny — ปุ่มที่ไม่มีอยู่ทำให้ test ผ่านโดยอัตโนมัติ บันทึกใน discrepancy log ของการ resync แล้ว; ให้ถือว่าความคาดหวังเรื่องการ deny ยังไม่ถูก implement จนกว่าจะมี guard จริง |
+| PUR-PERM-04 | ผู้ใช้ non-purchase (Requestor / HOD) พยายามเปิด dialog Convert-to-PO — **เข้าสู่ระบบด้วย:** Requestor หรือ HOD | **ไม่พบการบังคับสิทธิ์ใน source ปัจจุบัน** เอกสาร Bruno ของ `group-pr` / `confirm-pr` ระบุ `Permissions: None` ทั้งคู่, controller ฝั่ง backend ไม่มี role guard และสาย dialog (`po-create-dialog.tsx` → `po-from-pr-dialog.tsx`) ไม่มีการตรวจ `hasPermission` — catalog `PERMISSIONS` นิยาม `procurement.purchase_order` เป็น view-only โดยไม่มี key create และไม่ถูกอ้างอิงโดย dialog การเข้าถึงถูกจำกัดเพียงด้วยการเข้าถึง UI ของโมดูล Purchase Order เท่านั้น `TC-PR-410004` ("No Permission to Convert PR") มีอยู่ใน `301-pr.spec.ts` แต่ไม่ assert การ deny — ปุ่มที่ไม่มีอยู่ทำให้ test ผ่านโดยอัตโนมัติ บันทึกใน discrepancy log ของการ resync แล้ว; ให้ถือว่าความคาดหวังเรื่องการ deny ยังไม่ถูก implement จนกว่าจะมี guard จริง |
 | PUR-PERM-05 | Purchaser พยายามแปลง PR ที่ยัง `in_progress` | **Deny — สถานะผิด.** รายการ PR-for-PO คืนเฉพาะ PR ที่ `pr_status = approved`; PR ที่ยังกลาง flow ไม่ปรากฏเป็น candidate ที่เลือกได้ |
 
 ## 3. Validation / Error

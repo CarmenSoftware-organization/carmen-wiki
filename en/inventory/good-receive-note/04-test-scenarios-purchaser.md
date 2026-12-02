@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Test Scenarios — Purchaser
 description: Purchaser's test cases (happy path, permission, validation, edge cases) for good-receive-note.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, purchaser, inventory, carmen-software
 editor: markdown
@@ -15,6 +15,8 @@ editor: markdown
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** maps to `501-grn.spec.ts` in `../carmen-frontend-e2e/`
 > **Re-verified 2026-10-27 (unchanged since 2026-09-22 except as noted in PUR-VAL-02 / PUR-PERM-03):** the PO advances at **commit**, not at save; PO statuses are `approved` / `sent_or_print` / `partial` / `completed`; a price-deviation check against the **PO price** now exists at save (`GRN_VAL_007`) — there is still no pricelist check, no `accepted_qty`, no three-way match, and no segregation of duties.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage:** `../carmen-frontend-e2e/tests/501-grn.spec.ts` (76 cases; Purchaser-relevant groups listed in §5) and `docs/test-cases/gaps/501-grn-core-gap.md` (62) — permission-denial cases use the Requestor-role fixture.
 

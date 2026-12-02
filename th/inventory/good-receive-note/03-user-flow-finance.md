@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Finance
 description: สิ่งที่โมดูล GRN ทำและไม่ทำสำหรับ Finance — โมดูล AP Invoice จับคู่ GRN ที่ commit แล้ว แต่ตัว GRN เองไม่มีหน้าจอ role หรือ journal ของ Finance
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, finance, inventory, carmen-software
 editor: markdown
@@ -12,6 +12,8 @@ editor: markdown
 
 > **At a Glance**
 > **หน้านี้เอกสารอะไร:** จุดที่ผู้ใช้ Finance / AP สัมผัส GRN ณ 2026-10-27 โมดูล GRN เองยังไม่มี persona, role หรือ journal ของ Finance; สิ่งที่เปลี่ยนคือโมดูล **Accounts Payable** แยกต่างหากดึงบรรทัด GRN ที่ `committed` ไปเป็น AP invoice และโพสต์เข้า general ledger ได้แล้ว
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **สถานะเปลี่ยนในรอบนี้ (2026-10-27)** เวอร์ชันก่อนหน้าของหน้านี้ (2026-07-15 ตรวจซ้ำ 2026-09-22) ระบุว่าไม่มี vendor-invoice entity, ไม่มีการโพสต์ AP, ไม่มี match algorithm และพื้นที่ `routes/accounting` ของ frontend แสดงเฉพาะแถวที่ปั้นขึ้น ตรวจซ้ำกับ `carmen-turborepo-backend` `c9d788829` และ `carmen-frontend` `391062b5`:
 >

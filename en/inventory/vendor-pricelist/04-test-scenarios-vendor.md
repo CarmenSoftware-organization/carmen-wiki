@@ -2,7 +2,7 @@
 title: Vendor Pricelist — Test Scenarios — Vendor
 description: Vendor's test cases for vendor-pricelist. External party — portal open / save / submit / expiry; Permission section reduced to a single N/A row.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, test-scenarios, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Executable coverage (2026-09-22):** no Playwright spec for the portal; the documentation-only catalog `../carmen-frontend-e2e/docs/test-cases/1002-external-price-list.md` (42 `TC-EPL-*` cases: load, header, product table, MOQ sub-table, tax-profile / unit pickers, save, Excel import, submit, expired screen) is the closest oracle. This page does not mirror it.
 > **Re-synced 2026-10-27:** prices are typed pre-tax (read-only Tax Rate, computed Total), Excel import matches by a hidden Row ID, and the page has a Thai / English toggle (rows HP-06, HP-08).
 > **Re-synced 2026-09-22:** the 2026-07-16 "Save/Submit confirmed non-functional" finding is obsolete — `PATCH /api/pricelist-external/:url_token` and `POST …/submit` exist; the link expires at the RFQ `end_date`.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 This page captures the test scenarios that exercise the **Vendor** persona's interaction with `/pl/:url_token`. Because there is no Carmen Blue login for the vendor, the Permission / Authorization section is a single N/A row.
 

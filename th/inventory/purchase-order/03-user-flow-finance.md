@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Finance
 description: เส้นทางผู้ใช้งานของ Finance ภายในโมดูล purchase-order — persona ที่ยังไม่ยืนยัน; บันทึกสิ่งที่ยืนยันแล้วและยังไม่ยืนยันใน source ปัจจุบัน
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, finance, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,11 +13,13 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Finance — **ยังไม่ยืนยันว่าเป็น persona ที่แยกต่างหากใน source ปัจจุบัน** &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order)
 > **หน้านี้บันทึกอะไร:** เหตุผลที่ flow "Finance" ที่เคยอธิบายไว้ก่อนหน้า (pre-transmission sign-off + three-way match + AP posting) ไม่ตรงกับ source ปัจจุบัน และสิ่งที่ยืนยันแล้วจริง ๆ คืออะไร
+>
+> **เข้าสู่ระบบด้วย:** FC — `carmensoftware.dev+fc@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > ⚠️ **การแก้ไขครั้งใหญ่ในรอบนี้** เวอร์ชันก่อนหน้าของหน้านี้อธิบาย **Finance Manager** ที่ทำ pre-transmission review stage และ persona **Finance Officer / AP** ที่รัน three-way match (PO ↔ GRN ↔ vendor invoice) พร้อม GL account postings, การจัดการ purchase-price-variance, และ FX-adjustment entries ทั้งหมดนี้ไม่พบใน source ปัจจุบัน:
 > - การค้นหาทั่ว repo ใน `carmen-turborepo-backend` และ `carmen-frontend` สำหรับ `three-way`, `threeWay`, `vendor_invoice`, `VendorInvoice`, และ `tb_invoice` คืนผลลัพธ์ **ศูนย์รายการ** ไม่มีหน้า capture vendor invoice ไม่มี AP-posting endpoint และไม่มี match algorithm ใด ๆ ใน codebase ปัจจุบัน
 > - `enum_stage_role` (`create`, `approve`, `purchase`, `issue`, `view_only`) ไม่มี member เฉพาะสำหรับ `finance` — "Finance stage" จะเป็นเพียง generic `approve` stage ที่ assign ให้ user ที่ตั้งชื่อว่า Finance เหมือน approver อื่น ๆ
-> - หลักฐานประกอบชิ้นเดียวสำหรับ actor ที่เกี่ยวข้องกับ Finance คือ e2e fixture user `fc@blueledgers.com` ซึ่ง `04-test-scenarios.md` บันทึกว่าเป็น persona **Procurement Manager (FC Approver)** — กล่าวคือ test fixtures ปัจจุบันถือว่า "FC" และ "Procurement Manager" เป็น approval-stage actor เดียวกัน ไม่ใช่ Finance persona ที่แยกต่างหาก
+> - หลักฐานประกอบชิ้นเดียวสำหรับ actor ที่เกี่ยวข้องกับ Finance คือ e2e fixture user `carmensoftware.dev+fc@gmail.com` ซึ่ง `04-test-scenarios.md` บันทึกว่าเป็น persona **Procurement Manager (FC Approver)** — กล่าวคือ test fixtures ปัจจุบันถือว่า "FC" และ "Procurement Manager" เป็น approval-stage actor เดียวกัน ไม่ใช่ Finance persona ที่แยกต่างหาก
 > - feature เดียวที่ **จริง** และเกี่ยวข้องกับ AP ในโมดูลนี้คือ [Credit Note](/th/inventory/purchase-order/credit-note) — เอกสารที่ implement จริง (`tb_credit_note`, Prisma line numbers จริง, routes จริง) ที่ปรับยอดกับ GRN ก่อนหน้าและกลับรายการ / revalue cost layer ของสินค้าคงคลัง **มันไม่ post AP debit memo** — ตรวจซ้ำ 2026-09-22: ไม่มีการเขียน AP หรือ GL ที่ไหนเลยใน `credit-note.service.ts` / `credit-note.logic.ts` (เวอร์ชันก่อนหน้าของ bullet นี้บอกว่ามี) มันไม่ใช่ three-way match และไม่เกี่ยวข้องกับการ capture vendor invoice
 > - ตรวจซ้ำ 2026-09-22 กับ source HEAD: ยังคงศูนย์รายการสำหรับ `three-way`, `vendor_invoice`, `tb_invoice` ในทั้งสอง repo โค้ดที่เกี่ยวกับ finance ใหม่เพียงอย่างเดียวนับจาก baseline คืองาน GL core-master (`tb_gl_jv_*`, `tb_chart_of_accounts`, budget / JV template, 2026-08 → 2026-09) ซึ่ง **ไม่มี** hook จากโมดูล PO — ไม่มี PO status transition ใดเขียน journal
 >

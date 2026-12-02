@@ -2,7 +2,7 @@
 title: Purchase Order — Test Scenarios
 description: Test cases by persona, cross-persona scenarios, and Playwright mapping for purchase-order.
 published: true
-date: 2026-11-28T05:12:12.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -69,7 +69,7 @@ Three Playwright specs exist for the PO module (plus the 2026-10 lifecycle spec,
 
 ### 5.1 `401-po.spec.ts` — General / shared coverage (60 cases; gap report `gaps/401-po-create-flows-gap.md`, 29)
 
-Mixed-persona spec running both `purchase@blueledgers.com` (Purchaser) and `requestor@blueledgers.com` (no-PO-permission negative cases). Covers:
+Mixed-persona spec running both `carmensoftware.dev+purchase@gmail.com` (Purchaser) and `carmensoftware.dev+requestor@gmail.com` (no-PO-permission negative cases). Covers:
 
 - TC-PO-010001 — Create PO from approved PR (happy path)
 - TC-PO-010003 — Edge case when no approved PRs exist
@@ -81,7 +81,7 @@ Cross-persona coverage: X-PO-02 (manual PO entry point), X-PO-01 (PR-sourced PO 
 
 ### 5.2 `402-po-purchaser-journey.spec.ts` — Purchaser persona (32 cases; gap report `gaps/402-po-purchaser-journey-gap.md`, 39)
 
-Runs as `purchase@blueledgers.com`. Sourced from `docs/persona-doc/Purchase Order/Purchaser/INDEX.md`. Covers Steps 1–5 plus a Golden Journey (TC-PO-060101 through TC-PO-060901):
+Runs as `carmensoftware.dev+purchase@gmail.com`. Sourced from `docs/persona-doc/Purchase Order/Purchaser/INDEX.md`. Covers Steps 1–5 plus a Golden Journey (TC-PO-060101 through TC-PO-060901):
 
 - Step 1 — PO list (load, tab switch, filter, search, sort)
 - Step 2 — Create PO via Blank / From Price List / From PR wizards
@@ -94,7 +94,7 @@ Cross-persona coverage: X-PO-01 (happy path PR-sourced), X-PO-02 (manual flow), 
 
 ### 5.3 `403-po-approver-journey.spec.ts` — Procurement Manager (FC Approver) persona (19 cases; gap report `gaps/403-po-approver-journey-gap.md`, 49)
 
-Runs as `fc@blueledgers.com`; opens `/procurement/my-approvals` (falls back to the PR route), which at HEAD is the unified `GET /api/my-pending` queue. Sourced from `docs/persona-doc/Purchase Order/Approver/INDEX.md`. Covers Steps 1–3 plus a Golden Journey (TC-PO-070101 through TC-PO-070901):
+Runs as `carmensoftware.dev+fc@gmail.com`; opens `/procurement/my-approvals` (falls back to the PR route), which at HEAD is the unified `GET /api/my-pending` queue. Sourced from `docs/persona-doc/Purchase Order/Approver/INDEX.md`. Covers Steps 1–3 plus a Golden Journey (TC-PO-070101 through TC-PO-070901):
 
 - Step 1 — My Approval dashboard (load, PO filter tab, row click to detail)
 - Step 2 — PO detail (FC view) — header read-only, Edit + Comment visible, status badge `IN PROGRESS`

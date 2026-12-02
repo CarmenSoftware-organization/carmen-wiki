@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — Test Scenarios — Audit & Config
 description: เหตุผลที่ไม่มี audit-workspace เฉพาะหรือ test scenarios ด้าน configuration เฉพาะ PO ในซอร์สโค้ดปัจจุบัน และสิ่งที่ยืนยันได้แทน
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) — **ไม่พบ audit-workspace เฉพาะหรือ configuration workbench เฉพาะ PO ที่ยืนยันได้ในซอร์สโค้ดปัจจุบัน** &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order)
 > **E2E coverage:** ไม่มีที่ยืนยันได้สำหรับ workspace เฉพาะ; ฟิลด์ activity-log ที่รองรับอยู่ (`workflow_history`, `tb_purchase_order_comment`) ถูก exercise โดยบังเอิญจาก spec ของทุก persona อื่น ๆ
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** ไม่มี catalog PO ของ audit / config; `docs/test-cases/COVERAGE.md` map `/procurement/purchase-order` ไปยัง `401-po`, `402-po-purchaser-journey`, `403-po-approver-journey` (60 / 32 / 19 case; gap 29 / 39 / 49 ใน `docs/test-cases/gaps/`) และหน้าจอ config แบบ generic ไปยัง `1103-workflow.md`, `1110-running-code.md`, `1116-email-profile.md`, `1109-activity-log.md` surface audit ใหม่ — `GET .../purchase-orders/detail/:detail_id/history` และแถว `tb_activity` `email_sent` / mark-sent — ยังไม่มี spec
 

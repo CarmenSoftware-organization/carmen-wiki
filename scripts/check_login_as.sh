@@ -29,6 +29,7 @@ login_line() { grep -E '^> \*\*(Login as|เข้าสู่ระบบด้
 login_email() { login_line "$1" | grep -oE 'carmensoftware\.dev\+[a-z]+@gmail\.com' | head -1; }
 
 if [ "$mode" = "parity" ]; then
+  [ -n "$(persona_pages en "$@")" ] || { echo "FAIL: no persona pages found"; exit 1; }
   for en in $(persona_pages en "$@"); do
     th="th/${en#en/}"
     [ -f "$th" ] || { err "$th missing (pair of $en)"; continue; }
@@ -55,7 +56,8 @@ fi
 # No passwords; no aliased legacy emails
 for f in $(grep -rlE '(^|[^0-9])12345678([^0-9]|$)' en th 2>/dev/null); do err "password string in $f"; done
 legacy='(purchase|admin|requestor|hod|fc|gm|owner|storemanager|budget)@blueledgers\.com'
-for f in $(grep -rlE "$legacy" "$loc" 2>/dev/null); do err "aliased legacy email in $f"; done
+if [ $# -eq 0 ]; then scope=("$loc"); else scope=(); for m in "$@"; do scope+=("$loc/inventory/$m" "$loc/inventory/$m.md"); done; fi
+for f in $(grep -rlE "$legacy" "${scope[@]}" 2>/dev/null); do err "aliased legacy email in $f"; done
 
 # Persona pages
 for f in $(persona_pages "$loc" "$@"); do
