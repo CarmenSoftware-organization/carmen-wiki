@@ -2,7 +2,7 @@
 title: ระบบและการตั้งค่า (System Configuration)
 description: การตั้งค่าการไหลของเอกสารและช่วงงวดสินค้าคงคลัง — workflow, inventory period, running code, email, interface, Ask AI เป็นหน้าจอจริง; dimension และ menu เป็น schema เท่านั้น
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T09:30:00.000Z'
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -36,7 +36,7 @@ Sysadmin การนิยามเวิร์กโฟลว์อาจม�
 | [running-code](/th/inventory/system-config/running-code) | รูปแบบเลขที่เอกสารต่อประเภทเอกสาร | Sysadmin | หน้าจอจริง — part editor แบบมีโครงสร้าง + preview สดตั้งแต่ 2026-08-27 (JSON ดิบคงไว้เป็น fallback "Advanced" ที่พับอยู่) |
 | [config-email](/th/inventory/system-config/config-email) | อีเมลขาออก: **sender profile** SMTP ที่มีชื่อ (key `email_profiles`, `/system-admin/email-profile`) + **คลังข้อความ** ต่อประเภทเอกสาร (key `email_templates`, `/system-admin/email-template`); หน้าจอ `report_email` เดี่ยวแบบ legacy ไม่มี route แล้ว | Sysadmin | หน้าจอจริงตั้งแต่ 2026-09-08 / 2026-09-16; แต่ละตัวมี licence feature ของตัวเอง; app-config controller ยังคง **ไม่มี RBAC guard** |
 | [document](/th/inventory/system-config/document) | Registry การจัดเก็บไฟล์ scope ตาม tenant — upload, list, download และ delete สำหรับเอกสารที่แนบกับ record ธุรกรรม | Sysadmin | หน้าจอจริง; backed ด้วย `tb_file_tag` + MinIO (ไม่ใช่ `tb_attachment`) |
-| [dashboard-dataset](/th/inventory/system-config/dashboard-dataset) | แคตตาล็อก read-only ของ data feed ที่ลงทะเบียนไว้ในโค้ดสำหรับ widget บนแดชบอร์ด | Sysadmin | หน้าจอจริง |
+| [dashboard-dataset](/th/inventory/system-config/dashboard-dataset) | แคตตาล็อก read-only ของ data feed ที่ลงทะเบียนไว้ในโค้ดสำหรับ widget บนแดชบอร์ด | Sysadmin | หน้าจอถูกลบ 2026-11-13 — API แคตตาล็อกยังอยู่ เรียกดูผ่าน Add-widget picker |
 | [company-profile](/th/inventory/system-config/company-profile) | สองหน้าจอ (Company Profile + Default Setting) แก้ไขกลุ่มฟิลด์ที่แยกกันของแถว `tb_business_unit` ปัจจุบัน — identity/ที่อยู่/format และ config PR/SI/PO + การเลือก print-form | Sysadmin | หน้าจอจริง; `/system-admin/business-setting` เป็น redirect ที่ตายแล้วไปยัง Company Profile |
 | [notification-template](/th/inventory/system-config/notification-template) | Template ข้อความในแอปที่ใช้ซ้ำได้ ถูกเลือกต่อ workflow stage/action/recipient | Sysadmin / Workflow Admin | หน้าจอจริง; ตั้งแต่ 2026-09-16 หน้าจอสร้าง **template channel `app` เท่านั้น** (รายการกรอง `type:app` control Channel/Subject ถูกเอาออก) และ workflow editor เสนอเฉพาะ channel `app` — ตรงกับ dispatcher ที่ไม่เคยส่งอย่างอื่น; แถว legacy `email`/`sms`/`line` ยังอยู่ใน DB |
 | [activity-log](/th/inventory/system-config/activity-log) | UI แบบ list/grid เหนือ audit log ของ tenant (`tb_activity`) พร้อม filter action/entity-type/actor, export, print | Sysadmin / Auditor | หน้าจอจริง; เป็น activity UI *เดียว* ในผลิตภัณฑ์ — โมเดลข้อมูลอยู่ที่ [reporting-audit/activity](/th/inventory/reporting-audit/activity) |

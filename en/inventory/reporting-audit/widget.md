@@ -2,7 +2,7 @@
 title: Widget
 description: Dashboard widget entity: per-user and BU-shared tiles bound to the micro-data dataset catalog, render switching, BU widget deploy state, bilingual titles, and system widgets from Backstage templates.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T09:30:00.000Z'
 tags: reporting-audit, widget, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **At a Glance**
 > **Owner:** End users (personal widgets) and BU administrators holding `dashboard.bu_widget:*` (BU widgets) &nbsp;·&nbsp; **Tables:** `tb_dashboard_bu_widget` + `tb_dashboard_personal_widget` + single-row `tb_dashboard_bu_widget_deploy` (tenant schema); `tb_dashboard_widget_template` (Backstage schema, system + BU-default templates) &nbsp;·&nbsp; **Used by:** the [dashboard/widget-workspace](/en/inventory/dashboard/widget-workspace) `/dashboard` screen (personal grid **and** the shared BU section) and the BU section at the foot of each module dashboard; the per-module system tiles are read from the template table, not from BU rows &nbsp;·&nbsp; **Served by:** micro-data (Go, HTTP + `x-internal-token`)
 
-![Widget screen](/screenshots/reporting-audit/widget.png)
+![Dashboard widget workspace](/screenshots/dashboard/widget-workspace.png)
 
 ## Implementation status (re-verified 2026-10-27)
 
