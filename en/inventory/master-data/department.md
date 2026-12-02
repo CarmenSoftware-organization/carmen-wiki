@@ -2,7 +2,7 @@
 title: Department
 description: Organisational departments and their user assignments — used as cost-centre and approval scope on requisition and PR documents.
 published: true
-date: '2026-09-28T12:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, department, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -98,7 +98,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `name` | `String @db.VarChar` | No | Department name. |
 | `description` | `String? @db.VarChar` | Yes | Free text. |
 | `is_active` | `Boolean?` | Yes | Active flag, defaults `true`. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
@@ -112,7 +112,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `user_id` | `String @db.Uuid` | No | FK to platform `tb_user`. |
 | `department_id` | `String @db.Uuid` | No | FK to `tb_department`. |
 | `is_hod` | `Boolean?` | Yes | True for Head of Department (default `false`). |
-| `note`, `info`, `dimension`, `doc_version` | — | Mixed | Standard metadata. |
+| `note`, `info`, `doc_version` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([department_id, user_id, deleted_at])` map `department_user_u`. Indexes on `(department_id, user_id)`, `user_id`, `department_id`. FK to `tb_department` `onDelete: NoAction`.

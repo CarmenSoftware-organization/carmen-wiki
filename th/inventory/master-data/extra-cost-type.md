@@ -2,7 +2,7 @@
 title: ประเภทค่าใช้จ่ายเพิ่ม (Extra Cost Type)
 description: แคตตาล็อกหมวด landed cost ของ GRN (ค่าขนส่ง อากร handling) พร้อมโหมดการจัดสรรต่อ instance — นับจาก 2026-09-10 ledger ของ GRN กระจายยอดรวมลง extra_cost_amount ของ cost layer จริง
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, extra-cost-type, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -72,7 +72,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | `description` | `String? @db.VarChar` | Yes | Free text |
 | `note` | `String? @db.VarChar` | Yes | Internal note |
 | `is_active` | `Boolean?` | Yes | Active flag |
-| `info`, `dimension`, `doc_version` | — | Mixed | Metadata มาตรฐาน |
+| `info`, `doc_version` | — | Mixed | Metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([name, deleted_at])` map `extra_cost_type_name_u` Index บน `name` Reverse relation ไปยัง `tb_extra_cost_detail`

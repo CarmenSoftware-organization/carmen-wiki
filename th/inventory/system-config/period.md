@@ -2,7 +2,7 @@
 title: ช่วงงวดสินค้าคงคลัง (Inventory Period — เดิมชื่อ Period)
 description: ช่วงงวดสินค้าคงคลังและ snapshot ต้นทุนต่องวด (tb_inventory_period*, /system-admin/inventory-period) — สถานะเปลี่ยนได้ผ่านการสิ้นสุดงวด (period end) เท่านั้น ไม่ใช่ dialog แก้ไข
 published: true
-date: '2026-12-02T13:43:21.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: system-config, period, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -109,7 +109,7 @@ Inventory period นิยามปฏิทินบัญชีที่ ledge
 | `start_at` / `end_at` | `DateTime @db.Timestamptz(6)` | No | เที่ยงคืน UTC ของวันแรก / วันสุดท้าย (ระดับวัน ดู §4) |
 | `status` | `enum_period_status` | No | `open` (default), `closed`, `locked` ชื่อ enum ไม่เปลี่ยนจากการเปลี่ยนชื่อ |
 | `doc_version` | `Int` | No | Default `0` Optimistic-concurrency token — ดู [system-config/doc-version](/th/inventory/system-config/doc-version) |
-| `note` / `info` / `dimension` | — | Mixed | Metadata มาตรฐาน |
+| `note` / `info` | — | Mixed | Metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([period, deleted_at])` (`period_period_u`) + `@@unique([fiscal_year, fiscal_month, deleted_at])` (`period_fiscal_year_month_u`) Index บน `[fiscal_year, fiscal_month]` และ `[period]` (ชื่อ index คงจากตารางเดิม) Reverse relations ไปยัง `tb_inventory_period_snapshot`, `tb_inventory_transaction_cost_layer`, `tb_inventory_period_comment`, `tb_physical_count_period` **`enum_period_status`:** `open`, `closed`, `locked`
@@ -130,7 +130,7 @@ Inventory period นิยามปฏิทินบัญชีที่ ledge
 | `closing_qty` / `closing_cost_per_unit` / `closing_total_cost` | `Decimal?` | Yes | Position ที่ `snapshot_at` |
 | `diff_amount` | `Decimal?` | Yes | Residual จากการปัดเศษ / true-up |
 | `doc_version` | `Int` | No | Default `0` |
-| `note` / `info` / `dimension` | — | Mixed | Metadata มาตรฐาน |
+| `note` / `info` | — | Mixed | Metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([period_id, snapshot_at, deleted_at])` (`periodsnapshot_period_id_snapshot_at_u`) Index บน `[period_id, snapshot_at]` FK `onDelete: NoAction`

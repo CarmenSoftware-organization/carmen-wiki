@@ -2,7 +2,7 @@
 title: Workflow
 description: Multi-stage approval workflows for PR / PO / SR: stages, actions, recipients, SLA, field visibility, routing rules, product scope; stage rail detail page; type fixed at creation; in-flight docs lock stages.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: system-config, workflow, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -101,7 +101,7 @@ Source: tenant schema.
 | `is_active` | `Boolean?` | Yes | Default `true`. |
 | `doc_version` | `Int` | No | Default `0`. Optimistic-concurrency token — `PUT` echoes it. |
 | `description` / `note` | `String? @db.VarChar` | Yes | Free text. |
-| `info` / `dimension` | `Json? @db.JsonB` | Yes | Metadata. |
+| `info` | `Json? @db.JsonB` | Yes | Metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([name, workflow_type, deleted_at])`. Indexes on `[name, workflow_type]` and `[name]`. Reverse relations to `tb_purchase_request`, `tb_purchase_request_template`, `tb_store_requisition`, `tb_workflow_comment`.

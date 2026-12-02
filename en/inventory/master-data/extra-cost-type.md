@@ -2,7 +2,7 @@
 title: Extra Cost Type
 description: Catalogue of GRN landed-cost categories (freight, duty, handling) with per-instance allocation modes — since 2026-09-10 the GRN ledger really spreads the total into cost-layer extra_cost_amount.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, extra-cost-type, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -72,7 +72,7 @@ Source: tenant schema.
 | `description` | `String? @db.VarChar` | Yes | Free text. |
 | `note` | `String? @db.VarChar` | Yes | Internal note. |
 | `is_active` | `Boolean?` | Yes | Active flag. |
-| `info`, `dimension`, `doc_version` | — | Mixed | Standard metadata. |
+| `info`, `doc_version` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([name, deleted_at])` map `extra_cost_type_name_u`. Index on `name`. Reverse relation to `tb_extra_cost_detail`.

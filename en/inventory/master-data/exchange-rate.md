@@ -2,7 +2,7 @@
 title: Exchange Rate
 description: Dated history of currency-to-base-currency conversion rates — every transactional document snapshots the rate effective on its document date.
 published: true
-date: '2026-12-02T13:39:58.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, exchange-rate, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -68,7 +68,7 @@ Source: tenant schema.
 | `currency_name` | `String? @db.VarChar` | Yes | Denormalised display copy. |
 | `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Rate against the BU's base (default) currency (default `1`). The base currency itself never gets a row: create/update refuse it, and the rate lookup answers 1 for it. |
 | `note` | `String? @db.VarChar` | Yes | Free text (e.g. "Daily fix from BoT"). |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`); the update DTO requires it and rejects a mismatch. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

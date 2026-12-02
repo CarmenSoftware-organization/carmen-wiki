@@ -2,7 +2,7 @@
 title: สกุลเงิน (Currency)
 description: แคตตาล็อกสกุลเงินต่อ tenant, รายการอ้างอิง ISO และประวัติอัตราแลกเปลี่ยนแบบมีวันที่ — ขับเคลื่อนการแปลง FX ทั้งหมดบน PO, GRN, pricelist และ costing
 published: true
-date: '2026-12-02T13:39:58.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -101,7 +101,7 @@ flowchart TD
 | `is_active` | `Boolean?` | Yes | Active flag |
 | `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Cache อัตราปัจจุบันเทียบ BU default (default `1`) |
 | `exchange_rate_at` | `DateTime? @db.Timestamptz(6)` | Yes | Cache timestamp |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

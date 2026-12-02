@@ -2,7 +2,7 @@
 title: Inventory Period (formerly Period)
 description: Inventory periods and per-period cost snapshots (tb_inventory_period*, /system-admin/inventory-period, system_admin.inventory_period). Status changes only through period end, not the edit dialog.
 published: true
-date: '2026-12-02T13:43:21.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: system-config, period, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -109,7 +109,7 @@ Source: tenant schema (`schema.prisma:1223-1351`).
 | `start_at` / `end_at` | `DateTime @db.Timestamptz(6)` | No | Midnight UTC of the first / last day (day-granular, see §4). |
 | `status` | `enum_period_status` | No | `open` (default), `closed`, `locked`. Enum name unchanged by the rename. |
 | `doc_version` | `Int` | No | Default `0`. Optimistic-concurrency token — see [system-config/doc-version](/en/inventory/system-config/doc-version). |
-| `note` / `info` / `dimension` | — | Mixed | Standard metadata. |
+| `note` / `info` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([period, deleted_at])` (`period_period_u`) + `@@unique([fiscal_year, fiscal_month, deleted_at])` (`period_fiscal_year_month_u`). Indexes on `[fiscal_year, fiscal_month]` and `[period]` (index names kept from the old table). Reverse relations to `tb_inventory_period_snapshot`, `tb_inventory_transaction_cost_layer`, `tb_inventory_period_comment`, `tb_physical_count_period`. **`enum_period_status`:** `open`, `closed`, `locked`.
@@ -130,7 +130,7 @@ Source: tenant schema (`schema.prisma:1223-1351`).
 | `closing_qty` / `closing_cost_per_unit` / `closing_total_cost` | `Decimal?` | Yes | Position at `snapshot_at`. |
 | `diff_amount` | `Decimal?` | Yes | Rounding / true-up residual. |
 | `doc_version` | `Int` | No | Default `0`. |
-| `note` / `info` / `dimension` | — | Mixed | Standard metadata. |
+| `note` / `info` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([period_id, snapshot_at, deleted_at])` (`periodsnapshot_period_id_snapshot_at_u`). Index on `[period_id, snapshot_at]`. FK `onDelete: NoAction`.

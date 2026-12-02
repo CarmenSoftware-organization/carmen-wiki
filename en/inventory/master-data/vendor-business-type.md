@@ -2,7 +2,7 @@
 title: Vendor Business Type
 description: Flat lookup that classifies vendors by business type (manufacturer, distributor, service, etc.) — referenced by the vendor record for reporting and filtering.
 published: true
-date: 2026-09-23T10:06:26.000Z
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, vendor-business-type, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -63,7 +63,7 @@ Source: tenant schema.
 | `description` | `String? @db.VarChar` | Yes | Free text. |
 | `note` | `String? @db.VarChar` | Yes | Internal note. |
 | `is_active` | `Boolean?` | Yes | Active flag (default `true`). |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

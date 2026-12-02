@@ -2,7 +2,7 @@
 title: เหตุผลใบลดหนี้ (Credit Note Reason)
 description: รหัสเหตุผลสำหรับใบลดหนี้ที่ออกต่อ GRN — รองรับ flow การคืนสินค้าให้ผู้ขายและการแก้ราคา
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, credit-note-reason, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -61,7 +61,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | `name` | `String @db.VarChar` | No | ชื่อแสดงผล (เช่น `Damaged on receipt`, `Price correction`) |
 | `description` | `String? @db.VarChar` | Yes | Free text |
 | `note` | `String? @db.VarChar` | Yes | Internal note |
-| `info`, `dimension` | `Json?` | Yes | Metadata มาตรฐาน |
+| `info` | `Json?` | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

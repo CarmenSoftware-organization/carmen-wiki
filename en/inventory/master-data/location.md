@@ -2,7 +2,7 @@
 title: Location
 description: Storage and consumption locations classified as inventory, direct, or consignment — drives stock posting and physical-count behaviour.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -147,7 +147,7 @@ Source: tenant schema.
 | `department_account_code` | `String? @db.VarChar` | Yes | Free-text accounting code echoed on update (`locations.service.ts` `locationData`); the 2026-10 migration deliberately did **not** backfill `cost_center_id` from it ("free string, not an FK"). No consumer found. |
 | `cost_center_id` | `String? @db.Uuid` | Yes | FK → `tb_cost_center` (`onDelete: NoAction`, index `location_cost_center_id_idx`), added by `20261014100100_account_mapping`. Default cost center for account mapping. |
 | `is_active` | `Boolean?` | Yes | Active flag. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

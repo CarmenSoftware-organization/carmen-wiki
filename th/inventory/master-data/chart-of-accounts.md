@@ -2,7 +2,7 @@
 title: ผังบัญชี (Chart of Accounts)
 description: รหัสบัญชี GL (nature, type, category, account group, กฎ dimension) พร้อมนำเข้าจากไฟล์และ Carmen GL — เปลี่ยนชื่อจาก Account Code 2026-08-27; ป้อน GL, allow-list ศูนย์ต้นทุน และ account mapping
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, chart-of-accounts, general-ledger, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -85,7 +85,7 @@ dateCreated: '2026-09-22T18:00:00.000Z'
 | `is_require_cost_center` | `Boolean` | No | Default `false` เมื่อเป็น `true` ทุกบรรทัด JV บนบัญชีนี้ต้องมี `cost_center_id` และถ้าศูนย์ต้นทุนมี allow-list บัญชีนี้ต้องอยู่ในนั้น (comment ใน schema; การบังคับใช้อยู่ใน GL JV service) |
 | `account_group_id` | `String? @db.Uuid` | Yes | FK → `tb_gl_account_group` (`onDelete: NoAction`); หนึ่งบัญชี : หนึ่งกลุ่ม |
 | `is_active` | `Boolean?` | Yes | Default `true` |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

@@ -2,7 +2,7 @@
 title: Delivery Point
 description: Physical drop-off points for vendor deliveries — referenced by purchase orders and GRNs and joined to inventory locations.
 published: true
-date: '2026-09-28T12:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, delivery-point, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -109,7 +109,7 @@ Source: tenant schema.
 | `id` | `String @db.Uuid` | No | Primary key. |
 | `name` | `String @db.VarChar` | No | Display name (e.g. `Main Dock`). |
 | `is_active` | `Boolean?` | Yes | Active flag, defaults `true`. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

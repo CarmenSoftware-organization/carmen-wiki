@@ -2,7 +2,7 @@
 title: แผนก (Department)
 description: แผนกขององค์กรและการกำหนดผู้ใช้ — ใช้เป็น cost-centre และ scope การอนุมัติบนเอกสาร requisition และ PR
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, department, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -98,7 +98,7 @@ flowchart TD
 | `name` | `String @db.VarChar` | No | ชื่อแผนก |
 | `description` | `String? @db.VarChar` | Yes | Free text |
 | `is_active` | `Boolean?` | Yes | Active flag, default `true` |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
@@ -112,7 +112,7 @@ flowchart TD
 | `user_id` | `String @db.Uuid` | No | FK ไปยัง platform `tb_user` |
 | `department_id` | `String @db.Uuid` | No | FK ไปยัง `tb_department` |
 | `is_hod` | `Boolean?` | Yes | True สำหรับ Head of Department (default `false`) |
-| `note`, `info`, `dimension`, `doc_version` | — | Mixed | Metadata มาตรฐาน |
+| `note`, `info`, `doc_version` | — | Mixed | Metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([department_id, user_id, deleted_at])` map `department_user_u` Index บน `(department_id, user_id)`, `user_id`, `department_id` FK ไปยัง `tb_department` `onDelete: NoAction`

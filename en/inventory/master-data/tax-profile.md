@@ -2,7 +2,7 @@
 title: Tax Profile
 description: Named tax rate definitions referenced by vendors, products, and every priced document line; now also classified VAT or withholding tax (WHT) with an optional GL account and PND form.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, tax-profile, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -75,7 +75,7 @@ Source: tenant schema.
 | `wht_pnd_form` | `enum_tax_profile_wht_pnd_form?` | Yes | `pnd_1`, `pnd_2`, `pnd_3`, `pnd_53`, `pnd_54`; meaningful for WHT only. |
 | `wht_income_type` | `String? @db.VarChar` | Yes | Free text; WHT only. |
 | `description` | `String? @db.VarChar` | Yes | Free text. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

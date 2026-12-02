@@ -2,7 +2,7 @@
 title: Credit Note Reason
 description: Coded reasons for credit notes raised against GRN — supports the return-to-vendor and price-correction flows.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, credit-note-reason, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -61,7 +61,7 @@ Source: tenant schema.
 | `name` | `String @db.VarChar` | No | Display name (e.g. `Damaged on receipt`, `Price correction`). |
 | `description` | `String? @db.VarChar` | Yes | Free text. |
 | `note` | `String? @db.VarChar` | Yes | Internal note. |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

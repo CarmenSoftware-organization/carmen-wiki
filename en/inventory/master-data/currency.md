@@ -2,7 +2,7 @@
 title: Currency
 description: Per-tenant currency catalogue, ISO reference list, and dated exchange-rate history — drives all FX conversion on POs, GRNs, pricelists, and costing.
 published: true
-date: '2026-12-02T13:39:58.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -100,7 +100,7 @@ Mixed source: tenant + backstage schema (renamed from "platform" in 2026-10).
 | `is_active` | `Boolean?` | Yes | Active flag. |
 | `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Current rate cache vs. BU default (default `1`). |
 | `exchange_rate_at` | `DateTime? @db.Timestamptz(6)` | Yes | Cache timestamp. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

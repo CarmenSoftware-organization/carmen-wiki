@@ -2,7 +2,7 @@
 title: Shelf
 description: BU-wide shelf master (walk order for counts) assigned per product-location row — added 2026-08, decoupled from location on 2026-08-20.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, shelf, location, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -81,7 +81,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `description` | `String?` | Yes | Free text. |
 | `sequence_no` | `Int?` | Yes | Walk order for counts; default `1`. |
 | `is_active` | `Boolean?` | Yes | Active flag, default `true`. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata (`{}` / `[]` defaults). |
+| `note`, `info` | — | Yes | Standard metadata (`{}` / `[]` defaults). |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

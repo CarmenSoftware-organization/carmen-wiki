@@ -2,7 +2,7 @@
 title: เวิร์กโฟลว์ (Workflow)
 description: เวิร์กโฟลว์การอนุมัติหลายขั้นสำหรับ PR / PO / SR: stage, action, ผู้รับ, SLA, การมองเห็นฟิลด์, routing rule, ขอบเขตสินค้า; หน้า detail แบบ stage rail; ประเภทล็อกหลังสร้าง
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: system-config, workflow, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -101,7 +101,7 @@ Record ของเวิร์กโฟลว์คือ *นิยามก�
 | `is_active` | `Boolean?` | Yes | Default `true` |
 | `doc_version` | `Int` | No | Default `0` Optimistic-concurrency token — `PUT` ส่งกลับมา |
 | `description` / `note` | `String? @db.VarChar` | Yes | Free text |
-| `info` / `dimension` | `Json? @db.JsonB` | Yes | Metadata |
+| `info` | `Json? @db.JsonB` | Yes | Metadata |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([name, workflow_type, deleted_at])` Index บน `[name, workflow_type]` และ `[name]` Reverse relations ไปยัง `tb_purchase_request`, `tb_purchase_request_template`, `tb_store_requisition`, `tb_workflow_comment`

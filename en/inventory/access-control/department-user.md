@@ -2,7 +2,7 @@
 title: Department User
 description: The user↔department membership pivot — which users belong to which departments, and the Head of Department (HOD) driving PR/SR approval routing. Since 2026-09-04 a user's department is also editable from the user screen.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-12-02T14:33:39.000Z
 tags: access-control, department-user, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-06-04T00:00:00.000Z
 > **Owner:** Sysadmin / Product Admin &nbsp;·&nbsp; **Table:** `tb_department_user` (tenant) &nbsp;·&nbsp; **Edited from:** the Department screen (`/config/department/:id`, members + HOD) **and**, since 2026-09-04, the User screen (`PATCH /api/config/:bu_code/users/:user_id { department_id }`) &nbsp;·&nbsp; **Endpoint:** `api/config/:bu_code/department-users` (`departmentUser.*` App IDs; licence `configuration.department`) &nbsp;·&nbsp; **Used by:** PR and SR approval routing (HOD stage, department routing rules), workflow assignee-impact reporting &nbsp;·&nbsp; User↔department membership pivot — `is_hod = true` marks the Head of Department whose approval is required on departmental requisitions.
 
 ![Department User screen](/screenshots/access-control/department-user.png)
+
+> **Dimensions:** the free-form JSON `dimension` column was dropped from `tb_department_user` (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## Implementation status (re-verified 2026-10-27)
 
@@ -58,7 +60,7 @@ The HOD flag drives downstream workflow logic: when a [purchase-request](/en/inv
 - **HOD change** never retro-fits historical approvals — past workflow steps keep the user who signed.
 - **Soft-delete preferred** — hard-delete is physically allowed (no transactional FK targets on this row), but soft-delete preserves the audit trail.
 - **User without department** — a user with no `tb_department_user` rows can still log in and hold application roles, but PR/SR approval routing will find no HOD resolution path through them.
-- **note / info / dimension** metadata fields are available for operational annotations (e.g. effective date comments) but are not used by any system-enforced logic.
+- **note / info** metadata fields are available for operational annotations (e.g. effective date comments) but are not used by any system-enforced logic.
 
 ---
 
@@ -76,7 +78,6 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `is_hod` | `Boolean?` | Yes | Default `false`. `true` = Head of Department for this assignment. |
 | `note` | `String? @db.VarChar` | Yes | Free-text annotation. |
 | `info` | `Json?` | Yes | Unstructured metadata. |
-| `dimension` | `Json?` | Yes | Dimensional metadata. |
 | `doc_version` | `Int` | No | Default `0`. Optimistic concurrency token. |
 | Audit columns | — | Yes | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id`. |
 

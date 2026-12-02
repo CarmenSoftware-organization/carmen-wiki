@@ -2,7 +2,7 @@
 title: ผู้ใช้ระดับแผนก (Department User)
 description: Pivot การเป็นสมาชิกของผู้ใช้กับแผนก — ผู้ใช้คนใดอยู่ในแผนกใด และ Head of Department (HOD) ที่ขับเคลื่อน approval routing ของ PR/SR ตั้งแต่ 2026-09-04 แก้ไขแผนกของผู้ใช้จากหน้าจอ user ได้ด้วย
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:33:39.000Z
 tags: access-control, department-user, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-06-04T00:00:00.000Z
 > **เจ้าของ:** Sysadmin / Product Admin &nbsp;·&nbsp; **ตาราง:** `tb_department_user` (tenant) &nbsp;·&nbsp; **แก้ไขจาก:** หน้าจอ Department (`/config/department/:id`, สมาชิก + HOD) **และ** ตั้งแต่ 2026-09-04 หน้าจอ User (`PATCH /api/config/:bu_code/users/:user_id { department_id }`) &nbsp;·&nbsp; **Endpoint:** `api/config/:bu_code/department-users` (App ID `departmentUser.*`; licence `configuration.department`) &nbsp;·&nbsp; **ใช้โดย:** approval routing ของ PR และ SR (ขั้น HOD, กฎ routing ตามแผนก), รายงานผลกระทบ assignee ของ workflow &nbsp;·&nbsp; Pivot การเป็นสมาชิกระหว่างผู้ใช้กับแผนก — `is_hod = true` ระบุ Head of Department ที่ต้องการการอนุมัติบน requisition ของแผนก
 
 ![ผู้ใช้ระดับแผนก (Department User) screen](/screenshots/access-control/department-user.png)
+
+> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจาก`tb_department_user` (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
 
 ## สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)
 
@@ -58,7 +60,7 @@ Flag HOD ขับเคลื่อน logic workflow ปลายน้ำ: �
 - **การเปลี่ยน HOD** ไม่ย้อนแก้การอนุมัติในอดีต — ขั้นตอน workflow ในอดีตยังคงใช้ผู้ที่ลงนาม
 - **Soft-delete เป็นที่แนะนำ** — hard-delete ได้รับอนุญาตทางกายภาพ (ไม่มี FK target ธุรกรรมบน row นี้) แต่ soft-delete รักษา audit trail ไว้
 - **ผู้ใช้ที่ไม่มีแผนก** — ผู้ใช้ที่ไม่มี row `tb_department_user` ยังคง login และถือ application role ได้ แต่ approval routing ของ PR/SR จะไม่พบเส้นทาง HOD resolution ผ่านพวกเขา
-- **ฟิลด์ note / info / dimension** พร้อมใช้งานสำหรับ annotation การดำเนินงาน (เช่น comment วันที่มีผล) แต่ไม่ถูกใช้โดย logic ที่ระบบบังคับใช้
+- **ฟิลด์ note / info** พร้อมใช้งานสำหรับ annotation การดำเนินงาน (เช่น comment วันที่มีผล) แต่ไม่ถูกใช้โดย logic ที่ระบบบังคับใช้
 
 ---
 
@@ -76,7 +78,6 @@ Flag HOD ขับเคลื่อน logic workflow ปลายน้ำ: �
 | `is_hod` | `Boolean?` | Yes | Default `false` `true` = Head of Department สำหรับการมอบหมายนี้ |
 | `note` | `String? @db.VarChar` | Yes | Annotation แบบ free-text |
 | `info` | `Json?` | Yes | Metadata ที่ไม่มีโครงสร้าง |
-| `dimension` | `Json?` | Yes | Metadata มิติ |
 | `doc_version` | `Int` | No | Default `0` Token สำหรับ optimistic concurrency |
 | Audit columns | — | Yes | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` |
 

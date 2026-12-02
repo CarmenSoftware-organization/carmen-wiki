@@ -2,7 +2,7 @@
 title: ที่ตั้ง / สถานที่ (Location)
 description: สถานที่จัดเก็บและบริโภคที่จำแนกเป็น inventory, direct หรือ consignment — ขับเคลื่อนการ post สต๊อกและพฤติกรรมการ physical count
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -147,7 +147,7 @@ sequenceDiagram
 | `department_account_code` | `String? @db.VarChar` | Yes | รหัสบัญชีแบบ free-text ที่ echo กลับตอน update (`locations.service.ts` `locationData`); migration 2026-10 ตั้งใจ**ไม่** backfill `cost_center_id` จากมัน ("free string, not an FK") ไม่พบผู้บริโภค |
 | `cost_center_id` | `String? @db.Uuid` | Yes | FK → `tb_cost_center` (`onDelete: NoAction`, index `location_cost_center_id_idx`) เพิ่มโดย `20261014100100_account_mapping` cost center เริ่มต้นสำหรับ account mapping |
 | `is_active` | `Boolean?` | Yes | Active flag |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

@@ -2,7 +2,7 @@
 title: อัตราแลกเปลี่ยน (Exchange Rate)
 description: ประวัติอัตราแปลงสกุลเงินไปยังสกุลเงินฐานแบบมีวันที่ — เอกสารธุรกรรมทุกใบ snapshot อัตราที่มีผลในวันที่ของเอกสาร
 published: true
-date: '2026-12-02T13:39:58.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, exchange-rate, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -68,7 +68,7 @@ Exchange Rate เก็บ **ประวัติอัตราแบบมี
 | `currency_name` | `String? @db.VarChar` | Yes | สำเนาแสดงผลแบบ denormalised |
 | `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | อัตราเทียบกับสกุลเงินหลัก (default) ของ BU (default `1`) สกุลเงินหลักเองไม่มีแถว: create/update ปฏิเสธ และการค้นอัตราตอบ 1 ให้เอง |
 | `note` | `String? @db.VarChar` | Yes | Free text (เช่น "Daily fix from BoT") |
-| `info`, `dimension` | `Json?` | Yes | Metadata มาตรฐาน |
+| `info` | `Json?` | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`); DTO ของการอัปเดตบังคับต้องส่งมา และปฏิเสธถ้าไม่ตรงกัน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

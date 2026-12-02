@@ -2,7 +2,7 @@
 title: ประเภทธุรกิจผู้ขาย (Vendor Business Type)
 description: Flat lookup สำหรับจัดประเภทผู้ขายตามลักษณะธุรกิจ (ผู้ผลิต, ผู้จัดจำหน่าย, บริการ ฯลฯ) — อ้างอิงโดยระเบียนผู้ขายเพื่อรายงานและกรองข้อมูล
 published: true
-date: 2026-09-23T10:06:26.000Z
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, vendor-business-type, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -63,7 +63,7 @@ dateCreated: 2026-06-04T00:00:00.000Z
 | `description` | `String? @db.VarChar` | Yes | Free text |
 | `note` | `String? @db.VarChar` | Yes | Internal note |
 | `is_active` | `Boolean?` | Yes | Active flag (default `true`) |
-| `info`, `dimension` | `Json?` | Yes | Metadata มาตรฐาน |
+| `info` | `Json?` | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
