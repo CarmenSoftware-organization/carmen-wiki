@@ -2,7 +2,7 @@
 title: Sales Consumption (POS Sales → Stock Out)
 description: How POS sales are turned into a daily Sales Consumption document, exploded through recipes, verified against on-hand stock, and posted as SALE Stock Outs.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: 2026-12-02T14:03:31.000Z
 tags: recipe, sales-consumption, pos, stock-out, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -133,7 +133,7 @@ Permission `inventory_management.stock_out.delete` (not tied to POS being enable
 
 1. SC must be `posted`; `doc_version` must match.
 2. The sale day's period must still be open, else `SALES_CONSUMPTION_VOID_PERIOD_CLOSED`.
-3. Every non-voided Stock Out of the SC is voided in the same transaction (`voidStockOutInTx` with `viaSalesConsumption: true`) — stock is returned. Voiding such a Stock Out *directly* from the Inventory Adjustment screen is refused with `STOCK_OUT_VOID_VIA_SALES_CONSUMPTION` ("void it from the Sales Consumption instead").
+3. Every non-voided Stock Out of the SC is voided in the same transaction (`voidStockOutInTx` with `viaSalesConsumption: true`) — stock is returned. Voiding such a Stock Out *directly* from the Inventory Adjustment screen is refused with `STOCK_OUT_VOID_VIA_SALES_CONSUMPTION` ("void it from the Sales Consumption instead"). The voided Stock Outs drop out of the Material Consumption report (`f_inventory_material_consumption` reads only Stock Outs that are not deleted; see [reporting-audit/report](/en/inventory/reporting-audit/report) § 5.5.4).
 4. SC → `voided` (`voided_at`, `voided_by_id`, `void_reason`); its lines are released and `syncSalesConsumptionDay` creates a **new pending SC** for that day taking those lines plus any late lines (§8). `new_sc_id` is `null` when nothing is left to deduct. The UI navigates to the new SC.
 
 ## 8. Daily Sync and Late Lines

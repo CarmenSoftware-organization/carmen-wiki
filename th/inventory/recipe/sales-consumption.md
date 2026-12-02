@@ -2,7 +2,7 @@
 title: Sales Consumption (ยอดขาย POS → Stock Out)
 description: ยอดขาย POS ถูกแปลงเป็นเอกสาร Sales Consumption รายวัน, explode ผ่านสูตร, ตรวจกับยอดคงเหลือ และ post เป็น Stock Out ประเภท SALE อย่างไร
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: 2026-12-02T14:03:31.000Z
 tags: recipe, sales-consumption, pos, stock-out, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -133,7 +133,7 @@ Permission `inventory_management.stock_out.delete` (ไม่ผูกกับ�
 
 1. SC ต้องเป็น `posted`; `doc_version` ต้องตรง
 2. งวดของวันขายต้องยังเปิดอยู่ มิฉะนั้น `SALES_CONSUMPTION_VOID_PERIOD_CLOSED`
-3. ทุก Stock Out ของ SC ที่ไม่ voided ถูก void ใน transaction เดียวกัน (`voidStockOutInTx` พร้อม `viaSalesConsumption: true`) — สต๊อกถูกคืน การ void Stock Out ดังกล่าว *โดยตรง* จากหน้า Inventory Adjustment ถูกปฏิเสธด้วย `STOCK_OUT_VOID_VIA_SALES_CONSUMPTION` ("void it from the Sales Consumption instead")
+3. ทุก Stock Out ของ SC ที่ไม่ voided ถูก void ใน transaction เดียวกัน (`voidStockOutInTx` พร้อม `viaSalesConsumption: true`) — สต๊อกถูกคืน การ void Stock Out ดังกล่าว *โดยตรง* จากหน้า Inventory Adjustment ถูกปฏิเสธด้วย `STOCK_OUT_VOID_VIA_SALES_CONSUMPTION` ("void it from the Sales Consumption instead") Stock Out ที่ถูก void หายไปจากรายงาน Material Consumption (`f_inventory_material_consumption` อ่านเฉพาะ Stock Out ที่ไม่ถูกลบ ดู [reporting-audit/report](/th/inventory/reporting-audit/report) § 5.5.4)
 4. SC → `voided` (`voided_at`, `voided_by_id`, `void_reason`); บรรทัดของมันถูกปล่อย และ `syncSalesConsumptionDay` สร้าง **SC pending ใบใหม่** ของวันนั้นที่รับบรรทัดเหล่านั้นบวกบรรทัดที่มาช้า (§8) `new_sc_id` เป็น `null` เมื่อไม่มีอะไรเหลือให้ตัด UI นำทางไปยัง SC ใหม่
 
 ## 8. Daily Sync และบรรทัดที่มาช้า

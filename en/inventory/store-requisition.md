@@ -2,7 +2,7 @@
 title: Store Requisition
 description: Internal request to draw stock from a warehouse or central store to a consuming location (kitchen, bar, outlet).
 published: true
-date: 2026-12-02T13:58:59.000Z
+date: 2026-12-02T14:03:31.000Z
 tags: store-requisition, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -75,6 +75,7 @@ No dedicated "Receiver", "Inventory Controller", or "Finance" backend role or wo
 - [system-config/running-code](/en/inventory/system-config/running-code) — SR document number sequencing (type `STORE-REQUISITION`; the number is minted at submit from the frozen `sr_date`, drafts carry `DRAFT-NNNNNNNN`)
 - [system-config/inventory-period](/en/inventory/system-config/period) — active-period check behind `sr_date_pattern` / `issue_date_pattern`
 - [access-control/user-location](/en/inventory/access-control/user-location) — restricts source and destination locations a user can transact between
+- [reporting-audit/report](/en/inventory/reporting-audit/report) — Requisition Cost Summary Report (committed SRs by commit date, one row per movement type × from-location × to-location × product, cost taken from the source store's layers; § 5.5.1) and Store Requisition Detail
 - [reporting-audit/activity](/en/inventory/reporting-audit/activity) — requisition status-transition and approval-history log for audit
 
 ## 6. Reference Sources

@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe)
 description: สูตรอาหาร (รายการวัตถุดิบพร้อม yield) — สะพานเชื่อมระหว่างเมนูและการใช้คลังสินค้า
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: 2026-12-02T14:03:31.000Z
 tags: recipe, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -86,6 +86,7 @@ dateCreated: 2026-05-15T07:48:00.000Z
 - [master-data/currency](/th/inventory/master-data/currency) — ต้นทุนสูตรและราคาขายแสดงในสกุลเงินฐานของ property
 - [system-config/application-config](/th/inventory/system-config/application-config) — ค่า default ระดับ tenant (เปอร์เซ็นต์ food-cost เป้าหมาย การปัดเศษ นโยบายสถานะ)
 - [reporting-audit/activity](/th/inventory/reporting-audit/activity) — event การสร้าง/อัปเดต/ลบสูตรใน activity log ที่ใช้ร่วมกัน
+- [reporting-audit/report](/th/inventory/reporting-audit/report) — Recipe Card Report (รายงานแบบรายการ และ print form แนวนอน / แนวตั้งที่ปุ่ม Print ในหน้าสูตรใช้ ยอดเงินปัด 2 ตำแหน่งเหมือนหน้าจอ) และ Material Consumption Report (สูตรที่ขายแต่ละสูตรตัดวัตถุดิบไปเท่าไร จาก Sales Consumption ที่ post แล้ว) ดู § 5.5.2 และ § 5.5.4 ในหน้านั้น
 - [reporting-audit/attachment](/th/inventory/reporting-audit/attachment) — รูปภาพแกลเลอรีสูตร (`tb_recipe_image`) และรูปขั้นตอน (`tb_recipe_preparation_step_image`) ผ่าน file token
 
 ## 6. แหล่งอ้างอิง

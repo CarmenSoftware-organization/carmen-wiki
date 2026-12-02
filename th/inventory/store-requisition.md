@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition)
 description: เอกสารคำขอภายในเพื่อเบิกสต๊อกจากคลังหรือสโตร์กลางไปยังจุดที่บริโภค (ครัว บาร์ เอาท์เลต)
 published: true
-date: 2026-12-02T13:58:59.000Z
+date: 2026-12-02T14:03:31.000Z
 tags: store-requisition, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -75,6 +75,7 @@ Costing ใช้วิธีปัจจุบันของสถานที
 - [system-config/running-code](/th/inventory/system-config/running-code) — การกำหนดลำดับเลขเอกสาร SR (type `STORE-REQUISITION`; เลขที่ถูกออกตอน submit จาก `sr_date` ที่ freeze แล้ว, draft ใช้ `DRAFT-NNNNNNNN`)
 - [system-config/inventory-period](/th/inventory/system-config/period) — การตรวจสอบ active-period เบื้องหลัง `sr_date_pattern` / `issue_date_pattern`
 - [access-control/user-location](/th/inventory/access-control/user-location) — จำกัดสถานที่ต้นทางและปลายทางที่ผู้ใช้ทำธุรกรรมระหว่างกันได้
+- [reporting-audit/report](/th/inventory/reporting-audit/report) — Requisition Cost Summary Report (SR ที่ commit แล้วตามวันที่ commit, 1 แถวต่อ movement type × คลังต้นทาง × คลังปลายทาง × สินค้า ต้นทุนจาก layer ของคลังต้นทาง; § 5.5.1) และ Store Requisition Detail
 - [reporting-audit/activity](/th/inventory/reporting-audit/activity) — log การเปลี่ยนสถานะ requisition และประวัติการอนุมัติสำหรับการตรวจสอบ
 
 ## 6. แหล่งอ้างอิง

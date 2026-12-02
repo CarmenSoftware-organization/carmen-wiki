@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist)
 description: แคตตาล็อกของผู้ขายที่เก็บสินค้าพร้อมราคาที่ตกลง, หน่วย และช่วงเวลาที่มีผลใช้ — แหล่งอ้างอิงราคาของ PR/PO
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:03:31.000Z
 tags: vendor-pricelist, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -68,6 +68,7 @@ Vendor pricelist ให้ procurement มี system-of-record สำหรั�
 - [purchase-request](/th/inventory/purchase-request) — PR default จาก pricelist ของ preferred vendor
 - [purchase-order](/th/inventory/purchase-order) — PO validate ราคากับ pricelist active
 - [good-receive-note](/th/inventory/good-receive-note) — variance ราคา GRN คำนวณกับ pricelist
+- [reporting-audit/report](/th/inventory/reporting-audit/report) — Price List Comparison by Product: ผู้ขายที่ถูกที่สุด 5 รายต่อสินค้า + หน่วยสั่งซื้อ จากใบราคาที่ active และมีผลในวันที่เลือก (ผู้ขายละ 1 ขั้นราคาที่ถูกที่สุด จัดอันดับด้วยราคาก่อนภาษี ไม่แปลงสกุลเงิน) คู่กับราคารับของล่าสุด / สูงสุด / ต่ำสุด / เฉลี่ยจาก GRN เป็นสกุลเงินหลัก (§ 5.5.5)
 
 **Master configuration:**
 - [master-data/vendor](/th/inventory/master-data/vendor) — master ของผู้ขายที่ pricelist แต่ละใบ scope ไป (`tb_vendor` — ตอนนี้มี `tax_no` / `branch_no` / `rating`, AP defaults และ FK `tb_tax_profile`)

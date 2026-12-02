@@ -2,7 +2,7 @@
 title: Vendor Pricelist
 description: Vendor catalogs of products with agreed prices, units, and validity periods — the reference for PR/PO pricing.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-02T14:03:31.000Z
 tags: vendor-pricelist, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -68,6 +68,7 @@ No distinct Finance or Audit/Config persona exists for this module — see [03-u
 - [purchase-request](/en/inventory/purchase-request) — PRs default to preferred vendor pricelists
 - [purchase-order](/en/inventory/purchase-order) — POs validate prices against the active pricelist
 - [good-receive-note](/en/inventory/good-receive-note) — GRN price variance is calculated against pricelist
+- [reporting-audit/report](/en/inventory/reporting-audit/report) — Price List Comparison by Product: the 5 cheapest vendors per product + order unit from active, in-force price lists on a chosen date (cheapest tier per vendor, ranked on pre-tax price, currencies not converted), beside GRN last / high / low / average prices in base currency (§ 5.5.5)
 
 **Master configuration:**
 - [master-data/vendor](/en/inventory/master-data/vendor) — vendor master each pricelist is scoped to (`tb_vendor` — now with `tax_no` / `branch_no` / `rating`, AP defaults and a `tb_tax_profile` FK)
