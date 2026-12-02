@@ -2,7 +2,7 @@
 title: Business Unit — UI Screens
 description: BusinessUnitManagement (list) และ BusinessUnitEdit เจ็ดแท็บ — code สร้างอัตโนมัติ, ปุ่มสุ่มชื่อ schema, attachment policy, แท็บ Licenses สองการ์ด, การ์ด advanced สองใบ และแท็บ Notes สำหรับเจ้าหน้าที่
 published: true
-date: 2026-12-02T11:16:51.000Z
+date: 2026-12-02T11:19:57.000Z
 tags: book/backstage, business-units, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -31,7 +31,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 - **ยังใช้งานได้จริงหลังการเขียนใหม่ทั้งสองรอบ**: แต่ละ field ยัง commit ตอน blur/Enter และ revert ตอน `Escape` ผ่าน `InlineField`; แถบล่าง sticky ยังมี `Ctrl/⌘+S` (save, เช็ก `canEdit` ซ้ำเอง) และ `Escape` (cancel — ทำงานเฉพาะ BU ที่มีอยู่แล้วและมีการเปลี่ยนแปลงค้างอยู่ ไม่ทำอะไรตอนสร้างใหม่)
 - **หน้ารายการ (ใหม่ 2026-11):** ลบหลายแถวพร้อมกัน (checkbox + `BulkSelectionBar` + `BulkDeleteDialog`, ต้องมี `cluster.delete`; แถวที่ลบแล้วถูกข้ามพร้อมเหตุผล) คอลัมน์ **Alias** และ avatar ใช้ alias เป็นตัวอักษรเมื่อมี แบนเนอร์ alias ที่ต้องแก้ (`GET /api-system/business-units/alias-conflicts`) พร้อมปุ่ม **View list** ที่ตั้ง `?alias=conflicts` และแสดงคอลัมน์ "Needs fixing because"
 - **แท็บ General (ใหม่ 2026-11):** Alias ไม่บังคับ 1–3 ตัวอักษร ห้ามซ้ำใน cluster (`aliasTakenError`); ช่อง Cluster เป็น `ClusterPicker` ค้นหาฝั่ง server; Calculation Settings เป็นแถว `InlineField` แบบเดียวกับการ์ด Details (ป้ายซ้าย ค่าขวา คลิกเพื่อเลือก) แท็บ General จึงอ่านเป็นแผ่นสเปกเดียว; การ์ด **Customer** (`BusinessUnitCustomerCard`) สำหรับผูก BU กับลูกค้า (`customer.read` เพื่อเลือก, `customer.manage` เพื่อ Assign/Change/Remove; บันทึกด้วยปุ่มของการ์ดเอง ไม่ผ่าน Save ของ BU) แสดงเฉพาะ session ที่มีสิทธิ์ระดับ backstage ทั้งระบบ; Branding: ช่องโลโก้สัดส่วน **4:1** (ย่อกว้างไม่เกิน 500 px ก่อนอัปโหลด), avatar ตัดเป็นวงกลมไม่เกิน 250 px และ gateway ย่อซ้ำฝั่ง server (`resizeBrandingImage`)
-- **แท็บ Licenses (ใหม่ 2026-11):** `LicenseSummaryStrip` สามช่อง (ที่นั่ง, interface, storage) กดแล้วเลื่อนไปการ์ด; แถว subscription แสดง **License Modules** แทนจำนวน feature; การ์ด **Storage quota** (`BuStorageQuotaCard`, ต้องมี `storage_quota.read` ระดับ backstage ทั้งระบบ) โควตามาจากใบ storage licence ไม่ได้แก้ที่การ์ด แถบ database ซ่อนเมื่อ `license_storage_quota` ไม่ active, `storage_quota.manage` ให้ Measure now, สวิตช์ exempt และ **Reclaim space** (ยืนยันก่อน, แสดงสถานะงานและขนาดก่อน/หลัง แล้ววัดใหม่); การ์ด AI credit เฉพาะเมื่อ `license_ai_credit` active
+- **แท็บ Licenses (ใหม่ 2026-11):** `LicenseSummaryStrip` สามช่อง (ที่นั่ง, interface, storage) กดแล้วเลื่อนไปการ์ด; แถว subscription แสดง **License Modules** แทนจำนวน feature; การ์ด **Storage quota** (`BuStorageQuotaCard` ไฟล์อยู่ใต้ `clusterAdmin/businessUnitForm/` แต่ mount เฉพาะหน้านี้ ฟอร์ม BU ของ cluster admin ไม่มีการ์ดนี้, ต้องมี `storage_quota.read` ระดับ backstage ทั้งระบบ) โควตามาจากใบ storage licence ไม่ได้แก้ที่การ์ด แถบ database ซ่อนเมื่อ `license_storage_quota` ไม่ active, `storage_quota.manage` ให้ Measure now, สวิตช์ exempt และ **Reclaim space** (ยืนยันก่อน, แสดงสถานะงานและขนาดก่อน/หลัง แล้ววัดใหม่); การ์ด AI credit เฉพาะเมื่อ `license_ai_credit` active
 
 ## 2. References
 
