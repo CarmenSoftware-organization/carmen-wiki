@@ -2,13 +2,15 @@
 title: การปรับสต๊อก (Inventory Adjustment) — User Flow — Audit & Config
 description: ประกาศแก้ไข — ไม่มี surface เฉพาะของ Auditor หรือ System Administrator สำหรับโมดูลนี้ นอกเหนือจาก master ของ reason code ทั่วไป
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, audit, sysadmin, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
 ---
 
 # การปรับสต๊อก (Inventory Adjustment) — User Flow — Audit & Config
+
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > **ประกาศแก้ไข** หน้านี้เคยบรรยาย System Administrator ที่กำหนดค่า GL mapping, threshold ของ tenant และ RBAC ของ reason code บวก Auditor ที่รัน SoD-compliance check, lot-recall trace และการยืนยันห่วง void ไม่มีข้อไหนมีอยู่จริงในซอร์สปัจจุบัน นอกเหนือจาก master ของ reason code ที่แท้จริง (และเล็กกว่ามาก)
 

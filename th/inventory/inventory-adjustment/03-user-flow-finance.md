@@ -2,13 +2,15 @@
 title: การปรับสต๊อก (Inventory Adjustment) — User Flow — Finance
 description: ประกาศแก้ไข — ไม่มี persona Finance, การลงบัญชี GL หรือการอนุมัติแบบ threshold สำหรับโมดูลนี้
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
 ---
 
 # การปรับสต๊อก (Inventory Adjustment) — User Flow — Finance
+
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > **ประกาศแก้ไข** หน้านี้เคยบรรยาย persona Finance ที่อนุมัติ adjustment เหนือ threshold, ตรวจสอบการ map บัญชี GL และ sign-off การกระทบยอดปลายงวด ไม่มีข้อไหนมีอยู่จริงในซอร์สปัจจุบัน
 

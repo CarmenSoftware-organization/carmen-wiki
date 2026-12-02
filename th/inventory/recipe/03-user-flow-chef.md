@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — User Flow — Chef
 description: flow ของ Chef ในโมดูลสูตรอาหาร — สร้างและปรับปรุงสูตร ดูแล sub-recipe publish และ archive
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, chef, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Chef / Kitchen Manager (+ Kitchen Staff read-only) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **ขั้นตอน workflow:** DRAFT → PUBLISHED → ARCHIVED (+ un-publish round-trip) &nbsp;·&nbsp; **สิทธิ์สำคัญ (เป้าหมายการออกแบบ — ดูหมายเหตุสถานะ):** create, edit, publish, archive, edit-published (พร้อม versioning), clone
 > **persona นี้ทำอะไร:** Author และดูแล recipe library — วัตถุดิบ ขั้นตอน yield variant sub-recipe — และเป็นเจ้าของอำนาจ publish และ archive
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการติดตั้งใช้งานจริง (ตรวจสอบซ้ำ 2026-10-27).** ไม่มี role Chef แยกต่างหาก: การเข้าถึงใช้ชุด permission ทั่วไป `operation_plan.recipe.{view,create,update,delete}` (placeholder `operation_plan.view` ที่มีเฉพาะฝั่ง frontend ถูกเอาออกแล้ว) สิ่งที่มีจริง: create/edit ผ่าน recipe form (`recipe-form.tsx`) — hero (แกลเลอรีรูป สถิติเร็ว เกจ Actual-Food-Cost และ Gross-Margin) เหนือสี่แท็บ (รายละเอียด · วัตถุดิบ · ต้นทุน · ขั้นตอน); **grid วัตถุดิบแบบสินค้า / sub-recipe ที่ถูก save จริง** (`PUT .../ingredients`) คิดต้นทุนฝั่ง server พร้อม **ต้นทุนบรรทัด** ที่ Chef พิมพ์เองได้ (override ต้นทุนจากสต็อก) และปุ่ม **Update price** ที่คิดราคาบรรทัดสินค้าใหม่จากต้นทุนรับเข้า GRN ครั้งล่าสุด, ขั้นตอนการเตรียมที่แก้ไขได้, โน้ต plating และการจัดเก็บ, ลิงก์วิดีโอ YouTube, `labor_cost` / `overhead_cost` ที่กรอกด้วยมือ, แท็บต้นทุนสามส่วน (ต้นทุน · ราคาขาย · กำไรขั้นต้น) พร้อมราคา Net/Gross เป้า/เพดาน food-cost และราคาแนะนำ, gallery รูปภาพแบบ multipart, comment, ประวัติกิจกรรม — มุมมองแท็บเล็ต **cook view** ที่ `/operation-plan/recipe/:id` (เข้าจากปุ่ม Preview ของฟอร์ม; คลิกแถว list เปิดหน้าแก้ไขก่อน) และการลบ (ถูก block ขณะถูกใช้เป็น sub-recipe) สิ่งที่ยังไม่ implement: clone, editor ของ yield variant, publish gate (`Publish` เป็นเพียง dropdown สถานะ; ไม่มี check `REC_VAL_015`–`018` ยิง), co-approval ของ Cost Controller, versioning (`tb_recipe_version` ไม่มีตัวเขียน) และการเขียน pricing-history ขั้นตอนที่อ้างถึง feature เหล่านั้นคือ flow เป้าหมายของ carmen/docs
 

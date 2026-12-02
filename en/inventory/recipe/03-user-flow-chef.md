@@ -2,7 +2,7 @@
 title: Recipe — User Flow — Chef
 description: Chef's flow within the recipe module — creates and revises recipes, maintains sub-recipes, publishes and archives.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, chef, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Chef / Kitchen Manager (+ Kitchen Staff read-only) &nbsp;·&nbsp; **Module:** [recipe](/en/inventory/recipe) &nbsp;·&nbsp; **Workflow stages:** DRAFT → PUBLISHED → ARCHIVED (+ un-publish round-trip) &nbsp;·&nbsp; **Key permissions (design-target — see status note):** create, edit, publish, archive, edit-published (with versioning), clone
 > **What this persona does:** Authors and maintains the recipe library — ingredients, steps, yield variants, sub-recipes — and owns publish and archive authority.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 > **Implementation status (re-verified 2026-10-27).** There is no distinct Chef role: access is the generic `operation_plan.recipe.{view,create,update,delete}` permission set (the old frontend-only `operation_plan.view` placeholder is gone). What is real: create/edit through the recipe form (`recipe-form.tsx`) — a hero (image gallery, quick stats, Actual-Food-Cost and Gross-Margin gauges) above four tabs (Details · Ingredients · Cost · Steps); a **product / sub-recipe ingredient grid that is saved** (`PUT .../ingredients`) and costed on the server, with a per-line **Line cost** the chef can type (overriding the stock cost) and an **Update price** button that re-prices product lines from the latest GRN receiving cost; editable preparation steps; plating and storage notes; a YouTube video link; manually-entered `labor_cost` / `overhead_cost`; the Cost tab's three sections (Cost · Selling price · Gross margin) with net/gross price entry, food-cost target / ceiling and price recommendations; multipart image gallery; comments; activity history — the **cook view** tablet mode at `/operation-plan/recipe/:id` (opened via the form's Preview; list rows open the edit form first), and delete (blocked while used as a sub-recipe). Not implemented: clone, yield-variant editor, publish gate (`Publish` is just the status dropdown; no `REC_VAL_015`–`018` checks fire), Cost Controller co-approval, versioning (`tb_recipe_version` has no writer), and pricing-history writes. Steps referencing those features are the carmen/docs target flow.
 

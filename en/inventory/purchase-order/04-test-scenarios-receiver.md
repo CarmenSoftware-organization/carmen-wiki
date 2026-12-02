@@ -2,7 +2,7 @@
 title: Purchase Order — Test Scenarios — Receiver
 description: Receiver's test cases (happy path, permission, validation, edge cases) for purchase-order.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **Persona:** Receiver (Store Keeper + Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Scenarios:** ~22
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** no dedicated Receiver spec yet; shared coverage in `tests/401-po.spec.ts` (TC-PO-340001..340003 GRN sync, TC-PO-060501..060504 Close) in `../carmen-frontend-e2e/`
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** no Receiver-persona PO catalog exists; PO-side effects of receipt are covered from the GRN suite (`tests/501-*`, see [good-receive-note](/en/inventory/good-receive-note) `04-test-scenarios`) and `docs/user-stories/401-po.md` (60 cases; gap `docs/test-cases/gaps/401-po-create-flows-gap.md`, 29). Scenarios below were corrected to source HEAD: GRN is allowed from `approved` (before the vendor email), FOC quantities are received and stocked, and every `sent` below became `sent_or_print`.
 

@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Audit & Config
 description: flow ของ Inventory Controller, Finance, Sysadmin และ Auditor ในโมดูล store-requisition — persona ที่ส่วนใหญ่ยังไม่ยืนยัน; บันทึกสิ่งที่ยืนยันได้และยังไม่ยืนยันใน source ปัจจุบัน
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **At a Glance**
 > **Persona:** Inventory Controller + Finance + Sysadmin + Auditor — **ส่วนใหญ่ยังไม่ยืนยันว่าเป็น persona แยกของโมดูล SR ใน source ปัจจุบัน** &nbsp;·&nbsp; **โมดูล:** [store-requisition](/th/inventory/store-requisition)
 > **หน้านี้บันทึกอะไร:** เหตุใด workspace การกำกับดูแล/config ที่เคยบรรยายไว้ (variance dashboard, admin-void console, GL-verification queue, RBAC/workflow console, threshold การผ่อนคลาย SoD) ไม่ตรงกับ source ปัจจุบัน และสิ่งที่ยืนยันได้จริง
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **แก้ไขครั้งใหญ่รอบนี้.** เวอร์ชันก่อนหน้าของหน้านี้บรรยาย sub-role สี่ตัวพร้อมหน้าจอเฉพาะ: variance dashboard และ admin-void console ก่อน commit ของ Inventory Controller, GL-reconciliation queue และ closed-period gate ของ Finance, workflow/RBAC/SoD-relaxation-threshold config console ของ Sysadmin และเครื่องมือ trace ลายเซ็นแบบอ่านอย่างเดียวของ Auditor การตรวจสอบทั้ง repo เทียบกับ source ปัจจุบันยืนยันแทบไม่มีสิ่งใดเลย:
 > - **ไม่มี admin-void console.** `store-requisition.service.ts` ไม่มี method `void`/`admin-void` เลย วิธีเดียวที่ `doc_status` ไปถึง `voided` คือ `StoreRequisitionService.reject()` — action reject ทั้งเอกสารเดียวกับที่ผู้ถือขั้น workflow ปัจจุบันคนใดก็ใช้ได้ ไม่ใช่เส้นทางเฉพาะของ Inventory Controller ดู [03-user-flow-approver.md](./03-user-flow-approver.md) และ [02-business-rules.md](./02-business-rules.md) § 5

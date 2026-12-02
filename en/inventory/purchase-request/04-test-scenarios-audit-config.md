@@ -2,7 +2,7 @@
 title: Purchase Request — Test Scenarios — Audit & Config
 description: Why no dedicated audit-workspace or PR-specific configuration test scenarios exist for purchase-request in current source, and what is confirmed instead.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, test-scenarios, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) — **no dedicated audit-workspace or PR-specific configuration workbench confirmed in current source** &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request)
 > **E2E coverage:** none confirmed for a dedicated workspace; the generic `/system-admin/activity-log` read path is exercised incidentally by other personas' specs, not by a dedicated audit-config journey spec.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22).** No PR audit / config spec, gap report or story exists in `../carmen-frontend-e2e/`; workflow configuration is covered by `docs/test-cases/1103-workflow.md` and activity log by `docs/test-cases/1109-activity-log.md` (system-config catalogue pages, outside this module). The one PR-state-changing action previously attributed to this persona — an administrative **void** — was re-checked this pass and **does not exist** (no route in `purchase-requests.controller.ts`; `voided` is written only by Reject). What a platform super-admin *can* do is delete another user's `draft` (`PR_VAL_018`).
 

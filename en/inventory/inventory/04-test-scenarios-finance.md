@@ -2,7 +2,7 @@
 title: Inventory — Test Scenarios — Finance (correction)
 description: Correction page — the Finance test suite previously documented here targeted surfaces (approval queue, GL reconciliation, period lock) that do not exist.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 
 > **At a Glance**
 > **Status:** corrected 2026-07-15 — the ~28 scenarios previously on this page (cost-impact approval queue, inventory-to-GL reconciliation with tolerances and compensating journals, period close orchestration with sign-off gates, period lock / re-open, FX revaluation journals) targeted surfaces with **no source backing** and were removed rather than re-fabricated.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Why these scenarios were removed
 

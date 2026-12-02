@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — User Flow — Finance (แก้ไข/correction)
 description: หน้าแก้ไข — ไม่มี Finance role, GL reconciliation หรือ flow การ lock งวดอยู่จริงในโมดูล inventory; หน้านี้บันทึกสิ่งที่มาแทน draft ก่อนหน้า
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **สถานะ:** แก้ไขเมื่อ 2026-07-15 — flow ของ persona Finance ที่เคยเอกสารไว้ในหน้านี้ (cost-impact approval queue, inventory-to-GL reconciliation dashboard, ความก้าวหน้าของ period-lock) **ไม่มีอยู่จริงในผลิตภัณฑ์**
 > **สิ่งที่จริง:** การปิดงวด (period-end close) ซึ่ง execute ได้โดยผู้ใช้ใดก็ตามที่ถือสิทธิ์ `inventory_management.period_end.execute` — เอกสารไว้ที่ [period-end](/th/inventory/inventory/period-end) และ [03-user-flow-inventory-controller](/th/inventory/inventory/03-user-flow-inventory-controller)
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. หน้านี้เคยกล่าวอ้างอะไร และเหตุใดจึงถูกลบ
 

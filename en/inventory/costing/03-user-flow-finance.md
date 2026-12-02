@@ -2,7 +2,7 @@
 title: Costing — User Flow — Finance (correction)
 description: Correction page — no Finance role, valuation-policy console, GL reconciliation dashboard, or period-lock flow exists in the costing module.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, user-flow, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 > **At a Glance**
 > **Status:** corrected 2026-07-22 — the Finance persona flow previously documented here (a valuation-policy console, a sub-ledger ↔ GL reconciliation dashboard, a credit-note revaluation approval queue, a period-end valuation orchestration dashboard, and a Finance-Manager-only period-lock dashboard) **does not exist in the product**.
 > **What is real:** whoever holds `inventory_management.period_end.execute` runs the period-end close (documented on [inventory/period-end](/en/inventory/inventory/period-end) and [inventory/03-user-flow-inventory-controller](/en/inventory/inventory/03-user-flow-inventory-controller)); credit-notes are approved under the generic `procurement.credit_note` permission with no finance-specific gate.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What this page previously claimed, and why it was removed
 

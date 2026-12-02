@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — Test Scenarios — Finance
 description: เหตุผลที่ไม่มี test scenarios แบบ three-way-match / AP สำหรับ purchase-order ในซอร์สโค้ดปัจจุบัน และสิ่งที่ยืนยันได้แทน
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, finance, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Finance — **ยังไม่ยืนยันว่าเป็น persona แยกต่างหากในซอร์สโค้ดปัจจุบัน** &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order)
 > **E2E coverage:** ไม่มีที่ยืนยันได้ เวอร์ชันก่อนหน้าของหน้านี้อ้างถึง `403-po-finance-ap-match.spec.ts` ซึ่ง **ไม่มีอยู่จริง** ใน `../carmen-frontend-e2e/tests/`
+>
+> **เข้าสู่ระบบด้วย:** FC — `carmensoftware.dev+fc@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **ตรวจซ้ำ 2026-10-27 (e2e @ d795a25):** ยังไม่มี spec finance / AP / invoice สำหรับโมดูล PO แม้ตอนนี้จะมี AP module ใน backend แล้ว (อิง GRN ดู [03-user-flow-finance.md](./03-user-flow-finance.md)); ไม่พบ route AP ในไดเรกทอรี `tests/` ของ e2e
 

@@ -2,7 +2,7 @@
 title: Recipe — User Flow — Audit & Config
 description: System Administrator + Auditor flow within the recipe module — config (categories, cuisines, RBAC, integration), versioning audit, compliance review.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** System Administrator + Auditor &nbsp;·&nbsp; **Module:** [recipe](/en/inventory/recipe) &nbsp;·&nbsp; **Workflow stages:** off-path — configure (categories / cuisines / equipment / RBAC / publish-gate / integrations) and audit (versioning, pricing history) &nbsp;·&nbsp; **Key permissions (design-target — see status note):** config write (Sysadmin), read-history (Auditor), soft-delete archived (Sysadmin)
 > **What this persona does:** Sysadmin owns master data, RBAC, and integration wiring; Auditor reviews the version and pricing-history trail for compliance.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Implementation status (re-verified 2026-10-27).** The **master-data half of this persona is real**: the four Operation Plan setup screens — [category](/en/inventory/recipe/category), [cuisine](/en/inventory/recipe/cuisine), [equipment](/en/inventory/recipe/equipment), [equipment-category](/en/inventory/recipe/equipment-category) — are live CRUD with backend guards (code/name uniqueness, in-use delete blocks, `doc_version` locking), and this is the only *config* surface of the recipe module with E2E coverage (`110`, `111`, `121`, `131` specs; the module's POS screens got their own `140-import-pos` / `141-sales-consumption` specs on 2026-10-27). RBAC: the catalog now has `operation_plan.{recipe,category,cuisine,equipment,equipment_category}.{view,create,update,delete}` (admin assigns them to roles); only recipe routes enforce them in the gateway. POS interface settings (`interface_pos_simphony`, `interface_pos_micros3700`) are the new sysadmin surface — see [Import POS](/en/inventory/recipe/import-pos). The rest is not: no publish-gate tenant policy, no integration wiring for SR auto-create, and nothing for an Auditor to trace in `tb_recipe_version` / `tb_recipe_pricing_history` because no code writes those tables — audit review today is limited to the per-row `created_*`/`updated_*` columns, the recipe Activity sheet, and the comment thread.
 

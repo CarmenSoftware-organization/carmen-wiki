@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Receiver
 description: flow ของ Receiver ในโมดูล store-requisition — persona ที่ยังไม่ยืนยัน; บันทึกสิ่งที่ยืนยันได้และยังไม่ยืนยันใน source ปัจจุบัน
 published: true
-date: 2026-07-15T12:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **At a Glance**
 > **Persona:** Receiver — **ยังไม่ยืนยันว่าเป็น persona แยกใน source ปัจจุบัน** &nbsp;·&nbsp; **โมดูล:** [store-requisition](/th/inventory/store-requisition)
 > **หน้านี้บันทึกอะไร:** เหตุใด flow "Receiver" ที่เคยบรรยายไว้ (การยืนยันการรับจริง + escalation ความคลาดเคลื่อน) ไม่ตรงกับ source ปัจจุบัน และสิ่งที่ยืนยันได้จริง
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **แก้ไขครั้งใหญ่รอบนี้.** เวอร์ชันก่อนหน้าของหน้านี้บรรยาย persona Receiver ที่เอาท์เลตปลายทางซึ่งยืนยันการรับจริงเทียบกับ `issued_qty` และข้อมูล lot ยก event "ความคลาดเคลื่อน" อย่างเป็นทางการที่ escalate ไปยัง Inventory Controller และส่งต่อการ resolve ไปยัง `inventory-adjustment` ไม่มีสิ่งใดในนี้พบใน source ปัจจุบัน:
 > - การค้นทั้ง repo ของ `carmen-turborepo-backend` และ `carmen-frontend` หาคำว่า `receiver`, `discrepancy` และ route/component สำหรับการยืนยันรับที่ปลายทางให้ผลลัพธ์เป็น **ศูนย์** ทุกที่ในโมดูล `store-requisition` ไม่มีหน้าจอสำหรับ receiver ไม่มี comment-type แบบ discrepancy และไม่มี escalation event

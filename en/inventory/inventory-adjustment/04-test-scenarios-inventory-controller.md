@@ -2,7 +2,7 @@
 title: Inventory Adjustment — Test Scenarios — Inventory Controller
 description: Test cases for reviewing drafts, committing, removing/voiding, and reading completed documents — no approval queue exists.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, test-scenarios, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **Persona:** Inventory Controller (same permission/screen as Store Keeper) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment)
 > **Categories:** Happy Path (review, commit, void) &nbsp;·&nbsp; Edge Case
 > **Executable coverage:** `tests/731-inventory-adjustment.spec.ts` + `tests/732-inventory-adjustment-stock.spec.ts` cover commit/void/stock-movement behaviour from the API (TC-IADJ-80xxxx / 81xxxx / 82xxxx); manual catalog `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (TC-IADJ-01xxxx list, TC-IADJ-02xxxx detail/read-only, TC-IADJ-06xxxx void/commit) remains unautomated
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Happy Path
 

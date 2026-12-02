@@ -2,7 +2,7 @@
 title: Purchase Order
 description: Formal commitment to a vendor to purchase goods at agreed prices, quantities, and delivery terms.
 published: true
-date: 2026-11-28T05:12:12.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -88,7 +88,7 @@ Financial accuracy is enforced at the calculation layer. Item subtotal, discount
 | Vendor | External party that receives the PO (email with optional PDF, or an out-of-band print/fax recorded via `mark-sent`) and fulfils delivery against the agreed terms. No confirmed in-system acknowledgement exists; the AP invoice flow (§ 1) starts from GRN items, not from the PO. |
 | Receiver / Store Keeper | Downstream role that physically accepts the goods and raises the GRN against the PO line by line. GRN creation is allowed from `approved`, `sent_or_print`, or `partial`; the GRN posting increments `received_qty` on the PO line (and `foc_received_qty` on the bridge row) and drives the `→ partial → completed` transition; inventory on-hand is incremented by the GRN / inventory module, not by the PO. |
 | Inventory Manager | Manages goods receipt for the location, supervises GRN creation, and closes POs once receipt is complete or accepted as final. |
-| Finance | Named in legacy design docs as a pre-transmission approver and post-receipt three-way-match / AP-posting owner. **Partly changed 2026-10-27:** there is still no distinct "finance" `stage_role` and no PO-level approval or three-way match, but an AP invoice / payment module now exists (an AP module exists but matches against GRNs, not POs — see [general-ledger](/en/inventory/general-ledger)); the only approver evidence in current e2e fixtures (`fc@blueledgers.com`) is documented elsewhere as the same generic approve-stage actor as the Procurement Manager. |
+| Finance | Named in legacy design docs as a pre-transmission approver and post-receipt three-way-match / AP-posting owner. **Partly changed 2026-10-27:** there is still no distinct "finance" `stage_role` and no PO-level approval or three-way match, but an AP invoice / payment module now exists (an AP module exists but matches against GRNs, not POs — see [general-ledger](/en/inventory/general-ledger)); the only approver evidence in current e2e fixtures (`carmensoftware.dev+fc@gmail.com`) is documented elsewhere as the same generic approve-stage actor as the Procurement Manager. |
 | System Administrator | Configures PO numbering (via the generic running-code screen), workflow stage definitions and amount/department/category routing rules (via the generic **Routing** tab of `/system-admin/workflow`, shared across PR/PO/SR — not a PO-specific screen), and RBAC. A dedicated PO-specific configuration workbench (vendor ranking, conversion-grouping rule editor, pricelist-tolerance band) was not found in current source — treat it as unconfirmed. |
 | Auditor | Read-only access to POs, amendments, and the activity log to verify policy compliance, segregation of duties, and traceability from PR through PO and GRN. |
 

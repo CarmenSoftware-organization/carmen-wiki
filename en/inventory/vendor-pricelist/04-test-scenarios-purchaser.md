@@ -2,7 +2,7 @@
 title: Vendor Pricelist — Test Scenarios — Purchaser
 description: Purchaser's test cases (happy path, validation, edge cases) for vendor-pricelist, grounded in the five real CRUD screens.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, test-scenarios, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Executable coverage (2026-09-22):** `../carmen-frontend-e2e/tests/150-vendor.spec.ts` (31) + `docs/test-cases/gaps/150-vendor-gap.md` (54); `tests/159-pl.spec.ts` (28) + `gaps/159-pl-gap.md` (65); `tests/160-pl-template.spec.ts` (33) + `gaps/160-pl-template-gap.md` (58); `tests/043-certification.spec.ts` (6) + `gaps/043-certification-gap.md` (29); no spec for Request for Pricing.
 > **Re-synced 2026-10-27:** new rows cover void / restore / admin hard delete (HP-13, VAL-12/13, EDGE-08), the vendor form's Rating / Tax / AP-account fields (HP-12 corrected), the Current / Expired / All tabs (HP-14), `price-compare` `suggests` (EDGE-09), RFQ vendor removal (VAL-14) and the case-insensitive template-name check (VAL-01 corrected). No Playwright spec covers any of them yet.
 > **Verified 2026-07-16, re-checked 2026-09-22:** no Manager-elevation tier, no high-value threshold, no quality-score gate — none of these have matching code. New rows below cover Send email, `submitted`, certification, and the vendor tax/rating columns.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 This page captures the test scenarios the Purchaser drives across the module's five screens. There is no distinct Manager tier — every scenario below is reachable by any user holding the relevant screen's edit permission.
 

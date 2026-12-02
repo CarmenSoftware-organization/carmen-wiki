@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order)
 description: เอกสารผูกพันอย่างเป็นทางการกับผู้ขายเพื่อจัดซื้อสินค้าตามราคา ปริมาณ และเงื่อนไขการส่งมอบที่ตกลงกัน
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -88,7 +88,7 @@ PO คือจุดที่คำขอภายในกลายเป็�
 | Vendor | ฝ่ายภายนอกที่รับ PO (อีเมลพร้อม PDF แบบ optional หรือการพิมพ์/แฟกซ์นอกระบบที่บันทึกผ่าน `mark-sent`) และส่งของตามเงื่อนไขที่ตกลงกัน ยังไม่พบฟีเจอร์การตอบรับในระบบที่ยืนยันได้; flow AP invoice (§ 1) เริ่มจากรายการ GRN ไม่ใช่จาก PO |
 | Receiver / Store Keeper | บทบาทปลายน้ำที่รับสินค้าจริงและสร้าง GRN กับ PO ทีละบรรทัด GRN สร้างได้จาก `approved`, `sent_or_print`, หรือ `partial`; การ post GRN เพิ่มค่า `received_qty` บนบรรทัด PO (และ `foc_received_qty` บนแถวสะพาน) และขับเคลื่อนการเปลี่ยนสถานะ `→ partial → completed`; on-hand ของ inventory จะถูกเพิ่มโดยโมดูล GRN / inventory ไม่ใช่โดย PO |
 | Inventory Manager | บริหารการรับสินค้าสำหรับ location กำกับดูแลการสร้าง GRN และปิด PO เมื่อรับของครบหรือยอมรับเป็นการสิ้นสุด |
-| Finance | ถูกระบุไว้ในเอกสารออกแบบรุ่นเก่าว่าเป็นผู้อนุมัติก่อนส่งและเจ้าของขั้นตอน three-way-match / AP-posting หลังรับของ **เปลี่ยนบางส่วน 2026-10-27:** ยังคงไม่มี `stage_role` ชื่อ "finance" แยกต่างหาก และไม่มีการอนุมัติระดับ PO หรือ three-way match แต่ตอนนี้มีโมดูล AP invoice / payment แล้ว (มี AP module แต่จับคู่กับ GRN ไม่ใช่ PO — ดู [general-ledger](/th/inventory/general-ledger)); หลักฐานผู้อนุมัติเพียงรายเดียวใน e2e fixtures ปัจจุบัน (`fc@blueledgers.com`) ถูกบันทึกไว้ในที่อื่นว่าเป็น actor ขั้นตอน approve ทั่วไปแบบเดียวกับ Procurement Manager |
+| Finance | ถูกระบุไว้ในเอกสารออกแบบรุ่นเก่าว่าเป็นผู้อนุมัติก่อนส่งและเจ้าของขั้นตอน three-way-match / AP-posting หลังรับของ **เปลี่ยนบางส่วน 2026-10-27:** ยังคงไม่มี `stage_role` ชื่อ "finance" แยกต่างหาก และไม่มีการอนุมัติระดับ PO หรือ three-way match แต่ตอนนี้มีโมดูล AP invoice / payment แล้ว (มี AP module แต่จับคู่กับ GRN ไม่ใช่ PO — ดู [general-ledger](/th/inventory/general-ledger)); หลักฐานผู้อนุมัติเพียงรายเดียวใน e2e fixtures ปัจจุบัน (`carmensoftware.dev+fc@gmail.com`) ถูกบันทึกไว้ในที่อื่นว่าเป็น actor ขั้นตอน approve ทั่วไปแบบเดียวกับ Procurement Manager |
 | System Administrator | ตั้งค่าการเรียงเลข PO (ผ่านหน้าจอ running-code ทั่วไป) นิยามขั้นตอน workflow และกฎ routing ตาม amount/department/category (ผ่านแท็บ **Routing** ทั่วไปใน `/system-admin/workflow` ใช้ร่วมกันระหว่าง PR/PO/SR — ไม่ใช่หน้าจอเฉพาะของ PO) และ RBAC ไม่พบ configuration workbench เฉพาะของ PO (การจัดอันดับผู้ขาย, ตัวแก้ไขกฎ conversion-grouping, ช่วง pricelist-tolerance) ใน source ปัจจุบัน — ให้ถือว่ายังไม่ยืนยัน |
 | Auditor | สิทธิ์ read-only ต่อ PO, amendments และ activity log เพื่อตรวจสอบความสอดคล้องของนโยบาย segregation of duties และ traceability จาก PR ผ่าน PO ไปยัง GRN |
 

@@ -2,7 +2,7 @@
 title: การคำนวณต้นทุน (Costing) — User Flow — Finance (แก้ไข)
 description: หน้าแก้ไข — ไม่มี Finance role, valuation-policy console, GL reconciliation dashboard, หรือ period-lock flow ในโมดูล costing
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, user-flow, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-22 — flow ของ persona Finance ที่เคยเอกสารไว้ที่นี่ (valuation-policy console, sub-ledger ↔ GL reconciliation dashboard, credit-note revaluation approval queue, period-end valuation orchestration dashboard, และ period-lock dashboard เฉพาะ Finance Manager) **ไม่มีอยู่จริงในผลิตภัณฑ์**
 > **สิ่งที่มีจริง:** ผู้ถือ `inventory_management.period_end.execute` รันการปิดงวด (เอกสารไว้ที่ [inventory/period-end](/th/inventory/inventory/period-end) และ [inventory/03-user-flow-inventory-controller](/th/inventory/inventory/03-user-flow-inventory-controller)); credit-note อนุมัติภายใต้ permission ทั่วไป `procurement.credit_note` ไม่มี gate เฉพาะ finance
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่หน้านี้เคย claim และทำไมถูกลบ
 

@@ -2,7 +2,7 @@
 title: การนับสต๊อกประจำงวด (Physical Count) — Test Scenarios — หน้ารายการ
 description: Test case ของหน้ารายการสำหรับโมดูลการนับสต๊อกประจำงวด
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, test-scenarios, count-lead, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 > **หน้าจอ:** `physical-count` (`pc-component.tsx`) &nbsp;·&nbsp; **โมดูล:** [physical-count](/th/inventory/physical-count) &nbsp;·&nbsp; **Role:** ผู้ใช้ใดก็ตามที่ถือ `inventory_management.physical_count` (role เดียวกับ [04-test-scenarios-counter.md](/th/inventory/physical-count/04-test-scenarios-counter))
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **ความครอบคลุมที่รันได้:** ไม่มี Playwright spec ของ `physical-count`; manual catalog `../carmen-frontend-e2e/docs/test-cases/750-physical-count.md` (41 case; แถวของหน้ารายการและ "Counting has not started") — ดู [04-test-scenarios](/th/inventory/physical-count/04-test-scenarios) § 5
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. ขอบเขต
 

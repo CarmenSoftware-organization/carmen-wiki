@@ -2,7 +2,7 @@
 title: Purchase Request — User Flow — Procurement Manager
 description: Procurement Manager's flow within the purchase-request module — the escalated / high-value approval stage.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Procurement Manager / General Manager &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Workflow stages:** in_progress (escalated / high-value approve stage) &nbsp;·&nbsp; **Key permissions:** approve / send-back / reject / split-reject at the escalated stage, same as any Approver stage
 > **What this persona does:** Acts as the escalated final-approve authority for high-value or strategically sensitive PRs, using the identical review-and-decide UI as the rest of the Approver chain.
+>
+> **Login as:** GM — `carmensoftware.dev+gm@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

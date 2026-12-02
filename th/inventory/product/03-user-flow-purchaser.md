@@ -2,7 +2,7 @@
 title: สินค้า (Product) — User Flow — Purchaser
 description: flow ของ Purchaser ในโมดูลสินค้า — การ lookup อ่านอย่างเดียว การอ้างอิง และเส้นทาง feedback
 published: true
-date: '2026-09-28T16:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: product, user-flow, purchaser, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T15:30:00.000Z
 > **At a Glance**
 > **Persona:** Purchaser &nbsp;·&nbsp; **โมดูล:** [product](/th/inventory/product) &nbsp;·&nbsp; **ขั้นตอน workflow:** lookup อ่านอย่างเดียว — ค้นหา / filter แคตตาล็อก live; อ้างอิง `standard_cost`, ต้นทุนรับล่าสุด (`PRD_CALC_008`), การแปลงหน่วย, vendor mapping, tax profile; post comment สำหรับแคตตาล็อกเก่าหรือการขอสินค้าใหม่ &nbsp;·&nbsp; **สิทธิ์สำคัญ:** อ่านอย่างเดียวบนแคตตาล็อก; comment (`tb_product_comment`); ไม่มีการเปลี่ยนวงจรชีวิต
 > **persona นี้ทำอะไร:** ค้นหาสินค้าและอ้างอิงค่าข้อมูลหลักขณะจัดทำบรรทัด PR / PO; ให้ feedback ผ่าน comment
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — User Flow — Outlet Manager
 description: flow ของ Outlet Manager ในโมดูลสูตร — บริโภคสูตรสำหรับการวางแผน demand ติดตาม variance food-cost ของ outlet ส่ง feedback ปัญหาความถูกต้อง / การควบคุม portion
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, user-flow, outlet-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Outlet Manager &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **ขั้นตอน workflow:** off-path — บริโภคสูตร PUBLISHED สำหรับการวางแผน demand และการติดตาม variance &nbsp;·&nbsp; **สิทธิ์สำคัญ (เป้าหมายการออกแบบ — ดูหมายเหตุสถานะ):** อ่านสูตร; author / submit SR ปลายน้ำ; ยก feedback ไปยัง Chef
 > **persona นี้ทำอะไร:** อ่านสูตรเพื่อวางแผนการผลิตและยก SR; ติดตาม variance food-cost ของ outlet และส่ง feedback ปัญหาความถูกต้องไปยัง Chef
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการติดตั้งใช้งานจริง (ตรวจสอบซ้ำ 2026-10-27).** ไม่มี permission อ่านสูตรแบบ read-only ที่แยกจาก `operation_plan.recipe.view` ทั่วไป, ไม่มีการสร้าง SR อัตโนมัติจากสูตร (ไม่มีการอ้างอิง `recipe_id` ใน SR service ใด ๆ) และไม่มีการคำนวณ **variance** ของ food cost ระดับ outlet ใน service ใด ๆ สิ่งที่ outlet manager ทำได้วันนี้อยู่ฝั่งการขาย: map POS outlet เข้ากับ Location และ map POS item เข้ากับสูตร, review [Sales Consumption](/th/inventory/recipe/sales-consumption) ของวัน (ต้องมี `inventory_management.stock_out.*`), ตรวจสอบยอดคงเหลือ และ post เป็น Stock Out ประเภท `SALE` ส่วนใบเบิกสินค้า (store requisition) เองมีจริง ([store-requisition](/th/inventory/store-requisition)) แต่สร้างด้วยมือ ไม่เชื่อมกับสูตร flow ด้านล่างคือ operating model เป้าหมายของ carmen/docs
 

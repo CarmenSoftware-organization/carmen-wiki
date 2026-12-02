@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Receiver
 description: Flow ของ Receiver ในโมดูล good-receive-note — การรับที่ dock การสร้าง GRN save draft, save (validate + ออกเลข; BU แบบ AVG โพสต์สต๊อก), commit (โพสต์สต๊อกและเลื่อน PO)
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, receiver, inventory, carmen-software
 editor: markdown
@@ -14,6 +14,8 @@ editor: markdown
 > **Persona:** Receiver (Store Keeper / Receiving Clerk + Store / Inventory Manager) &nbsp;·&nbsp; **โมดูล:** [good-receive-note](/th/inventory/good-receive-note) &nbsp;·&nbsp; **ขั้น workflow:** `(none) → draft` (สร้างจาก PO wizard หรือด้วยมือ) &nbsp;·&nbsp; `draft → draft` (save draft ไม่ validate) &nbsp;·&nbsp; `draft → saved` (validate + ออก `grn_no`; **BU แบบ average โพสต์สต๊อกที่นี่**) &nbsp;·&nbsp; `saved → committed` — **เหตุการณ์โพสต์** (สต๊อกถ้ายังไม่ + เลื่อน `received_qty` ของ PO) &nbsp;·&nbsp; `draft / saved → voided` &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.goods_received_note.create` / `.update` / `.commit` / `.delete` (`constant/permissions.ts:84-89`); gateway guard `goodReceivedNote.create|update|commit|delete|reject|approve`
 > **persona นี้ทำอะไร:** บันทึกการรับที่ dock กรอกปริมาณที่รับ / FOC ราคาที่รับ และ expiry ต่อบรรทัด save แล้ว commit — ซึ่งโพสต์สต๊อก (BU แบบ FIFO) และเลื่อน PO
 > **ตรวจสอบซ้ำ 2026-10-27:** การโพสต์อยู่ที่ commit ยกเว้น BU แบบ average (`average`, `average_per_location`) ที่โพสต์สต๊อกตอน save — ทั้งสองไม่เปลี่ยนตั้งแต่ 2026-09-22 ใหม่: GRN สถานะ `saved` แก้ไขได้ (ไม่ใช่ผู้ขาย/วันที่ และไม่ใช่บรรทัดที่ถูก stock-lock), GRN ที่ committed แก้ได้เฉพาะฟิลด์ส่วนหัวของใบกำกับ และบรรทัด FOC ล้วนโพสต์แล้ว ยังไม่มีในโค้ด: `accepted_qty`, batch commit, auto-commit, segregation of duties; handoff Finance/AP มีเฉพาะในรูปโมดูล AP ใน backend (ดูหน้า Finance)
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

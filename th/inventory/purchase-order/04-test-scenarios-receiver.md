@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — Test Scenarios — Receiver
 description: Test cases ของ Receiver (happy path, permission, validation, edge cases) สำหรับ purchase-order
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **Persona:** Receiver (Store Keeper + Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Scenarios:** ~22
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** ยังไม่มี Receiver spec เฉพาะ; shared coverage ใน `tests/401-po.spec.ts` (TC-PO-340001..340003 GRN sync, TC-PO-060501..060504 Close) ใน `../carmen-frontend-e2e/`
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** ไม่มี catalog PO ของ persona Receiver; ผลฝั่ง PO ของการรับของถูก cover จาก GRN suite (`tests/501-*` ดู [good-receive-note](/th/inventory/good-receive-note) `04-test-scenarios`) และ `docs/user-stories/401-po.md` (60 case; gap `docs/test-cases/gaps/401-po-create-flows-gap.md`, 29) scenario ด้านล่างแก้ไขให้ตรง source HEAD: GRN ทำได้จาก `approved` (ก่อนอีเมลถึง vendor), ปริมาณ FOC ถูกรับและเข้าคลัง และทุก `sent` ด้านล่างกลายเป็น `sent_or_print`
 

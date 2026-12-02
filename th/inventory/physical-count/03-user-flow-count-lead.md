@@ -2,7 +2,7 @@
 title: การนับสต๊อกประจำงวด (Physical Count) — User Flow — หน้ารายการ
 description: หน้ารายการสถานที่ที่ใช้เริ่มหรือทำต่อการนับสำหรับงวดนับปัจจุบัน
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, user-flow, count-lead, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 > **At a Glance**
 > **หน้าจอ:** `physical-count` (`pc-component.tsx`) &nbsp;·&nbsp; **โมดูล:** [physical-count](/th/inventory/physical-count) &nbsp;·&nbsp; **Role:** ผู้ใช้ใดก็ตามที่ถือ `inventory_management.physical_count` — role เดียวกันกับที่บันทึกใน [03-user-flow-counter.md](/th/inventory/physical-count/03-user-flow-counter) มองจากหน้ารายการแทนที่จะเป็นหน้า entry/review
 > **สิ่งที่หน้าจอนี้ทำ:** แสดงสถานที่ของงวดนับปัจจุบัน (หรืองวดที่เลือกไว้ก่อนหน้า) จัดกลุ่มตามสถานะ และเริ่มหรือทำต่อการนับที่สถานที่หนึ่ง
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. ขอบเขตหน้าจอ
 

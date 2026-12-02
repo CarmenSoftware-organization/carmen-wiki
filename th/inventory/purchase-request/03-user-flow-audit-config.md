@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Audit & Config
 description: เส้นทางของ Auditor (activity log แบบอ่านอย่างเดียว) และ System Administrator (ตั้งค่า workflow / master data แบบ generic) ในโมดูล purchase-request — ไม่มี workbench เฉพาะ PR
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Surface ที่ยืนยันแล้ว:** activity log แบบ generic ต่อเอกสาร (Auditor, read-only — `/system-admin/activity-log`); workflow-stage editor แบบ generic ที่มีแท็บ **Routing** รองรับ amount/department/category-threshold routing (`/system-admin/workflow`), tax-profile (`/config/tax-profile`), currency + exchange-rate (`/config/currency`, `/config/exchange-rate`), และหน้า user / role (`/system-admin/user`, `/system-admin/role`) ที่ใช้ร่วมกันข้ามทุกประเภทเอกสาร ไม่ใช่เฉพาะ PR (System Administrator) &nbsp;·&nbsp; **ยังไม่ยืนยัน:** "Audit workspace" query builder เฉพาะ PR, "Configuration workspace" เฉพาะ PR, delegation window, default ต่อประเภท PR **หรือการ void PR โดยผู้ดูแลระบบ** (ตรวจสอบซ้ำ 2026-09-22: `purchase-requests.controller.ts` ไม่มี route void; `voided` ถูกเขียนโดย Reject เท่านั้น)
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **แก้ไขใหญ่ในรอบนี้** เวอร์ชันก่อนหน้าของหน้านี้บรรยาย sidebar workspace **"Audit"** เฉพาะทาง พร้อม query builder **"PR Activity Queries"** (audit template, filter chip, การ flag case file, export-approval workflow) และ sidebar workspace **"Configuration"** เฉพาะทางพร้อมหน้าลูก — **PR Workflow Settings** (stage editor บวก panel Threshold Rules, panel preview/forecast, และ versioning ด้วย `effective_from`), **PR Type Defaults**, **Delegation Rules**, **Tax Codes**, และ **Currency Rates** ข้อค้นพบนี้ถูก settle เทียบกับซอร์สปัจจุบันใน `.specs/resync-2026-07-15-progress.md` (commit `df8ab13`, "settle PR audit-config deferral vs system-admin screens") ซึ่งอ่านทุก route ใน `router.tsx` และทุก screen component ใต้ `routes/system-admin/` และ `routes/config/`:
 > - **ไม่มี route หรือ component ใดตรงกับ "audit workspace," "PR Activity Queries," หรือ configuration workbench เฉพาะ PR อยู่เลย** ใน `carmen-frontend` และไม่มี "PR detail → Activity Log tab" ด้วย — หน้า detail ของ PR มีเฉพาะ comment sheet

@@ -2,7 +2,7 @@
 title: การสุ่มตรวจ (Spot Check) — Test Scenarios — หน้ารายการ & สร้าง
 description: Test case หน้ารายการและหน้าสร้างสำหรับโมดูลการสุ่มตรวจ
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, test-scenarios, inventory-controller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 > **หน้าจอ:** `spot-check` (`sc-component.tsx`), `spot-check/location/:location_id` (`sc-form.tsx`) &nbsp;·&nbsp; **โมดูล:** [spot-check](/th/inventory/spot-check) &nbsp;·&nbsp; **Role:** ผู้ใช้ใดก็ตามที่มีสิทธิ์ `inventory_management.spot_check` (role เดียวกับ [04-test-scenarios-counter.md](/th/inventory/spot-check/04-test-scenarios-counter))
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **ความครอบคลุมแบบ executable:** ไม่มี Playwright spec ของ `spot-check`; manual catalog `../carmen-frontend-e2e/docs/test-cases/760-spot-check.md` (44 cases, re-verify 2026-09-20; row `TC-SPC-01*` list / `TC-SPC-03*` create) — ดู [04-test-scenarios](/th/inventory/spot-check/04-test-scenarios) § 5
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. ขอบเขต
 

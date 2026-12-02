@@ -2,7 +2,7 @@
 title: การสุ่มตรวจ (Spot Check) — User Flow — หน้า Entry & Review
 description: หน้าป้อนบรรทัดและ review ผลต่างที่ใช้นับและ submit การสุ่มตรวจจริง
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, user-flow, counter, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 > **At a Glance**
 > **หน้าจอ:** `spot-check/:id` (`sc-entry-component.tsx`) และ `spot-check/:id/review` (`sc-review-component.tsx`) &nbsp;·&nbsp; **โมดูล:** [spot-check](/th/inventory/spot-check) &nbsp;·&nbsp; **Role:** ผู้ใช้ที่มีสิทธิ์ `inventory_management.spot_check` คนเดียวกันที่บันทึกใน [03-user-flow-inventory-controller.md](/th/inventory/spot-check/03-user-flow-inventory-controller)
 > **สิ่งที่ persona นี้ทำ:** ป้อน `actual_qty` ต่อสินค้าที่สุ่มได้ แนบ note/photo ต่อบรรทัด (ทางเลือก) save ความคืบหน้า submit เพื่อ review และยืนยัน submit ขั้นสุดท้าย
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. ขอบเขตหน้าจอ
 

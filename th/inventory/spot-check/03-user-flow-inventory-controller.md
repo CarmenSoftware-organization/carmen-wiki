@@ -2,7 +2,7 @@
 title: การสุ่มตรวจ (Spot Check) — User Flow — หน้ารายการ & สร้าง
 description: หน้ารายการตำแหน่งและหน้าสร้างที่ใช้เริ่ม กำหนด scope และสุ่มตัวอย่างการสุ่มตรวจ
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, user-flow, inventory-controller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 > **At a Glance**
 > **หน้าจอ:** `spot-check` (`sc-component.tsx`) และ `spot-check/location/:location_id` (`sc-form.tsx` ผ่าน `spot-check-by-location-content.tsx`) &nbsp;·&nbsp; **โมดูล:** [spot-check](/th/inventory/spot-check) &nbsp;·&nbsp; **Role:** ผู้ใช้ใดก็ตามที่มีสิทธิ์ `inventory_management.spot_check` — role เดียวกับที่บันทึกใน [03-user-flow-counter.md](/th/inventory/spot-check/03-user-flow-counter) มองจากหน้ารายการ/สร้างแทนที่จะเป็นหน้า entry/review
 > **สิ่งที่สองหน้าจอนี้ทำ:** แสดงสถานะ spot-check ของทุกตำแหน่ง (จัดกลุ่มเป็น Resume / Not Started บวก tab History เต็ม) และเริ่ม spot check ใหม่สำหรับตำแหน่งที่ยังไม่มีการตรวจค้าง
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. ขอบเขตหน้าจอ
 

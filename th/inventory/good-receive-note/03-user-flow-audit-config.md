@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow — Audit & Config
 description: เหตุผลที่ไม่พบ GRN configuration console เฉพาะทางหรือเครื่องมือ lot-recall สำหรับ good-receive-note ในซอร์สปัจจุบัน และสิ่งที่ยืนยันได้จริง
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, audit-config, inventory, carmen-software
 editor: markdown
@@ -12,6 +12,8 @@ editor: markdown
 
 > **At a Glance**
 > **หน้านี้เอกสารอะไร:** เหตุผลที่ flow "Audit / Config" เดิม (GRN configuration console พร้อม panel รูปแบบเลข lot, RBAC, tax/currency/reason-code, integration บวกเครื่องมือ lot-recall ของ Auditor พร้อมการอนุมัติ export แบบ sensitive) ไม่ตรงกับซอร์สปัจจุบัน และสิ่งที่ยืนยันได้จริง
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **แก้ไขใหญ่ในรอบนี้ (2026-07-15)** เวอร์ชันก่อนหน้าของหน้านี้บรรยาย "GRN configuration console" (panel ของ Sysadmin สำหรับรูปแบบเลข lot, บทบาท RBAC และเกณฑ์อนุมัติ, รหัสภาษี / สกุลเงิน / เหตุผล, และ endpoint integration ไปยัง PO / Inventory / Finance / Vendor) และเครื่องมือ lot-recall trace ของ Auditor พร้อม workflow การอนุมัติ export แบบ sensitive-field จาก Controller/DPO ไม่พบ route, component ฝั่ง frontend หรือ endpoint ฝั่ง backend ที่ตรงกันใน `carmen-frontend` หรือ `carmen-turborepo-backend` และไม่พบ route ดังกล่าวใน `.specs/resync-2026-07-15-routes-inventory.txt`
 

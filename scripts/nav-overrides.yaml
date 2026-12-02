@@ -23,6 +23,9 @@ books:
           - slug: dashboard
             label_en: "Dashboard"
             label_th: "Dashboard"
+          - slug: test-accounts
+            label_en: "Test Accounts"
+            label_th: "บัญชีทดสอบ"
       - label_en: "Procurement"
         label_th: "การจัดซื้อ"
         modules:

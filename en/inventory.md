@@ -2,7 +2,7 @@
 title: Carmen Blue
 description: Carmen Blue ERP — module reference for developers and testers.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: book/inventory, home
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z
@@ -17,6 +17,7 @@ Reference manual for developers and QA engineers working on the Carmen Blue ERP 
 | Module | What it covers |
 |---|---|
 | [Dashboard](/en/inventory/dashboard) | Summary views and KPIs |
+| [Test Accounts](/en/inventory/test-accounts) | Which E2E test account to log in as for each persona page; TEST business units |
 
 ## 2. Procurement
 

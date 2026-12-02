@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Test Scenarios
 description: เคสทดสอบตาม persona scenario ข้าม persona และการ map Playwright ของ good-receive-note
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, inventory, carmen-software
 editor: markdown
@@ -82,7 +82,7 @@ editor: markdown
 | `GRN — Attachments` (TC-GRN-160001+) | 1 (หลักฐาน packing-list) |
 | `GRN — Activity Log` (TC-GRN-170001+) | 1 (audit trail ข้าม save / commit / void) |
 | `GRN — Bulk Approval` (TC-GRN-180001+) | **ยังไม่ยืนยัน** — annotation ของ describe block นี้บรรยายสถานะ "APPROVED" ต่อบรรทัดที่ไม่มีอยู่ใน schema (`tb_good_received_note_detail_item` ไม่มีคอลัมน์สถานะ); test body ไม่มี assertion ไม่ได้ map ไปยัง scenario ใดข้างต้น |
-| `GRN — * — Permission denial` (ทุก block ของ `requestor@blueledgers.com`) | ชั้น RBAC ข้ามทุก scenario; สองไฟล์ persona ในส่วน 3 เก็บ path denial เฉพาะ persona |
+| `GRN — * — Permission denial` (ทุก block ของ `carmensoftware.dev+requestor@gmail.com`) | ชั้น RBAC ข้ามทุก scenario; สองไฟล์ persona ในส่วน 3 เก็บ path denial เฉพาะ persona |
 
 ## 6. แหล่งอ้างอิง
 

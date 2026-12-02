@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — Test Scenarios — Vendor
 description: Test cases ของ Vendor (happy path, edge cases) สำหรับ purchase-order ฝ่ายภายนอก — ไม่มี in-system permission scenarios; ไม่มีฟีเจอร์ invoice/AP-matching ระดับ PO
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, test-scenarios, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **Persona:** Vendor (ฝ่ายภายนอก — ไม่มี Carmen Blue login) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Scenarios:** ~8
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission (N/A) &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** ไม่มี vendor spec เฉพาะ (ไม่มี Carmen Blue login); vendor-driven events exercise ทางอ้อมผ่าน `tests/401-po.spec.ts` (TC-PO-030001..030004 send-to-vendor, TC-PO-340001..340003 GRN-sync) ใน `../carmen-frontend-e2e/`
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > **Executable coverage (2026-09-22):** catalog `../carmen-frontend-e2e/docs/user-stories/401-po.md` (60 case; gap `docs/test-cases/gaps/401-po-create-flows-gap.md`, 29) และ `docs/user-stories/402-po-purchaser-journey.md` TC-PO-060501/060502 (**Send to vendor**, `approved → sent_or_print`) ยังไม่มี spec ใด exercise `POST .../purchase-orders/:id/send-email` หรือ `mark-sent` แบบ end-to-end; เส้นทางอีเมล verify ได้ผ่าน `tb_activity` (`email_sent`) และการ flip status เท่านั้น scenario ด้านล่างแก้ไขให้ตรง source HEAD
 

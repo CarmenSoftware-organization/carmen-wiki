@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Procurement Manager
 description: Procurement Manager's flow within the purchase-order module — workflow-stage approval and override authority.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Procurement Manager &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** Approves at whichever stage the assigned workflow gives them (`in_progress → approved` on the final stage per `PO_POST_004` — approval no longer transmits), send-back (stage resets, `po_status` unchanged, `PO_POST_005`), or reject to `voided` (direct, terminal); Close / Cancel &nbsp;·&nbsp; **Key permissions:** stage-gated approval (`PO_AUTH_011`); swipe-approve (`PO_AUTH_012`)
 > **What this persona does:** Acts as an approver on whichever workflow stage is configured for this role. Re-synced 2026-09-22 — delete-in-draft is an owner right, not a Manager right.
+>
+> **Login as:** FC — `carmensoftware.dev+fc@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Corrected this pass — twice over.** The previous version of this page described a Procurement-Manager-specific "high-value approval gate" triggered by `total_amount` exceeding a tenant threshold or a pricelist-deviation percentage, plus an entire "configurational surface" (rule-tuning workbench for vendor ranking, Convert-to-PO grouping, unit-conversion factors, pricelist tolerance, and the threshold itself), a Manager-only "void from any non-terminal state," and bulk void/close actions. The configurational surface, Manager-exclusive void, pricelist-deviation-percentage routing, and bulk actions were not found in current source: a repo-wide search of `carmen-turborepo-backend` and `carmen-frontend` for `segregation`, vendor-ranking, and bulk-action code returned nothing relevant; `enum_stage_role` has no deviation-aware member; and the only path to `voided` is the direct `in_progress → voided` reject, available to whichever approver holds the current stage, not reserved to this role.
 >

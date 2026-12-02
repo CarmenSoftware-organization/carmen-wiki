@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — Test Scenarios — Audit & Config
 description: หน้าแก้ไข — test suite ของ Audit/Config ที่เคยบันทึกไว้บนหน้านี้อ้างถึง audit workspace และ configuration console ที่ไม่มีอยู่จริง
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, audit-config, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-15 — scenario ~32 รายการที่เคยอยู่บนหน้านี้ (query บน audit-log workspace, เครื่องมือ lot-recall trace, query กระทบยอด period-snapshot, การ export ฟิลด์อ่อนไหวพร้อม watermark, ตัว block การ drain ตาม location-type, การเปลี่ยน costing method รายสินค้า, การแก้ไข threshold tier, RBAC deadlock preview, integration dual-write cutover) อ้างถึง surfaces ที่**ไม่มี source รองรับ** และถูกตัดออกแทนที่จะสร้างขึ้นใหม่
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. เหตุผลที่ scenarios เหล่านี้ถูกตัดออก
 

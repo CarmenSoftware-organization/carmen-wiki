@@ -2,7 +2,7 @@
 title: การสุ่มตรวจ (Spot Check) — User Flow — Audit & Config (Correction)
 description: ประกาศแก้ไข — ไม่มี surface ของ Approver/Finance, Auditor หรือ Sysadmin สำหรับการสุ่มตรวจ
 published: true
-date: 2026-07-15T18:38:42.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, user-flow, audit, config, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 
 > **At a Glance**
 > **Status:** กลุ่ม persona ที่ยืนยันแล้วว่าไม่มีอยู่จริง &nbsp;·&nbsp; **โมดูล:** [spot-check](/th/inventory/spot-check) &nbsp;·&nbsp; **สิ่งที่แทนที่:** [03-user-flow-inventory-controller](/th/inventory/spot-check/03-user-flow-inventory-controller) และ [03-user-flow-counter](/th/inventory/spot-check/03-user-flow-counter) บันทึก role เดียวที่มีสิทธิ์จริงของโมดูล
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. สิ่งที่หน้านี้เคยกล่าวอ้าง
 

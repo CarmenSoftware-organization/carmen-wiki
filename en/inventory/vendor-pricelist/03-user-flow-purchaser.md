@@ -2,7 +2,7 @@
 title: Vendor Pricelist — User Flow — Purchaser
 description: Purchaser's flow within the vendor-pricelist module — five independent CRUD screens (Vendor, Certification, Price List, Price List Template, Request for Pricing), no unified workspace, no workflow engine.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Persona:** Purchaser &nbsp;·&nbsp; **Module:** [vendor-pricelist](/en/inventory/vendor-pricelist) &nbsp;·&nbsp; **Screens:** Vendor, Certification, Price List, Price List Template, Request for Pricing — five separate top-level pages under Vendor Management, plus a `/vendor-management` KPI dashboard
 > **Re-synced 2026-10-27:** the vendor form now has Rating, Tax ID, Branch No. and a default AP account, a comment/attachment sheet and a Print (Vendor Detail Report) button; the Price List screen splits Current / Expired / All and offers **Void / Restore** (hard delete is admin-only); prices are typed before tax; the RFQ list shows responses and an Upcoming / Open / Closed badge; the Certification list shows how many vendors hold each certificate.
 > **Verified 2026-07-16, re-checked 2026-09-22:** no Manager-only high-value gate, no Finance co-signoff, no preferred-vendor "matrix," no reminders/campaign-pause/cancel actions — none of these have matching code. **New since:** per-vendor RFQ **Send email**, vendors' pricelists now come back `submitted` from the portal, `submitted` status on the form, Certification screen under this menu, vendor `tax_profile` shown as an object (the backend's `tax_no` / `branch_no` / `rating` have no form inputs yet).
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

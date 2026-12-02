@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Test Scenarios — Finance
 description: Why no Finance test scenarios live in the GRN module, what the backend AP Invoice module now covers, and where to test the GRN side of the link.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, finance, inventory, carmen-software
 editor: markdown
@@ -12,6 +12,8 @@ editor: markdown
 
 > **At a Glance**
 > **Status:** Status page — the GRN module has no dedicated Finance persona or screen. Since 2026-10 the backend AP Invoice module matches committed GRN lines and posts to the GL ([AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn)); its tests belong with that module. The GRN-side effects to test are listed below.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass (2026-07-15).** The previous version of this page listed roughly 30 scenarios (FIN-HP-01 through FIN-EDGE-06) covering pre-AP extra-cost-allocation adjustment, a three-way match against a vendor invoice, AP-journal posting (`Dr GRN Clearing / Cr AP-Trade`), FX-adjustment postings, and period-close reconciliation. None of this maps to current source:
 

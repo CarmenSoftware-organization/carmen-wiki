@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Test Scenarios — Receiver
 description: เคสทดสอบของ Receiver (happy path, permission, validation, edge case) สำหรับ good-receive-note
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, receiver, inventory, carmen-software
 editor: markdown
@@ -15,6 +15,8 @@ editor: markdown
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **ความครอบคลุม E2E:** map ไปยัง `501-grn.spec.ts` ใน `../carmen-frontend-e2e/`
 > **ตรวจสอบซ้ำ 2026-09-22:** จังหวะการเปลี่ยนแปลงระบบถูกแก้ไขอีกครั้ง — **commit** (`saved → committed`) โพสต์ inventory และเลื่อน PO; บน **business unit แบบ average** save โพสต์ inventory ไว้แล้ว (PO ยังเลื่อนตอน commit); void/reject ถอนการเคลื่อนไหวล่วงหน้านั้นออก rule ID ด้านล่างเดินตาม [02-business-rules.md](./02-business-rules.md) §2 ที่เขียนใหม่ (`GRN_VAL_002`, `006`–`014`)
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **ความครอบคลุมที่รันได้:** spec `../carmen-frontend-e2e/tests/501-grn.spec.ts` (76 case; บวก spec แบบ opt-in ใหม่ `502-grn-doc-flow.spec.ts` ซึ่ง `TC-GRN-700005` assert ว่า GRN แบบ average ถูก `saved` และโพสต์สต๊อกทันที — ขัดกับ `TC-GRN-140003` ใน 501; 57 case ไม่มี assertion ตาม `docs/test-cases/SPEC-HEALTH.md`); gap report `docs/test-cases/gaps/501-grn-core-gap.md` (62 case ที่มี oracle ที่ fail ได้) และ `docs/test-cases/gaps/501-grn-from-po-gap.md` (24 case ของ wizard) ไม่มีหน้า catalog `501-grn-core.md` scenario ด้านล่างไม่ได้ mirror ไว้ที่นั่น
 
@@ -41,7 +43,7 @@ editor: markdown
 | - | -------- | --------------------------------------- |
 | RCV-PERM-01 | ผู้ใช้ที่มี `procurement.goods_received_note.create` + `.update` สร้าง GRN และ save draft | **Allow** `POST …/good-received-notes` (guard `goodReceivedNote.create`) และ `PATCH …/:id` (`goodReceivedNote.update`); Save-draft เก็บเอกสารที่ไม่ครบได้ Maps to TC-GRN-030001 / TC-GRN-070001 |
 | RCV-PERM-02 | ผู้ใช้ที่มี `procurement.goods_received_note.commit` save (`draft → saved`) และ commit (`saved → committed`) | **Allow** ทั้ง `PATCH …/save` และ `PATCH …/commit` อยู่หลัง gateway guard **เดียวกัน** `goodReceivedNote.commit` (`good-received-notes.controller.ts:1369,1626`) |
-| RCV-PERM-03 | ผู้ใช้ที่**ไม่มี** สิทธิ์ commit พยายาม save หรือ commit | **Deny — 403 จาก `AppIdGuard('goodReceivedNote.commit')`**; ปุ่ม **Save** และ **Commit** ถูกซ่อนโดยการตรวจสิทธิ์ของ frontend ไม่มีข้อความ "Inventory Manager role" — การปฏิเสธเป็นการปฏิเสธด้วย permission key **แก้ไข 2026-09-22:** เพราะ save และ commit ใช้ key เดียวกัน ผู้ใช้ที่ save ได้จึง commit ได้ด้วย; การแยก "Store Keeper save ได้แต่ commit ไม่ได้" ตั้งค่าไม่ได้ในวันนี้ Maps to TC-GRN-110002 |
+| RCV-PERM-03 | ผู้ใช้ที่**ไม่มี** สิทธิ์ commit พยายาม save หรือ commit — **เข้าสู่ระบบด้วย:** Requestor | **Deny — 403 จาก `AppIdGuard('goodReceivedNote.commit')`**; ปุ่ม **Save** และ **Commit** ถูกซ่อนโดยการตรวจสิทธิ์ของ frontend ไม่มีข้อความ "Inventory Manager role" — การปฏิเสธเป็นการปฏิเสธด้วย permission key **แก้ไข 2026-09-22:** เพราะ save และ commit ใช้ key เดียวกัน ผู้ใช้ที่ save ได้จึง commit ได้ด้วย; การแยก "Store Keeper save ได้แต่ commit ไม่ได้" ตั้งค่าไม่ได้ในวันนี้ Maps to TC-GRN-110002 |
 | RCV-PERM-04 | ผู้ใช้ที่ถือ `.update` พยายามแก้ GRN ที่ `committed` | **อนุญาตบางส่วน (เปลี่ยน 2026-10-24)** รับเฉพาะฟิลด์ส่วนหัวของใบกำกับ (`invoice_no`, `invoice_date`, `invoice_f`, `payment_due_date`, ฟิลด์ credit-term, `post_type`, `description`, `note`); บรรทัด, extra cost, สกุลเงิน, อัตรา, ผู้ขาย และ `grn_date` คืน `GRN_COMMITTED_HEADER_ONLY` (400); เมื่อ AP invoice ถือ GRN อยู่ ทุกการแก้ไขคืน `GRN_AP_LINKED_NOT_EDITABLE` และ UI แสดงปุ่ม *Edit* ที่ปิดพร้อมเลขเอกสาร AP ตารางรายการและแผง extra-cost ถูกปิดบน `committed` comment และไฟล์แนบยังทำได้ การ map เดิมไปยัง TC-GRN-080005 / TC-GRN-090003 สมมติว่าเอกสารถูกล็อกเต็มที่และต้องทบทวน |
 | RCV-PERM-05 | Segregation of duties — Receiver (ผู้โพสต์ GRN) เทียบ Purchaser (ผู้ซื้อ PO) | **ยังไม่ implement** (ตรวจซ้ำ 2026-09-22): ไม่มีการตรวจ `buyer_id` ไขว้ใน `good-received-note.service.ts` / `.logic.ts` |
 | RCV-PERM-06 | Void GRN ที่ `draft` หรือ `saved`; พยายาม void ที่ `committed` | **Allow** สำหรับ `draft` / `saved` ด้วย `procurement.goods_received_note.delete` (`DELETE …/void`, guard `goodReceivedNote.delete`) **Deny** สำหรับ `committed`: server คืน `GRN_COMMITTED_NOT_VOIDABLE` (400) และ UI ซ่อน Void / Commit เมื่อ committed แล้ว (`grn-footer-action.tsx:27`) **แก้ไข 2026-09-22:** guard ตอนนี้อยู่ฝั่ง server (รอบ 2026-07-15 พบเพียง guard ฝั่ง UI) |

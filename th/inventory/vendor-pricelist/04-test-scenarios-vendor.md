@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Test Scenarios — Vendor
 description: Test case ของ Vendor สำหรับ vendor-pricelist External party — เปิด / save / submit / หมดอายุของ portal; section Permission / Authorization ลดลงเป็นแถว N/A เดียว
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, test-scenarios, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Executable coverage (2026-09-22):** ไม่มี Playwright spec สำหรับ portal; catalog แบบเอกสารเท่านั้น `../carmen-frontend-e2e/docs/test-cases/1002-external-price-list.md` (42 case `TC-EPL-*`: โหลด, header, ตารางสินค้า, sub-table MOQ, ตัวเลือก tax-profile / unit, save, Excel import, submit, หน้าจอหมดอายุ) เป็น oracle ที่ใกล้ที่สุด หน้านี้ไม่ mirror มัน
 > **Re-sync 2026-10-27:** ราคาถูกพิมพ์ก่อนภาษี (Tax Rate แบบ read-only, Total ที่คำนวณ), Excel import จับคู่ด้วย Row ID ที่ซ่อนอยู่ และหน้ามีตัวสลับภาษาไทย / อังกฤษ (แถว HP-06, HP-08)
 > **Re-sync 2026-09-22:** ข้อค้นพบ "Save/Submit ยืนยันแล้วว่าไม่ทำงาน" ของรอบ 2026-07-16 ล้าสมัยแล้ว — `PATCH /api/pricelist-external/:url_token` และ `POST …/submit` มีอยู่จริง; ลิงก์หมดอายุที่ `end_date` ของ RFQ
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 หน้านี้จับ test scenario ที่ exercise การ interact ของ persona **Vendor** กับ `/pl/:url_token` เพราะ vendor ไม่มี Carmen Blue login section Permission / Authorization จึงลดลงเป็นแถว N/A เดียว
 

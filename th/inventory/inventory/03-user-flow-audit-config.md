@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — User Flow — Audit & Config (แก้ไข/correction)
 description: หน้าแก้ไข — ไม่มี inventory audit workspace หรือ configuration console อยู่จริง; configuration จริงอยู่ใน master-data, system-config และ access-control
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, audit-config, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **สถานะ:** แก้ไขเมื่อ 2026-07-15 — "inventory audit-log workspace" และ "inventory configuration console" ที่เคยเอกสารไว้ในหน้านี้ (เครื่องมือ lot-recall trace, query กระทบยอด period-snapshot, panel threshold/RBAC/integration, engine impact-preview) **ไม่มีอยู่จริงในผลิตภัณฑ์**
 > **สิ่งที่จริง:** Transaction Log แบบอ่านอย่างเดียวที่ `/inventory-management/transaction` บวกหน้าจอ configuration ทั่วไปในโมดูลอื่น
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. หน้านี้เคยกล่าวอ้างอะไร และเหตุใดจึงถูกลบ
 

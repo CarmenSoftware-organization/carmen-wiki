@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Purchaser
 description: Purchaser's flow within the purchase-order module.
 published: true
-date: 2026-11-28T05:12:12.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Purchaser / Procurement Officer &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** draft → in_progress → approved → sent_or_print (Send to vendor) &nbsp;·&nbsp; **Key permissions:** create, edit, submit, send email, cancel, delete own draft
 > **What this persona does:** Creates manual, PR-sourced or price-list POs, validates pricing and vendor, submits for approval, and — once the PO is `approved` — emails it to the vendor, which is the step that moves it to `sent_or_print`. Re-synced 2026-09-22.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

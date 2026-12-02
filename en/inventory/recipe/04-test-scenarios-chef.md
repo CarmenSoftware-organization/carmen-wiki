@@ -2,7 +2,7 @@
 title: Recipe — Test Scenarios — Chef
 description: Chef's test cases (happy path, permission, validation, edge cases) for the recipe module.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, test-scenarios, chef, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **Persona:** Chef (Chef / Kitchen Manager + Kitchen Staff read-only) &nbsp;·&nbsp; **Module:** [recipe](/en/inventory/recipe) &nbsp;·&nbsp; **Scenarios:** ~38
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** none for the recipe screen — the catalog `docs/test-cases/120-recipe.md` (59 cases) is documentation only; automated specs exist for the master-data screens (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`; the POS-side specs `140-import-pos` / `141-sales-consumption` added 2026-10-27 do not touch the recipe screen). Re-verified 2026-11-28 — see [04-test-scenarios](/en/inventory/recipe/04-test-scenarios)
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 > **Implementation status (re-verified 2026-10-27).** Most scenarios below test unimplemented features — publish gates (`REC_VAL_015`–`018` never fire), persona permissions such as `recipe:publish` (none exist — only the generic `operation_plan.recipe.{view,create,update,delete}` set), clone, yield-variant editing, versioning, and pricing history. (Ingredient persistence and the prep-step UI **now exist** — 2026-10-27; scenarios about them are executable.) Executable today: header CRUD + required-field validation (client-side zod), status-dropdown transitions with timestamp stamping, code-uniqueness (`RECIPE_ALREADY_EXISTS`), `doc_version` conflict, sub-recipe delete guard, and image-gallery sync. Treat the rest as the design acceptance plan.
 

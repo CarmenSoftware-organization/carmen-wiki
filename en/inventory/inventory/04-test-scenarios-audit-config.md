@@ -2,7 +2,7 @@
 title: Inventory — Test Scenarios — Audit & Config (correction)
 description: Correction page — the Audit/Config test suite previously documented here targeted an audit workspace and configuration console that do not exist.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, audit-config, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 
 > **At a Glance**
 > **Status:** corrected 2026-07-15 — the ~32 scenarios previously on this page (audit-log workspace queries, lot-recall trace tool, period-snapshot reconciliation queries, watermarked sensitive-field exports, location-type drain blockers, per-product costing-method changes, threshold tier edits, RBAC deadlock previews, integration dual-write cutovers) targeted surfaces with **no source backing** and were removed rather than re-fabricated.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Why these scenarios were removed
 

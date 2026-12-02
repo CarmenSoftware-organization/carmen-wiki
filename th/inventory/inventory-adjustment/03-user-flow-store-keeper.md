@@ -2,7 +2,7 @@
 title: การปรับสต๊อก (Inventory Adjustment) — User Flow — Store Keeper
 description: Flow ประจำวันสำหรับกรอกเอกสาร Stock-In หรือ Stock-Out — Save เก็บเป็น draft, Commit post เข้า ledger
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **At a Glance**
 > **Persona:** Store Keeper (ผู้ใช้ใดก็ตามที่มีสิทธิ์ `inventory_management.inventory_adjustment.view`) &nbsp;·&nbsp; **โมดูล:** [inventory-adjustment](/th/inventory/inventory-adjustment) &nbsp;·&nbsp; **สิ่งที่เกิดขึ้น:** กรอกฟอร์ม **Save** เป็น `draft` (ยังไม่มีอะไรขยับ) **Commit** เพื่อ post — `PATCH /{id}/commit` เขียน ledger และ lock เอกสาร &nbsp;·&nbsp; **สิทธิ์หลัก:** `inventory_management.inventory_adjustment.view` (ระดับ resource; ไม่มี permission สร้าง/commit เฉพาะที่ถูกตรวจสอบใน route ของโมดูลนี้)
 > **สิ่งที่ persona นี้ทำ:** เปิด Add Stock-In / Add Stock-Out เลือก reason และตำแหน่ง กรอกบรรทัดสินค้า save แล้ว commit
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ### ตำแหน่งใน Workflow
 

@@ -2,13 +2,15 @@
 title: Inventory Adjustment — Test Scenarios — Finance
 description: Correction notice — no Finance persona or approval surface exists for this module to test.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, test-scenarios, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
 ---
 
 # Inventory Adjustment — Test Scenarios — Finance
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Correction notice.** This page previously catalogued ~26 test scenarios for a Finance approval queue, GL-mapping verification, and period-end sign-off. None of it has a matching route, permission, or backend endpoint — see [03 — User Flow — Finance](./03-user-flow-finance.md) for the full correction notice and what was checked.
 

@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow — Purchaser
 description: Purchaser's flow within the good-receive-note module — own-PO GRN review and vendor coordination. Department Manager reviews cost-centre.
 published: true
-date: '2026-11-28T05:48:37.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, purchaser, inventory, carmen-software
 editor: markdown
@@ -14,6 +14,8 @@ editor: markdown
 > **Persona:** Purchaser / Procurement Officer (+ Department Manager subset) &nbsp;·&nbsp; **Module:** [good-receive-note](/en/inventory/good-receive-note) &nbsp;·&nbsp; **Workflow stages:** Reviews own-PO GRNs once `saved` or `committed` — read-only review of receipt vs PO, lot data, packing slips; vendor-side follow-up (chase / replacement) for variance &nbsp;·&nbsp; **Key permissions:** read-only on GRN document
 > **What this persona does:** Reviews own-PO GRNs for receiving variances and drives vendor-side resolution; does not alter GRN document state.
 > **Corrected this pass (2026-07-15):** the previous version of this page referenced an `accepted_qty` field (no such field exists — see [01-data-model.md](./01-data-model.md)), a segregation-of-duties rule enforced in code (unconfirmed — no matching guard found), and a Finance/three-way-match handoff for credit notes (unconfirmed — see [03-user-flow-finance.md](./03-user-flow-finance.md)). Corrections are inline below.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

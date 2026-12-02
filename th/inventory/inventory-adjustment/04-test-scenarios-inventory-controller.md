@@ -2,7 +2,7 @@
 title: การปรับสต๊อก (Inventory Adjustment) — Test Scenarios — Inventory Controller
 description: Test cases สำหรับการ review draft, commit, ลบ/void และการอ่านเอกสารที่ completed — ไม่มี approval queue
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, test-scenarios, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **Persona:** Inventory Controller (permission/หน้าจอเดียวกับ Store Keeper) &nbsp;·&nbsp; **โมดูล:** [inventory-adjustment](/th/inventory/inventory-adjustment)
 > **หมวดหมู่:** Happy Path (review, commit, void) &nbsp;·&nbsp; Edge Case
 > **Executable coverage:** `tests/731-inventory-adjustment.spec.ts` + `tests/732-inventory-adjustment-stock.spec.ts` ครอบคลุม commit/void/stock-movement จากฝั่ง API (TC-IADJ-80xxxx / 81xxxx / 82xxxx); แคตตาล็อก manual `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (TC-IADJ-01xxxx หน้ารายการ, TC-IADJ-02xxxx รายละเอียด/read-only, TC-IADJ-06xxxx void/commit) ยังไม่ถูก automate
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. Happy Path
 

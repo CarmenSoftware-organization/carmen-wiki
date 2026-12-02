@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Requester
 description: Requester's flow within the store-requisition module — identifies stock needs, raises and submits the SR.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > ⚠️ **Corrected this pass:** "retract at first approval stage" and the SoD claim below are not backed by current source — see the callout in Section 1.
 > **What this persona does:** Raises the SR — picks source/destination (the movement type is derived), adds lines with requested_qty, submits for approval (answering the open-period date prompt when asked), and amends on send-back.
 > **Re-synced 2026-09-22:** no `sr_type` picker (derived server-side), `sr_no`/`sr_date` finalised at submit, department derived from the requester, no source-availability check at submit, Submit available on the unsaved form, Duplicate, owner-only single/batch delete, no auto-save.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

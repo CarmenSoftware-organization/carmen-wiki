@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Purchaser
 description: Flow ของ Purchaser ภายในโมดูล vendor-pricelist — ห้าหน้าจอ CRUD อิสระ (Vendor, Certification, Price List, Price List Template, Request for Pricing) ไม่มี workspace รวม ไม่มี workflow engine
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Persona:** Purchaser &nbsp;·&nbsp; **โมดูล:** [vendor-pricelist](/th/inventory/vendor-pricelist) &nbsp;·&nbsp; **หน้าจอ:** Vendor, Certification, Price List, Price List Template, Request for Pricing — ห้าหน้า top-level แยกกันภายใต้ Vendor Management บวก KPI dashboard ที่ `/vendor-management`
 > **Re-sync 2026-10-27:** ฟอร์ม vendor ตอนนี้มี Rating, Tax ID, Branch No. และ default AP account, sheet comment/attachment และปุ่ม Print (Vendor Detail Report); หน้าจอ Price List แบ่ง Current / Expired / All และมี **Void / Restore** (hard delete เฉพาะ admin); กรอกราคาก่อนภาษี; ลิสต์ RFQ แสดงการตอบกลับและ badge Upcoming / Open / Closed; ลิสต์ Certification แสดงจำนวนผู้ขายที่ถือแต่ละ certificate
 > **ตรวจสอบเมื่อ 2026-07-16 ตรวจซ้ำ 2026-09-22:** ไม่มี gate high-value เฉพาะ Manager, ไม่มี Finance co-signoff, ไม่มี "matrix" preferred-vendor, ไม่มี action reminders/campaign-pause/cancel — ไม่มีตัวใดมีโค้ดตรงกันเลย **ใหม่ตั้งแต่นั้น:** **Send email** ของ RFQ ต่อ vendor, pricelist ของ vendor กลับมาเป็น `submitted` จาก portal, สถานะ `submitted` บนฟอร์ม, หน้าจอ Certification ใต้เมนูนี้, `tax_profile` ของ vendor แสดงเป็น object (`tax_no` / `branch_no` / `rating` ของ backend ยังไม่มี input ในฟอร์ม)
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. Role ในโมดูลนี้
 

@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — Test Scenarios — Store Keeper
 description: Test cases ของ Store Keeper สำหรับ Transaction Log แบบ read-only — filters, การตรวจสอบการ posting และ quirks ที่ทราบ
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **Persona:** Store Keeper &nbsp;·&nbsp; **โมดูล:** [inventory](/th/inventory/inventory) &nbsp;·&nbsp; **พื้นผิว:** Transaction Log แบบ read-only (`/inventory-management/transaction`)
 > **Correction (2026-07-15):** ~29 scenarios เดิม (threshold auto-approve, การ route new-lot ไปยัง Controller, lot pickers, การ validate expiry ของ perishable, SoD write-off blocks, submit error แบบ negative-balance บนเอกสาร manual) อธิบาย flow การสร้าง stock-in/stock-out ที่ไม่มีอยู่ในโมดูลนี้ — ไม่มี UI สำหรับ threshold หรือ lot-entry ที่ใดเลย และเลข lot ถูก generate โดยระบบ manual adjustments เป็นของหน้าเทสของ [inventory-adjustment](/th/inventory/inventory-adjustment) เอง
 > **Executable coverage (2026-09-22):** ไม่มี Playwright spec ที่ exercise `/inventory-management/transaction`; แคตตาล็อก manual `../carmen-frontend-e2e/docs/test-cases/740-stock-transaction.md` (38 เคส, ตรวจซ้ำ 2026-09-20) คือแหล่งอ้างอิง ผลการ posting ถูก assert ที่ต้นทางใน `tests/501-grn.spec.ts`, `tests/701-sr.spec.ts`, `tests/601-cn.spec.ts`
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. Happy Path
 

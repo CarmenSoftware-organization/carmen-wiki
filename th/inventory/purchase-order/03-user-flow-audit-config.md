@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Audit & Config
 description: เส้นทางของ Auditor (activity log แบบ read-only) และ System Administrator (การตั้งค่า workflow / RBAC / numbering) สำหรับ purchase-order
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 
 > **At a Glance**
 > **Persona:** Audit / Config (Auditor + System Administrator) &nbsp;·&nbsp; **Module:** [purchase-order](/th/inventory/purchase-order) &nbsp;·&nbsp; **Surface ที่ยืนยันแล้ว:** มุมมอง activity/history ต่อเอกสารแบบ generic (Auditor, read-only); การตั้งค่า workflow-stage, routing-rule ตาม amount/department/category, และ running-code (numbering) แบบ generic ที่ใช้ร่วมกันข้าม document type (System Administrator — แท็บ routing-rule คือแท็บ Routing แบบเดียวกับที่ PR/PO/SR ใช้ร่วมกัน ไม่ใช่เฉพาะของ PO) &nbsp;·&nbsp; **ยังไม่ยืนยัน:** query builder แบบ "audit workspace" ข้ามเอกสารโดยเฉพาะ หรือ configuration workbench เฉพาะของ PO (numbering scheme editor, vendor-ranking editor, PR-to-PO grouping-rule editor, delegation-window manager)
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > ⚠️ **การแก้ไขครั้งใหญ่ในรอบนี้** เวอร์ชันก่อนหน้าของหน้านี้อธิบาย audit workspace เฉพาะที่ชื่อ **"Procurement Activity Queries"** (query templates, filter chips, export-approval workflow, case-file notes) และ **"Configuration workspace"** เฉพาะ พร้อม child surfaces สำหรับ PO Numbering & Templates, PO Workflow Settings (รวมถึง high-value threshold และ approval delegations), RBAC & Roles, Integration Settings, และ PR-to-PO Rules audit workspace, configuration workbench เฉพาะของ PO, และฟีเจอร์ approval-delegation ไม่พบใน source ปัจจุบัน:
 > - ไม่พบ route หรือ component ที่ตรงกับ "audit workspace", "activity queries", หรือ configuration workbench เฉพาะของ PO ใน `carmen-frontend`

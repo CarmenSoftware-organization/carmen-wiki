@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — Test Scenarios — Finance
 description: หน้าแก้ไข — test suite ของ Finance ที่เคยบันทึกไว้บนหน้านี้อ้างถึง surfaces (approval queue, GL reconciliation, period lock) ที่ไม่มีอยู่จริง
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 
 > **At a Glance**
 > **สถานะ:** แก้ไขแล้ว 2026-07-15 — scenario ~28 รายการที่เคยอยู่บนหน้านี้ (cost-impact approval queue, inventory-to-GL reconciliation พร้อม tolerances และ compensating journals, การ orchestrate ปิดงวดพร้อม sign-off gates, period lock / re-open, FX revaluation journals) อ้างถึง surfaces ที่**ไม่มี source รองรับ** และถูกตัดออกแทนที่จะสร้างขึ้นใหม่
+>
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 ## 1. เหตุผลที่ scenarios เหล่านี้ถูกตัดออก
 

@@ -2,7 +2,7 @@
 title: Spot Check — User Flow — Entry & Review Screens
 description: The line-entry and variance-review screens where a spot check is actually counted and submitted.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: spot-check, user-flow, counter, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:30:00.000Z
 > **At a Glance**
 > **Screens:** `spot-check/:id` (`sc-entry-component.tsx`) and `spot-check/:id/review` (`sc-review-component.tsx`) &nbsp;·&nbsp; **Module:** [spot-check](/en/inventory/spot-check) &nbsp;·&nbsp; **Role:** the same single `inventory_management.spot_check`-gated user documented in [03-user-flow-inventory-controller.md](/en/inventory/spot-check/03-user-flow-inventory-controller)
 > **What this persona does:** enters `actual_qty` per sampled product, optionally attaches a note/photo per line, saves progress, submits for review, and confirms the final submit.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Screen Scope
 

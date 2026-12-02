@@ -2,7 +2,7 @@
 title: Costing — User Flow — Auditor (correction)
 description: Correction page — no read-only audit workspace, chain-of-custody trace tool, or FIFO-vs-Average shadow-drift audit screen exists in the costing module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, user-flow, auditor, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 > **At a Glance**
 > **Status:** corrected 2026-07-22 — the Auditor persona and its dedicated "costing audit workspace" (chain-of-custody trace tool, period-end snapshot verification tool, FIFO-vs-Average shadow-drift audit, configuration-history audit) previously documented here **does not exist in the product**.
 > **What is real:** the underlying data is readable through the same screens every other user reads from — the Transaction Log, the period-end review, and the [reporting-audit](/en/inventory/reporting-audit) activity log — none of them gated by an "Auditor" role.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What this page previously claimed, and why it was removed
 

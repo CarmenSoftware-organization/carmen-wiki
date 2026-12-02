@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Vendor
 description: Vendor's flow within the purchase-order module — external party (no system login); receives PO, acknowledges, fulfils, invoices.
 published: true
-date: 2026-11-28T05:12:12.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Vendor (external — no Carmen Blue login) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** sent_or_print (touch points) → partial / completed / closed &nbsp;·&nbsp; **Key permissions:** none direct — events recorded by Purchaser / Receiver on vendor's behalf
 > **What this persona does:** Receives the PO by email (optionally with PDF) or by a print / fax handover that the Purchaser records with `mark-sent`, then fulfils delivery — every system effect captured by an internal persona. Re-synced 2026-09-22.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

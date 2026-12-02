@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — User Flow — Inventory Controller
 description: Flow ของ Inventory Controller ในโมดูล inventory — การ run review และปิดงวด (period-end)
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **Persona:** Inventory Controller (ผู้ดำเนินการปิดงวด) &nbsp;·&nbsp; **โมดูล:** [inventory](/th/inventory/inventory) &nbsp;·&nbsp; **Surface ในโมดูลนี้:** หน้าจอ Period End (`/inventory-management/period-end` + `/review`, สิทธิ์ `inventory_management.period_end.view` / `.execute`) และ Transaction Log แบบอ่านอย่างเดียว &nbsp;·&nbsp; **การกระทำสำคัญ:** **Start Period Close** (เปิดรอบการนับ — มี gate จากเอกสารเคลื่อนไหวสต๊อกที่ยังเปิดอยู่) และ **Close Period** (มี gate จาก SR/GRN/CN/SI/SO กลางทาง + physical count ที่ต้องเสร็จ)
 > **การแก้ไข (2026-07-15):** approval queue, count-variance commit console, stock-policy dashboard และ threshold routing ที่เคยเอกสารไว้ในหน้านี้ **ไม่มี source รองรับ** — ไม่มีหน้าจอเหล่านั้นอยู่จริง สิ่งที่เหลือสำหรับ persona นี้ในโมดูลนี้คือการ review/ปิดงวด และการตรวจสอบ ledger
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

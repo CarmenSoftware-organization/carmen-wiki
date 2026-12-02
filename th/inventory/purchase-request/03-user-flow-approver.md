@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Approver
 description: เส้นทางการใช้งานของ Approver ในโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, approver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Approver (stage role `approve` ใดก็ได้ — แสดงตัวอย่างเป็น Dept. Head / Budget Controller / Finance) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Stage ของ workflow:** in_progress (Stage 1 → Stage 2 → Stage 3 → approved) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** approve / send-back / reject / split, ปรับ approved_qty &nbsp;·&nbsp; **ตรวจสอบซ้ำ 2026-11-28** (2026-11: แถบ dimension รายบรรทัดแสดงใต้ Comment ของบรรทัดทุก stage role); 2026-10: ราคาที่ซ่อนตาม stage, action ที่ stage ปิดไว้, My Approval ที่ `/procurement/my-approval`; 2026-09-22: send-back คง `pr_status = in_progress`; `approved_qty` ถูกเช็คแค่ ≥ 0; panel "Budget Impact" และ budget commitment ไม่มี code path
 > **persona นี้ทำอะไร:** review PR ที่ submit แล้วในแต่ละ stage อนุมัติและเดินหน้า, ส่งกลับ หรือยุติเอกสารผ่าน workflow
+>
+> **เข้าสู่ระบบด้วย:** HOD — `carmensoftware.dev+hod@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

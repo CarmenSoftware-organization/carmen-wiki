@@ -2,7 +2,7 @@
 title: Physical Count — User Flow — List Screen
 description: The location-list screen where a count is started or resumed for the current counting period.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: physical-count, user-flow, count-lead, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T14:00:00.000Z
 > **At a Glance**
 > **Screen:** `physical-count` (`pc-component.tsx`) &nbsp;·&nbsp; **Module:** [physical-count](/en/inventory/physical-count) &nbsp;·&nbsp; **Role:** any user holding `inventory_management.physical_count` — this is the same single role documented in [03-user-flow-counter.md](/en/inventory/physical-count/03-user-flow-counter), viewed from the list screen rather than the entry/review screens
 > **What this screen does:** shows the current (or a previously-selected) counting period's locations grouped by status, and starts or resumes a count for one location.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Screen Scope
 

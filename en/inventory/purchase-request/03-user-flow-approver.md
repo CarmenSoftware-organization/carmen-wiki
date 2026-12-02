@@ -2,7 +2,7 @@
 title: Purchase Request — User Flow — Approver
 description: Approver's flow within the purchase-request module.
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-request, user-flow, approver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **At a Glance**
 > **Persona:** Approver (any `approve`-role stage — illustrated as Dept. Head / Budget Controller / Finance) &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Workflow stages:** in_progress (Stage 1 → Stage 2 → Stage 3 → approved) &nbsp;·&nbsp; **Key permissions:** approve / send-back / reject / split, adjust approved_qty &nbsp;·&nbsp; **Re-verified 2026-11-28** (2026-11: per-line dimension strip visible under each line's Comment at every stage role); 2026-10: stage-hidden prices, stage-disabled actions, My Approval at `/procurement/my-approval`; 2026-09-22: send-back keeps `pr_status = in_progress`; `approved_qty` is only checked for ≥ 0; "Budget Impact" panel and budget commitments have no code path
 > **What this persona does:** Reviews submitted PRs at each approval stage and advances, returns, or terminates the document via the workflow.
+>
+> **Login as:** HOD — `carmensoftware.dev+hod@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

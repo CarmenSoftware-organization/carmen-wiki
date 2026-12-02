@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Test Scenarios — Chef
 description: test case ของ Chef (happy path, permission, validation, edge case) สำหรับโมดูล recipe
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: recipe, test-scenarios, chef, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **Persona:** Chef (Chef / Kitchen Manager + Kitchen Staff read-only) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **scenario:** ~38
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **การครอบคลุม E2E:** ไม่มีสำหรับหน้าจอสูตร — catalog `docs/test-cases/120-recipe.md` (59 กรณี) เป็นเอกสารเท่านั้น; spec อัตโนมัติมีสำหรับหน้าจอ master-data (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`; spec POS `140-import-pos` / `141-sales-consumption` ที่เพิ่ม 2026-10-27 ไม่แตะหน้าจอสูตร) ตรวจสอบซ้ำ 2026-11-28 — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios)
+>
+> **เข้าสู่ระบบด้วย:** Admin — `carmensoftware.dev+admin@gmail.com` (ไม่มีบัญชีเฉพาะ — Admin ข้ามการตรวจสิทธิ์) · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 > **สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)** scenario ส่วนใหญ่ด้านล่างยังทดสอบฟีเจอร์ที่ไม่ได้ implement — publish gate (`REC_VAL_015`–`018` ไม่เคยยิง), permission ระดับ persona เช่น `recipe:publish` (ไม่มี — มีเพียงชุดทั่วไป `operation_plan.recipe.{view,create,update,delete}`), clone, การแก้ yield variant, versioning และ pricing history (การ persist วัตถุดิบและ UI ขั้นตอนการเตรียม**ตอนนี้มีแล้ว** — 2026-10-27; scenario เกี่ยวกับสิ่งเหล่านี้รันได้จริง) รันได้จริงวันนี้: CRUD header + validation field บังคับ (zod ฝั่ง client), การเปลี่ยนสถานะผ่าน dropdown พร้อม stamp timestamp, ความ unique ของ code (`RECIPE_ALREADY_EXISTS`), `doc_version` conflict, guard การลบ sub-recipe และการ sync image gallery ส่วนที่เหลือให้ถือเป็นแผน acceptance ของดีไซน์
 

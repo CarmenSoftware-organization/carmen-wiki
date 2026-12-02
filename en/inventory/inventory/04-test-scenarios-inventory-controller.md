@@ -2,7 +2,7 @@
 title: Inventory — Test Scenarios — Inventory Controller
 description: Inventory Controller's test cases for the period-end review and close.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **Persona:** Inventory Controller (period-end operator) &nbsp;·&nbsp; **Module:** [inventory](/en/inventory/inventory) &nbsp;·&nbsp; **Surface:** `/inventory-management/period-end` + `/review`
 > **E2E:** `../carmen-frontend-e2e/tests/900-period-end.spec.ts` — list-page tests runnable; close-workflow describes marked "Feature pending". Manual gap catalog `docs/test-cases/gaps/900-period-end-gap.md` (43 cases: TC-PE-01 list, TC-PE-02 review, TC-PE-03 start counting, TC-PE-04 close, TC-PE-31 physical-count unlock, TC-PE-32 document links).
 > **Correction (2026-07-15):** the previous ~26 scenarios (adjustment approval queue, count-variance commit, stock-policy editor, variance sign-off) described surfaces that do not exist in this module; the scenarios below cover the real review/close flow.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Happy Path
 

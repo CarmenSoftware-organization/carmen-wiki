@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Approver
 description: flow ของ Approver ในโมดูล store-requisition — review ตัด reject หรือส่งกลับ SR ที่ submit แล้ว
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, approver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -18,6 +18,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > ⚠️ **แก้ไขรอบนี้.** เวอร์ชันก่อนหน้าของหน้านี้บรรยาย multi-tier escalation ที่ route ตาม value-threshold, การตัดตาม budget-cap และ par-level-cap, การ delegate การอนุมัติ และ SLA time-out escalation การตัดตาม budget-cap/par-level-cap, delegation, และ SLA time-out escalation ไม่พบ: การค้นทั้ง repo หา `delegat` และ `par_level` ในโมดูล SR และ workflow orchestrator ให้ผลลัพธ์เป็นศูนย์ (`tb_product_location.par_qty` มีอยู่จริงแต่เป็น field นโยบาย stock-replenishment ไม่ใช่ "par level" ต่อบรรทัดที่ surface ให้ approver เห็น)
 >
 > **ครึ่งหนึ่งของ claim ที่เป็นเรื่อง value-threshold routing กลับถูกตัดทิ้งผิดพลาดเอง** — การค้นหาติดตามผลยืนยันว่าการ route stage ตาม `total_amount` มีจริง: `routing_rules` ของ workflow ที่ assign ให้ (`tb_workflow.data.routing_rules`) สามารถ skip หรือกระโดดข้าม stage ตาม `total_amount` ได้ — สำหรับ SR คำนวณโดย `sr-workflow.mapper.ts` เป็นผลรวม `qty × current_average_cost` ต่อบรรทัด — ประเมินโดย `evaluateCondition`/`findNextStep` ใน `workflows.navagation.service.ts` ทุกครั้งที่ submit/approve เป็นกลไกทั่วไปแบบเดียวกับที่ documented ไว้สำหรับ PR และ PO (แท็บ **Routing** ของ `/system-admin/workflow`) ไม่ใช่ฟีเจอร์ "multi-tier escalation" เฉพาะของ SR ดู `SR_XMOD_008` ใน [02-business-rules.md](./02-business-rules.md)
+>
+> **เข้าสู่ระบบด้วย:** HOD — `carmensoftware.dev+hod@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 ## 1. บทบาทในโมดูลนี้
 

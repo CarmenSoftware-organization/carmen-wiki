@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow — Receiver
 description: Receiver's flow within the good-receive-note module — dock receipt, GRN creation, draft save, save (validate + number; AVG units post stock), commit (posts stock and advances the PO).
 published: true
-date: '2026-11-28T05:48:37.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, receiver, inventory, carmen-software
 editor: markdown
@@ -14,6 +14,8 @@ editor: markdown
 > **Persona:** Receiver (Store Keeper / Receiving Clerk + Store / Inventory Manager) &nbsp;·&nbsp; **Module:** [good-receive-note](/en/inventory/good-receive-note) &nbsp;·&nbsp; **Workflow stages:** `(none) → draft` (create from the PO wizard or manually) &nbsp;·&nbsp; `draft → draft` (save draft, no validation) &nbsp;·&nbsp; `draft → saved` (validate + issue `grn_no`; **average-costed units post stock here**) &nbsp;·&nbsp; `saved → committed` — **the posting event** (stock if not yet + PO `received_qty` advance) &nbsp;·&nbsp; `draft / saved → voided` &nbsp;·&nbsp; **Key permissions:** `procurement.goods_received_note.create` / `.update` / `.commit` / `.delete` (`constant/permissions.ts:84-89`); gateway guards `goodReceivedNote.create|update|commit|delete|reject|approve`
 > **What this persona does:** Records dock receipt, enters received / FOC quantity, received price and expiry per line, saves, then commits — which posts stock (FIFO units) and advances the PO.
 > **Re-verified 2026-11-28:** posting is at commit, except average-costed units (`average`, `average_per_location`) which post stock at save — both unchanged since 2026-09-22. New since 2026-10-27: a `saved` GRN can be edited (not vendor/date, not stock-locked lines), a committed GRN only its invoice header fields (an unpaid auto AP invoice is re-issued instead of blocking), and FOC-only lines now post. Receipt lines carry **Inc VAT** (`is_tax_included` — the entered price is VAT-inclusive and the tax is extracted; `is_tax_adjustment` lets the user type the tax). Committing an `ap` GRN on a BU with `gl_setting.ap_auto_from_grn` on also raises and posts its AP invoice (`GRN_POST_014`), and the detail page has a Journal Voucher tab with a "Create AP Invoice" button. The UI warns (non-blocking) before Save / Commit when `grn_date` is still in the future. Still not in code: `accepted_qty`, batch commit, auto-commit, segregation of duties.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

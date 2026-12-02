@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Receiver
 description: Receiver's flow within the store-requisition module — unconfirmed persona; documents what is and is not verified in current source.
 published: true
-date: 2026-07-15T12:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **At a Glance**
 > **Persona:** Receiver — **unconfirmed as a distinct persona in current source** &nbsp;·&nbsp; **Module:** [store-requisition](/en/inventory/store-requisition)
 > **What this page documents:** why the previously-described "Receiver" flow (physical-receipt acknowledgement + discrepancy escalation) does not match current source, and what is actually confirmed.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass.** The previous version of this page described a destination-outlet Receiver persona that acknowledges physical receipt against `issued_qty` and lot data, raises formal "discrepancy" events that escalate to an Inventory Controller, and hands off resolution to `inventory-adjustment`. None of this was found in current source:
 > - A repo-wide search of `carmen-turborepo-backend` and `carmen-frontend` for `receiver`, `discrepancy`, and a destination-acknowledgement route/component returned **zero hits** anywhere in the `store-requisition` module. There is no receiver-facing screen, no discrepancy comment-type, and no escalation event.

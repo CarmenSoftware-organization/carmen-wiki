@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — Test Scenarios
 description: Test case ตาม persona, scenario ข้าม persona และการ map Playwright สำหรับ store-requisition
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -18,7 +18,7 @@ dateCreated: 2026-05-15T13:30:00.000Z
 
 ## 1. ภาพรวม
 
-หน้านี้คือ **จุดเริ่มต้นภาพรวม** สำหรับชุด test-scenarios ของโมดูล `store-requisition` จัดกลุ่ม coverage ของ SR ตาม persona ที่ interact กับเอกสารข้ามวงจรชีวิต, inventory ไฟล์ test ต่อ persona, จับ scenario การ handoff ข้าม persona ที่ร้อยเส้นทางแต่ละเส้นเข้าด้วยกัน และชี้ไปยัง spec ที่ run ได้ (`701-sr.spec.ts`, `720-stock-issue.spec.ts`) แทนที่จะ mirror มัน ขอบเขตกว้างกว่า pass เชิง functional ล้วน ๆ จงใจ: แต่ละไฟล์ persona รวม **happy path เชิง functional**, **กรณี RBAC / permission-denial** (ขับโดย fixture `requestor@blueledgers.com`) และ **edge cases** (input ว่าง / ไม่ถูกต้อง / ใหญ่ โหมด soft vs hard ของความพร้อมต้นทาง)
+หน้านี้คือ **จุดเริ่มต้นภาพรวม** สำหรับชุด test-scenarios ของโมดูล `store-requisition` จัดกลุ่ม coverage ของ SR ตาม persona ที่ interact กับเอกสารข้ามวงจรชีวิต, inventory ไฟล์ test ต่อ persona, จับ scenario การ handoff ข้าม persona ที่ร้อยเส้นทางแต่ละเส้นเข้าด้วยกัน และชี้ไปยัง spec ที่ run ได้ (`701-sr.spec.ts`, `720-stock-issue.spec.ts`) แทนที่จะ mirror มัน ขอบเขตกว้างกว่า pass เชิง functional ล้วน ๆ จงใจ: แต่ละไฟล์ persona รวม **happy path เชิง functional**, **กรณี RBAC / permission-denial** (ขับโดย fixture `carmensoftware.dev+requestor@gmail.com`) และ **edge cases** (input ว่าง / ไม่ถูกต้อง / ใหญ่ โหมด soft vs hard ของความพร้อมต้นทาง)
 
 > ⚠️ **แก้ไขรอบนี้** สามกลุ่มข้อกล่าวอ้างที่ปรากฏในทุกไฟล์ persona ถูกตรวจสอบกับ `store-requisition.service.ts`, `store-requisition.logic.ts` และ frontend แล้วพบว่ายังไม่ยืนยัน: (1) **segregation of duties** — ไม่มีการ cross-check `requestor_id` / `approved_by_id` ใด ๆ ใน SR service ดังนั้น scenario "Requester ≠ Approver" และ "Approver ≠ Fulfiller" ไม่ใช่ control ที่บังคับใช้จริง; (2) **`cancelled` เป็นสถานะที่ไปถึงได้** — ไม่มี service method ใดกำหนดค่านี้เลย เส้นทางการยกเลิกที่ยืนยันได้เส้นเดียวคือ action `reject` ทั้งเอกสารซึ่งตั้งเป็น `voided` ใช้ได้โดยผู้ที่ถือขั้น workflow ปัจจุบัน (ไม่ใช่ "void" เฉพาะ admin); (3) **การเลือก lot ด้วยมือ, approval delegation, SLA time-out escalation, การเชื่อมโมดูล budget และการ post GL/journal-entry ที่ SR trigger** — ไม่พบสิ่งใดใน source ปัจจุบัน (การกำหนด lot เป็น FIFO อัตโนมัติ; ที่เหลือค้นหาแล้วไม่พบ `delegat` หรือ route ของ budget เลย และโมดูล GL ที่มีอยู่ตอนนี้ไม่มี hook ของ SR) **อัปเดต 2026-09-22:** การ block งวดปิดที่รอบ 2026-07-15 หาไม่พบตอนนี้มีจริงแล้ว (`sr-date.helper.ts`, `SR_VAL_014`) และกลุ่มข้อกล่าวอ้างที่สี่ตกไป: เพดานปริมาณสามค่า (`issued ≤ approved ≤ requested`) ไม่ถูกบังคับใช้โดยชั้นใดเลย (`SR_VAL_008`) **แต่ multi-tier value-threshold escalation กลับถูก mark ว่ายังไม่ยืนยันผิดพลาดโดยการแก้ไขรุ่นก่อนหน้าเอง** — การค้นหาติดตามผลยืนยันว่า `routing_rules` ของ workflow ที่ assign ให้สามารถ route ตาม `total_amount` ได้ (คำนวณสำหรับ SR โดย `sr-workflow.mapper.ts`) เพื่อ skip หรือกระโดดข้ามขั้น เป็นกลไกทั่วไปแบบเดียวกับที่ documented ไว้สำหรับ PR/PO (`SR_XMOD_008`) แถวด้านล่างถูกแก้ไข in place; ดู [01-data-model.md](./01-data-model.md) §5 และ [02-business-rules.md](./02-business-rules.md) สำหรับรายละเอียดเต็ม
 
@@ -64,7 +64,7 @@ Scenario ข้าม persona ในส่วนที่ 4 คือชั้�
 
 ## 5. การ Map E2E Test
 
-ไฟล์ Playwright สองไฟล์ขับ route ของ SR: `701-sr.spec.ts` (ฟอร์ม: create / edit / การตัดสินใจต่อบรรทัด / submit-approve-reject-send-back-issue; multi-role ผ่าน `createAuthTest` โดย `purchase@blueledgers.com` สำหรับเส้นทาง functional และ `requestor@blueledgers.com` สำหรับ permission denial) และ `720-stock-issue.spec.ts` (list, header, More/Duplicate/Print, การมองเห็นคอลัมน์ตาม role, ปุ่ม Issue, ยอดรวม, แท็บ Stock Movement) ตาม `docs/test-cases/gaps/701-sr-gap.md` case ส่วนใหญ่ของ `701` เดิน UI โดยไม่ assert อะไรเลย (มี `expect()` 2 ตัวในไฟล์) และ locator ของ page-object หลายตัวชี้ไปยังปุ่มที่ไม่มีอยู่จริง ("Save as Draft", "Submit for Approval", "Record Issuance", "Delegate Approvals", auto-save) — 62 case ในรายงาน gap คือ scenario ที่มี oracle รองรับ map ของ describe-block ด้านล่างเก็บไว้เพื่อการวางตัวเท่านั้น
+ไฟล์ Playwright สองไฟล์ขับ route ของ SR: `701-sr.spec.ts` (ฟอร์ม: create / edit / การตัดสินใจต่อบรรทัด / submit-approve-reject-send-back-issue; multi-role ผ่าน `createAuthTest` โดย `carmensoftware.dev+purchase@gmail.com` สำหรับเส้นทาง functional และ `carmensoftware.dev+requestor@gmail.com` สำหรับ permission denial) และ `720-stock-issue.spec.ts` (list, header, More/Duplicate/Print, การมองเห็นคอลัมน์ตาม role, ปุ่ม Issue, ยอดรวม, แท็บ Stock Movement) ตาม `docs/test-cases/gaps/701-sr-gap.md` case ส่วนใหญ่ของ `701` เดิน UI โดยไม่ assert อะไรเลย (มี `expect()` 2 ตัวในไฟล์) และ locator ของ page-object หลายตัวชี้ไปยังปุ่มที่ไม่มีอยู่จริง ("Save as Draft", "Submit for Approval", "Record Issuance", "Delegate Approvals", auto-save) — 62 case ในรายงาน gap คือ scenario ที่มี oracle รองรับ map ของ describe-block ด้านล่างเก็บไว้เพื่อการวางตัวเท่านั้น
 
 | describe block ของ `701-sr.spec.ts` (กลุ่ม TC) | Scenario ข้าม persona ที่ครอบคลุม (ส่วนที่ 4) |
 | ------------------------------------------- | --------------------------------------- |
@@ -76,7 +76,7 @@ Scenario ข้าม persona ในส่วนที่ 4 คือชั้�
 | `Store Requisition — Submit` (TC-SR-050001–050005) | 1, 2 (gate ตอน submit) |
 | `Store Requisition — Approver list actions` (TC-SR-060001–060005) | 1, 3, 4 (การ navigate queue ของ approver; bulk action) |
 | `Store Requisition — Approve` (TC-SR-070001–070003) | 1 (อนุมัติเต็ม); test annotation บรรยาย warning เกินงบประมาณที่ยังไม่ยืนยันกับ source ปัจจุบัน — ดู [04-test-scenarios-approver.md](./04-test-scenarios-approver.md) |
-| `Store Requisition — Approve Item-level` (TC-SR-080001+) | 3, 4 (approve / trim / reject ต่อบรรทัด); permission-denial ผ่าน `requestor@blueledgers.com` |
+| `Store Requisition — Approve Item-level` (TC-SR-080001+) | 3, 4 (approve / trim / reject ต่อบรรทัด); permission-denial ผ่าน `carmensoftware.dev+requestor@gmail.com` |
 | `Store Requisition — Adjust approved quantity` (TC-SR-090001+) | 3 (approver ตัดลงจาก `requested_qty`) |
 | `Store Requisition — Request Review` (TC-SR-100001+) | 4 (send-back เพื่อแก้ไขพร้อม `review_message`) |
 | `Store Requisition — Reject` (TC-SR-110001+) | 5 (การ reject ทั้งเอกสาร → `voided`; ข้อความสถานะ "Rejected" / "Partially Rejected" ใน test annotation เป็น test-plan copy เชิงตัวอย่าง ยังไม่ยืนยันกับ `enum_doc_status` ของ Prisma) |

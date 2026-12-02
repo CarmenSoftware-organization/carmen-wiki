@@ -2,13 +2,15 @@
 title: Inventory Adjustment — User Flow — Finance
 description: Correction notice — no Finance persona, GL posting, or threshold-based approval exists for this module.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
 ---
 
 # Inventory Adjustment — User Flow — Finance
+
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > **Correction notice.** This page previously described a Finance persona approving above-threshold adjustments, verifying GL-account mappings, and signing off on period-end reconciliation. None of this exists in the current source.
 

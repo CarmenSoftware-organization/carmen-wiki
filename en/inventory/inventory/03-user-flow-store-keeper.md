@@ -2,7 +2,7 @@
 title: Inventory — User Flow — Store Keeper
 description: Store Keeper's flow within the inventory module — reading the transaction ledger to verify that source-document postings landed correctly.
 published: true
-date: '2026-09-28T12:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **Persona:** Store Keeper &nbsp;·&nbsp; **Module:** [inventory](/en/inventory/inventory) &nbsp;·&nbsp; **Surface in this module:** the **read-only** Transaction Log (`/inventory-management/transaction`, `inventory_management.view`) — verifying that GRN / SR / adjustment postings landed &nbsp;·&nbsp; **Not in this module:** authoring adjustments (lives in [inventory-adjustment](/en/inventory/inventory-adjustment)) and counting (lives in [physical-count](/en/inventory/physical-count) / [spot-check](/en/inventory/spot-check))
 > **Correction (2026-07-15):** the stock-in/stock-out authoring flow with threshold-based auto-approve and Controller routing previously documented here was **not backed by source** — no threshold exists anywhere in the backend, and the adjustment screens are the inventory-adjustment module's, not this one's.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

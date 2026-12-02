@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Approver
 description: Approver's flow within the store-requisition module — reviews, trims, rejects, splits, or sends back submitted SRs.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, approver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -18,6 +18,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > ⚠️ **Corrected this pass.** The prior version of this page described a value-threshold-routed multi-tier escalation, budget-cap and par-level-cap trims, approval delegation, and SLA time-out escalation. Budget-cap / par-level-cap trims, delegation, and SLA time-out escalation were not found: a repo-wide search for `delegat` and `par_level` against the SR module and the workflow orchestrator returned zero hits (`tb_product_location.par_qty` exists but is a stock-replenishment policy field, not a per-line "par level" surfaced to the approver).
 >
 > **The value-threshold-routing half of that claim was itself wrongly dismissed** — a follow-up search confirms `total_amount`-based stage routing is real: the assigned workflow's `routing_rules` (`tb_workflow.data.routing_rules`) can skip or jump stages by `total_amount` — for SR, computed by `sr-workflow.mapper.ts` as Σ `qty × current_average_cost` per line — evaluated by `evaluateCondition`/`findNextStep` in `workflows.navagation.service.ts` on every submit/approve. It's the same generic mechanism documented for PR and PO (the **Routing** tab of `/system-admin/workflow`), not an SR-specific "multi-tier escalation" feature. See `SR_XMOD_008` in [02-business-rules.md](./02-business-rules.md).
+>
+> **Login as:** HOD — `carmensoftware.dev+hod@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

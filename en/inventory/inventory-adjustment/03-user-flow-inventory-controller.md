@@ -2,7 +2,7 @@
 title: Inventory Adjustment — User Flow — Inventory Controller
 description: Reviewing drafts before commit, voiding mistakes, and reading completed documents, their stock movements and print output — same screen and permission as the Store Keeper.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory-adjustment, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 > **At a Glance**
 > **Persona:** Inventory Controller (any user with `inventory_management.inventory_adjustment.view` — same permission as Store Keeper) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment) &nbsp;·&nbsp; **What this persona can do that a Store Keeper cannot:** nothing enforced — there is no approval action or permission key separating the two; the *practice* is that the Controller commits what others drafted and reverses what went wrong
 > **What this persona actually does:** filters the list to `Draft`, opens each draft, edits / deletes / voids or **Commit**s it; reads completed documents (detail, **Stock movements**, Print); voids posted documents through the API when a reversal is needed.
+>
+> **Login as:** Admin — `carmensoftware.dev+admin@gmail.com` (no dedicated account — Admin bypasses permission checks) · [all test accounts](/en/inventory/test-accounts)
 
 ### Position relative to the lifecycle
 

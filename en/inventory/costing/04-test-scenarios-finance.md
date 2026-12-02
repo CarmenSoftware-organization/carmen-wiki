@@ -2,7 +2,7 @@
 title: Costing — Test Scenarios — Finance (correction)
 description: Correction page — the Finance test suite previously documented here targeted surfaces (valuation-policy console, GL reconciliation, credit-note approval queue, period lock) that do not exist.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: costing, test-scenarios, finance, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:30:00.000Z
@@ -12,6 +12,8 @@ dateCreated: 2026-05-15T12:30:00.000Z
 
 > **At a Glance**
 > **Status:** corrected 2026-07-22 — the ~34 scenarios previously on this page (credit-note approval queue, sub-ledger ↔ GL reconciliation with tolerances and compensating journals, period-end orchestration, Finance-Manager-only period lock/re-open, standard-cost cadence) targeted surfaces with **no source backing** and were removed rather than re-fabricated.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. Why these scenarios were removed
 

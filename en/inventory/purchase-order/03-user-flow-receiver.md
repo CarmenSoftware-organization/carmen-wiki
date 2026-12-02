@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Receiver
 description: Receiver's flow within the purchase-order module — physically accepts goods, raises GRN against PO, triggers receipt state transition.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: purchase-order, user-flow, receiver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T10:00:00.000Z
 > **At a Glance**
 > **Persona:** Receiver / Store Keeper (+ Inventory Manager) &nbsp;·&nbsp; **Module:** [purchase-order](/en/inventory/purchase-order) &nbsp;·&nbsp; **Workflow stages:** approved / sent_or_print → partial → completed (+ closed via early-close) &nbsp;·&nbsp; **Key permissions:** `procurement.purchase_order: create` on the GRN-by-PO route, location `can_use` from `tb_location_user`, post GRN, early-close
 > **What this persona does:** Physically inspects vendor deliveries, posts GRN line by line (paid and FOC quantities), and flips PO status from approved / sent_or_print to partial or completed. Re-synced 2026-09-22 — receipt is unlocked at `approved`, before the vendor email.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Role in This Module
 

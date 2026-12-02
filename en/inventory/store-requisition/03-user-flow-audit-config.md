@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Audit & Config
 description: Inventory Controller, Finance, Sysadmin, and Auditor flow within the store-requisition module — largely unconfirmed persona; documents what is and is not verified in current source.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: store-requisition, user-flow, audit-config, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **At a Glance**
 > **Persona:** Inventory Controller + Finance + Sysadmin + Auditor — **largely unconfirmed as distinct SR-module personas in current source** &nbsp;·&nbsp; **Module:** [store-requisition](/en/inventory/store-requisition)
 > **What this page documents:** why the previously-described oversight/configuration workspace (variance dashboard, admin-void console, GL-verification queue, RBAC/workflow console, SoD-relaxation thresholds) does not match current source, and what is actually confirmed.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Major correction this pass.** The previous version of this page described four sub-roles with dedicated screens: an Inventory Controller variance dashboard and pre-commit admin-void console, a Finance GL-reconciliation queue and closed-period gate, a Sysadmin workflow/RBAC/SoD-relaxation-threshold configuration console, and an Auditor read-only signature-trace tool. A repo-wide check against current source confirmed almost none of it:
 > - **No admin-void console.** `store-requisition.service.ts` has no `void`/`admin-void` method at all. The only way `doc_status` reaches `voided` is `StoreRequisitionService.reject()` — the same whole-document reject action available to whoever holds the current workflow stage, not an Inventory-Controller-exclusive path. See [03-user-flow-approver.md](./03-user-flow-approver.md) and [02-business-rules.md](./02-business-rules.md) § 5.

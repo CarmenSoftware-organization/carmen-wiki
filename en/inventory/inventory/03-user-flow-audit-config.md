@@ -2,7 +2,7 @@
 title: Inventory — User Flow — Audit & Config (correction)
 description: Correction page — no inventory audit workspace or configuration console exists; real configuration lives in master-data, system-config, and access-control.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, user-flow, audit-config, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -13,6 +13,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **At a Glance**
 > **Status:** corrected 2026-07-15 — the "inventory audit-log workspace" and "inventory configuration console" previously documented here (lot-recall trace tool, period-snapshot reconciliation query, threshold/RBAC/integration panels, impact-preview engine) **do not exist in the product**.
 > **What is real:** the read-only Transaction Log at `/inventory-management/transaction`, plus generic configuration screens in other modules.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 ## 1. What this page previously claimed, and why it was removed
 

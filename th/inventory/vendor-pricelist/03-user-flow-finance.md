@@ -2,13 +2,15 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Finance (แก้ไข)
 description: หน้าแก้ไข — Finance ไม่ใช่ persona แยกต่างหากในโมดูล vendor-pricelist ไม่มีกลไก co-signoff หรือ variance-audit อยู่ในโมดูลนี้
 published: true
-date: 2026-07-16T00:00:00.000Z
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, user-flow, finance, inventory, carmen-software, correction
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
 ---
 
 # รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Finance (แก้ไข)
+
+> **เข้าสู่ระบบด้วย:** ไม่มีบัญชีทดสอบเฉพาะ — ดู [บัญชีทดสอบ](/th/inventory/test-accounts)
 
 > **หน้านี้เคยอธิบาย persona Finance Officer / Finance Manager แบบเต็มรูปแบบ** — gate co-signoff ก่อน activate สำหรับ pricelist multi-currency / high-value และ dashboard variance-audit หลังรับสินค้าที่ join แถว pricelist กับบันทึก GRN และ invoice การอ่าน `price-list.service.ts`, `price-list-template.service.ts` และ `request-for-pricing.service.ts` โดยตรงอีกครั้ง (2026-07-16) ไม่พบโค้ดที่ตรงกับสิ่งใดเลย และไม่มี member `enum_stage_role` สำหรับ `finance` อยู่ที่ใดใน schema — สอดคล้องกับข้อค้นพบที่ยืนยันแล้วเช่นเดียวกันสำหรับหน้า Finance-persona ของโมดูล `purchase-order` และ `good-receive-note` เอง
 

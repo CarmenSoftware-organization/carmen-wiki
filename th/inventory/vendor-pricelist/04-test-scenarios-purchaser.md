@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Test Scenarios — Purchaser
 description: Test case ของ Purchaser (happy path, validation, edge case) สำหรับ vendor-pricelist ยึดตามห้าหน้าจอ CRUD จริง
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: vendor-pricelist, test-scenarios, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -15,6 +15,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > **Executable coverage (2026-09-22):** `../carmen-frontend-e2e/tests/150-vendor.spec.ts` (31) + `docs/test-cases/gaps/150-vendor-gap.md` (54); `tests/159-pl.spec.ts` (28) + `gaps/159-pl-gap.md` (65); `tests/160-pl-template.spec.ts` (33) + `gaps/160-pl-template-gap.md` (58); `tests/043-certification.spec.ts` (6) + `gaps/043-certification-gap.md` (29); ยังไม่มี spec สำหรับ Request for Pricing
 > **Re-sync 2026-10-27:** แถวใหม่ครอบคลุม void / restore / hard delete เฉพาะ admin (HP-13, VAL-12/13, EDGE-08), ฟิลด์ Rating / Tax / AP-account ของฟอร์ม vendor (HP-12 แก้ไข), แท็บ Current / Expired / All (HP-14), `suggests` ของ `price-compare` (EDGE-09), การลบ vendor ออกจาก RFQ (VAL-14) และการตรวจชื่อ template แบบไม่สนตัวพิมพ์ (VAL-01 แก้ไข) ยังไม่มี Playwright spec ใดครอบคลุม
 > **ยืนยันแล้ว 2026-07-16 ตรวจซ้ำ 2026-09-22:** ไม่มี tier ยกระดับ Manager, ไม่มีขีดจำกัด high-value, ไม่มี quality-score gate — ไม่มีตัวไหนมี code ตรงกัน แถวใหม่ด้านล่างครอบคลุม Send email, `submitted`, certification และคอลัมน์ tax/rating ของ vendor
+>
+> **เข้าสู่ระบบด้วย:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
 
 หน้านี้จับ test scenario ที่ Purchaser ขับข้ามห้าหน้าจอของโมดูล ไม่มี tier Manager ที่แยกต่างหาก — ทุก scenario ด้านล่างเข้าถึงได้โดย user ใดก็ตามที่ถือสิทธิ์ edit ของหน้าจอที่เกี่ยวข้อง
 

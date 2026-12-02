@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow — Finance
 description: What the GRN module does and does not do for Finance — the AP Invoice module now matches committed GRNs, but the GRN itself has no Finance screen, role, or journal.
 published: true
-date: '2026-11-28T05:48:37.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, finance, inventory, carmen-software
 editor: markdown
@@ -12,6 +12,8 @@ editor: markdown
 
 > **At a Glance**
 > **What this page documents:** where a Finance / AP user touches a GRN as of 2026-11-28. The GRN module itself still has no Finance persona, role, or journal of its own; what changed is that a separate **Accounts Payable** module pulls `committed` GRN lines into an AP invoice and posts it to the general ledger — and since 2026-11-04 the GRN commit flow can raise that AP invoice itself.
+>
+> **Login as:** No dedicated test account — see [test accounts](/en/inventory/test-accounts)
 
 > ⚠️ **Status changed this pass (2026-11-28).** Earlier versions of this page (2026-07-15 through 2026-10-27) said there was no vendor-invoice entity, then that the backend AP module existed while the frontend AP screens were a browser mock. Re-checked against the 2026-11-25 `carmen-turborepo-backend` and `carmen-frontend`:
 >

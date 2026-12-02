@@ -2,7 +2,7 @@
 title: Inventory — Test Scenarios — Store Keeper
 description: Store Keeper's test cases for the read-only Transaction Log — filters, posting verification, and known quirks.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 tags: inventory, test-scenarios, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > **Persona:** Store Keeper &nbsp;·&nbsp; **Module:** [inventory](/en/inventory/inventory) &nbsp;·&nbsp; **Surface:** the read-only Transaction Log (`/inventory-management/transaction`)
 > **Correction (2026-07-15):** the previous ~29 scenarios (threshold auto-approve, new-lot Controller routing, lot pickers, perishable expiry validation, SoD write-off blocks, negative-balance submit errors on manual documents) described a stock-in/stock-out authoring flow that does not exist in this module — no threshold or lot-entry UI exists anywhere, and lot numbers are system-generated. Manual adjustments belong to [inventory-adjustment](/en/inventory/inventory-adjustment)'s own test pages.
 > **Executable coverage (2026-09-22):** no Playwright spec exercises `/inventory-management/transaction`; the manual catalog `../carmen-frontend-e2e/docs/test-cases/740-stock-transaction.md` (38 cases, re-verified 2026-09-20) is the reference. Posting effects are asserted upstream in `tests/501-grn.spec.ts`, `tests/701-sr.spec.ts`, `tests/601-cn.spec.ts`.
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 ## 1. Happy Path
 

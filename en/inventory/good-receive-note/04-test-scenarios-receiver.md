@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Test Scenarios — Receiver
 description: Receiver's test cases (happy path, permission, validation, edge cases) for good-receive-note.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T07:45:02.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, receiver, inventory, carmen-software
 editor: markdown
@@ -15,6 +15,8 @@ editor: markdown
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
 > **E2E coverage:** maps to `501-grn.spec.ts` in `../carmen-frontend-e2e/`
 > **Re-verified 2026-09-22:** mutation timing corrected again — **commit** (`saved → committed`) posts inventory and advances the PO; on **average-costed business units** save already posts inventory (PO still at commit); void/reject unwind that early movement. Rule IDs below follow the rewritten [02-business-rules.md](./02-business-rules.md) §2 (`GRN_VAL_002`, `006`–`014`).
+>
+> **Login as:** Purchase — `carmensoftware.dev+purchase@gmail.com` · [all test accounts](/en/inventory/test-accounts)
 
 > **Executable coverage:** spec `../carmen-frontend-e2e/tests/501-grn.spec.ts` (76 cases; plus, new, the opt-in `502-grn-doc-flow.spec.ts` whose `TC-GRN-700005` asserts that an average-costed GRN is `saved` and posts stock immediately — it contradicts `TC-GRN-140003` in 501; 57 without assertions per `docs/test-cases/SPEC-HEALTH.md`); gap reports `docs/test-cases/gaps/501-grn-core-gap.md` (62 cases with failing oracles) and `docs/test-cases/gaps/501-grn-from-po-gap.md` (24 wizard cases). No `501-grn-core.md` catalog page exists. The scenarios below are not mirrored there.
 
@@ -41,7 +43,7 @@ This page captures the test scenarios that the Receiver persona (the **Store Kee
 | - | -------- | --------------------------------------- |
 | RCV-PERM-01 | User with `procurement.goods_received_note.create` + `.update` creates a GRN and saves a draft | **Allow.** `POST …/good-received-notes` (guard `goodReceivedNote.create`) and `PATCH …/:id` (`goodReceivedNote.update`); Save-draft stores an incomplete document. Maps to TC-GRN-030001 / TC-GRN-070001. |
 | RCV-PERM-02 | User with `procurement.goods_received_note.commit` saves (`draft → saved`) and commits (`saved → committed`) | **Allow.** Both `PATCH …/save` and `PATCH …/commit` sit behind the **same** gateway guard `goodReceivedNote.commit` (`good-received-notes.controller.ts:1369,1626`). |
-| RCV-PERM-03 | User **without** the commit permission tries to save or commit | **Deny — 403 from `AppIdGuard('goodReceivedNote.commit')`**; the **Save** and **Commit** buttons are hidden by the frontend permission check. There is no "Inventory Manager role" message — the denial is a permission-key denial. **Corrected 2026-09-22:** because save and commit share one key, a user who can save can also commit; a "Store Keeper may save but not commit" split cannot be configured today. Maps to TC-GRN-110002. |
+| RCV-PERM-03 | User **without** the commit permission tries to save or commit — **Login as:** Requestor | **Deny — 403 from `AppIdGuard('goodReceivedNote.commit')`**; the **Save** and **Commit** buttons are hidden by the frontend permission check. There is no "Inventory Manager role" message — the denial is a permission-key denial. **Corrected 2026-09-22:** because save and commit share one key, a user who can save can also commit; a "Store Keeper may save but not commit" split cannot be configured today. Maps to TC-GRN-110002. |
 | RCV-PERM-04 | A user with `.update` attempts to edit a `committed` GRN | **Partly allow (changed 2026-10-24).** Only the invoice-header fields are accepted (`invoice_no`, `invoice_date`, `invoice_f`, `payment_due_date`, credit-term fields, `post_type`, `description`, `note`); lines, extra cost, currency, rate, vendor, and `grn_date` return `GRN_COMMITTED_HEADER_ONLY` (400); once an AP invoice holds the GRN every edit returns `GRN_AP_LINKED_NOT_EDITABLE` and the UI shows *Edit* disabled with the AP document numbers. The item table and extra-cost panel are disabled on `committed`. Comments and attachments remain allowed. The older mapping to TC-GRN-080005 / TC-GRN-090003 assumed a fully locked document and needs review. |
 | RCV-PERM-05 | Segregation of duties — Receiver (GRN poster) vs Purchaser (PO buyer) | **Not implemented** (re-checked 2026-09-22): no `buyer_id` cross-check in `good-received-note.service.ts` / `.logic.ts`. |
 | RCV-PERM-06 | Void a `draft` or `saved` GRN; attempt to void a `committed` one | **Allow** for `draft` / `saved` with `procurement.goods_received_note.delete` (`DELETE …/void`, guard `goodReceivedNote.delete`). **Deny** for `committed`: server returns `GRN_COMMITTED_NOT_VOIDABLE` (400) and the UI hides Void / Commit once committed (`grn-footer-action.tsx:27`). **Corrected 2026-09-22:** the guard is now server-side (the 2026-07-15 pass found only a UI guard). |
