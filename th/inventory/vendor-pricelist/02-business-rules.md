@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Business Rules
 description: กติกา validation, การคำนวณ, authorization, การเปลี่ยนสถานะ และกติกาข้ามโมดูลสำหรับ vendor-pricelist
 published: true
-date: 2026-12-02T14:16:39.000Z
+date: '2026-12-02T14:29:43.000Z'
 tags: vendor-pricelist, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -36,7 +36,7 @@ dateCreated: 2026-05-15T15:00:00.000Z
 | `VPL_VAL_007` | Template | `escalation_after_days >= 0` | **Design-target** | ไม่พบการตรวจสอบเช่นนี้ |
 | `VPL_VAL_008` | RFQ | `tb_request_for_pricing.name` ไม่ว่างและ unique ในแถวที่ไม่ถูก soft-delete | **Confirmed** (DB) | `@@unique([name, deleted_at])` (`request_for_pricing_name_u`) |
 | `VPL_VAL_009` | RFQ | `pricelist_template_id` อ้างอิง template ที่ `status = active` | **Design-target (partial)** | `request-for-pricing.service.ts create()` ตรวจสอบว่า template **มีอยู่จริง** เท่านั้น ไม่ได้ตรวจว่า `status` เป็น `active` |
-| `VPL_VAL_010` | RFQ | `start_date < end_date`; ทั้งสอง window ต้องถูกต้อง; response window ขั้นต่ำของ tenant (design: 3 วัน) | **Confirmed (partial)** | `create()` reject `startDate > endDate` อย่างชัดเจน (`RFP_INVALID_DATE_RANGE`); ไม่มีการตรวจสอบ "window ขั้นต่ำ" แยกต่างหาก |
+| `VPL_VAL_010` | RFQ | `start_date < end_date`; ทั้งสอง window ต้องถูกต้อง; response window ขั้นต่ำของ tenant (design: 3 วัน) | **Confirmed (partial)** | `create()` reject `startDate > endDate` (`RFP_INVALID_DATE_RANGE`, 400) ส่วน `update()` reject `startDate >= endDate` โดยใช้วันที่ที่บันทึกไว้เมื่อ payload ไม่ส่งมา — RFQ ที่สร้างด้วย `start_date` เท่ากับ `end_date` จึงอัปเดตไม่ได้เลยจนกว่าจะเปลี่ยนวันที่ใดวันที่หนึ่ง ไม่มีการตรวจสอบ "window ขั้นต่ำ" แยกต่างหาก |
 | `VPL_VAL_011` | RFQ | ต้องมีผู้ขายที่เชิญอย่างน้อย 1 รายพร้อม contact email ที่ถูกต้องก่อน "launch" | **Design-target** | ไม่มีขั้นตอน launch แยกต่างหาก — `create()` รับ array `vendors.add` ที่มีความยาวเท่าใดก็ได้ รวมถึงศูนย์ ในการเรียกเดียวกันกับที่สร้าง RFQ header; ไม่มีสิ่งใดบล็อก RFQ ที่ไม่มี vendor เลย |
 | `VPL_VAL_012` | RFQ | Vendor เดียวกันไม่สามารถถูกเชิญสองครั้ง | **Confirmed** (DB) | `@@unique([request_for_pricing_id, vendor_id, deleted_at])` |
 | `VPL_VAL_013` | RFQ | `email_template_id` ต้องอ้างอิง email template ของ tenant ที่ถูกต้องและไม่ archive | **Design-target** | `email_template_id` ถูกเก็บเป็น `String?` แบบอิสระ; ไม่พบการ lookup หรือ validate เทียบกับ email-template registry ใด ๆ |

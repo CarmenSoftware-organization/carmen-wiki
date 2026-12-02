@@ -2,7 +2,7 @@
 title: Product — Data Model
 description: Entities, fields, relationships, and enums for the product module.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T14:29:43.000Z'
 tags: product, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -24,11 +24,13 @@ dateCreated: 2026-05-15T15:30:00.000Z
 
 ## 1. Overview
 
-The Product module is the **system of record for the catalogue every transactional document references**. Unlike a document-centric module (PR, PO, GRN, SR) that carries a workflow document with a header → detail → comment tree, the product tree is a **family of master-data tables** anchored by `tb_product`. Each product is identified by a UUID `id` and a human `code`/`name`, sits in a classification chain (`tb_product_item_group → tb_product_sub_category → tb_product_category`), is measured in a base inventory `tb_unit`, optionally has unit-conversions (`tb_unit_conversion` with `enum_unit_type ∈ {order_unit, ingredient_unit}`), is enabled at storage locations via `tb_product_location` (carrying per-location `min_qty` / `max_qty` / `re_order_qty` / `par_qty`), and may carry vendor mappings via `tb_product_tb_vendor`. The product itself has a small but consequential set of header fields: `code`, `name`, `local_name`, `description`, `inventory_unit_id`, `product_status_type` (`enum_product_status_type = active | inactive | discontinued`), `product_item_group_id`, `is_used_in_recipe`, `is_sold_directly`, `barcode`, `sku`, `price_deviation_limit`, `qty_deviation_limit`, `standard_cost`, `tax_profile_id` / `tax_profile_name` / `tax_rate`, `is_active`, plus extension JSON (`info`, `dimension`, `certification`). Comment threads (`tb_product_comment`, plus parallel comment tables on every classification level) supply the auditable conversation surface used everywhere else in the ERP.
+The Product module is the **system of record for the catalogue every transactional document references**. Unlike a document-centric module (PR, PO, GRN, SR) that carries a workflow document with a header → detail → comment tree, the product tree is a **family of master-data tables** anchored by `tb_product`. Each product is identified by a UUID `id` and a human `code`/`name`, sits in a classification chain (`tb_product_item_group → tb_product_sub_category → tb_product_category`), is measured in a base inventory `tb_unit`, optionally has unit-conversions (`tb_unit_conversion` with `enum_unit_type ∈ {order_unit, ingredient_unit}`), is enabled at storage locations via `tb_product_location` (carrying per-location `min_qty` / `max_qty` / `re_order_qty` / `par_qty`), and may carry vendor mappings via `tb_product_tb_vendor`. The product itself has a small but consequential set of header fields: `code`, `name`, `local_name`, `description`, `inventory_unit_id`, `product_status_type` (`enum_product_status_type = active | inactive | discontinued`), `product_item_group_id`, `is_used_in_recipe`, `is_sold_directly`, `barcode`, `sku`, `price_deviation_limit`, `qty_deviation_limit`, `standard_cost`, `tax_profile_id` / `tax_profile_name` / `tax_rate`, `is_active`, plus extension JSON (`info`, `certification`). Comment threads (`tb_product_comment`, plus parallel comment tables on every classification level) supply the auditable conversation surface used everywhere else in the ERP.
 
 The module sits **at the dependency root of every transactional module**. Every PR line, PO line, GRN line, SR line, count line, recipe ingredient, inventory transaction, and cost-layer row carries a `product_id` reference. There is no transactional posting on a product — the lifecycle is `create → active → deprecated (inactive) → soft-deleted`. **Corrected 2026-09-22:** the usage gates on soft-delete that earlier revisions described (non-zero on-hand, open documents, recipe references) are **not implemented** — `products.service.ts` `delete()` only checks `PRODUCT_NOT_FOUND` and then sets `deleted_at` on the product and its unit-conversion rows; see [02-business-rules](/en/inventory/product/02-business-rules) § 5.1. Three schema additions since 2026-06 extend the tree: `tb_product_eco_label` / `tb_eco_label` (§2.10 — certificate tracking, with a real frontend tab; master renamed from `tb_product_master_eco_label` on 2026-09-04), `tb_product_account_code_mapping` (§2.11 — GL-account-code mapping per product or classification level, confirmed on the API but with no frontend surface found), and the **shelf** columns on `tb_product_location` (§2.7, 2026-08-14) that reference the new [shelf](/en/inventory/master-data/shelf) master. The classification tree (`category → sub-category → item-group`) carries cascading tax-profile and deviation-tolerance defaults; the product can override category-level values but most installations keep them in inheritance to keep the catalogue consistent. Unit conversions are validated for **bidirectional consistency** at the application layer (`from_unit_qty × conversion_factor = to_unit_qty` must round-trip), and the engine resolves any document line's qty back to the base unit using `tb_unit_conversion` rows.
 
-A few structural points are worth restating up front. **First**, the canonical schema is **flatter and simpler than the carmen/docs PRD describes** — there is no `tb_product_variant` model, no `tb_product_attribute` typed key-value table, and no `tb_product_carbon_footprint` model. Attributes, variants, sustainability data, and certification are persisted on the **JSON extension bags** (`info`, `dimension`, `certification`) on `tb_product` or referenced via free-form `attachments` JSON on the comment tables. (Note: an earlier "no `tb_product_media`" call-out was partially resolved on 2026-05-20 by the new `tb_product_image` gallery table — see Section 2.9 — though documents / videos / 3D models the PRD also describes still live in the JSON / comment pattern.) Section 5 catalogues these divergences in full. **Second**, `tb_product_location` does **not** carry on-hand qty — it is the **stock-policy row** only (min / max / par, plus shelf). On-hand qty is derived from the inventory cost-layer ledger (see [inventory/01-data-model](/en/inventory/inventory/01-data-model) § 5 item 1), and since 2026-08-20 so is `re_order_qty`: `products.replenishment.ts` computes it as `(max_qty if > 0 else par_qty) − on_hand`, and `GET /products/:id` returns `on_hand_qty` / `re_order_qty` per location only when the caller asks (`products.service.ts:326-335` — "re_order_qty's column still exists but nothing writes it any more"). **Third**, the **costing method is not on the product** — it lives on `tb_business_unit.calculation_method` (platform schema, `enum_calculation_method = average | fifo`) and applies to every product at that business unit. The product carries `standard_cost` (the reference cost used by the `standard` count-costing method and by recipe baselining) but not the FIFO / WA selector itself.
+> **Updated 2026-12-02:** the legacy JSON `dimension` column was dropped from `tb_product`, `tb_product_category`, `tb_product_sub_category`, `tb_product_item_group`, `tb_unit`, `tb_unit_conversion`, `tb_product_location` and `tb_product_tb_vendor` (migration `20261117150000_drop_dimension_json`, backend `ebaef70ad`). Dimensions now live on typed per-line values and per-account rules — see [inventory-adjustment/02-business-rules](/en/inventory/inventory-adjustment/02-business-rules) `ADJ_VAL_016`.
+
+A few structural points are worth restating up front. **First**, the canonical schema is **flatter and simpler than the carmen/docs PRD describes** — there is no `tb_product_variant` model, no `tb_product_attribute` typed key-value table, and no `tb_product_carbon_footprint` model. Attributes, variants, sustainability data, and certification are persisted on the **JSON extension bags** (`info`, `certification`) on `tb_product` or referenced via free-form `attachments` JSON on the comment tables. (Note: an earlier "no `tb_product_media`" call-out was partially resolved on 2026-05-20 by the new `tb_product_image` gallery table — see Section 2.9 — though documents / videos / 3D models the PRD also describes still live in the JSON / comment pattern.) Section 5 catalogues these divergences in full. **Second**, `tb_product_location` does **not** carry on-hand qty — it is the **stock-policy row** only (min / max / par, plus shelf). On-hand qty is derived from the inventory cost-layer ledger (see [inventory/01-data-model](/en/inventory/inventory/01-data-model) § 5 item 1), and since 2026-08-20 so is `re_order_qty`: `products.replenishment.ts` computes it as `(max_qty if > 0 else par_qty) − on_hand`, and `GET /products/:id` returns `on_hand_qty` / `re_order_qty` per location only when the caller asks (`products.service.ts:326-335` — "re_order_qty's column still exists but nothing writes it any more"). **Third**, the **costing method is not on the product** — it lives on `tb_business_unit.calculation_method` (platform schema, `enum_calculation_method = average | fifo`) and applies to every product at that business unit. The product carries `standard_cost` (the reference cost used by the `standard` count-costing method and by recipe baselining) but not the FIFO / WA selector itself.
 
 ## 2. Entities
 
@@ -74,14 +76,13 @@ The **product master row**. The single source of truth for product identity; eve
 | `sku` | `String? @db.VarChar` | Yes | Stock Keeping Unit identifier (typically distinct from `code` and `barcode` — used by external integrations / POS / e-commerce systems). |
 | `price_deviation_limit` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. Percentage tolerance bound used by procurement / receiving rules (`PR_VAL_*`, `GRN_VAL_*`) to flag a downstream document line whose price diverges from the master by more than this amount. 0–100% by convention. |
 | `qty_deviation_limit` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. Same idea as `price_deviation_limit` but for qty (e.g. ordered vs received). |
-| `standard_cost` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. Reference / standard cost per base unit. Used by the `standard` count-costing method (`enum_physical_count_costing_method = standard`) and by recipe baseline costing. Not consumed by the FIFO / WA cost-pick engine — those read the cost-layer's `cost_per_unit`. |
+| `standard_cost` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. Reference / standard cost per base unit. Read by the `standard` option of the BU's *Default price for added items* (`si.cost-from` → `CostingService.lookupStandard`), which prices physical-count overages and suggests stock-in line costs, and by recipe baseline costing. Not consumed by the FIFO / WA cost-pick engine — those read the cost-layer's `cost_per_unit`. |
 | `tax_profile_id` | `String? @db.Uuid` | Yes | FK to `tb_tax_profile.id` — the tax profile (VAT category, tax rule set) applied to the product on downstream transactions. Typically inherited from the classification chain (`tb_product_item_group.tax_profile_id` or `tb_product_sub_category.tax_profile_id` or `tb_product_category.tax_profile_id`); product-level setting overrides. |
 | `tax_profile_name` | `String? @db.VarChar` | Yes | Snapshot of the tax profile name. |
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Default `0`. Snapshot of the rate from the tax profile at the time of last sync. |
 | `is_active` | `Boolean?` | Yes | Default `true`. Hard-disable flag (distinct from `product_status_type` — `is_active = false` removes the product from all pickers including admin views; `product_status_type = inactive` or `discontinued` removes it from new-transaction pickers but still admin-visible). |
 | `note` | `String? @db.VarChar` | Yes | Free-text note. |
 | `info` | `Json? @db.JsonB` | Yes | Extension bag for tenant-specific attributes (shelf life, storage instructions, size, color, allergens, packaging — anything the canonical PRD describes as "attribute" lives here as JSON); default `{}`. |
-| `dimension` | `Json? @db.JsonB` | Yes | Cost-dimension array (project, cost-centre, job code) for default dimension on downstream documents; default `[]`. |
 | `certification` | `Json? @db.JsonB` | Yes | Extension bag for certification data (organic, fair-trade, halal, kosher, sustainability ratings, carbon footprint score); default `{}`. |
 | `created_at` | `DateTime? @db.Timestamptz(6)` | Yes | Creation timestamp; defaults to `now()`. |
 | `created_by_id` | `String? @db.Uuid` | Yes | Creator id. |
@@ -114,7 +115,6 @@ The **top-level classification node**. The first level of the classification hie
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Default `0`. Snapshot. |
 | `note` | `String? @db.VarChar` | Yes | Free-text. |
 | `info` | `Json? @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json? @db.JsonB` | Yes | Cost-dimension array; default `[]`. |
 | `created_at` / `created_by_id` / `updated_at` / `updated_by_id` / `deleted_at` / `deleted_by_id` | audit | Yes | Standard audit columns. |
 
 **Constraints:** `@id` on `id`. FK `tax_profile_id → tb_tax_profile.id` (`NoAction`).
@@ -140,7 +140,7 @@ The **second-level classification node**. Hangs off a `tb_product_category` and 
 | `tax_profile_id` | `String? @db.Uuid` | Yes | FK to `tb_tax_profile.id`. Override; falls back to category-level. |
 | `tax_profile_name` | `String? @db.VarChar` | Yes | Snapshot. |
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Default `0`. |
-| `note` / `info` / `dimension` / audit | various | Yes | Standard. |
+| `note` / `info` / audit | various | Yes | Standard. |
 
 **Constraints:** `@id` on `id`. FKs: `product_category_id → tb_product_category.id` (`NoAction`); `tax_profile_id → tb_tax_profile.id` (`NoAction`).
 **Indexes:** `@@unique([code, name, deleted_at])` as `productsubcategory_code_name_u`; `@@index([code])` / `@@index([name])`.
@@ -165,7 +165,7 @@ The **third-level (leaf) classification node** — the level the product directl
 | `tax_profile_id` | `String? @db.Uuid` | Yes | FK to `tb_tax_profile.id`. Final override; falls back through sub-category to category. |
 | `tax_profile_name` | `String? @db.VarChar` | Yes | Snapshot. |
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Default `0`. |
-| `note` / `info` / `dimension` / audit | various | Yes | Standard. |
+| `note` / `info` / audit | various | Yes | Standard. |
 
 **Constraints:** `@id` on `id`. FKs: `product_subcategory_id → tb_product_sub_category.id` (`NoAction`); `tax_profile_id → tb_tax_profile.id` (`NoAction`).
 **Indexes:** `@@unique([code, name, product_subcategory_id, deleted_at])` as `productitemgroup_code_name_product_subcategory_u`; `@@index([code])` / `@@index([name])`.
@@ -182,7 +182,7 @@ The **unit-of-measure definition**. Both inventory base units (`KG`, `LITRE`, `E
 | `description` | `String? @db.VarChar` | Yes | Free-text. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
 | `decimal_place` | `Int` | No | Default `2`. Display precision for quantities expressed in this unit. The underlying storage on cost-layer / detail is always `Decimal(20, 5)`; this column drives rounding for display only. |
-| `note` / `info` / `dimension` / audit | various | Yes | Standard. |
+| `note` / `info` / audit | various | Yes | Standard. |
 
 **Constraints:** `@id` on `id`.
 **Indexes:** `@@unique([name, deleted_at])` as `unit_name_deletedat_u`; `@@index([name])` as `unit_name_idx`.
@@ -207,7 +207,7 @@ The **conversion-factor row**. Defines how a quantity expressed in one unit tran
 | `is_default` | `Boolean?` | Yes | Default `false`. Marks this conversion as the default order-unit (or default ingredient-unit) for the product — surfaced first on pickers. |
 | `description` | `Json? @db.JsonB` | Yes | Free-text / structured note; default `{}`. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
-| `note` / `info` / `dimension` / audit | various | Yes | Standard. |
+| `note` / `info` / audit | various | Yes | Standard. |
 
 **Constraints:** `@id` on `id`. FKs: `from_unit_id → tb_unit.id` (`NoAction`) via the named relation `tb_unit_conversion_from_unit_idTotb_unit`; `to_unit_id → tb_unit.id` (`NoAction`) via `tb_unit_conversion_to_unit_idTotb_unit`; `product_id → tb_product.id` (`NoAction`).
 **Indexes:** `@@unique([product_id, unit_type, from_unit_id, to_unit_id, deleted_at])` as `unitconversion_product_unit_type_from_unit_to_unit_deletedat_u`; `@@index([product_id, unit_type, from_unit_id, to_unit_id])`; `@@index([product_id])`.
@@ -227,7 +227,7 @@ The **per-product / per-location stock-policy row**. Holds par / min / max qty u
 | `max_qty` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. Above this triggers an over-stock alert. |
 | `re_order_qty` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. **Legacy column — nothing writes it any more** (backend comment, `products.service.ts:326`). The API's `re_order_qty` is computed per read from the cost layers as the gap between the target level (`max_qty`, else `par_qty`) and on-hand; the frontend Location Assignment grid no longer shows a Reorder column. |
 | `par_qty` | `Decimal? @db.Decimal(20, 5)` | Yes | Default `0`. Par level for outlet stocking (target on-hand). |
-| `note` / `info` / `dimension` | various | Yes | Standard. |
+| `note` / `info` | various | Yes | Standard. |
 | `doc_version` | `Int` | No | Default `0`. Optimistic-concurrency counter; used when multiple users edit the policy concurrently. |
 | audit | various | Yes | Standard `created_at` / `created_by_id` / `updated_at` / `updated_by_id` / `deleted_at` / `deleted_by_id`. |
 
@@ -250,7 +250,7 @@ The **product–vendor join** that lists which vendors supply a product, with th
 | `vendor_product_name` | `String? @db.VarChar` | Yes | Vendor's own product name. |
 | `description` | `String? @db.VarChar` | Yes | Free-text. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
-| `note` / `info` / `dimension` / audit | various | Yes | Standard. |
+| `note` / `info` / audit | various | Yes | Standard. |
 
 **Constraints:** `@id` on `id`. FKs: `product_id → tb_product.id` (`NoAction`); `vendor_id → tb_vendor.id` (`NoAction`).
 **Indexes:** `@@unique([vendor_id, product_id, deleted_at])` as `product_vendor_vendor_product_u`; `@@index([product_id])` as `product_vendor_product_id_idx`; `@@index([vendor_id])` as `product_vendor_vendor_id_idx`.
@@ -403,7 +403,7 @@ Notes:
 The schema also relies on **upstream enums consumed by the product module but not owned by it**:
 
 - `enum_calculation_method` (on `tb_business_unit.calculation_method`, backstage schema): `average`, `fifo`, `average_per_location`. The costing-method selector — **not on the product**. See [costing/01-data-model](/en/inventory/costing/01-data-model) § 2.4.
-- `enum_physical_count_costing_method` (on count documents): `standard`, `last`, `average`, `last_receiving`. Selects which cost source feeds count-variance posts; `standard` reads `tb_product.standard_cost`. See [costing/01-data-model](/en/inventory/costing/01-data-model) § 2.6.
+- `enum_physical_count_costing_method`: `standard`, `last`, `average`, `last_receiving`. Declared in the tenant schema but **no column uses it and no code reads it** (the matching `physical_count_costing_method` config key is no longer read either). Count-variance and stock-in pricing now follow the BU config `si.cost-from` (`standard` \| `last_cost` \| `average` \| `last_receiving`, default `last_cost`); its `standard` option reads `tb_product.standard_cost`. See [costing/01-data-model](/en/inventory/costing/01-data-model) § 2.6.
 
 ## 5. Divergences from carmen/docs
 

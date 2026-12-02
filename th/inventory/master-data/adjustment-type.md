@@ -2,7 +2,7 @@
 title: ประเภทการปรับสต๊อก (Adjustment Type)
 description: รหัสเหตุผลสำหรับการปรับสต๊อก stock-in / stock-out — ใช้โดยการ posting แบบ manual ของโมดูล inventory-adjustment เท่านั้น; physical count และ spot check ไม่ได้ตั้งค่านี้
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T14:29:43.000Z'
 tags: master-data, adjustment-type, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -11,15 +11,15 @@ dateCreated: 2026-05-16T08:00:00.000Z
 # ประเภทการปรับสต๊อก (Adjustment Type)
 
 > **At a Glance**
-> **เจ้าของ:** Product Admin &nbsp;·&nbsp; **ตาราง:** `tb_adjustment_type` &nbsp;·&nbsp; **ใช้โดย:** เฉพาะฟอร์ม Stock-In / Stock-Out แบบ manual ของโมดูล inventory-adjustment — เป็น FK ที่ nullable ถูกปล่อย `null` โดย physical count และไม่เคยถูกแตะโดย spot check &nbsp;·&nbsp; รหัสเหตุผลสำหรับการเคลื่อนไหว stock-in / stock-out ที่กรอกด้วยมือ
+> **เจ้าของ:** Product Admin &nbsp;·&nbsp; **ตาราง:** `tb_adjustment_type` &nbsp;·&nbsp; **ใช้โดย:** ฟอร์ม Stock-In / Stock-Out แบบ manual ของโมดูล inventory-adjustment, Wastage Reporting, ใบ stock-out ของการขาย POS (รหัส `SALE`) และ rollup `eop_in` / `eop_out` ของ physical count — เป็น FK ที่ nullable และไม่เคยถูกแตะโดย spot check &nbsp;·&nbsp; รหัสเหตุผลสำหรับการเคลื่อนไหว stock-in / stock-out ที่กรอกด้วยมือ
 
 ![ประเภทการปรับสต๊อก (Adjustment Type) screen](/screenshots/master-data/adjustment-type.png)
 
 ## 1. คืออะไร / ใครใช้
 
-ประเภทการปรับสต๊อกจำแนก *ทำไม* ยอดสต๊อกจึงขึ้นหรือลง — write-off, write-on, spoilage, theft, transfer error ฯลฯ `adjustment_type_id` บน `tb_stock_in` / `tb_stock_out` เป็น **nullable** และในทางปฏิบัติจะถูกกรอกโดยฟอร์ม Stock-In / Stock-Out แบบ manual ของโมดูล [inventory-adjustment](/th/inventory/inventory-adjustment) เท่านั้น ซึ่งบังคับให้เลือกเหตุผล ตัว discriminator `type` (`stock_in` / `stock_out`) ทำให้ catalogue ถูก filter ตามทิศทางได้ที่นั่น
+ประเภทการปรับสต๊อกจำแนก *ทำไม* ยอดสต๊อกจึงขึ้นหรือลง — write-off, write-on, spoilage, theft, transfer error ฯลฯ `adjustment_type_id` บน `tb_stock_in` / `tb_stock_out` เป็น **nullable** และถูกกรอกโดยฟอร์ม Stock-In / Stock-Out แบบ manual ของโมดูล [inventory-adjustment](/th/inventory/inventory-adjustment) (ซึ่งบังคับให้เลือกเหตุผล) และโดยผู้เขียนฝั่งระบบตามรายการข้างล่าง ตัว discriminator `type` (`stock_in` / `stock_out`) ทำให้ catalogue ถูก filter ตามทิศทางได้ที่นั่น
 
-**ไม่ใช่เหตุผลการ posting แบบสากล (ยืนยันในรอบนี้)** variance rollup ของ [physical-count](/th/inventory/physical-count) สร้างแถว `tb_stock_in`/`tb_stock_out` โดยตรงตอน submit แต่ไม่เคยตั้ง `adjustment_type_id` — ค่ายังเป็น `null` ในทุกแถวที่โมดูลนั้นสร้าง [spot-check](/th/inventory/spot-check) ยิ่งง่ายกว่านั้นอีก: `submit()` ของมันไม่สร้างแถว `tb_stock_in`/`tb_stock_out` เลย จึงไม่แตะตารางนี้เลยไม่ว่าทางใด มีเพียงการ posting ของโมดูล inventory-adjustment เองเท่านั้นที่มีรหัสเหตุผลจริง
+**ใครเขียนฟิลด์นี้อีกบ้าง (ยืนยันใหม่ 2026-12-02)** variance rollup ของ [physical-count](/th/inventory/physical-count) ประทับแถว `eop_in` (stock-in ฝั่งนับเกิน) / `eop_out` (stock-out ฝั่งขาด) ที่ยังเปิดใช้และเก่าที่สุดของ BU โดยหาตาม `type` ไม่ใช่ตาม code (`findEopAdjustmentType`, `physical-count.service.ts`) ถ้าไม่มีแถวที่ต้องใช้ submit จะถูกปฏิเสธก่อนเขียนอะไรเลย การนำเข้ายอดขาย POS (`stock-out-poster.ts`) ใช้แถว `stock_out` ที่เปิดใช้และมีรหัส `SALE` ส่วน [wastage-reporting](/th/inventory/inventory-adjustment/wastage-reporting) ประทับเหตุผลที่ผู้ใช้เลือก [spot-check](/th/inventory/spot-check) เป็นโมดูลนับเพียงตัวเดียวที่ไม่แตะตารางนี้เลย เพราะ `submit()` ของมันไม่สร้างแถว `tb_stock_in`/`tb_stock_out` ใด ๆ ดังนั้นการปิดใช้งานหรือลบแถว `eop_in` / `eop_out` ตัวสุดท้ายจะทำให้ submit ของ physical count ไม่ผ่าน
 
 **บริหารจัดการโดย** Product Admin **อ่านโดย** developer หรือ tester ที่ทำงานบน adjustments, physical count หรือเส้นทางการ posting ของ spot check
 
@@ -64,13 +64,13 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | `description` | `String? @db.VarChar` | Yes | Free text |
 | `chart_of_accounts_id` | `String? @db.Uuid` | Yes | hint บัญชีฝั่งตรงข้ามที่เพิ่มโดย `20261016140000_account_mapping_contra_defaults`; **ไม่มี FK** รับตอน create/update และ validate ว่าเป็นแถว [chart-of-accounts](/th/inventory/master-data/chart-of-accounts) ที่ active และ postable (มิฉะนั้น `422 GL_ACCOUNT_NOT_POSTABLE`) **ไม่มีอะไรอ่านมัน:** resolver ของ account-mapping ตัด fallback ตาม adjustment-type ออก (commit `db3544c76`) และ frontend ถอด picker ออกอีกครั้ง (`bd572120`, "nothing reads it") ถือว่าเป็นซาก
 | `is_active` | `Boolean?` | Yes | Active flag |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน (คอลัมน์ JSON `dimension` ถูกลบเมื่อ 2026-11-17, migration `20261117150000_drop_dimension_json`) |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([code, deleted_at])` map `AT1_code_u` Index บน `code` Reverse relations ไปยัง `tb_stock_in` และ `tb_stock_out`
 
-`enum_adjustment_type` values: `stock_in`, `stock_out` (ผู้ใช้เห็น — ปรากฏใน picker นี้) บวก `eop_in`, `eop_out` (system-reserved สำหรับ engine rollforward ของ period-end — ไม่แสดงในที่นี่) ดู [inventory-adjustment/01-data-model](/th/inventory/inventory-adjustment/01-data-model) § 4 สำหรับ enum เต็ม
+`enum_adjustment_type` values: `stock_in`, `stock_out` (ผู้ใช้เห็น — ปรากฏใน picker นี้) บวก `eop_in`, `eop_out` (ประเภทสิ้นงวด: dialog ฝั่ง frontend มีให้เลือกแค่ `stock_in` / `stock_out` แต่ submit ของ physical count ต้องมีแถวที่เปิดใช้ของทั้งสองประเภท — ดู § 1) ดู [inventory-adjustment/01-data-model](/th/inventory/inventory-adjustment/01-data-model) § 4 สำหรับ enum เต็ม
 
 ## 6. กติกาทางธุรกิจ
 
@@ -84,12 +84,12 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ## 7. การอ้างอิงข้ามโมดูล
 
 - [inventory-adjustment](/th/inventory/inventory-adjustment) — ทุกบรรทัด Stock-In / Stock-Out แบบ manual บรรจุ FK ของ adjustment type; เป็นโมดูลเดียวที่ตั้งค่านี้จริง
-- [physical-count](/th/inventory/physical-count) — variance rollup ของมันสร้างแถว `tb_stock_in`/`tb_stock_out` โดยตรง แต่**ไม่**ตั้ง `adjustment_type_id` (ยืนยันว่าเป็น `null` ทุกแถวที่มันสร้าง) — ไม่มีรหัสเหตุผล ไม่มีการเชื่อมกลับมาที่ตารางนี้
+- [physical-count](/th/inventory/physical-count) — variance rollup ของมันสร้างแถว `tb_stock_in`/`tb_stock_out` โดยตรง โดยประทับประเภทการปรับ `eop_in` / `eop_out` ที่เปิดใช้ของ BU (`PHC_POST_002`)
 - [chart-of-account-mapping](/th/inventory/master-data/chart-of-account-mapping) — หนึ่งแถว GL mapping ต่อ adjustment type ที่ active
 - [spot-check](/th/inventory/spot-check) — `submit()` ของมันไม่สร้างแถว `tb_stock_in`/`tb_stock_out` เลย จึงไม่เคยอ้างอิงตารางนี้
 
 ## 8. แหล่งอ้างอิง
 
-- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_adjustment_type` (line ~3166), `enum_adjustment_type` (~3159)
+- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_adjustment_type` (line ~3322), `enum_adjustment_type` (~3315) ที่ backend `0439c1646`
 - **E2E:** `../carmen-frontend-e2e/tests/031-adjustment-type.spec.ts` + `docs/test-cases/gaps/031-adjustment-type-gap.md`
 - **Frontend:** `../carmen-frontend/routes/config/adjustment-type/`

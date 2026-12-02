@@ -2,7 +2,7 @@
 title: เทมเพลตรายการราคา (Price List Template)
 description: scaffold RFQ / pricelist ที่ใช้ซ้ำได้ นิยาม currency, validity, คำแนะนำ vendor, และรายการสินค้า/MOQ — template ต้นทางที่รอบ Request for Pricing ถูกออกจากมัน
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: '2026-12-02T14:29:43.000Z'
 tags: templates, price-list, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -62,7 +62,7 @@ Claim ที่ **ไม่มี** โค้ดรองรับในรอ�
 - **การเปลี่ยน currency บน template ที่มีอยู่** มีผลแค่ไปข้างหน้าเท่านั้น — `tb_request_for_pricing` ไม่ denormalize อะไรจาก template นอกจาก FK ดังนั้นหน้านี้ยืนยันจาก frontend อย่างเดียวไม่ได้ว่า RFQ ที่กำลังดำเนินอยู่จะอ่าน currency ปัจจุบันของ template ใหม่หรือไม่ — ถือว่ายังไม่ยืนยัน
 - **`reminder_days` / `send_reminders` / `escalation_after_days` เป็นของที่ตายแล้วผ่าน UI** พวกมันเป็นคอลัมน์จริง `create()`/`update()` รับไว้ถ้า post มาตรง (ยืนยันจากการอ่าน `price-list-template.service.ts`) แต่ฟอร์มสร้าง/แก้ไม่มีฟิลด์ให้เลยสักตัว และไม่มี background job อ่านมัน — คำอธิบาย step ของ test ตัวหนึ่งใน `../carmen-frontend-e2e/tests/160-pl-template.spec.ts` (`TC-PT-030001`) ยังบรรยายว่า "toggle switch send-reminders… เลือก checkbox เตือน 14 และ 7 วัน… กรอก escalation days" แต่ตัว test body ที่มันแนบอยู่กรอกแค่ฟิลด์ Name แล้ว save เท่านั้น — annotation นั้นเก่า/ตกยุคเทียบกับโค้ดที่มันควรจะบรรยาย
 - **Clone ยืนยันแล้วว่าถูกถอดออก ไม่ใช่แค่ไม่มีเอกสาร** suite "Pricelist Template — Clone (removed)" ใน `160-pl-template.spec.ts` assert ตรง ๆ ว่า `cloneButton()`/`cloneMenuItem()` มี 0 match ใน list, detail view, และ edit mode สำหรับทุก role ที่ทดสอบ
-- **Delete เป็น soft ไม่มีเงื่อนไข และเกิดทันที — แต่ soft-delete ของ detail row ไม่ครบ** `remove()` set `status = inactive`, `deleted_at`, และ `deleted_by_id` บน row **header** แต่ `updateMany` ของ detail row (`price-list-template.service.ts:685-690` ณ 2026-10-27) set **แค่ `deleted_by_id`** เท่านั้น — `deleted_at` ไม่เคยถูกเขียนบน `tb_pricelist_template_detail` เลย query ที่ filter detail row ด้วย `deleted_at IS NULL` จะตรวจไม่พบว่ารายการของ template ที่ถูกลบแล้วถูกลบ — มีแค่ `deleted_at`/`status` ของ header เท่านั้นที่บอกสถานะ deletion ได้แน่นอน ไม่มี hard-delete action แยกที่ไหนเลย และไม่มีการเช็คว่ารอบ RFQ (`tb_request_for_pricing.pricelist_template_id`) ยังชี้มาที่ template นี้อยู่หรือไม่
+- **Delete เป็น soft ไม่มีเงื่อนไข และเกิดทันที — แต่ soft-delete ของ detail row ไม่ครบ** `remove()` set `status = inactive`, `deleted_at`, และ `deleted_by_id` บน row **header** แต่ `updateMany` ของ detail row (`price-list-template.service.ts:683-688` ณ 2026-12-02) set **แค่ `deleted_by_id`** เท่านั้น — `deleted_at` ไม่เคยถูกเขียนบน `tb_pricelist_template_detail` เลย query ที่ filter detail row ด้วย `deleted_at IS NULL` จะตรวจไม่พบว่ารายการของ template ที่ถูกลบแล้วถูกลบ — มีแค่ `deleted_at`/`status` ของ header เท่านั้นที่บอกสถานะ deletion ได้แน่นอน ไม่มี hard-delete action แยกที่ไหนเลย และไม่มีการเช็คว่ารอบ RFQ (`tb_request_for_pricing.pricelist_template_id`) ยังชี้มาที่ template นี้อยู่หรือไม่
 - **Status เป็น enum 3 ค่าจริง** (`draft`/`active`/`inactive`, DB default `draft`) แก้ผ่าน `<Select>` ธรรมดาในฟอร์มเดียวกับฟิลด์อื่นทุกตัว — ไม่มี workflow แยก ไม่มี gate ที่ผูกกับความครบถ้วนของรายการสินค้า
 
 ---
@@ -98,7 +98,7 @@ graph LR
 | `send_reminders` | `Boolean?` | Yes | master switch (default `true`) |
 | `reminder_days` | `Json? @db.JsonB` | Yes | array ของวันก่อน deadline (เช่น `[14, 7, 3, 1]`) |
 | `escalation_after_days` | `Int? @db.Integer` | Yes | วันหลัง deadline ที่จะ escalate (default `0`) |
-| `info`, `dimension`, `doc_version` | — | Mixed | metadata มาตรฐาน |
+| `info`, `doc_version` | — | Mixed | metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** Primary key บน `id` `@@unique([name, deleted_at], map: "pricelist_template_name_deletedat_u")` — เป็น constraint ระดับ DB จริง ไม่ใช่แค่ระดับแอป FK บน `currency_id` `onDelete: NoAction` reverse relation ไป `tb_pricelist_template_detail`, `tb_pricelist_template_comment`, และ `tb_request_for_pricing`
@@ -135,7 +135,7 @@ stateDiagram-v2
 | `inventory_unit_id`, `inventory_unit_name` | mixed | Yes | หน่วย inventory ของสินค้า เติมค่าฝั่ง server |
 | `order_unit_obj` | `Json? @db.JsonB` | Yes | array ของ MOQ tier ตามที่เก็บจริง — `[{unit_id, unit_name, qty, note}, …]`; บน wire gateway คืน unit ของแต่ละ tier เป็น `unit: { id, name }` ปุ่ม "Add tier" ของฟอร์มเพิ่ม entry ลงตรงนี้; ไม่มีตาราง tier แยก |
 | `comment` | `String? @db.VarChar` | Yes | Free text |
-| `info`, `dimension`, `doc_version` | mixed | Yes | metadata มาตรฐาน |
+| `info`, `doc_version` | mixed | Yes | metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([pricelist_template_id, product_id, deleted_at])` — หนึ่ง detail row ต่อสินค้าต่อ template (MOQ tier ทั้งหมดของสินค้าอยู่ใน `order_unit_obj` ของ row เดียวนั้น ไม่ใช่แยกเป็น row)
@@ -161,7 +161,7 @@ comment บน template เอง ตามรูป comment มาตรฐา�
 
 ## 8. การอ้างอิง
 
-- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `enum_pricelist_template_status` (บรรทัด 4987), `tb_pricelist_template` (บรรทัด 4993), `tb_pricelist_template_comment` (บรรทัด 5035), `tb_pricelist_template_detail` (บรรทัด 5070), `tb_request_for_pricing` (บรรทัด 5165) ณ 2026-10-27
+- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `enum_pricelist_template_status` (บรรทัด 5000), `tb_pricelist_template` (บรรทัด 5006), `tb_pricelist_template_comment` (บรรทัด 5047), `tb_pricelist_template_detail` (บรรทัด 5082), `tb_request_for_pricing` (บรรทัด 5176) ณ 2026-12-02 (backend `0439c1646`; คอลัมน์ JSON `dimension` ถูกลบออกจากทั้งสองตารางโดย `20261117150000_drop_dimension_json`)
 - **Backend service:** `../carmen-turborepo-backend/apps/micro-business/src/master/price-list-template/price-list-template.service.ts` (เข้า Prisma โดยตรง — นี่คือ data layer จริง; `backend-gateway` `pricelist-templates.service.ts` เป็นแค่ RPC proxy บาง ๆ อยู่หน้ามัน — transport ระหว่าง service เป็น HTTP ไม่ใช่ TCP มาตั้งแต่ก่อน baseline ของหน้านี้; `AppIdGuard('pricelistTemplate.*')`, response schema `@Serialize`, `@ExpandRefs` บน create / update); DTO และ validation factory ใน `dto/price-list-template.dto.ts`
 - **Frontend:** `../carmen-frontend/routes/vendor-management/price-list-template/` (`plt-form.tsx`, `plt-form-schema.ts`, `plt-form-products-section.tsx` สำหรับ UI ของ MOQ)
 - **E2E:** `../carmen-frontend-e2e/tests/160-pl-template.spec.ts` — ดู suite "Clone (removed)" และสังเกตว่า step annotation ของ `TC-PT-030001` บรรยาย UI control (switch multi-MOQ, switch lead-time, ฟิลด์ max-items, checkbox เตือน, escalation days) ที่ test body ไม่เคยแตะเลย และที่ไม่มีอยู่ใน `plt-form.tsx`

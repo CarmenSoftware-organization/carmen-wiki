@@ -2,7 +2,7 @@
 title: สินค้า (Product) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum สำหรับโมดูลสินค้า
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T14:29:43.000Z'
 tags: product, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:30:00.000Z
@@ -24,11 +24,13 @@ dateCreated: 2026-05-15T15:30:00.000Z
 
 ## 1. ภาพรวม
 
-โมดูลสินค้าเป็น **system of record สำหรับแคตตาล็อกที่เอกสารธุรกรรมทุกใบอ้างอิง** ต่างจากโมดูลที่เน้นเอกสาร (PR, PO, GRN, SR) ที่มีเอกสาร workflow พร้อมต้นไม้ header → detail → comment ต้นไม้ของสินค้าเป็น **family ของตารางข้อมูลหลัก** ที่ยึดด้วย `tb_product` สินค้าแต่ละตัวระบุด้วย UUID `id` และ `code`/`name` ที่มนุษย์อ่านได้ อยู่ในห่วงโซ่การจำแนก (`tb_product_item_group → tb_product_sub_category → tb_product_category`) วัดด้วย `tb_unit` คลังฐาน มีการแปลงหน่วยที่เป็นทางเลือก (`tb_unit_conversion` พร้อม `enum_unit_type ∈ {order_unit, ingredient_unit}`) ถูกเปิดใช้ที่คลังจัดเก็บผ่าน `tb_product_location` (มี `min_qty` / `max_qty` / `re_order_qty` / `par_qty` ต่อคลัง) และอาจมีการ map ผู้ขายผ่าน `tb_product_tb_vendor` ตัว product เองมีฟิลด์ header ที่เล็กแต่สำคัญ: `code`, `name`, `local_name`, `description`, `inventory_unit_id`, `product_status_type` (`enum_product_status_type = active | inactive | discontinued`), `product_item_group_id`, `is_used_in_recipe`, `is_sold_directly`, `barcode`, `sku`, `price_deviation_limit`, `qty_deviation_limit`, `standard_cost`, `tax_profile_id` / `tax_profile_name` / `tax_rate`, `is_active` พร้อม JSON ส่วนขยาย (`info`, `dimension`, `certification`) thread ของ comment (`tb_product_comment` พร้อมตาราง comment คู่ขนานบนทุกระดับการจำแนก) ให้ surface ของบทสนทนาที่ตรวจสอบได้ที่ใช้ทุกที่ใน ERP
+โมดูลสินค้าเป็น **system of record สำหรับแคตตาล็อกที่เอกสารธุรกรรมทุกใบอ้างอิง** ต่างจากโมดูลที่เน้นเอกสาร (PR, PO, GRN, SR) ที่มีเอกสาร workflow พร้อมต้นไม้ header → detail → comment ต้นไม้ของสินค้าเป็น **family ของตารางข้อมูลหลัก** ที่ยึดด้วย `tb_product` สินค้าแต่ละตัวระบุด้วย UUID `id` และ `code`/`name` ที่มนุษย์อ่านได้ อยู่ในห่วงโซ่การจำแนก (`tb_product_item_group → tb_product_sub_category → tb_product_category`) วัดด้วย `tb_unit` คลังฐาน มีการแปลงหน่วยที่เป็นทางเลือก (`tb_unit_conversion` พร้อม `enum_unit_type ∈ {order_unit, ingredient_unit}`) ถูกเปิดใช้ที่คลังจัดเก็บผ่าน `tb_product_location` (มี `min_qty` / `max_qty` / `re_order_qty` / `par_qty` ต่อคลัง) และอาจมีการ map ผู้ขายผ่าน `tb_product_tb_vendor` ตัว product เองมีฟิลด์ header ที่เล็กแต่สำคัญ: `code`, `name`, `local_name`, `description`, `inventory_unit_id`, `product_status_type` (`enum_product_status_type = active | inactive | discontinued`), `product_item_group_id`, `is_used_in_recipe`, `is_sold_directly`, `barcode`, `sku`, `price_deviation_limit`, `qty_deviation_limit`, `standard_cost`, `tax_profile_id` / `tax_profile_name` / `tax_rate`, `is_active` พร้อม JSON ส่วนขยาย (`info`, `certification`) thread ของ comment (`tb_product_comment` พร้อมตาราง comment คู่ขนานบนทุกระดับการจำแนก) ให้ surface ของบทสนทนาที่ตรวจสอบได้ที่ใช้ทุกที่ใน ERP
 
 โมดูลนี้อยู่ **ที่รากของ dependency ของทุกโมดูลธุรกรรม** บรรทัด PR ทุกบรรทัด บรรทัด PO บรรทัด GRN บรรทัด SR บรรทัดนับ วัตถุดิบในสูตร ธุรกรรมคลังสินค้า และแถวของ cost-layer มี reference `product_id` ไม่มีการ post ธุรกรรมบน product — วงจรชีวิตคือ `create → active → deprecated (inactive) → soft-deleted` **แก้ไข 2026-09-22:** gate การใช้งานตอน soft-delete ที่เวอร์ชันก่อนอธิบายไว้ (on-hand ไม่เป็นศูนย์ เอกสารเปิด การอ้างอิงจากสูตร) **ยังไม่ได้ implement** — `delete()` ของ `products.service.ts` เช็คแค่ `PRODUCT_NOT_FOUND` แล้วตั้ง `deleted_at` บนสินค้าและแถว unit-conversion ของมัน; ดู [02-business-rules](/th/inventory/product/02-business-rules) § 5.1 มีการเพิ่ม schema สามรายการนับตั้งแต่ 2026-06 ที่ขยายต้นไม้: `tb_product_eco_label` / `tb_eco_label` (§2.10 — ติดตามใบรับรอง มีแท็บ frontend จริง; master เปลี่ยนชื่อจาก `tb_product_master_eco_label` เมื่อ 2026-09-04), `tb_product_account_code_mapping` (§2.11 — การ map account code ของ GL ต่อสินค้าหรือระดับการจำแนก ยืนยันแล้วบน API แต่ไม่พบ frontend surface) และคอลัมน์ **shelf** บน `tb_product_location` (§2.7, 2026-08-14) ที่อ้างอิงข้อมูลหลัก [shelf](/th/inventory/master-data/shelf) ตัวใหม่ ต้นไม้การจำแนก (`category → sub-category → item-group`) มี tax-profile และ ค่าความคลาดเคลื่อน default ที่ cascade product สามารถ override ค่าระดับหมวดหมู่ได้แต่ส่วนใหญ่เก็บไว้ในการสืบทอดเพื่อให้แคตตาล็อกสอดคล้อง การแปลงหน่วยถูกตรวจสอบ **ความสอดคล้องสองทิศทาง** ที่ application layer (`from_unit_qty × conversion_factor = to_unit_qty` ต้อง round-trip) และ engine resolve qty ของบรรทัดเอกสารใด ๆ กลับเป็นหน่วยฐานโดยใช้แถว `tb_unit_conversion`
 
-จุดโครงสร้างหลายจุดควรย้ำตั้งแต่ต้น **ประการแรก** canonical schema **แบนและเรียบกว่าที่ carmen/docs PRD อธิบาย** — ไม่มีโมเดล `tb_product_variant`, ไม่มีตาราง key-value แบบมี type `tb_product_attribute`, และไม่มีโมเดล `tb_product_carbon_footprint` คุณสมบัติ ตัวแปร ข้อมูลความยั่งยืน และ certification ถูกเก็บใน **JSON extension bag** (`info`, `dimension`, `certification`) บน `tb_product` หรืออ้างอิงผ่าน JSON `attachments` อิสระบนตาราง comment (หมายเหตุ: คำกล่าวเดิมว่า "ไม่มี `tb_product_media`" แก้บางส่วนเมื่อ 2026-05-20 โดยตาราง gallery ใหม่ `tb_product_image` — ดู Section 2.9 — แม้ว่าเอกสาร / วิดีโอ / โมเดล 3D ที่ PRD อธิบายยังอยู่ใน JSON / comment pattern) Section 5 รวบรวมความแตกต่างเหล่านี้แบบครบ **ประการที่สอง** `tb_product_location` **ไม่ได้** มี on-hand qty — เป็น **แถวของนโยบายสต๊อก** เท่านั้น (min / max / par บวก shelf) on-hand qty derive จาก inventory cost-layer ledger (ดู [inventory/01-data-model](/th/inventory/inventory/01-data-model) § 5 รายการ 1) และนับจาก 2026-08-20 `re_order_qty` ก็เช่นกัน: `products.replenishment.ts` คำนวณเป็น `(max_qty if > 0 else par_qty) − on_hand` และ `GET /products/:id` คืน `on_hand_qty` / `re_order_qty` ต่อ location เฉพาะเมื่อผู้เรียกร้องขอ (`products.service.ts:326-335` — "re_order_qty's column still exists but nothing writes it any more") **ประการที่สาม** **วิธีการคิดต้นทุนไม่ได้อยู่บน product** — อยู่บน `tb_business_unit.calculation_method` (platform schema, `enum_calculation_method = average | fifo`) และใช้กับ product ทุกตัวที่ business unit นั้น product มี `standard_cost` (ต้นทุนอ้างอิงที่ใช้โดยวิธี count-costing `standard` และโดย recipe baselining) แต่ไม่ใช่ตัวเลือก FIFO / WA เอง
+> **อัปเดต 2026-12-02:** คอลัมน์ JSON `dimension` แบบเดิมถูกลบออกจาก `tb_product`, `tb_product_category`, `tb_product_sub_category`, `tb_product_item_group`, `tb_unit`, `tb_unit_conversion`, `tb_product_location` และ `tb_product_tb_vendor` แล้ว (migration `20261117150000_drop_dimension_json`, backend `ebaef70ad`) ตอนนี้ dimension เก็บเป็นค่าแบบมี type ต่อบรรทัดและกฎต่อบัญชี — ดู [inventory-adjustment/02-business-rules](/th/inventory/inventory-adjustment/02-business-rules) `ADJ_VAL_016`
+
+จุดโครงสร้างหลายจุดควรย้ำตั้งแต่ต้น **ประการแรก** canonical schema **แบนและเรียบกว่าที่ carmen/docs PRD อธิบาย** — ไม่มีโมเดล `tb_product_variant`, ไม่มีตาราง key-value แบบมี type `tb_product_attribute`, และไม่มีโมเดล `tb_product_carbon_footprint` คุณสมบัติ ตัวแปร ข้อมูลความยั่งยืน และ certification ถูกเก็บใน **JSON extension bag** (`info`, `certification`) บน `tb_product` หรืออ้างอิงผ่าน JSON `attachments` อิสระบนตาราง comment (หมายเหตุ: คำกล่าวเดิมว่า "ไม่มี `tb_product_media`" แก้บางส่วนเมื่อ 2026-05-20 โดยตาราง gallery ใหม่ `tb_product_image` — ดู Section 2.9 — แม้ว่าเอกสาร / วิดีโอ / โมเดล 3D ที่ PRD อธิบายยังอยู่ใน JSON / comment pattern) Section 5 รวบรวมความแตกต่างเหล่านี้แบบครบ **ประการที่สอง** `tb_product_location` **ไม่ได้** มี on-hand qty — เป็น **แถวของนโยบายสต๊อก** เท่านั้น (min / max / par บวก shelf) on-hand qty derive จาก inventory cost-layer ledger (ดู [inventory/01-data-model](/th/inventory/inventory/01-data-model) § 5 รายการ 1) และนับจาก 2026-08-20 `re_order_qty` ก็เช่นกัน: `products.replenishment.ts` คำนวณเป็น `(max_qty if > 0 else par_qty) − on_hand` และ `GET /products/:id` คืน `on_hand_qty` / `re_order_qty` ต่อ location เฉพาะเมื่อผู้เรียกร้องขอ (`products.service.ts:326-335` — "re_order_qty's column still exists but nothing writes it any more") **ประการที่สาม** **วิธีการคิดต้นทุนไม่ได้อยู่บน product** — อยู่บน `tb_business_unit.calculation_method` (platform schema, `enum_calculation_method = average | fifo`) และใช้กับ product ทุกตัวที่ business unit นั้น product มี `standard_cost` (ต้นทุนอ้างอิงที่ใช้โดยวิธี count-costing `standard` และโดย recipe baselining) แต่ไม่ใช่ตัวเลือก FIFO / WA เอง
 
 ## 2. เอนทิตี
 
@@ -74,14 +76,13 @@ graph LR
 | `sku` | `String? @db.VarChar` | Yes | ตัวระบุ Stock Keeping Unit (โดยทั่วไปแยกจาก `code` และ `barcode` — ใช้โดย integration ภายนอก / POS / ระบบ e-commerce) |
 | `price_deviation_limit` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` ค่าความคลาดเคลื่อนเป็น % ที่ใช้โดยกฎ procurement / receiving (`PR_VAL_*`, `GRN_VAL_*`) เพื่อ flag บรรทัดเอกสารปลายน้ำที่ราคาเบี่ยงจาก master มากกว่านี้ 0–100% ตามธรรมเนียม |
 | `qty_deviation_limit` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` ความคิดเดียวกับ `price_deviation_limit` แต่สำหรับ qty (เช่น ที่สั่ง vs ที่รับ) |
-| `standard_cost` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` ต้นทุนอ้างอิง / มาตรฐานต่อหน่วยฐาน ใช้โดยวิธี count-costing `standard` (`enum_physical_count_costing_method = standard`) และโดย recipe baseline costing ไม่ถูกบริโภคโดย FIFO / WA cost-pick engine — พวกเขาอ่าน `cost_per_unit` ของ cost-layer |
+| `standard_cost` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` ต้นทุนอ้างอิง / มาตรฐานต่อหน่วยฐาน อ่านโดยตัวเลือก `standard` ของ *ราคาตั้งต้นของรายการที่เติมเข้า* ของ BU (`si.cost-from` → `CostingService.lookupStandard`) ซึ่งใช้ตีราคารายการนับเกินของ physical count และเสนอต้นทุนบรรทัด stock-in และโดย recipe baseline costing ไม่ถูกบริโภคโดย FIFO / WA cost-pick engine — พวกเขาอ่าน `cost_per_unit` ของ cost-layer |
 | `tax_profile_id` | `String? @db.Uuid` | Yes | FK ไปยัง `tb_tax_profile.id` — tax profile (หมวด VAT, tax rule set) ที่ใช้กับสินค้าบนธุรกรรมปลายน้ำ โดยทั่วไปสืบทอดจากห่วงโซ่การจำแนก (`tb_product_item_group.tax_profile_id` หรือ `tb_product_sub_category.tax_profile_id` หรือ `tb_product_category.tax_profile_id`) การตั้งค่าระดับสินค้า override |
 | `tax_profile_name` | `String? @db.VarChar` | Yes | snapshot ของชื่อ tax profile |
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | default `0` snapshot ของอัตราจาก tax profile ในเวลา sync ล่าสุด |
 | `is_active` | `Boolean?` | Yes | default `true` flag ปิดแบบ hard (ต่างจาก `product_status_type` — `is_active = false` ลบสินค้าจากทุก picker รวมถึง admin view; `product_status_type = inactive` หรือ `discontinued` ลบจาก picker ธุรกรรมใหม่แต่ admin ยังเห็น) |
 | `note` | `String? @db.VarChar` | Yes | โน้ตอิสระ |
 | `info` | `Json? @db.JsonB` | Yes | extension bag สำหรับคุณสมบัติเฉพาะ tenant (อายุการเก็บรักษา คำแนะนำการจัดเก็บ ขนาด สี สารก่อภูมิแพ้ บรรจุภัณฑ์ — สิ่งที่ canonical PRD อธิบายว่า "attribute" อยู่ที่นี่เป็น JSON) default `{}` |
-| `dimension` | `Json? @db.JsonB` | Yes | array cost-dimension (project, cost-centre, job code) สำหรับ dimension default บนเอกสารปลายน้ำ default `[]` |
 | `certification` | `Json? @db.JsonB` | Yes | extension bag สำหรับข้อมูล certification (organic, fair-trade, halal, kosher, sustainability rating, คะแนน carbon footprint) default `{}` |
 | `created_at` | `DateTime? @db.Timestamptz(6)` | Yes | timestamp การสร้าง default เป็น `now()` |
 | `created_by_id` | `String? @db.Uuid` | Yes | id ของผู้สร้าง |
@@ -114,7 +115,6 @@ graph LR
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | default `0` snapshot |
 | `note` | `String? @db.VarChar` | Yes | ข้อความอิสระ |
 | `info` | `Json? @db.JsonB` | Yes | extension bag default `{}` |
-| `dimension` | `Json? @db.JsonB` | Yes | array cost-dimension default `[]` |
 | `created_at` / `created_by_id` / `updated_at` / `updated_by_id` / `deleted_at` / `deleted_by_id` | audit | Yes | คอลัมน์ audit มาตรฐาน |
 
 **Constraints:** `@id` บน `id` FK `tax_profile_id → tb_tax_profile.id` (`NoAction`)
@@ -140,7 +140,7 @@ graph LR
 | `tax_profile_id` | `String? @db.Uuid` | Yes | FK ไปยัง `tb_tax_profile.id` Override falls back ไประดับหมวดหมู่ |
 | `tax_profile_name` | `String? @db.VarChar` | Yes | snapshot |
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | default `0` |
-| `note` / `info` / `dimension` / audit | various | Yes | มาตรฐาน |
+| `note` / `info` / audit | various | Yes | มาตรฐาน |
 
 **Constraints:** `@id` บน `id` FK: `product_category_id → tb_product_category.id` (`NoAction`); `tax_profile_id → tb_tax_profile.id` (`NoAction`)
 **Indexes:** `@@unique([code, name, deleted_at])` เป็น `productsubcategory_code_name_u`; `@@index([code])` / `@@index([name])`
@@ -165,7 +165,7 @@ graph LR
 | `tax_profile_id` | `String? @db.Uuid` | Yes | FK ไปยัง `tb_tax_profile.id` Override สุดท้าย falls back ผ่าน sub-category ไปยังหมวดหมู่ |
 | `tax_profile_name` | `String? @db.VarChar` | Yes | snapshot |
 | `tax_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | default `0` |
-| `note` / `info` / `dimension` / audit | various | Yes | มาตรฐาน |
+| `note` / `info` / audit | various | Yes | มาตรฐาน |
 
 **Constraints:** `@id` บน `id` FK: `product_subcategory_id → tb_product_sub_category.id` (`NoAction`); `tax_profile_id → tb_tax_profile.id` (`NoAction`)
 **Indexes:** `@@unique([code, name, product_subcategory_id, deleted_at])` เป็น `productitemgroup_code_name_product_subcategory_u`; `@@index([code])` / `@@index([name])`
@@ -182,7 +182,7 @@ graph LR
 | `description` | `String? @db.VarChar` | Yes | ข้อความอิสระ |
 | `is_active` | `Boolean?` | Yes | default `true` |
 | `decimal_place` | `Int` | No | default `2` precision การแสดงผลสำหรับ qty ที่แสดงในหน่วยนี้ การเก็บข้อมูลพื้นฐานบน cost-layer / detail เป็น `Decimal(20, 5)` เสมอ คอลัมน์นี้ขับเคลื่อนการปัดเศษสำหรับการแสดงผลเท่านั้น |
-| `note` / `info` / `dimension` / audit | various | Yes | มาตรฐาน |
+| `note` / `info` / audit | various | Yes | มาตรฐาน |
 
 **Constraints:** `@id` บน `id`
 **Indexes:** `@@unique([name, deleted_at])` เป็น `unit_name_deletedat_u`; `@@index([name])` เป็น `unit_name_idx`
@@ -207,7 +207,7 @@ graph LR
 | `is_default` | `Boolean?` | Yes | default `false` มาร์คการแปลงนี้เป็นหน่วยสั่งซื้อ default (หรือหน่วยวัตถุดิบ default) สำหรับสินค้า — แสดงก่อนบน picker |
 | `description` | `Json? @db.JsonB` | Yes | โน้ตอิสระ / โครงสร้าง default `{}` |
 | `is_active` | `Boolean?` | Yes | default `true` |
-| `note` / `info` / `dimension` / audit | various | Yes | มาตรฐาน |
+| `note` / `info` / audit | various | Yes | มาตรฐาน |
 
 **Constraints:** `@id` บน `id` FK: `from_unit_id → tb_unit.id` (`NoAction`) ผ่าน relation ชื่อ `tb_unit_conversion_from_unit_idTotb_unit`; `to_unit_id → tb_unit.id` (`NoAction`) ผ่าน `tb_unit_conversion_to_unit_idTotb_unit`; `product_id → tb_product.id` (`NoAction`)
 **Indexes:** `@@unique([product_id, unit_type, from_unit_id, to_unit_id, deleted_at])` เป็น `unitconversion_product_unit_type_from_unit_to_unit_deletedat_u`; `@@index([product_id, unit_type, from_unit_id, to_unit_id])`; `@@index([product_id])`
@@ -227,7 +227,7 @@ graph LR
 | `max_qty` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` สูงกว่านี้ trigger over-stock alert |
 | `re_order_qty` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` **คอลัมน์ legacy — ไม่มีอะไรเขียนมันอีกแล้ว** (comment ของ backend, `products.service.ts:326`) `re_order_qty` ของ API คำนวณต่อการอ่านจาก cost layer เป็นช่องว่างระหว่างระดับเป้าหมาย (`max_qty` ไม่งั้น `par_qty`) กับ on-hand; grid Location Assignment ของ frontend ไม่แสดงคอลัมน์ Reorder อีกต่อไป |
 | `par_qty` | `Decimal? @db.Decimal(20, 5)` | Yes | default `0` ระดับ par สำหรับการเก็บสต๊อก outlet (เป้าหมาย on-hand) |
-| `note` / `info` / `dimension` | various | Yes | มาตรฐาน |
+| `note` / `info` | various | Yes | มาตรฐาน |
 | `doc_version` | `Int` | No | default `0` counter optimistic-concurrency ใช้เมื่อผู้ใช้หลายคนแก้นโยบายพร้อมกัน |
 | audit | various | Yes | `created_at` / `created_by_id` / `updated_at` / `updated_by_id` / `deleted_at` / `deleted_by_id` มาตรฐาน |
 
@@ -250,7 +250,7 @@ graph LR
 | `vendor_product_name` | `String? @db.VarChar` | Yes | ชื่อสินค้าของผู้ขายเอง |
 | `description` | `String? @db.VarChar` | Yes | ข้อความอิสระ |
 | `is_active` | `Boolean?` | Yes | default `true` |
-| `note` / `info` / `dimension` / audit | various | Yes | มาตรฐาน |
+| `note` / `info` / audit | various | Yes | มาตรฐาน |
 
 **Constraints:** `@id` บน `id` FK: `product_id → tb_product.id` (`NoAction`); `vendor_id → tb_vendor.id` (`NoAction`)
 **Indexes:** `@@unique([vendor_id, product_id, deleted_at])` เป็น `product_vendor_vendor_product_u`; `@@index([product_id])` เป็น `product_vendor_product_id_idx`; `@@index([vendor_id])` เป็น `product_vendor_vendor_id_idx`
@@ -403,7 +403,7 @@ tb_product ถูกอ้างถึง BY ทุกตารางธุร�
 Schema ยังพึ่งพา **enum ต้นน้ำที่บริโภคโดยโมดูล product แต่ไม่ได้เป็นเจ้าของ**:
 
 - `enum_calculation_method` (บน `tb_business_unit.calculation_method`, backstage schema): `average`, `fifo`, `average_per_location` ตัวเลือกวิธีการคิดต้นทุน — **ไม่ได้อยู่บน product** ดู [costing/01-data-model](/th/inventory/costing/01-data-model) § 2.4
-- `enum_physical_count_costing_method` (บนเอกสาร count): `standard`, `last`, `average`, `last_receiving` เลือกแหล่งต้นทุนที่ป้อนการ post variance ของ count `standard` อ่าน `tb_product.standard_cost` ดู [costing/01-data-model](/th/inventory/costing/01-data-model) § 2.6
+- `enum_physical_count_costing_method`: `standard`, `last`, `average`, `last_receiving` ประกาศไว้ใน tenant schema แต่ **ไม่มีคอลัมน์ใดใช้และไม่มีโค้ดใดอ่าน** (คีย์ config `physical_count_costing_method` ที่คู่กันก็ไม่ถูกอ่านแล้ว) การตีราคา variance ของการนับและ stock-in ตอนนี้ใช้ config ของ BU `si.cost-from` (`standard` \| `last_cost` \| `average` \| `last_receiving` ค่าตั้งต้น `last_cost`) ตัวเลือก `standard` อ่าน `tb_product.standard_cost` ดู [costing/01-data-model](/th/inventory/costing/01-data-model) § 2.6
 
 ## 5. ความแตกต่างจาก carmen/docs
 

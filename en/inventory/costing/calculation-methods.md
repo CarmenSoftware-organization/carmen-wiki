@@ -2,7 +2,7 @@
 title: Inventory Costing Methods: FIFO vs. Weighted Average
 description: Analysis of inventory costing methods: FIFO vs. Weighted Average for the Carmen Blue platform
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-12-02T14:29:43.000Z'
 tags: inventory, costing, fifo, weighted-average, carmen-software
 editor: markdown
 dateCreated: 2026-02-16T11:19:18.975Z
@@ -11,7 +11,7 @@ dateCreated: 2026-02-16T11:19:18.975Z
 # Inventory Costing Methods: FIFO vs. Weighted Average
 
 > **At a Glance**
-> **Audience:** Inventory devs & QA &nbsp;·&nbsp; **Scope:** FIFO vs. Weighted Average — concept, formulas, COGS impact, trade-offs &nbsp;·&nbsp; Costing method is set once per business unit at setup; a 2026-07-22 code check found **no guard preventing a later change** even with non-zero on-hand — see [01-data-model](/en/inventory/costing/01-data-model) § 5 item 1 and [02-business-rules](/en/inventory/costing/02-business-rules) § 2.
+> **Audience:** Inventory devs & QA &nbsp;·&nbsp; **Scope:** FIFO vs. Weighted Average — concept, formulas, COGS impact, trade-offs &nbsp;·&nbsp; Costing method is set once per business unit at setup; a change **to or from `average_per_location`** is refused with 409 `BUSINESS_UNIT_CALCULATION_METHOD_LOCKED` while an unclosed period already has movements (backend `f59c905e1`, 2026-09-28; it also refuses when that check cannot be answered), but a switch between `fifo` and `average` is still **not guarded**, even with non-zero on-hand — see [01-data-model](/en/inventory/costing/01-data-model) § 5 item 1 and [02-business-rules](/en/inventory/costing/02-business-rules) § 2.
 
 > **Note on this page's content:** this page is a **generic industry-pattern reference** (FIFO vs. Weighted Average concepts, formulas, and platform-design considerations), not a description of Carmen Blue's own schema — it predates the rest of this module and uses generic table/field names (`inventory_lot`, `warehouse_id`, `organization_settings`) rather than the real Prisma model names. Where it diverges from the actual implementation — most notably § 6.1's per-product/per-category configuration scope, which does not exist; costing is a single value per business unit — [01-data-model](/en/inventory/costing/01-data-model) § 5 documents every divergence point-by-point. Read that section alongside this page rather than treating this page's pseudocode as Carmen Blue's live schema.
 > **Updated 2026-10-27:** this page analyses two methods; the product now has **three** — `average_per_location` (new 2026-09-28) is Weighted Average kept per `(product, location)` instead of per product, which is closer to the per-warehouse average § 3 assumes (item (1) below applies to `average` only). FIFO consumption order follows the *transaction clock* (commit order; brought-forward lots first) rather than receipt date, and the cached average is stamped only on the active period's layers. See [01-data-model](/en/inventory/costing/01-data-model) § 2.4 and [02-business-rules](/en/inventory/costing/02-business-rules) `COST_CALC_001`–`004`.

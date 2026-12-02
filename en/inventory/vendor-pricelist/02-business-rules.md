@@ -2,7 +2,7 @@
 title: Vendor Pricelist — Business Rules
 description: Validation, calculation, authorization, status transitions, and cross-module rules for vendor-pricelist.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T14:29:43.000Z'
 tags: vendor-pricelist, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -36,7 +36,7 @@ The previous version of this page synthesised its rules primarily from `../carme
 | `VPL_VAL_007` | Template | `escalation_after_days >= 0`. | **Design-target** | No such check found. |
 | `VPL_VAL_008` | RFQ | `tb_request_for_pricing.name` non-empty and unique among non-soft-deleted rows. | **Confirmed** (DB) | `@@unique([name, deleted_at])` (`request_for_pricing_name_u`). |
 | `VPL_VAL_009` | RFQ | `pricelist_template_id` references a template whose `status = active`. | **Design-target (partial)** | `request-for-pricing.service.ts create()` checks the template **exists**, not that its `status` is `active`. |
-| `VPL_VAL_010` | RFQ | `start_date < end_date`; both windows valid; minimum tenant response window (design: 3 days). | **Confirmed (partial)** | `create()` explicitly rejects `startDate > endDate` (`RFP_INVALID_DATE_RANGE`); no separate "minimum window" check exists. |
+| `VPL_VAL_010` | RFQ | `start_date < end_date`; both windows valid; minimum tenant response window (design: 3 days). | **Confirmed (partial)** | `create()` rejects `startDate > endDate` (`RFP_INVALID_DATE_RANGE`, 400); `update()` rejects `startDate >= endDate`, falling back to the stored dates when the payload omits them — so an RFQ created with `start_date` equal to `end_date` refuses every later update until one of the dates is changed. No separate "minimum window" check exists. |
 | `VPL_VAL_011` | RFQ | ≥1 invited vendor with a valid contact email required before "launch." | **Design-target** | There is no separate launch step — `create()` accepts a `vendors.add` array of any length, including zero, in the same call that creates the RFQ header; nothing blocks a zero-vendor RFQ. |
 | `VPL_VAL_012` | RFQ | Same vendor cannot be invited twice. | **Confirmed** (DB) | `@@unique([request_for_pricing_id, vendor_id, deleted_at])`. |
 | `VPL_VAL_013` | RFQ | `email_template_id` must reference a valid, non-archived tenant email template. | **Design-target** | `email_template_id` is stored as a free `String?`; no lookup or validation against an email-template registry was found. |
