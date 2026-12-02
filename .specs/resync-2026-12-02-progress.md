@@ -70,7 +70,20 @@ Method: for each Inventory repo, `git log` and `git diff --stat` over the baseli
 
 ### Spot-check
 
-_(Task 9)_
+Sources: carmen-frontend `25536c17`, carmen-turborepo-backend `0439c1646`, Bruno `b64f431`, carmen-frontend-e2e `2a09874`. Page fixes in `4d0f5ae`.
+
+| page | what was checked | result |
+|---|---|---|
+| physical-count/02-business-rules | error messages, create/save/review/submit guards, `product_counted`, EOP type lookup, posting, FE clamp, permission key, E2E refs | fixed: `product_counted` counts `counted_at` (not non-zero qty); emptied input → `null`; `entry-item-row.tsx` lives in `shared/`; rule count 16 → 22 |
+| spot-check/02-business-rules | error messages, status/method enums, `reviewItems()` gap, submit effect, permission key, no period-end gate | fixed: three places still said physical count creates *unposted* SI/SO; it posts them |
+| inventory-adjustment/02-business-rules | catalog codes + HTTP status + messages, nav permission keys | fixed: `STOCK_OUT_DATE_NOT_CURRENT_PERIOD` message wording; `stock_out.view` also gates Sales Consumption; rule count 28 → 31 |
+| costing/calculation-methods | calculation-method enum, change guard, 2 dp rounding, `extra_cost_amount` | fixed: change to/from `average_per_location` is locked (409 `BUSINESS_UNIT_CALCULATION_METHOD_LOCKED`); fifo ↔ average still unguarded |
+| product/01-data-model | every field table vs schema, enums | fixed: JSON `dimension` dropped (8 tables); `enum_physical_count_costing_method` has no column and no reader; `standard_cost` read via `si.cost-from` |
+| vendor-pricelist/02-business-rules | 17 error codes + HTTP status, 3 enums, void/restore routes + permission (Bruno), RFQ date/vendor-remove | fixed: `update()` rejects `start >= end` (create only `>`) |
+| recipe/02-business-rules | 9 error codes, 5 enums, ingredient limits, gateway permission keys | ok |
+| templates/price-list | schema fields, `remove()`, name check | fixed: `dimension` dropped from both tables; service and schema line refs |
+| master-data/adjustment-type | enum, model, update/delete guards, writers of `adjustment_type_id` | fixed: physical count stamps `eop_in`/`eop_out` (page said `null`); POS `SALE` and wastage also set it; `dimension` dropped; schema line refs |
+| store-requisition/01a-data-model-comments | both comment models, attachment policy defaults/ceiling/TTL | ok |
 
 ### Screenshots
 
@@ -94,6 +107,11 @@ _(Task 10)_
 - **Price List Comparison ranks across currencies unconverted** (I24, batch 8c). `f_procurement_price_list_comparison` (177) orders vendors by the raw pre-tax price and computes `diff_pct` against the cheapest, but never converts currencies (the header comment says "same as price-compare"). A product quoted as USD 3 by one vendor and ฿92 by another ranks the USD line first with a meaningless `diff_pct`. The receiving columns beside it are in base currency. Not verified live.
 - **Recipe Card prints the stored food cost %; the recipe list recomputes it** (I18, batch 8c). `f_recipe_card` prints `round(actual_food_cost_percentage, 2)` as saved. The recipe list's food-cost column is `liveFoodCostPct` from stored cost and price, and does not read the saved value. A recipe not re-saved after its price or cost changed shows two different food-cost figures.
 - **Inventory Adjustment prints get no QR** (I25, batch 8c). micro-report's `qrLinkTypes` (`service/template_qr_link.go`) has no `ia`, although IA has a `print-viewer` endpoint and a form. Probably on purpose if the frontend `/qr` route has no IA target, but QA should not expect a QR on IA prints.
+
+- **JSON `dimension` column dropped on 81 tenant tables, wiki still lists it** (Task 9). Migration `20261117150000_drop_dimension_json` (backend `ebaef70ad`, 2026-11-17). Fixed on product/01-data-model, templates/price-list and master-data/adjustment-type. Still listing a `dimension` column (EN, TH twins likewise): access-control/department-user, costing.md, costing/01-data-model, good-receive-note/03-user-flow-purchaser, inventory-adjustment/01-data-model, inventory.md, inventory/01-data-model, master-data/{credit-note-reason, exchange-rate, unit, vendor-business-type, vendor}, recipe/{01-data-model, category, cuisine, equipment-category}, spot-check/01-data-model, store-requisition/{01-data-model, 02-business-rules}, system-config.md, system-config/{dimension, period, workflow}, templates/purchase-request, vendor-pricelist/01-data-model. Some may only mention it historically; each needs a read.
+- **RFQ date check differs between create and update** (Task 9). `request-for-pricing.service.ts`: `create()` refuses `start > end`, `update()` refuses `start >= end` and falls back to stored dates, so an RFQ created with equal dates refuses every later update until a date changes.
+- **`enum_physical_count_costing_method` is dead schema** (Task 9). No column uses it and no code reads it or the `physical_count_costing_method` config key; count pricing uses `si.cost-from` (`last_cost`, not `last`).
+- **Deactivating the only `eop_in` / `eop_out` adjustment type blocks physical-count submit** (Task 9). The Adjustment Type screen offers only `stock_in` / `stock_out` and `delete()` has no reference check, so a BU can lose its EOP rows from the UI but cannot recreate them there.
 
 ### carmen/docs drift
 
