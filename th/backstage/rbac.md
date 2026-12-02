@@ -2,7 +2,7 @@
 title: บทบาท Backstage (Backstage Roles)
 description: การควบคุมการเข้าถึงแบบอิง permission สำหรับ Backstage SPA — permission catalog, role, การ assign ผู้ใช้แบบมี scope และ super-admin bypass
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T10:57:17.000Z
 tags: backstage/rbac, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T15:00:00.000Z
@@ -68,7 +68,7 @@ SPA ยังจัดกลุ่มสี่หน้าจอไว้ใต�
 - **Role** — ชุดของ permission key ที่มีชื่อ พร้อม `is_active` และ description การเขียน role เป็น **delta**: SPA ส่ง `permissions: { add: string[], remove?: string[] }` ที่คำนวณเทียบกับชุด key ที่โหลดมาตอน fetch ไม่ใช่ชุดเต็มที่ต้องการ
 - **Assignment และ Scope** — row ใน `tb_user_tb_backstage_role` ที่ผูก user + role + scope ใน SPA `Scope` เป็น union `{ type: 'backstage' } | { type: 'cluster', cluster_id }`; ใน Prisma เป็นคอลัมน์ `cluster_id` ที่เป็น nullable คอลัมน์เดียว (`null` = ทั้งแพลตฟอร์ม)
 - **EffectivePermissions** — `{ backstage: string[], clusters: Record<clusterId, string[]>, is_super_admin?: boolean }` ดึงหลัง login และทุกครั้งที่ `AuthProvider` mount ผ่าน `GET /api/user/permission/backstage` cache ใน `localStorage` ภายใต้ key `effectivePermissions`
-- **ลำดับของ `checkPermission`** (`src/utils/permissions.ts`) — super-admin bypass มาก่อน; จากนั้น array `platform` (สิทธิ์ระดับแพลตฟอร์มใช้ได้ทุกที่); จากนั้น ถ้ามี `clusterId` ดูเฉพาะ array ของ cluster นั้น; ถ้าไม่มี ดู array ของ cluster ใดก็ได้ (การตรวจสอบแบบกว้าง "แสดง nav/หน้านี้ไหม") ไม่เปลี่ยนแปลงตั้งแต่ sync ครั้งก่อน — ตรวจสอบกับซอร์สปัจจุบันบรรทัดต่อบรรทัดแล้ว
+- **ลำดับของ `checkPermission`** (`src/utils/permissions.ts`) — super-admin bypass มาก่อน; จากนั้น array `platform` (สิทธิ์ระดับแพลตฟอร์มใช้ได้ทุกที่); จากนั้น ถ้ามี `clusterId` ดูเฉพาะ array ของ cluster นั้น; ถ้าไม่มี ดู array ของ cluster ใดก็ได้ (การตรวจสอบแบบกว้าง "แสดง nav/หน้านี้ไหม") ตัวฟังก์ชันเองไม่เปลี่ยน สิ่งที่ใหม่ตั้งแต่ 2026-10-27: route หรือรายการ nav ที่ตั้ง `widePermission` (ปัจจุบันมีเพียง `/storage-usage`) ส่ง sentinel `BACKSTAGE_SCOPED_RECORD` เป็น `clusterId` จึงผ่านได้เฉพาะ grant ระดับทั้งแพลตฟอร์มหรือ super admin — ดู [Permissions §3](/th/backstage/rbac/permissions) catalogue มี key เพิ่มเก้าตัว (`customer.*`, `storage_quota.*`, `db_object.*`, `subscription.approve`, `tenant_reset.apply`) — ดู [Data Model §2.1](/th/backstage/rbac/data-model)
 - **ข้อยกเว้น bootstrap** — เมื่อจำนวนผู้ใช้รวมเป็น 0 หรือ 1 `login()` จะข้าม gate ที่ต้องมีอย่างน้อย 1 permission และ `hasPermission()` คืน `true` โดยไม่มีเงื่อนไข — ข้อยกเว้นนี้หยุดมีผลทันทีที่มีผู้ใช้คนที่สอง
 - **Flag super-admin ≠ role** — `tb_backstage_super_admin` คือตาราง flag ต่อผู้ใช้ ไม่ใช่ role ใน `tb_backstage_role` ปรากฏเป็น `is_super_admin` ใน payload ของ effective-permissions และ short-circuit ทุกการตรวจสอบก่อนที่จะดู key ใด ๆ
 

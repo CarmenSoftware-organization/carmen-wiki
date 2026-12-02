@@ -2,7 +2,7 @@
 title: Backstage Roles
 description: Permission-based access control for the Backstage SPA — permission catalog, roles, scoped user assignments, and the super-admin bypass.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T10:57:17.000Z
 tags: backstage/rbac, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T12:00:00.000Z
@@ -68,7 +68,7 @@ The legacy model gave each user exactly one role-enum value, and every guard har
 - **Role** — a named bundle of permission keys with `is_active` and a description. Role writes are **deltas**: the SPA sends `permissions: { add: string[], remove?: string[] }`, computed against the key set loaded at fetch time, never the full desired set.
 - **Assignment and Scope** — a `tb_user_tb_backstage_role` row binding user + role + scope. In the SPA, `Scope` is the union `{ type: 'backstage' } | { type: 'cluster', cluster_id }`; in Prisma it is a single nullable `cluster_id` column (`null` = platform-wide).
 - **EffectivePermissions** — `{ platform: string[], clusters: Record<clusterId, string[]>, is_super_admin?: boolean }`, fetched after login and on every `AuthProvider` mount via `GET /api/user/permission/backstage`, cached in `localStorage` under `effectivePermissions`.
-- **`checkPermission` order** (`src/utils/permissions.ts`) — super-admin bypass first; then the `platform` array (a platform-scoped grant applies everywhere); then, with a `clusterId`, only that cluster's array; without one, any cluster's array (the broad "show this nav/page" check). Unchanged since the last sync — verified against current source line-for-line.
+- **`checkPermission` order** (`src/utils/permissions.ts`) — super-admin bypass first; then the `platform` array (a platform-scoped grant applies everywhere); then, with a `clusterId`, only that cluster's array; without one, any cluster's array (the broad "show this nav/page" check). The function itself is unchanged. New since 2026-10-27: a route or nav item marked `widePermission` (today only `/storage-usage`) passes the sentinel `BACKSTAGE_SCOPED_RECORD` as its `clusterId`, so only a platform-wide grant or super admin passes — see [Permissions §3](/en/backstage/rbac/permissions). Nine keys were added to the catalogue (`customer.*`, `storage_quota.*`, `db_object.*`, `subscription.approve`, `tenant_reset.apply`) — see [Data Model §2.1](/en/backstage/rbac/data-model).
 - **Bootstrap exception** — when the total user count is 0 or 1, `login()` skips the must-have-≥1-permission gate and `hasPermission()` returns `true` unconditionally. Dormant once a second user exists.
 - **Super-admin flag ≠ role** — `tb_backstage_super_admin` is a per-user flag table, not a role in `tb_backstage_role`. It surfaces as `is_super_admin` in the effective-permissions payload and short-circuits every check before any key is consulted.
 
