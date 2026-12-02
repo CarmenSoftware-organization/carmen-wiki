@@ -1,8 +1,8 @@
 ---
-title: Business Unit — Data Model
+title: Business Unit — แบบจำลองข้อมูล (Data Model)
 description: Entity ของ BU, บล็อก formatting/locale, database pool + ตัวชี้ schema, array config, branding token, ตาราง join การเปิดใช้โมดูล และ ledger licence รายต่อ BU ที่มาแทนคอลัมน์ max_license_users เดิม
 published: true
-date: 2026-12-02T12:37:40.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, business-units, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'

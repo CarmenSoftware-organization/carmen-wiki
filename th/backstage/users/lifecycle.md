@@ -1,8 +1,8 @@
 ---
-title: User — Lifecycle
+title: User — วงจรชีวิตผู้ใช้ (Lifecycle)
 description: การสร้าง, ปิดใช้งาน, hard/soft delete และการรีเซ็ตรหัสผ่าน
 published: true
-date: 2026-12-02T12:42:02.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, users, lifecycle
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -149,7 +149,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 **การมอบหมาย cluster (`tb_cluster_user`):** หน้าจอ edit ของ user (`UserEdit.tsx`) แสดงสมาชิกภาพ cluster ของ user แบบอ่านอย่างเดียว ซ้อนอยู่ในการ์ด `UserAccessTree` (ซึ่งมาแทนการ์ด Clusters แยกเดิม) dialog Add BU query business unit ที่กรองด้วย `cluster_id` จากแถว `tb_cluster_user` ที่มีอยู่ของ user — ต้องมีสมาชิกภาพ cluster ก่อนจึงจะมอบหมาย BU ได้ ตัวสมาชิกภาพ cluster เองถูกสร้างและลบจากหน้า edit ของ cluster ไม่ใช่ที่นี่
 
-**การมอบหมาย BU (`tb_user_tb_business_unit`):** การ์ด `UserAccessTree` บนหน้าจอ edit ของ user มีปุ่ม "Add BU" ที่เปิด dialog สองขั้น: เลือก cluster (จากสมาชิกภาพที่มีอยู่ของ user) แล้วเลือก BU จาก cluster นั้น **การตรวจ permission แก้ไขตั้งแต่ sync ครั้งก่อน:** ตัวปุ่ม Add BU render เฉพาะเมื่อ `canAddBU` เป็น true — คำนวณเป็น `hasPermission('cluster.update', { clusterId })` ข้ามสมาชิกภาพ cluster ของ user เอง ไม่ใช่แค่ "user สังกัดอย่างน้อยหนึ่ง cluster" (ฉบับก่อนปะปนเงื่อนไขเบื้องต้นของข้อมูลกับการตรวจ permission; `handleAddBU` ยังตรวจซ้ำกับ cluster เฉพาะที่เลือกใน dialog ก่อน submit เพราะ admin อาจถือ `cluster.update` บน cluster ใด cluster หนึ่งของ user แต่ไม่ใช่อันที่เลือกจริง) การเรียก `businessUnitService.createUserBusinessUnit()` (`POST /api-system/user/business-units`) เขียนแถวใหม่ลง `tb_user_tb_business_unit` ด้วย `user_id`, `business_unit_id` และ `role` ที่เลือก แถว BU ที่มีอยู่ลบได้ผ่านปุ่มไอคอนถังขยะข้างแต่ละรายการ — ตอนนี้ครอบด้วย `<Can permission="cluster.update" clusterId={cluster_id ของ BU เอง}>` (scope ที่ cluster ของ BU เอง ไม่ใช่สมาชิกภาพที่กว้างกว่าของผู้ดู และ fallback เป็น sentinel ที่ไม่มีวันตรงกับ cluster จริงเมื่อ cluster ของ BU ไม่ถูก resolve ดังนั้นแถว "Other business units" ที่กำพร้า fail closed) — ซึ่งเรียก `businessUnitService.deleteUserBusinessUnit(id)` (`DELETE /api-system/user/business-units/:id`) หลัง `ConfirmDialog`
+**การมอบหมาย BU (`tb_user_tb_business_unit`):** การ์ด `UserAccessTree` บนหน้าจอ edit ของ user มีปุ่ม "Add BU" ที่เปิด dialog สองขั้น: เลือก cluster (จากสมาชิกภาพที่มีอยู่ของ user) แล้วเลือก BU จาก cluster นั้น **การตรวจ permission แก้ไขตั้งแต่ sync ครั้งก่อน:** ตัวปุ่ม Add BU render เฉพาะเมื่อ `canAddBU` เป็น true — คำนวณเป็น `hasPermission('cluster.update', { clusterId })` ข้ามสมาชิกภาพ cluster ของ user เอง ไม่ใช่แค่ "user สังกัดอย่างน้อยหนึ่ง cluster" (ฉบับก่อนปะปนเงื่อนไขเบื้องต้นของข้อมูลกับการตรวจ permission; `handleAddBU` ยังตรวจซ้ำกับ cluster เฉพาะที่เลือกใน dialog ก่อน submit เพราะ admin อาจถือ `cluster.update` บน cluster ใด cluster หนึ่งของ user แต่ไม่ใช่อันที่เลือกจริง) การเรียก `businessUnitService.createUserBusinessUnit()` (`POST /api-system/user/business-units`) เขียนแถวใหม่ลง `tb_user_tb_business_unit` ด้วย `user_id`, `business_unit_id` และ `role` ที่เลือก แถว BU ที่มีอยู่ลบได้ผ่านปุ่มไอคอนถังขยะข้างแต่ละรายการ — ตอนนี้ครอบด้วย `<Can permission="cluster.update" clusterId={bu's own cluster_id}>` (cluster_id ของ BU เอง) (scope ที่ cluster ของ BU เอง ไม่ใช่สมาชิกภาพที่กว้างกว่าของผู้ดู และ fallback เป็น sentinel ที่ไม่มีวันตรงกับ cluster จริงเมื่อ cluster ของ BU ไม่ถูก resolve ดังนั้นแถว "Other business units" ที่กำพร้า fail closed) — ซึ่งเรียก `businessUnitService.deleteUserBusinessUnit(id)` (`DELETE /api-system/user/business-units/:id`) หลัง `ConfirmDialog`
 
 สำหรับพฤติกรรม FK cascade ที่กระทบ join เหล่านี้เมื่อ hard delete ดู §5.2 (และคู่ bulk ของมัน §5.3)
 

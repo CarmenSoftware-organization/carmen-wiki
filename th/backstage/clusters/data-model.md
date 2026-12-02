@@ -1,8 +1,8 @@
 ---
-title: Cluster — Data Model
+title: Cluster — แบบจำลองข้อมูล (Data Model)
 description: Entity ของ cluster, ความสัมพันธ์กับ BU และ user, และโมเดล licence ledger ที่มาแทน cap แบบ static เดิม (max_license_bu/max_license_users)
 published: true
-date: 2026-12-02T12:28:16.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, clusters, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'

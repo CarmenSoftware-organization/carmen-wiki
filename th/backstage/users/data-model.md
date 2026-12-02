@@ -1,8 +1,8 @@
 ---
-title: User — Data Model
+title: User — แบบจำลองข้อมูล (Data Model)
 description: Entity ของ user, ส่วนขยาย profile, สถานะ และการมอบหมาย BU ต่อ cluster
 published: true
-date: 2026-12-02T12:42:02.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, users, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'

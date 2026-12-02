@@ -1,8 +1,8 @@
 ---
-title: Report Template — UI Screens
+title: Report Template — หน้าจอ UI (UI Screens)
 description: Editor XML แบบ CodeMirror, Preview และ Dialog layout editor, sheet เวอร์ชัน, backup/import, duplicate และแปลงเป็น Carmen Report, โหมดขอบเขต BU, เลือก revision Minor/Major ตอนบันทึก และ gate <Can> ของ report_template.*
 published: true
-date: 2026-12-02T12:46:36.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, report-templates, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -194,7 +194,7 @@ Field อื่นทั้งหมด (`name` TH, `description` EN/TH, `builde
 
 ### 4.7 Pane ขวา — แท็บ Export XML
 
-**เพิ่ม 2026-10** ป้ายแท็บ "Export XML" พร้อมจำนวนบรรทัดและจุด error `XmlEditor` ผูกกับ `export_xml` (`uploadAccept=".xml,.txt"`, ชื่อดาวน์โหลด `export.xml`) ใต้ editor คำเตือนแบบไม่บล็อกจาก `lintExportXml(export_xml, content)` ปรากฏเป็นรายการสีอำพัน: element root ต้องเป็น `<Export>`, อย่างน้อยหนึ่ง `<Column>`, แต่ละคอลัมน์ต้องมี `Header` และมี `Field`/`Value`/`Expression` เพียงหนึ่งตัวพอดี, `Sort` ต้องมี `Field` และ `Desc` เป็น `true`/`false` และการอ้างอิง `Field`, `Sort Field` หรือ expression ที่มี `[bracket]` ใดที่ไม่ใช่คอลัมน์ที่ประกาศใน `<TableDataSource>` ของ Content XML (field ที่คำนวณ `GroupBy`, `BuName`, `CalculationMethod` ได้รับยกเว้น) ทำให้เกิด "… is not a column in Content XML — the cell will be empty" การบันทึกไม่เคยถูกบล็อกด้วยคำเตือนเหล่านี้ editor ว่างถูกบันทึกเป็น `null` ดู [XML Spec §4](/th/backstage/report-templates/xml-spec)
+**เพิ่ม 2026-10** ป้ายแท็บ "Export XML" พร้อมจำนวนบรรทัดและจุด error `XmlEditor` ผูกกับ `export_xml` (`uploadAccept=".xml,.txt"`, ชื่อดาวน์โหลด `export.xml`) ใต้ editor คำเตือนแบบไม่บล็อกจาก `lintExportXml(export_xml, content)` ปรากฏเป็นรายการสีอำพัน: element root ต้องเป็น `<Export>`, อย่างน้อยหนึ่ง `<Column>`, แต่ละคอลัมน์ต้องมี `Header` และมี `Field`/`Value`/`Expression` เพียงหนึ่งตัวพอดี, `Sort` ต้องมี `Field` และ `Desc` เป็น `true`/`false` และการอ้างอิง `Field`, `Sort Field` หรือ expression ที่มี `[bracketed]` ใดที่ไม่ใช่คอลัมน์ที่ประกาศใน `<TableDataSource>` ของ Content XML (field ที่คำนวณ `GroupBy`, `BuName`, `CalculationMethod` ได้รับยกเว้น) ทำให้เกิด "… is not a column in Content XML — the cell will be empty" การบันทึกไม่เคยถูกบล็อกด้วยคำเตือนเหล่านี้ editor ว่างถูกบันทึกเป็น `null` ดู [XML Spec §4](/th/backstage/report-templates/xml-spec)
 
 ### 4.8 Dialog preview และ Dialog layout editor (ภายในแท็บ Dialog XML)
 

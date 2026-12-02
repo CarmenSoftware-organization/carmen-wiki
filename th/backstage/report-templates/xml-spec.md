@@ -1,8 +1,8 @@
 ---
-title: Report Template — XML Spec
+title: Report Template — ข้อกำหนด XML (XML Spec)
 description: โครงสร้าง XML ของ Dialog, Content และ Export (การ map เป็น CSV); element Label/Date/Lookup/Group, Cols/ColSpan และการจับคู่ช่วง From/To
 published: true
-date: 2026-12-02T12:46:36.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, report-templates, xml
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'

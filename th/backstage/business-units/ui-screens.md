@@ -1,8 +1,8 @@
 ---
-title: Business Unit — UI Screens
+title: Business Unit — หน้าจอ UI (UI Screens)
 description: BusinessUnitManagement (list) และ BusinessUnitEdit แบบเจ็ดแท็บ — การสร้าง code อัตโนมัติ, ตัวสุ่มชื่อ schema, attachment policy, แท็บ Licenses ที่แยกออกจาก Users และแท็บ Notes สำหรับเจ้าหน้าที่เท่านั้น
 published: true
-date: 2026-12-02T12:37:40.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, business-units, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -188,7 +188,7 @@ Dialog (Add User to BU, Edit BU User, Remove BU User) ไม่เปลี่�
 
 ### 4.8 แท็บ Notes — ใหม่ (2026-10-26)
 
-บันทึกสำหรับเจ้าหน้าที่เท่านั้นของ BU: คอมเมนต์ภายในและไฟล์แนบที่ **ผู้ใช้ tenant ไม่เคยเห็น** หน้าคือ `NotesSection` — component ที่ไม่ผูกกับเจ้าของชุดเดียวกับที่แท็บ Notes ของ cluster ใช้ (`src/components/notes/`) โดยป้อน `businessUnitNoteService` เป็น adapter, `BU_NOTE_PERMISSIONS = { view: 'bu_note.view', manage: 'bu_note.manage' }` และ `scopeClusterId = cluster_id ของ BU` ดู [Clusters — UI Screens](/th/backstage/clusters/ui-screens) §4.6 สำหรับการไล่ component ฉบับเต็ม; ประเด็นเฉพาะของ BU:
+บันทึกสำหรับเจ้าหน้าที่เท่านั้นของ BU: คอมเมนต์ภายในและไฟล์แนบที่ **ผู้ใช้ tenant ไม่เคยเห็น** หน้าคือ `NotesSection` — component ที่ไม่ผูกกับเจ้าของชุดเดียวกับที่แท็บ Notes ของ cluster ใช้ (`src/components/notes/`) โดยป้อน `businessUnitNoteService` เป็น adapter, `BU_NOTE_PERMISSIONS = { view: 'bu_note.view', manage: 'bu_note.manage' }` และ `scopeClusterId = the BU's cluster_id` (cluster_id ของ BU) ดู [Clusters — UI Screens](/th/backstage/clusters/ui-screens) §4.6 สำหรับการไล่ component ฉบับเต็ม; ประเด็นเฉพาะของ BU:
 
 - **การมองเห็นแท็บ** เฉพาะ BU ที่มีอยู่ซึ่ง `cluster_id` โหลดแล้ว และเมื่อ `hasPermission('bu_note.view', { clusterId })` เป็น true แถบแสดงจำนวน ซึ่ง seed ตอนโหลดหน้าด้วย list request 1 แถว (`perpage=1` อ่านเฉพาะ `paginate.total`) และรักษาให้ทันสมัยด้วย `onTotalChange` panel mount แบบ lazy เมื่อเปิดครั้งแรกแล้วคง mount ไว้ (hidden ไม่ unmount) เพื่อให้ composer ที่ยังไม่ส่งหรือ draft ที่กำลังแก้รอดจากการสลับแท็บ
 - **สิทธิ์เขียน** (`bu_note.manage` **และ** `bu_note.view`): composer, แก้ในบรรทัด, ลบ, กู้คืน, เพิ่ม/ลบไฟล์แนบ `bu_note.view` อย่างเดียวให้ timeline แบบอ่านอย่างเดียว, panel ไฟล์, รายการบันทึกที่ถูกลบ และ sheet ประวัติ

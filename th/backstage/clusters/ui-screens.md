@@ -1,8 +1,8 @@
 ---
-title: Cluster — UI Screens
+title: Cluster — หน้าจอ UI (UI Screens)
 description: หน้าจอ ClusterManagement (list) และ ClusterEdit (create/view/edit) — เลย์เอาต์ plate แบบมีแท็บ, แท็บ Licensing, filter, dialog และ state ที่คงไว้ในเบราว์เซอร์
 published: true
-date: 2026-12-02T12:32:07.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, clusters, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'

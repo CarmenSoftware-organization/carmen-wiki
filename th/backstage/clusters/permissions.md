@@ -1,8 +1,8 @@
 ---
-title: Cluster — Permissions
+title: Cluster — สิทธิ์ (Permissions)
 description: Route guard ด้วย permission key, ชั้น feature flag, gate <Can> ภายในหน้า, การ redirect ระหว่าง platform authority กับ cluster admin และสิ่งที่ key cluster.* แต่ละตัวเปิดให้ใช้
 published: true
-date: 2026-12-02T12:32:07.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, clusters, permissions
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'

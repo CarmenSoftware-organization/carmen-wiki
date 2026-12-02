@@ -1,8 +1,8 @@
 ---
-title: User — UI Screens
+title: User — หน้าจอ UI (UI Screens)
 description: UserManagement (list) และ UserEdit (เมทริกซ์การมอบหมาย BU)
 published: true
-date: 2026-12-02T12:42:02.000Z
+date: 2026-12-02T12:48:32.000Z
 tags: book/backstage, users, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -141,7 +141,7 @@ Submit เรียก `POST /api-system/user` เมื่อสำเร็จ
 header ของการ์ดแสดง "`<n>` business unit(s) across `<m>` cluster(s)" และปุ่ม **Add BU** การแก้ไข gating สองข้อตั้งแต่ sync ครั้งก่อน:
 
 - **ปุ่ม Add BU** — มองเห็นเฉพาะเมื่อ `canAddBU` เป็น true: `hasPermission('cluster.update', { clusterId })` ประเมินข้ามสมาชิกภาพ cluster ของ user เอง **ไม่ใช่** แค่ "user สังกัดอย่างน้อยหนึ่ง cluster" (การตรวจของฉบับก่อน) ก่อนหน้านี้ไม่ได้บันทึกว่ามี gate เลย
-- **ปุ่ม Remove (ถังขยะ) ต่อแถว BU** — ตอนนี้ครอบด้วย `<Can permission="cluster.update" clusterId={cluster_id ของ BU เอง}>` scope ที่ cluster ของ BU นั้นเฉพาะ (ไม่ใช่สมาชิกภาพที่กว้างกว่าของผู้ดู) และ fallback เป็น sentinel ที่ไม่มีวันตรงกับ cluster จริงเมื่อ cluster ของ BU เองไม่ถูก resolve (กลุ่ม "Other business units") ก่อนหน้านี้ไม่ได้บันทึกว่ามี gate เลย
+- **ปุ่ม Remove (ถังขยะ) ต่อแถว BU** — ตอนนี้ครอบด้วย `<Can permission="cluster.update" clusterId={bu's own cluster_id}>` (cluster_id ของ BU เอง) scope ที่ cluster ของ BU นั้นเฉพาะ (ไม่ใช่สมาชิกภาพที่กว้างกว่าของผู้ดู) และ fallback เป็น sentinel ที่ไม่มีวันตรงกับ cluster จริงเมื่อ cluster ของ BU เองไม่ถูก resolve (กลุ่ม "Other business units") ก่อนหน้านี้ไม่ได้บันทึกว่ามี gate เลย
 
 ยังคงไม่มีตัวควบคุม Add/Remove สำหรับ *สมาชิกภาพ cluster เอง* บนหน้านี้ — มีเพียงการมอบหมาย BU ที่แก้ไขที่นี่; สมาชิกภาพ cluster จัดการบนหน้า edit ของ cluster
 
@@ -169,7 +169,7 @@ Field ใน dialog:
 
 ไม่มี checkbox `is_default` ใน dialog นี้ field `is_default` แสดงบนแถวการมอบหมาย BU ที่มีอยู่แต่ไม่ถูกตั้งระหว่าง flow Add BU ปัจจุบันไม่มีพื้นผิว Backstage SPA ใดตั้ง `is_default`; flag เขียนได้เฉพาะที่ระดับ backend API หรือ DB
 
-Submit: ตรวจซ้ำ `hasPermission('cluster.update', { clusterId: selectedClusterId })` กับ cluster ที่เลือกจริง (ไม่ใช่แค่ `canAddBU` ที่กว้างกว่า) ก่อนเรียก `businessUnitService.createUserBusinessUnit({ user_id, business_unit_id, role })` → `POST /api-system/user/business-units` เมื่อสำเร็จ dialog ปิด toast ยืนยัน และ `fetchUser()` re-fetch ปุ่ม **Add** ถูก disable ขณะ request กำลังทำงานหรือหากยังไม่ได้เลือก BU (การลบผ่านไอคอนถังขยะ — gate ด้วย `<Can permission="cluster.update" clusterId={cluster_id ของ BU เอง}>`, §4.2 — เรียก `deleteUserBusinessUnit(id)` → `DELETE /api-system/user/business-units/:id` ซึ่งตรวจซ้ำกับ cluster ของ BU เองก่อนยิงด้วย)
+Submit: ตรวจซ้ำ `hasPermission('cluster.update', { clusterId: selectedClusterId })` กับ cluster ที่เลือกจริง (ไม่ใช่แค่ `canAddBU` ที่กว้างกว่า) ก่อนเรียก `businessUnitService.createUserBusinessUnit({ user_id, business_unit_id, role })` → `POST /api-system/user/business-units` เมื่อสำเร็จ dialog ปิด toast ยืนยัน และ `fetchUser()` re-fetch ปุ่ม **Add** ถูก disable ขณะ request กำลังทำงานหรือหากยังไม่ได้เลือก BU (การลบผ่านไอคอนถังขยะ — gate ด้วย `<Can permission="cluster.update" clusterId={bu's own cluster_id}>` (cluster_id ของ BU เอง), §4.2 — เรียก `deleteUserBusinessUnit(id)` → `DELETE /api-system/user/business-units/:id` ซึ่งตรวจซ้ำกับ cluster ของ BU เองก่อนยิงด้วย)
 
 ### 5.2 Dialog Change Password
 
