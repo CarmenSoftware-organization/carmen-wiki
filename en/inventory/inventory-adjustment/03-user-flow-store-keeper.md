@@ -2,7 +2,7 @@
 title: Inventory Adjustment — User Flow — Store Keeper
 description: The day-to-day flow for entering a Stock-In or Stock-Out adjustment — Save keeps a draft, Commit posts it to the ledger.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-11-28T05:17:16.000Z'
 tags: inventory-adjustment, user-flow, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 # Inventory Adjustment — User Flow — Store Keeper
 
 > **At a Glance**
-> **Persona:** Store Keeper (any user with `inventory_management.view`) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment) &nbsp;·&nbsp; **What happens:** fill the form, **Save** a `draft` (nothing moves), **Commit** to post — `PATCH /{id}/commit` writes the ledger and locks the document &nbsp;·&nbsp; **Key permission:** `inventory_management.view` (generic; no dedicated create/commit permission is checked in this module's routes)
+> **Persona:** Store Keeper (any user with `inventory_management.inventory_adjustment.view`) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment) &nbsp;·&nbsp; **What happens:** fill the form, **Save** a `draft` (nothing moves), **Commit** to post — `PATCH /{id}/commit` writes the ledger and locks the document &nbsp;·&nbsp; **Key permission:** `inventory_management.inventory_adjustment.view` (resource-level; no dedicated create/commit permission is checked in this module's routes)
 > **What this persona does:** Opens Add Stock-In / Add Stock-Out, picks a reason and location, enters product lines, saves, commits.
 
 ### Workflow position
@@ -28,12 +28,13 @@ graph LR
 
 ## 1. Role in This Module
 
-There is no code-level distinction between a "Store Keeper" and any other user of this screen — the nav entry and the routes gate on the single generic permission `inventory_management.view`. This page describes the flow from the perspective of whoever is physically entering the document (found stock, breakage, count discrepancy). Within the module, that user:
+There is no code-level distinction between a "Store Keeper" and any other user of this screen — the nav entry and the routes gate on the resource-level permission `inventory_management.inventory_adjustment.view` (the route guard accepts the `inventory_adjustment.*` sub-keys; the old module-key check that locked real users out was the FE-6 regression, fixed — TC-IADJ-700001). This page describes the flow from the perspective of whoever is physically entering the document (found stock, breakage, count discrepancy). Within the module, that user:
 
 - Opens **Add Stock-In** (`/inventory-management/inventory-adjustment/new?type=stock-in`) or **Add Stock-Out** (`…?type=stock-out`).
-- Picks a reason from the direction-filtered list (`tb_adjustment_type` rows where `type` matches), a location (filtered to Inventory/Consignment types client-side), and one or more product lines.
+- Picks a reason from the direction-filtered list (`tb_adjustment_type` rows where `type` matches — filtered server-side together with active-only), a location (filtered to Inventory/Consignment types client-side), and one or more product lines.
 - Clicks **Save** to keep a `draft` (`POST /stock-ins` | `/stock-outs`; the app stays on the new document in view mode), or **Commit** to post it. Commit from a never-saved form first creates the draft, then calls `PATCH /{id}/commit` (`confirmCommit`, `ia-form.tsx`).
 - Can re-open a draft (**Edit**), change header and lines (`PATCH /{id}/save`), **Delete** it from view mode, or **Void** it from Edit mode.
+- If the BU enables line dimensions (`dimension.ia.enabled`), sees a chip row under each line and fills the dimensions the lines' GL accounts require; the commit refuses (`LINE_DIMENSION_*`, 422) until every mandatory dimension of every line is satisfied.
 
 ## 2. Entry Point and Primary Flow
 
@@ -45,12 +46,12 @@ There is no code-level distinction between a "Store Keeper" and any other user o
 **Primary flow (Stock-In, 7 steps):**
 
 1. **Open Add Stock-In.** The form's date defaults to today, capped at the current period's end (`resolveDefaultDate`); it must fall inside the current period window and not after today (Zod, front-end only) and, server-side, inside an open/locked inventory period.
-2. **Pick the reason.** The **Reason** field (`adjustment_type_id`) lists only active `tb_adjustment_type` rows with `type = stock_in`, filtered client-side.
+2. **Pick the reason.** The **Reason** field (`adjustment_type_id`) lists only active `tb_adjustment_type` rows with `type = stock_in` — the lookup sends the filter to the server (a stored value on an old document still resolves by id even if the reason was deactivated since).
 3. **Pick the location.** `LookupUserLocation` filters to Inventory/Consignment location types.
-4. **Add lines.** Clicking **Add Item** opens the product picker immediately (`1f0f1f1a`) and warns if no location is selected yet. Each line: product (scoped to the selected location), `qty` (`≥ 0` in Zod, `min(0)`), `cost_per_unit` — pre-filled from the product's current cost at that location (`useProductCostByLocationQty`, `e246abaa`) but editable. (The API also accepts `expired_at` per line; the form has no field for it.)
+4. **Add lines.** Clicking **Add Item** opens the product picker immediately (`1f0f1f1a`) and warns if no location is selected yet. Each line: product (scoped to the selected location), `qty` (`≥ 0` in Zod, `min(0)`), `cost_per_unit` — pre-filled from the BU's *Default price for added items* setting (`si.cost-from`, via `useStockInDefaultCost` / `resolveStockInDefaultCost`, as of the document date) but editable; the suggestion is rewritten only when product, location or document date change, so a typed price survives qty edits. (The API also accepts `expired_at` per line; the form has no field for it.)
 5. **Enter an optional description** (max 256 characters; not required).
 6. **Save.** `POST /stock-ins` creates the header at `draft` with `si_no` numbered from `si_date`; the screen switches to view mode on the new document. Nothing has moved yet.
-7. **Commit.** The form is validated first, then a confirm dialog ("commit = post to stock, no further edits") opens; on confirm `PATCH /stock-ins/{id}/commit` with the current `doc_version` posts every line (`executeAdjustmentIn` — new cost layer at the entered cost, `at_period` from `si_date`), stamps `inventory_transaction_id`, sets `completed`, and returns to the list.
+7. **Commit.** The form is validated first (lines' dimensions too, when the BU enables `dimension.ia.enabled`), then a confirm dialog ("commit = post to stock, no further edits") opens; on confirm `PATCH /stock-ins/{id}/commit` with the current `doc_version` posts every line (`executeAdjustmentIn` — new cost layer at the entered cost, `at_period` from `si_date`), stamps `inventory_transaction_id`, sets `completed`, and returns to the list.
 
 **Stock-Out differs in three ways:**
 

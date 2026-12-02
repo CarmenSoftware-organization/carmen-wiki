@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Test Scenarios — Outlet Manager
 description: test case ของ Outlet Manager (การบริโภค read-only, explosion demand, variance, feedback) สำหรับโมดูล recipe
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:45:10.000Z'
 tags: recipe, test-scenarios, outlet-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Outlet Manager (read-only บน recipe library) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **scenario:** ~23
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
-> **การครอบคลุม E2E:** ไม่มีสำหรับภายในสูตร; spec อัตโนมัติมีเฉพาะหน้าจอ master-data (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`) (`701-sr.spec.ts` ครอบคลุมเฉพาะ SR ธรรมดา — ไม่มีเส้นทาง recipe-driven auto-create อยู่ในโค้ด) ตรวจสอบซ้ำ 2026-10-27 (ไม่มี spec ใหม่ตั้งแต่ 2026-09-22) — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios)
+> **การครอบคลุม E2E:** ไม่มีสำหรับภายในสูตร; spec อัตโนมัติมีสำหรับหน้าจอ master-data (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`) และ ตั้งแต่ 2026-10-27 หน้าจอ POS ที่ persona นี้ใช้ (`140-import-pos`, `141-sales-consumption`) (`701-sr.spec.ts` ครอบคลุมเฉพาะ SR ธรรมดา — ไม่มีเส้นทาง recipe-driven auto-create อยู่ในโค้ด) ตรวจสอบซ้ำ 2026-11-28 — ดู [04-test-scenarios](/th/inventory/recipe/04-test-scenarios)
 
 > **สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)** surface ของ Outlet Manager ที่ scenario เหล่านี้ทดสอบยังไม่มีอยู่: ไม่มี permission อ่านสูตรแบบ read-only เฉพาะ persona (มีเพียง `operation_plan.recipe.view` ทั่วไป), ไม่มีมุมมองสูตรระดับ outlet, ไม่มีการสร้าง SR อัตโนมัติจากสูตร (ไม่มี `recipe_id` ในโค้ด SR) และไม่มี dashboard variance — แต่ recipe explosion **มีอยู่แล้ว**สำหรับการตัดสต็อกจากยอดขาย POS ([Sales Consumption](/th/inventory/recipe/sales-consumption)); ใบเบิกสินค้าเองมีจริงแต่ทำด้วยมือ scenario ด้านล่างให้ถือเป็นแผน acceptance ของดีไซน์
 

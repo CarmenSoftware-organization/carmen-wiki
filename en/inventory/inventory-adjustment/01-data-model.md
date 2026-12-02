@@ -2,7 +2,7 @@
 title: Inventory Adjustment — Data Model
 description: Entities, fields, relationships, and enums for the inventory-adjustment module.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-11-28T05:17:16.000Z'
 tags: inventory-adjustment, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -26,7 +26,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 
 The Inventory Adjustment module is the **document layer** for manual stock-in / stock-out corrections — write-offs, write-ons, found stock, and expiry / damage / breakage adjustments that do not flow through a procurement (GRN) or consumption (Store Requisition) document. Unlike the other document-centric modules, the adjustment module **does not own a single `tb_inventory_adjustment` model** in the canonical Prisma schema: the persisted shape is **two parallel document trees** — `tb_stock_in` (inbound / write-on direction) and `tb_stock_out` (outbound / write-off direction) — joined by a shared classifier table `tb_adjustment_type` that carries a `code` / `name` (e.g. `FOUND_STOCK`, `BREAKAGE`) and is keyed by `enum_adjustment_type` (`stock_in` / `stock_out` / `eop_in` / `eop_out`).
 
-Both `tb_stock_in` and `tb_stock_out` follow the standard document spine — header (`si_no` / `so_no`, `si_date` / `so_date`, location, adjustment-type, `doc_status`, workflow columns, comments) plus child detail rows (per product, with `qty`, `cost_per_unit`, `total_cost`, `expired_at` on the stock-in side, and the `inventory_transaction_id` back-reference to the [inventory](/en/inventory/inventory) ledger). **Since 2026-07-30 (`281a16399`) `StockInService.create()` / `StockOutService.create()` write `doc_status = draft`** and touch nothing in the ledger; `commit()` (`PATCH /{id}/commit`) is the posting event — it writes a `tb_inventory_transaction` row of `inventory_doc_type = stock_in` / `stock_out` per line, stamps `inventory_transaction_id` on the detail, and flips the header to `completed`. `voidStockIn` / `voidStockOut` set `voided` (plus `deleted_at`); `in_progress` and `cancelled` exist on the shared `enum_doc_status` but are never written by this module. Lot data lives on the inventory transaction side (`current_lot_no` / `from_lot_no` on `tb_inventory_transaction_detail`, `lot_no` / `lot_index` on `tb_inventory_transaction_cost_layer`, system-generated in the `{location_code}{YYMM}{seq4}` format from `buildLotNo`), **not** on the stock-in / stock-out detail row itself, and there is no lot-selection UI anywhere in this module's frontend.
+Both `tb_stock_in` and `tb_stock_out` follow the standard document spine — header (`si_no` / `so_no`, `si_date` / `so_date`, location, adjustment-type, `doc_status`, workflow columns, comments) plus child detail rows (per product, with `qty`, `cost_per_unit`, `total_cost`, `expired_at` on the stock-in side, and the `inventory_transaction_id` back-reference to the [inventory](/en/inventory/inventory) ledger). **Since 2026-07-30 (`281a16399`) `StockInService.create()` / `StockOutService.create()` write `doc_status = draft`** and touch nothing in the ledger; `commit()` (`PATCH /{id}/commit`) is the posting event — it writes a `tb_inventory_transaction` row of `inventory_doc_type = stock_in` / `stock_out` per line, stamps `inventory_transaction_id` on the detail, and flips the header to `completed`. `voidStockIn` / `voidStockOut` set `voided` (plus `deleted_at`); `in_progress` and `cancelled` exist on the shared `enum_doc_status` but are never written by this module. **Per-line dimensions (2026-11)** hang off each detail row through the junction tables `tb_stock_in_detail_dimension` / `tb_stock_out_detail_dimension` (typed value columns, `@@unique([stock_in_detail_id|stock_out_detail_id, dimension_id])`); the old JSON `dimension` columns on the headers, details and `tb_adjustment_type` were dropped when line dimensions moved to these tables (`36b4abf27`, `6eb676345`), and the detail dedupe key shrank to `[stock_in_id|stock_out_id, product_id, deleted_at]`. Lot data lives on the inventory transaction side (`current_lot_no` / `from_lot_no` on `tb_inventory_transaction_detail`, `lot_no` / `lot_index` on `tb_inventory_transaction_cost_layer`, system-generated in the `{location_code}{YYMM}{seq4}` format from `buildLotNo`), **not** on the stock-in / stock-out detail row itself, and there is no lot-selection UI anywhere in this module's frontend.
 
 The module sits **between the operations floor and the inventory ledger**. [physical-count](/en/inventory/physical-count)'s `submit()` creates `tb_stock_in` (overage) / `tb_stock_out` (shortage) rows directly at `doc_status = completed` with the BU's `eop_in` / `eop_out` `adjustment_type_id` — and, since the 2026-10 code, **posts them through `executeAdjustmentIn/Out`** in the same transaction (re-verified 2026-10-27; the 2026-09-22 "never calls the ledger" finding no longer holds), so they carry an `inventory_transaction_id` like committed manual documents. The POS sale import is a third producer of `tb_stock_out` (type `SALE`, `sales_consumption_id` set). [wastage-reporting](/en/inventory/inventory-adjustment/wastage-reporting)'s write-off creates a `tb_stock_out` per location and commits it through `executeAdjustmentOut` in the same call. Every manual commit calls the same shared `InventoryTransactionService` (`executeAdjustmentIn` / `executeAdjustmentOut`) that GRN, SR, and period-end also use, feeding [costing](/en/inventory/costing) for FIFO layer creation / weighted-average refresh. No GL/journal code exists in this module — the 2026-09 GL core (`tb_gl_jv*`) has no hook from stock-in / stock-out.
 
@@ -34,7 +34,7 @@ The module sits **between the operations floor and the inventory ledger**. [phys
 
 ### 2.1 tb_adjustment_type
 
-The **reason-code classifier** for both `tb_stock_in` and `tb_stock_out` documents. A reason-code row carries a `code` (e.g. `BREAKAGE`, `FOUND_STOCK`), a human-readable `name`, the constrained direction via `enum_adjustment_type` (four values — see Section 4), and a free-text `description`. Reason codes are maintained on a separate master-data screen (`/config/adjustment-type`, [master-data/adjustment-type](/en/inventory/master-data/adjustment-type)) and, at adjustment-document creation time, only drive reason-list filtering by direction on the frontend (`ADJUSTMENT_TYPE.STOCK_IN` / `STOCK_OUT` in `types/adjustment-type.ts`). The table now has a nullable `chart_of_accounts_id` (contra GL account, no Prisma relation; accepted by the create/update DTO) but nothing in stock-in/out code reads it; no document-required or quality-check flag exists — `info` and `dimension` are present in the schema but no code in this module reads or writes recognised keys on either.
+The **reason-code classifier** for both `tb_stock_in` and `tb_stock_out` documents. A reason-code row carries a `code` (e.g. `BREAKAGE`, `FOUND_STOCK`), a human-readable `name`, the constrained direction via `enum_adjustment_type` (four values — see Section 4), and a free-text `description`. Reason codes are maintained on a separate master-data screen (`/config/adjustment-type`, [master-data/adjustment-type](/en/inventory/master-data/adjustment-type)) and, at adjustment-document creation time, drive reason-list filtering by direction (the form's lookup sends an active-only + `type` filter to the server). The table now has a nullable `chart_of_accounts_id` (contra GL account, no Prisma relation; accepted by the create/update DTO): no GL entry is ever posted from it, but the physical-count submit reads it to fill mandatory dimension defaults on the compensating stock-in / stock-out lines it creates, and it participates in the per-account dimension enforcement of an IA commit through the account mapping (which is keyed by `adjustment_type_id`). No document-required or quality-check flag exists — `info` is present in the schema but no code in this module reads or writes recognised keys on it (the old JSON `dimension` column was dropped with the 2026-11 line-dimension refactor).
 
 | Field | Prisma Type | Nullable | Description |
 | ----- | ----------- | -------- | ----------- |
@@ -42,12 +42,12 @@ The **reason-code classifier** for both `tb_stock_in` and `tb_stock_out` documen
 | `id` | `String @db.Uuid` | No | Primary key; `gen_random_uuid()`. |
 | `code` | `String @db.VarChar` | No | Reason-code mnemonic, e.g. `BREAKAGE`, `FOUND_STOCK`. Unique within `deleted_at`. |
 | `name` | `String @db.VarChar` | No | Display name for picker UI. |
-| `type` | `enum_adjustment_type` | No | Direction classifier: `stock_in` or `stock_out` for user-raised adjustments (filters the reason list shown on the corresponding document, client-side only — see § 5 item 2); `eop_in` / `eop_out` are period-end-reserved values not offered by this module's reason picker. See Section 4 for the full enum. |
+| `type` | `enum_adjustment_type` | No | Direction classifier: `stock_in` or `stock_out` for user-raised adjustments (the form's lookup filters the reason list by this column server-side, together with `is_active` — see § 3 note 1); `eop_in` / `eop_out` are period-end-reserved values not offered by this module's reason picker. See Section 4 for the full enum. |
+| `chart_of_accounts_id` | `String @db.Uuid` | Yes | Contra GL account of this adjustment type (no Prisma relation). Validated by the adjustment-type service (must be an active, non-header/non-summary account). Not used to post GL; read by the physical-count submit to default the compensating lines' mandatory dimensions, and resolved as an account-mapping key during IA-commit dimension enforcement. |
 | `description` | `String @db.VarChar` | Yes | Free-text explanation. |
 | `is_active` | `Boolean` | Yes | Default `true`. Inactive reasons are hidden from new-document pickers but remain readable on historical documents. |
 | `note` | `String @db.VarChar` | Yes | Free-text note. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. No recognised keys found read or written anywhere in this module's frontend or backend. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. No recognised keys found used. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp; defaults to `now()`. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -55,7 +55,7 @@ The **reason-code classifier** for both `tb_stock_in` and `tb_stock_out` documen
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Soft-delete timestamp; non-null hides the row from new-document pickers. |
 | `deleted_by_id` | `String @db.Uuid` | Yes | Soft-delete actor id. |
 
-**Constraints:** `@id` on `id`. Back-relations: many `tb_stock_in`, many `tb_stock_out`.
+**Constraints:** `@id` on `id`. Back-relations: many `tb_stock_in`, many `tb_stock_out`, many `tb_account_mapping`.
 **Indexes:** `@@unique([code, deleted_at])` as `AT1_code_u`; `@@index([code])` as `AT1_code_idx`.
 
 ### 2.2 tb_stock_in
@@ -86,8 +86,7 @@ The **inbound adjustment document header**. One row per stock-in event, carrying
 | `last_action_by_id` | `String @db.Uuid` | Yes | Not observed to be set by this module's service. |
 | `last_action_by_name` | `String @db.VarChar` | Yes | Not observed to be set by this module's service. |
 | `note` | `String @db.VarChar` | Yes | Free-text note. |
-| `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. `create()` passes the client-supplied value through unmodified (`info: item.info || null`); no recognised keys are interpreted by this module's backend. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. Passed through unmodified; no recognised keys interpreted. |
+| `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. `create()` passes the client-supplied value through unmodified (`info: item.info || null`); no recognised keys are interpreted by this module's backend. `voidStockIn()` stores the void reason on it as `info.void_reason`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency counter; default `0`. Checked on the update `where` clause. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
@@ -101,7 +100,7 @@ The **inbound adjustment document header**. One row per stock-in event, carrying
 
 ### 2.3 tb_stock_in_detail
 
-The **per-product detail line on a stock-in document**. One row per affected product line; carries `qty` (positive for inbound), `cost_per_unit`, `total_cost`, and the back-reference `inventory_transaction_id` that links to the [inventory](/en/inventory/inventory) ledger row. Because posting happens at commit (§ 1), `inventory_transaction_id` is populated on every real row — there is no draft-then-post window in which it stays null. `cost_per_unit` is user-entered on this screen (pre-filled from the current location average as a starting suggestion) and is what the ledger actually uses to build the new cost layer. Comments and attachments per detail line hang off `tb_stock_in_detail_comment`.
+The **per-product detail line on a stock-in document**. One row per affected product line; carries `qty` (positive for inbound), `cost_per_unit`, `total_cost`, and the back-reference `inventory_transaction_id` that links to the [inventory](/en/inventory/inventory) ledger row. Because posting happens at commit (§ 1), `inventory_transaction_id` is populated on every real row — there is no draft-then-post window in which it stays null. `cost_per_unit` is user-entered on this screen (pre-filled from the BU's `si.cost-from` pricing setting as a starting suggestion) and is what the ledger actually uses to build the new cost layer. Comments and attachments per detail line hang off `tb_stock_in_detail_comment`; per-line dimensions hang off `tb_stock_in_detail_dimension`.
 
 | Field | Prisma Type | Nullable | Description |
 | ----- | ----------- | -------- | ----------- |
@@ -122,8 +121,7 @@ The **per-product detail line on a stock-in document**. One row per affected pro
 | `expired_at` | `DateTime @db.Timestamptz(6)` | Yes | Line expiry (migration `20260731120000_add_inflow_price_expiry`; DTO/swagger since 2026-08-03). Accepted on create, save and the detail endpoints and returned by `GET /details`; the shipped form has no input for it. |
 | `note` | `String @db.VarChar` | Yes | Free-text note. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. Passed through unmodified by `create()`; no recognised keys interpreted (no lot/expiry fields — this module has no lot-entry UI). |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. Passed through unmodified. |
-| `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency counter; default `0`. |
+| `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency counter; default `0`. The FE sends it back with every updated line on `/save` (omitting it makes `/save` answer `stock_in_detail.update.N.doc_version: Required`). |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -131,8 +129,8 @@ The **per-product detail line on a stock-in document**. One row per affected pro
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Soft-delete timestamp. |
 | `deleted_by_id` | `String @db.Uuid` | Yes | Soft-delete actor id. |
 
-**Constraints:** `@id` on `id`. FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_in_id → tb_stock_in.id` (`NoAction`). Back-relations: many `tb_stock_in_detail_comment`.
-**Indexes:** `@@unique([stock_in_id, product_id, dimension, deleted_at])` as `SIT1_stock_in_product_dimension_u`; `@@index([stock_in_id, product_id])` as `SIT2_stock_in_product_idx`; `@@index([stock_in_id])` as `SIT2_stock_in_idx`.
+**Constraints:** `@id` on `id`. FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_in_id → tb_stock_in.id` (`NoAction`). Back-relations: many `tb_stock_in_detail_comment`, many `tb_stock_in_detail_dimension` (cascade delete with the line).
+**Indexes:** `@@unique([stock_in_id, product_id, deleted_at])` as `SIT1_stock_in_product_u` (the old `dimension` column left the dedupe key when line dimensions became rows); `@@index([stock_in_id, product_id])` as `SIT2_stock_in_product_idx`; `@@index([stock_in_id])` as `SIT2_stock_in_idx`.
 
 Comment / attachment tables for this module are documented separately — see [01a — Data Model — Comment Tables](/en/inventory/inventory-adjustment/01a-data-model-comments).
 
@@ -146,7 +144,7 @@ The **outbound adjustment document header**. Mirror-image of `tb_stock_in` with 
 | `so_date` | `DateTime @db.Timestamptz(6)` | Yes | Document date. |
 | `so_no` | `String @db.VarChar` | Yes | Human-readable stock-out number; unique within `deleted_at`. Reserved at create from `so_date` by `reserveStockDocumentNumbers` (type `STOCK-OUT`) inside the creating transaction. |
 | `description` | `String @db.VarChar` | Yes | Header-level description; optional. |
-| `adjustment_type_id` | `String @db.Uuid` | Yes | FK to `tb_adjustment_type.id` (`onDelete: NoAction`). Reason picker filters to `type = stock_out` client-side only. |
+| `adjustment_type_id` | `String @db.Uuid` | Yes | FK to `tb_adjustment_type.id` (`onDelete: NoAction`). Reason picker filters to `type = stock_out` server-side (together with `is_active`). |
 | `adjustment_type_code` | `String @db.VarChar` | Yes | Snapshot. |
 | `doc_status` | `enum_doc_status` | No | Schema default `draft` — written by `StockOutService.create()`; `commit()` → `completed` (after the on-hand pre-check and the ledger write); `voidStockOut()` → `voided` (+ `deleted_at`). Same lifecycle as `tb_stock_in` (§ 2.2). |
 | `location_id` | `String @db.Uuid` | Yes | FK to `tb_location.id` — source location for the outbound. |
@@ -164,8 +162,7 @@ The **outbound adjustment document header**. Mirror-image of `tb_stock_in` with 
 | `last_action_by_id` | `String @db.Uuid` | Yes | Not observed to be set by this module. |
 | `last_action_by_name` | `String @db.VarChar` | Yes | Not observed to be set by this module. |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
-| `info` | `Json @db.JsonB` | Yes | Extension bag; passed through unmodified, no recognised keys. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; passed through unmodified. |
+| `info` | `Json @db.JsonB` | Yes | Extension bag; passed through unmodified, no recognised keys. `voidStockOut()` stores the void reason on it as `info.void_reason`. |
 | `doc_version` | `Int @db.Integer` | No | Default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
@@ -174,7 +171,7 @@ The **outbound adjustment document header**. Mirror-image of `tb_stock_in` with 
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Soft-delete timestamp. |
 | `deleted_by_id` | `String @db.Uuid` | Yes | Soft-delete actor id. |
 
-**Constraints:** `@id` on `id`. FKs: `adjustment_type_id → tb_adjustment_type.id` (`NoAction`); `location_id → tb_location.id` (`NoAction`). Back-relations: many `tb_stock_out_detail`, many `tb_stock_out_comment`.
+**Constraints:** `@id` on `id`. FKs: `adjustment_type_id → tb_adjustment_type.id` (`NoAction`); `location_id → tb_location.id` (`NoAction`); `sales_consumption_id → tb_sales_consumption.id` (stock-outs produced by a Sales Consumption). Back-relations: many `tb_stock_out_detail`, many `tb_stock_out_comment`.
 **Indexes:** `@@unique([so_no, deleted_at])` as `SO1_so_no_u`; `@@index([so_no])` as `SO0_so_no_idx`.
 
 ### 2.5 tb_stock_out_detail
@@ -195,12 +192,11 @@ The **per-product detail line on a stock-out document**. Similar shape to `tb_st
 | `product_local_name` | `String @db.VarChar` | Yes | Localised snapshot. |
 | `product_sku` | `String @db.VarChar` | Yes | SKU snapshot. |
 | `qty` | `Decimal @db.Decimal(20, 5)` | Yes | Outbound quantity, entered positive on the form; default `0`. Client-side Zod requires `qty >= 0` (relaxed from `>= 1`). At commit the service pre-checks Σ qty per product against on-hand (`STOCK_OUT_INSUFFICIENT_STOCK`). |
-| `cost_per_unit` | `Decimal @db.Decimal(20, 5)` | Yes | `0` on a draft; set to the **posted** unit cost (absolute value) at commit (see note above). |
-| `total_cost` | `Decimal @db.Decimal(20, 5)` | Yes | `0` on a draft; set to the **posted** total cost (absolute value) at commit, like `cost_per_unit`. The frontend's client-side preview (`useProductLastReceiving`) is never persisted. |
+| `cost_per_unit` | `Decimal @db.Decimal(20, 5)` | Yes | `0` on a draft (the form shows only an estimate, and the estimate is **not** persisted — FE-5: a reopened draft reads Cost/Unit `0.00`); set to the **posted** unit cost (absolute value) at commit (see note above). |
+| `total_cost` | `Decimal @db.Decimal(20, 5)` | Yes | `0` on a draft; set to the **posted** total cost (absolute value) at commit, like `cost_per_unit`. The frontend's client-side preview (`useProductCostByLocationQty`) is never persisted. |
 | `note` | `String @db.VarChar` | Yes | Free-text. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. Passed through unmodified; no recognised keys (no lot-override field — this module has no lot UI). |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. Passed through unmodified. |
-| `doc_version` | `Int @db.Integer` | No | Default `0`. |
+| `doc_version` | `Int @db.Integer` | No | Default `0`. The FE sends it back with every updated line on `/save`, same as the stock-in side. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Last-update timestamp. |
@@ -208,13 +204,13 @@ The **per-product detail line on a stock-out document**. Similar shape to `tb_st
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Soft-delete timestamp. |
 | `deleted_by_id` | `String @db.Uuid` | Yes | Soft-delete actor id. |
 
-**Constraints:** `@id` on `id`. FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_out_id → tb_stock_out.id` (`NoAction`). Back-relations: many `tb_stock_out_detail_comment`.
-**Indexes:** `@@unique([stock_out_id, product_id, dimension, deleted_at])` as `SOT1_stock_out_product_dimension_u`; `@@index([stock_out_id, product_id])` as `SOT2_stock_out_product_idx`; `@@index([stock_out_id])` as `SOT2_stock_out_idx`.
+**Constraints:** `@id` on `id`. FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_out_id → tb_stock_out.id` (`NoAction`). Back-relations: many `tb_stock_out_detail_comment`, many `tb_stock_out_detail_dimension` (cascade delete with the line).
+**Indexes:** `@@unique([stock_out_id, product_id, deleted_at])` as `SOT1_stock_out_product_u`; `@@index([stock_out_id, product_id])` as `SOT2_stock_out_product_idx`; `@@index([stock_out_id])` as `SOT2_stock_out_idx`.
 
 ## 3. Relationships
 
 ```
-tb_adjustment_type  (reason-code master — stock_in or stock_out direction, client-filtered only)
+tb_adjustment_type  (reason-code master — stock_in or stock_out direction; the picker filters server-side by type + is_active)
     │  enum_adjustment_type ∈ {stock_in, stock_out, eop_in, eop_out}
     │
     ├─1──*──► tb_stock_in   (inbound adjustment document — draft at creation, completed at commit, voided by void)
@@ -223,7 +219,8 @@ tb_adjustment_type  (reason-code master — stock_in or stock_out direction, cli
     │           │           │
     │           │           ├──► tb_inventory_transaction (inventory_transaction_id, stamped at commit)
     │           │           ├──► tb_product
-    │           │           └─1──*──► tb_stock_in_detail_comment
+    │           │           ├─1──*──► tb_stock_in_detail_comment
+    │           │           └─1──*──► tb_stock_in_detail_dimension (per-line dimension rows, unique per dimension_id)
     │           │
     │           ├─1──*──► tb_stock_in_comment (header comments)
     │           └──► tb_location  (location_id — destination of inbound)
@@ -234,14 +231,15 @@ tb_adjustment_type  (reason-code master — stock_in or stock_out direction, cli
                 │           │
                 │           ├──► tb_inventory_transaction (inventory_transaction_id, stamped at commit)
                 │           ├──► tb_product
-                │           └─1──*──► tb_stock_out_detail_comment
+                │           ├─1──*──► tb_stock_out_detail_comment
+                │           └─1──*──► tb_stock_out_detail_dimension (per-line dimension rows, unique per dimension_id)
                 │
                 ├─1──*──► tb_stock_out_comment
+                ├──► tb_sales_consumption (sales_consumption_id — set on stock-outs a Sales Consumption produced)
                 └──► tb_location  (location_id — source of outbound)
 
 
-create() writes the header at doc_status = completed AND writes the ledger
-row in the same DB transaction — there is no separate posting step:
+commit() writes the ledger rows in one transaction (create stays a draft):
     ▼
 tb_inventory_transaction  (header: inventory_doc_type ∈ {stock_in, stock_out},
                                    inventory_doc_no = tb_stock_in.id / tb_stock_out.id)
@@ -258,7 +256,8 @@ tb_inventory_transaction  (header: inventory_doc_type ∈ {stock_in, stock_out},
 
 Notes:
 
-- **Two parallel document trees, one classifier.** `tb_stock_in` and `tb_stock_out` are independent Prisma models with the same shape; the `tb_adjustment_type` row's `type` column is used by the frontend to filter which reasons appear on which document's picker, but the backend's header validation only checks that the referenced `tb_adjustment_type` row exists — it does not re-check `type` matches the document's direction, so this is a client-side-only constraint.
+- **Two parallel document trees, one classifier.** `tb_stock_in` and `tb_stock_out` are independent Prisma models with the same shape; the `tb_adjustment_type` row's `type` column filters which reasons appear on which document's picker (a server-side `type` + `is_active` filter since the lookup moved to server search), but the backend's header validation only checks that the referenced `tb_adjustment_type` row exists — it does not re-check `type` matches the document's direction, so a direct API call with a mismatched-direction reason is still not rejected server-side.
+- **Per-line dimensions are rows, not JSON.** `tb_stock_in_detail_dimension` / `tb_stock_out_detail_dimension` store one row per dimension of a line (`dimension_id` unique per line, typed value columns `value_text` / `value_number` / `value_date` / `value_boolean`, plus `dimension_value_id`, `dimension_code`, `value_code`); they cascade-delete with their line. The FE sends `dimensions` on create / save only for lines the user edited (`dimensions_dirty`), and the IA-commit checkpoint reads the stored rows (see [02 — Business Rules](/en/inventory/inventory-adjustment/02-business-rules)). The dimension master itself is `tb_dimension` (renamed from `gl_dimension`, `6eb676345`) — out of this module's scope.
 - **Inventory-transaction back-reference is populated at commit.** Each detail row carries `inventory_transaction_id` as a nullable FK: it is `null` for the whole life of a `draft` and is stamped by `commit()` in the same transaction that writes the ledger rows (`executeAdjustmentIn` / `executeAdjustmentOut`). A `completed` document normally has it set — physical-count rollup rows now get it too (that path posts). Exception: an average-method stock-in dated in a later period completes at commit **without** movements (`isHeldUntilBroughtForward`) and stays `null` until the period close posts it (`postHeldStockIns`). The reverse link is by id only — there is no Prisma `@relation` from the ledger back to the adjustment line.
 - **No lot data anywhere in this module's UI.** Lot identity (`current_lot_no` / `from_lot_no` on `tb_inventory_transaction_detail`, `lot_no` / `lot_index` on `tb_inventory_transaction_cost_layer`) is generated mechanically by the ledger (`{location_code}{YYMM}{seq4}` format from `buildLotNo`) — there is no lot-picker, lot-entry field, or expiry-date field anywhere in `ia-item-fields.tsx` / `ia-item-table.tsx` / `ia-form-schema.ts`.
 - **`adjustment_type_code` is a snapshot, not a live join.** Both documents persist the snapshot code on the header for performance and audit; deleting / renaming the reason code after posting does not retroactively change the historical document.
@@ -299,5 +298,5 @@ Notes:
 - **Frontend:** `../carmen-frontend/routes/inventory-management/inventory-adjustment/` (`ia-form.tsx`, `ia-form-hero.tsx`, `ia-form-schema.ts`, `ia-item-fields.tsx`, `use-ia-item-table.tsx`, `use-inventory-adjustment.ts`, `ia-component.tsx`), `constant/inventory-adjustment.ts` (`IA_STATUS_CONFIG`: draft / in_progress / completed / voided icons).
 - **Bruno:** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/inventory/stock-in/`, `inventory/stock-out/`, `inventory/inventory-adjustment/`.
 - **Secondary (concept cross-check, superseded by the code — see § 5):** `../carmen/docs/inventory-adjustment/INV-ADJ-Overview.md`, `INV-ADJ-PRD.md`, `INV-ADJ-Business-Requirements.md`, `INV-ADJ-Business-Logic.md`, `INV-ADJ-Component-Structure.md`.
-- E2E: no dedicated `inventory-adjustment` spec exists; manual catalog `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (60 cases); `tests/031-adjustment-type.spec.ts` covers only the reason-code master-data screen.
+- E2E: `tests/731-inventory-adjustment.spec.ts` (document flow, TC-IADJ-70xxxx / 71xxxx) and `tests/732-inventory-adjustment-stock.spec.ts` (stock / cost / void outcomes, TC-IADJ-80xxxx / 81xxxx / 82xxxx), helpers `tests/helpers/ia-api.ts` + `tests/helpers/ia-cost.ts`; manual catalog `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (60 cases); `tests/031-adjustment-type.spec.ts` covers only the reason-code master-data screen.
 - Related modules: [inventory](/en/inventory/inventory) (shared ledger — `tb_inventory_transaction` / `tb_inventory_transaction_detail` / `tb_inventory_transaction_cost_layer`), [costing](/en/inventory/costing) (FIFO layer creation on Stock-In, FIFO consumption / weighted-average recompute on Stock-Out), [physical-count](/en/inventory/physical-count) (creates `tb_stock_in`/`tb_stock_out` rows directly on variance commit — see the module landing page § 2), [product](/en/inventory/product).

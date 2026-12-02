@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios — Procurement Manager
 description: Test case ของ Procurement Manager (อนุมัติมูลค่าสูงแบบ escalated) สำหรับโมดูล purchase-request
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-request, test-scenarios, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **หมวด:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation
 > **E2E coverage:** ยังไม่มี persona-journey spec เฉพาะของ Procurement Manager; เส้นทาง escalation / มูลค่าสูงถูกทดสอบผ่าน fixture `gmTest` ใน `tests/301-pr.spec.ts` ใน `../carmen-frontend-e2e/`
 
-> **Executable coverage (2026-09-22)** มีเพียง block `gmTest` ของ `../carmen-frontend-e2e/tests/301-pr.spec.ts` (รวม 197 test) ที่แตะ persona นี้; case ที่ catalogue ไว้ใน gap อยู่ใน `docs/test-cases/gaps/301-pr-core-gap.md` (46 case) และ `gaps/303-pr-approver-journey-gap.md` (37 — UI เดียวกัน) ไม่มี spec, gap report หรือ story `3xx-pr-procurement-manager`
+> **Executable coverage (2026-09-22; นับ spec 301 ซ้ำ 2026-11-28)** มีเพียง block `gmTest` ของ `../carmen-frontend-e2e/tests/301-pr.spec.ts` (รวม 106 test) ที่แตะ persona นี้; case ที่ catalogue ไว้ใน gap อยู่ใน `docs/test-cases/gaps/301-pr-core-gap.md` (46 case) และ `gaps/303-pr-approver-journey-gap.md` (37 — UI เดียวกัน) ไม่มี spec, gap report หรือ story `3xx-pr-procurement-manager`
 
 หน้านี้จับ test scenario ที่ persona Procurement Manager ขับในโมดูล `purchase-request` ตามที่บันทึกใน [03-user-flow-procurement-manager.md](./03-user-flow-procurement-manager.md) source ปัจจุบันไม่มีหน้าจอเฉพาะของ Procurement Manager — persona นี้คือ stage role `approve` ใน workflow **เดียวกัน** กับ chain Approver พื้นฐาน โดยเข้าถึงผ่าน threshold-based escalation (`PR_AUTH_005`, ยืนยันแล้ว) หรือ workflow route ตรง Scenario ด้านล่างเป็น subset ระดับ stage-escalated ของ scenario Approver พื้นฐานใน [04-test-scenarios-approver.md](./04-test-scenarios-approver.md); scenario ระดับบรรทัดและ threshold-boundary ของหน้านั้นใช้ที่นี่ตรงตัวเช่นกัน *(scenario ด้าน delegation ของหน้านั้นไม่ใช้ — `PR_AUTH_006` ยังไม่ยืนยัน ดู correction note ที่หน้านั้น)*
 

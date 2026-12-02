@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Vendor
 description: Vendor's flow within the purchase-order module — external party (no system login); receives PO, acknowledges, fulfils, invoices.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: 2026-11-28T05:12:12.000Z
 tags: purchase-order, user-flow, vendor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -50,7 +50,7 @@ The Vendor has **no direct write access** in Carmen Blue. The table below maps e
 
 ## 2. Entry Point and Primary Flow
 
-**Entry point:** Vendor receives the PO by email from the BU's configured email profile (subject / body from the seeded PO template, PDF attached when the Purchaser ticked `attach_pdf`), or by print / fax / phone. No EDI feed or vendor portal exists in current source (repo-wide search for `EDI` / `portal` in the PO module found nothing). The transmission writes a `tb_activity` entry and moves the PO to `po_status = sent_or_print`; `approval_date` was already set at final approval.
+**Entry point:** Vendor receives the PO by email from the BU's configured email profile (subject / body from the seeded PO template, PDF attached when the Purchaser ticked `attach_pdf`), or by print / fax / phone. No EDI feed or vendor portal exists in current source (repo-wide search for `EDI` / `portal` in the PO module found nothing). The transmission writes a `tb_activity` entry and moves the PO to `po_status = sent_or_print`; `approval_date` was already set at final approval. **Since 2026-11-26** the document the vendor sees (printed or emailed PDF) **merges lines that read the same into one row** — product, unit, price, discount, tax and the Inc-VAT flag form the merge key and quantity / FOC / amounts are summed (`merge-po-print-lines.ts`), so the internal location / dimension splits that can duplicate an item in the stored lines never reach the vendor's copy.
 
 **Primary flow (conceptual — confirmed system effects only):**
 

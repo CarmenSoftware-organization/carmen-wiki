@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — User Flow — Cost Controller
 description: flow ของ Cost Controller ในโมดูลสูตร — review ต้นทุนสูตร margin เป้าหมาย ราคาขาย gross margin; ติดตาม drift; เซ็นอนุมัติการเปลี่ยนแปลง
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:45:10.000Z'
 tags: recipe, user-flow, cost-controller, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -14,7 +14,7 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **Persona:** Cost Controller (+ Cost Control Department) &nbsp;·&nbsp; **โมดูล:** [recipe](/th/inventory/recipe) &nbsp;·&nbsp; **ขั้นตอน workflow:** DRAFT / PUBLISHED (การแก้ cost-only + co-approve การ publish off-target) &nbsp;·&nbsp; **สิทธิ์สำคัญ (เป้าหมายการออกแบบ — ดูหมายเหตุสถานะ):** edit-cost (% เป้าหมาย, labor / overhead, ราคาขาย), co-approve publish (off-target), อ่านข้าม library
 > **persona นี้ทำอะไร:** Review rollup cost และ margin ของสูตร แก้คอลัมน์ cost / pricing ติดตาม drift และ co-approve การ publish off-target
 
-> **สถานะการติดตั้งใช้งานจริง (ตรวจสอบซ้ำ 2026-10-27).** ไม่มี permission `recipe:edit-cost` หรือ co-approval — การเข้าถึงใช้ชุดทั่วไป `operation_plan.recipe.*` และผู้ใช้ที่เปิด form ได้สามารถแก้ **ทุก** field (ไม่มีโหมดแก้เฉพาะคอลัมน์ต้นทุน) ไม่มี dashboard cost-drift, ไม่มี dashboard variance ทฤษฎี-vs-จริง, ไม่มีการเขียน `tb_recipe_pricing_history` และไม่มี off-target publish gate ในโค้ด surface ต้นทุนที่เป็นรูปธรรมวันนี้คือ costing sheet เดียวของ form: `total_ingredient_cost` ตอนนี้มาจากบรรทัดวัตถุดิบที่ save แล้ว (คิดต้นทุนฝั่ง server พร้อม dialog *Recalculate* ที่เทียบต้นทุนสต็อกปัจจุบันกับ snapshot ที่บันทึกไว้), `labor_cost` / `overhead_cost` กรอกเอง และ client คำนวณ `cost_per_portion`, ราคาแนะนำที่ food cost เป้าหมาย (ต้นทุนวัตถุดิบต่อ portion ÷ % เป้าหมาย), ราคาขั้นต่ำจากเพดาน food-cost (ถ้ามี), margin และ `actual_food_cost_percentage` (ต้นทุนวัตถุดิบต่อ portion ÷ ราคาขาย — `use-recipe-cost-calc.ts`) flow ด้านล่างคือ operating model เป้าหมายของ carmen/docs
+> **สถานะการติดตั้งใช้งานจริง (ตรวจสอบซ้ำ 2026-11-28).** ไม่มี permission `recipe:edit-cost` หรือ co-approval — การเข้าถึงใช้ชุดทั่วไป `operation_plan.recipe.*` และผู้ใช้ที่เปิด form ได้สามารถแก้ **ทุก** field (ไม่มีโหมดแก้เฉพาะคอลัมน์ต้นทุน) ไม่มี dashboard cost-drift, ไม่มี dashboard variance ทฤษฎี-vs-จริง, ไม่มีการเขียน `tb_recipe_pricing_history` และไม่มี off-target publish gate ในโค้ด surface ต้นทุนที่เป็นรูปธรรมวันนี้คือแท็บต้นทุนสามส่วน (ต้นทุน · ราคาขาย · กำไรขั้นต้น) บวกเกจสองตัวในส่วนหัว (Actual Food Cost เทียบเป้า, Gross Margin): `total_ingredient_cost` มาจากบรรทัดวัตถุดิบที่ save แล้ว (คิดต้นทุนฝั่ง server; แต่ละบรรทัดใส่ **ต้นทุนบรรทัด** เองได้; ปุ่ม *Update price* คิดราคาบรรทัดสินค้าใหม่จากต้นทุนรับเข้า GRN ครั้งล่าสุดแทน snapshot ที่บันทึกไว้), `labor_cost` / `overhead_cost` กรอกเอง (อัตราของหมวดมีปุ่มเติมค่า), ราคาเป็นราคา **Net ของทั้งสูตร** โดยแสดงค่าบริการ + VAT เป็น Gross (กรอกฝั่งใดฝั่งหนึ่งได้; ช่อง Net/Gross Cost (%) ก็ตั้งราคาได้) และ client คำนวณ `cost_per_portion`, ราคาแนะนำที่ food cost เป้าหมาย (ต้นทุนวัตถุดิบทั้งสูตร ÷ % เป้าหมาย), ราคาขั้นต่ำจากเพดาน food-cost (ถ้ามี), margin และ `actual_food_cost_percentage` (ต้นทุนวัตถุดิบทั้งสูตร ÷ ราคาขาย — `use-recipe-cost-calc.ts`) flow ด้านล่างคือ operating model เป้าหมายของ carmen/docs
 
 ## 1. บทบาทในโมดูลนี้
 

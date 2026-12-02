@@ -2,7 +2,7 @@
 title: Sales Consumption (ยอดขาย POS → Stock Out)
 description: ยอดขาย POS ถูกแปลงเป็นเอกสาร Sales Consumption รายวัน, explode ผ่านสูตร, ตรวจกับยอดคงเหลือ และ post เป็น Stock Out ประเภท SALE อย่างไร
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:45:10.000Z'
 tags: recipe, sales-consumption, pos, stock-out, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -44,7 +44,7 @@ POS file (Simphony / Micros 3700)  →  Import (บรรทัดขายด�
 | `tb_pos_outlet` | master ของ POS outlet | `store_id`, `code` (≤ 20), `name`, `location_id` (การ map outlet → Location) |
 | `tb_pos_item` | master ของ POS menu item | `store_id`, `code` (≤ 20), `desc1`, `recipe_id` (การ map item → Recipe), `is_ignored` (default false) |
 | `tb_sales_consumption` | เอกสารรายวัน | `sc_no`, `sale_date`, `status`, `onhand_verified_at`, `onhand_verified_ok`, `onhand_verified_signature`, `posted_*`, `voided_*`, `void_reason`, `doc_version` |
-| `tb_stock_out` | ผลของการ post | FK `sales_consumption_id` (Restrict); หนึ่งแถวต่อ location; `info = { sales_consumption_id }` |
+| `tb_stock_out` | ผลของการ post | FK `sales_consumption_id` (Restrict); หนึ่งแถวต่อ location; `info = { sales_consumption_id }`; แถว detail แต่ละบรรทัดยังพก `info.recipe_usage` (§6) |
 
 `enum_sales_consumption_status`: `pending` → `posted` → `voided` ไม่มีขั้น draft/approval
 
@@ -121,7 +121,7 @@ Body: `line_ids[]` และ `location_id`, `recipe_id`, `is_ignored` ตัว�
 4. ต้องมีการตรวจสอบ ตรงกับ signature ปัจจุบัน และเป็น `ok`: `SALES_CONSUMPTION_NOT_VERIFIED` / `_VERIFY_STALE` / `_VERIFY_FAILED`
 5. ต้องมี adjustment type ที่มี code **`SALE`** (type stock-out, ไม่ถูกลบ, active) มิฉะนั้น `POS_SALE_ADJUSTMENT_TYPE_MISSING` สร้างโดย tenant seed set `pos-sale-adjustment-type.seed-set.ts` (`cc2ab4eba`)
 6. สต๊อกถูก **ตรวจซ้ำภายใน transaction** (อาจเปลี่ยนตั้งแต่ Verify); ความขาดของทุก location ถูกรายงานรวมกันเป็น error สต๊อกไม่พอ
-7. เลข Stock Out ถูกจอง (series `STOCK-OUT` ลงวันที่วันขาย) จากนั้นต่อ location (เรียงตาม location code) เขียน Stock Out ที่ **completed**: draft header → หนึ่งแถว detail และหนึ่ง ledger movement ต่อวัตถุดิบ (`executeAdjustmentOut`, ตีมูลค่าด้วยวิธีคิดต้นทุนของ BU) → `completed` คำอธิบาย: `Sales Consumption <sc_no> · <loc code> <loc name>` หนึ่งบรรทัด detail ต่อสินค้าวัตถุดิบที่ยอดรวมเป็นบวก พร้อม snapshot ของ code/ชื่อ/ชื่อท้องถิ่น/sku ของสินค้า
+7. เลข Stock Out ถูกจอง (series `STOCK-OUT` ลงวันที่วันขาย) จากนั้นต่อ location (เรียงตาม location code) เขียน Stock Out ที่ **completed**: draft header → หนึ่งแถว detail และหนึ่ง ledger movement ต่อวัตถุดิบ (`executeAdjustmentOut`, ตีมูลค่าด้วยวิธีคิดต้นทุนของ BU) → `completed` คำอธิบาย: `Sales Consumption <sc_no> · <loc code> <loc name>` หนึ่งบรรทัด detail ต่อสินค้าวัตถุดิบที่ยอดรวมเป็นบวก พร้อม snapshot ของ code/ชื่อ/ชื่อท้องถิ่น/sku ของสินค้า แต่ละบรรทัด detail ยังเก็บ `info.recipe_usage` — สูตรที่ขายสูตรไหนใช้วัตถุดิบนี้ไปเท่าไร (จำนวนขาย + ปริมาณวัตถุดิบในหน่วยคลัง ปัด 5 ตำแหน่ง พร้อม code/ชื่อ/หน่วย yield ของสูตร ณ ตอน post, `sale-recipe-usage.ts`); รายงาน Material Consumption (`f_inventory_material_consumption`, รายงาน 173) อ่านจากตรงนี้ ทำให้การแก้สูตรหรือ mapping ภายหลังไม่เปลี่ยนสิ่งที่รายงานบอกว่าถูก post
 8. บรรทัดขายถูกจอง (`stock_out_id` ถูกตั้ง) ด้วย conditional update; หากมีบรรทัดถูกแย่งพร้อมกัน การ post ทั้งหมดจะ rollback (`POS_SALE_CONFIRM_CONFLICT`)
 9. SC เป็น `posted` พร้อม `posted_at`, `posted_by_id`, `doc_version + 1`
 
@@ -205,7 +205,7 @@ Import ไม่สามารถยกเลิกได้เมื่อบ�
 | `deduct_from_stock` ไม่มีผลต่อการตัดสต๊อก POS | `explode-sale-lines.ts` / `load-recipe-graph.ts` ไม่เคย select คอลัมน์นี้ | ให้เคารพ flag ตอน resolve บรรทัด หรือเอา toggle ออกจากฟอร์มสูตร |
 | guard ระดับ recipe ไม่สนใจ mapping ของ POS | `findRecipeUsers` สแกนเฉพาะ `tb_recipe_ingredient` | รวม `tb_pos_item.recipe_id` ในการตรวจ "in use" หรือแสดงใน error |
 | ผล verify ต่อสินค้าบนหน้ารายละเอียดหายเมื่อ refresh | `sc-detail-page.tsx` เก็บไว้ใน component state | Persist ผลต่อสินค้าหรือดึงใหม่ตามต้องการ |
-| Test coverage | `carmen-frontend-e2e` ที่ `d795a25` ไม่มี spec, test-case catalogue หรือ user story สำหรับ Import POS / Sales Consumption (ตรวจ tree listing หา `pos`/`sales`/`consum`) | ดู [Test Scenarios](/th/inventory/recipe/04-test-scenarios) สำหรับ matrix แบบ manual ที่ควร automate |
+| Test coverage | Automate แล้วตั้งแต่ 2026-10-27: `tests/141-sales-consumption.spec.ts` (21 test `TC-SC-*` — resolve/mapping, verify, post, สต็อกไม่พอ, post ซ้ำ, void, late lines, ปฏิทิน) และ `tests/140-import-pos.spec.ts` (8 test) พร้อม `docs/test-cases/COVERAGE.md` ที่อัปเดตแล้ว; ยังไม่มีเอกสาร catalog test-case (`docs/test-cases/14*.md`) | ดู [Test Scenarios](/th/inventory/recipe/04-test-scenarios) สำหรับ matrix แบบ manual ที่เหลือ |
 
 ## 12. แหล่งอ้างอิง
 

@@ -2,7 +2,7 @@
 title: หมวดหมู่สูตรอาหาร (Recipe Category)
 description: taxonomy หมวดหมู่เชิงลำดับชั้นสำหรับสูตรอาหาร — ขับเคลื่อน menu engineering, รายงาน cost-band และการนำทาง recipe library
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T04:45:10.000Z'
 tags: recipe, category, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 
 > **ตรวจสอบซ้ำ 2026-09-22** schema และกฎของ service ด้านล่างไม่เปลี่ยน การเปลี่ยนแปลงของสัญญา API: response ของ list/detail serialize ผ่าน `RecipeCategoryResponseSchema` (`config_recipe-categories/swagger/*`, 2026-09-17) — parent กลับมาเป็น `parent: { id, name } | null` และ**ไม่มี `parent_id` บนสาย**ตอนอ่าน (`types/recipe-category.ts`; grid/ฟอร์มอ่านจาก object ตั้งแต่ `768af593`); create/update/patch ยังส่ง `parent_id` การอ่านถูกเสริมด้วย object `audit` แทน `created_*`/`updated_*` ดิบ; มี `image_url` รวมอยู่ `GET /api/config/{bu}/recipe-categories` default เป็น `sort=code:asc` (`b375b078b`) E2E: `tests/110-op-category.spec.ts` (13 test, 2026-09-20)
 
-> **ตรวจสอบซ้ำ 2026-10-27** ไม่มีการเปลี่ยนแปลง backend ของ category Frontend (`d443837c`, `4e950086`, `8e0d16d8`): list เพิ่มคอลัมน์ **Food cost** และ **Margin** และรวม parent เข้าไปในคอลัมน์ชื่อ; หน้า edit แทนที่บล็อก cost / margin แยกกันด้วย section **Pricing** เดียว — food cost %, labor %, overhead %, margin กำไรขั้นต่ำและเป้าหมาย — บวกแท่งกราฟซ้อนที่แบ่ง 100 % ของราคาขายเป็น food cost │ labor │ overhead │ กำไรที่เหลือ พร้อมเครื่องหมาย margin ขั้นต่ำ / เป้าหมาย (`recipe-category-price-breakdown.tsx`; เตือนเมื่อสามต้นทุนเกินเครื่องหมาย margin เท่านั้น ไม่เคย block การ save) Key ที่เก็บ: `default_cost_settings.{target_food_cost_percentage, labor_cost_percentage, overhead_percentage}` และ `default_margins.{minimum_profit_margin, target_profit_margin}` **สิ่งที่สูตรสืบทอด:** เฉพาะ `target_food_cost_percentage` ที่คัดลอกเข้า form สูตรเมื่อผู้ใช้เปลี่ยนหมวดหมู่ของสูตรและเป้าหมายยังว่าง (`use-recipe-category-defaults.ts`, `6638a022`) — ค่าอื่นแสดงบน costing sheet ของสูตรเพื่อเปรียบเทียบและไม่ได้เขียน; สูตรเดิมไม่ถูกแตะ
+> **ตรวจสอบซ้ำ 2026-10-27** ไม่มีการเปลี่ยนแปลง backend ของ category Frontend (`d443837c`, `4e950086`, `8e0d16d8`): list เพิ่มคอลัมน์ **Food cost** และ **Margin** และรวม parent เข้าไปในคอลัมน์ชื่อ; หน้า edit แทนที่บล็อก cost / margin แยกกันด้วย section **Pricing** เดียว — food cost %, labor %, overhead %, margin กำไรขั้นต่ำและเป้าหมาย — บวกแท่งกราฟซ้อนที่แบ่ง 100 % ของราคาขายเป็น food cost │ labor │ overhead │ กำไรที่เหลือ พร้อมเครื่องหมาย margin ขั้นต่ำ / เป้าหมาย (`recipe-category-price-breakdown.tsx`; เตือนเมื่อสามต้นทุนเกินเครื่องหมาย margin เท่านั้น ไม่เคย block การ save) Key ที่เก็บ: `default_cost_settings.{target_food_cost_percentage, labor_cost_percentage, overhead_percentage}` และ `default_margins.{minimum_profit_margin, target_profit_margin}` **สิ่งที่สูตรสืบทอด:** มีเพียง `target_food_cost_percentage` เท่านั้นที่เขียนอัตโนมัติ — คัดลอกเข้า form สูตรเมื่อผู้ใช้เปลี่ยนหมวดหมู่ของสูตรและเป้าหมายยังว่าง (`use-recipe-category-defaults.ts`, `6638a022`) ตั้งแต่ 2026-11-24 ค่าต้นทุนอื่นเข้าสู่สูตรเมื่อกดปุ่ม ไม่ใช่อัตโนมัติ: อัตรา labor / overhead ของหมวด (เป็น % **ของราคาขาย**) แสดงต่อท้ายชื่อบรรทัดต้นทุนในแท็บต้นทุนของสูตรพร้อมปุ่ม *ใช้ค่านี้* ที่เติม `ราคาขาย × อัตรา`, ช่องเป้ามีปุ่มแบบเดียวกัน และ margin ขั้นต่ำ / เป้าหมายจาก `default_margins` ใช้เทียบกับ gross margin ในเกจส่วนหัว ไม่มีอะไรถูก push เข้าสูตรเดิมเด็ดขาด
 
 ## 1. คืออะไรและใครใช้
 

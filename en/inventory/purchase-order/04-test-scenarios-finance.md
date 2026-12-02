@@ -2,7 +2,7 @@
 title: Purchase Order — Test Scenarios — Finance
 description: Why no three-way-match / AP test scenarios exist for purchase-order in current source, and what is confirmed instead.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-order, test-scenarios, finance, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -16,7 +16,7 @@ dateCreated: 2026-05-15T10:00:00.000Z
 
 > **Re-checked 2026-10-27 (e2e @ d795a25):** still no finance / AP / invoice spec for the PO module, although an AP module now exists in the backend (GRN-based, see [03-user-flow-finance.md](./03-user-flow-finance.md)); no AP route appears in the e2e `tests/` directory.
 
-> **Executable coverage (2026-09-22):** re-checked `../carmen-frontend-e2e/tests/` at 809d8e3 — still no finance / AP / invoice spec; `docs/test-cases/COVERAGE.md` lists no such route. The nearest executable material is the Credit Note suite (`docs/user-stories/601-cn.md`, 124 cases, `tests/601-cn.spec.ts`; gap `docs/test-cases/gaps/601-cn-gap.md`, 65) — inventory-side only, no AP posting.
+> **Executable coverage (2026-09-22; re-counted 2026-11-28):** re-checked `../carmen-frontend-e2e/tests/` — still no finance / AP / invoice spec; `docs/test-cases/COVERAGE.md` lists no such route. The nearest executable material is the Credit Note suite (`docs/user-stories/601-cn.md`, 107 cases, `tests/601-cn.spec.ts`; gap `docs/test-cases/gaps/601-cn-gap.md`, 65) — inventory-side only, no AP posting.
 
 > ⚠️ **Major correction this pass.** The previous version of this page listed ~25 scenarios (FIN-HP-01 through FIN-EDGE-05) covering a pre-transmission Finance Manager sign-off stage and a Finance Officer three-way-match / AP-posting flow, including specific GL account entries, purchase-price-variance handling, and FX-adjustment postings. None of this maps to current source:
 > - The cited spec file `403-po-finance-ap-match.spec.ts` was checked directly and **does not exist** in the e2e test directory. This means every "E2E coverage" claim on the removed scenarios was fabricated alongside the feature itself.

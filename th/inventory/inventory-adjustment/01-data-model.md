@@ -2,7 +2,7 @@
 title: การปรับสต๊อก (Inventory Adjustment) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล inventory-adjustment
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T05:17:16.000Z'
 tags: inventory-adjustment, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -26,7 +26,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 
 โมดูล Inventory Adjustment คือ **เลเยอร์เอกสาร** สำหรับการแก้ไข stock-in / stock-out ด้วยมือ — write-offs, write-ons, ของพบใหม่, การปรับจากการหมดอายุ / เสียหาย / แตกหัก ที่ไม่ไหลผ่านเอกสาร procurement (GRN) หรือบริโภค (Store Requisition) ต่างจากโมดูลเอกสารอื่น ๆ โมดูล adjustment **ไม่ได้เป็นเจ้าของโมเดล `tb_inventory_adjustment` เดี่ยว** ใน Prisma schema canonical: รูปแบบที่ persist คือ **สองต้นเอกสารคู่ขนาน** — `tb_stock_in` (ขาเข้า) และ `tb_stock_out` (ขาออก) — เชื่อมด้วยตารางจำแนกร่วม `tb_adjustment_type` ที่ถือ `code` / `name` (เช่น `FOUND_STOCK`, `BREAKAGE`) และมี key เป็น `enum_adjustment_type` (`stock_in` / `stock_out` / `eop_in` / `eop_out`)
 
-ทั้ง `tb_stock_in` และ `tb_stock_out` ดำเนินตามโครงสร้างหลักของเอกสาร — header (`si_no` / `so_no`, `si_date` / `so_date`, location, adjustment-type, `doc_status`, คอลัมน์ workflow, comments) บวกแถวรายละเอียดลูก (ต่อ product พร้อม `qty`, `cost_per_unit`, `total_cost`, `expired_at` ฝั่ง stock-in และ back-reference `inventory_transaction_id` ไปยัง ledger ของ [inventory](/th/inventory/inventory)) **ตั้งแต่ 2026-07-30 (`281a16399`) `StockInService.create()` / `StockOutService.create()` เขียน `doc_status = draft`** และไม่แตะ ledger เลย; `commit()` (`PATCH /{id}/commit`) คือ posting event — มันเขียนแถว `tb_inventory_transaction` ที่มี `inventory_doc_type = stock_in` / `stock_out` ต่อบรรทัด ประทับ `inventory_transaction_id` บน detail และ flip header เป็น `completed` `voidStockIn` / `voidStockOut` ตั้ง `voided` (บวก `deleted_at`); `in_progress` และ `cancelled` อยู่ใน `enum_doc_status` ที่ใช้ร่วมกัน แต่โมดูลนี้ไม่เคยเขียน ข้อมูล lot อยู่ที่ฝั่ง inventory transaction (`current_lot_no` / `from_lot_no` บน `tb_inventory_transaction_detail`, `lot_no` / `lot_index` บน `tb_inventory_transaction_cost_layer` สร้างโดยระบบในรูปแบบ `{location_code}{YYMM}{seq4}` จาก `buildLotNo`) **ไม่ใช่** บนแถว detail ของ stock-in / stock-out และไม่มี UI เลือก lot ใด ๆ ใน frontend ของโมดูลนี้
+ทั้ง `tb_stock_in` และ `tb_stock_out` ดำเนินตามโครงสร้างหลักของเอกสาร — header (`si_no` / `so_no`, `si_date` / `so_date`, location, adjustment-type, `doc_status`, คอลัมน์ workflow, comments) บวกแถวรายละเอียดลูก (ต่อ product พร้อม `qty`, `cost_per_unit`, `total_cost`, `expired_at` ฝั่ง stock-in และ back-reference `inventory_transaction_id` ไปยัง ledger ของ [inventory](/th/inventory/inventory)) **ตั้งแต่ 2026-07-30 (`281a16399`) `StockInService.create()` / `StockOutService.create()` เขียน `doc_status = draft`** และไม่แตะ ledger เลย; `commit()` (`PATCH /{id}/commit`) คือ posting event — มันเขียนแถว `tb_inventory_transaction` ที่มี `inventory_doc_type = stock_in` / `stock_out` ต่อบรรทัด ประทับ `inventory_transaction_id` บน detail และ flip header เป็น `completed` `voidStockIn` / `voidStockOut` ตั้ง `voided` (บวก `deleted_at`); `in_progress` และ `cancelled` อยู่ใน `enum_doc_status` ที่ใช้ร่วมกัน แต่โมดูลนี้ไม่เคยเขียน **Dimension ต่อบรรทัด (รอบ 2026-11)** แขวนอยู่กับแถว detail ผ่านตาราง junction `tb_stock_in_detail_dimension` / `tb_stock_out_detail_dimension` (คอลัมน์ค่าแบบมี type, `@@unique([stock_in_detail_id|stock_out_detail_id, dimension_id])`); คอลัมน์ JSON `dimension` ตัวเก่าบน header, detail และ `tb_adjustment_type` ถูกถอดไปเมื่อ dimension ระดับบรรทัดย้ายมาเป็นตารางเหล่านี้ (`36b4abf27`, `6eb676345`) และ dedupe key ของ detail ย่อเหลือ `[stock_in_id|stock_out_id, product_id, deleted_at]` ข้อมูล lot อยู่ที่ฝั่ง inventory transaction (`current_lot_no` / `from_lot_no` บน `tb_inventory_transaction_detail`, `lot_no` / `lot_index` บน `tb_inventory_transaction_cost_layer` สร้างโดยระบบในรูปแบบ `{location_code}{YYMM}{seq4}` จาก `buildLotNo`) **ไม่ใช่** บนแถว detail ของ stock-in / stock-out และไม่มี UI เลือก lot ใด ๆ ใน frontend ของโมดูลนี้
 
 โมดูลนี้อยู่ **ระหว่างพื้นที่ปฏิบัติการและ ledger ของ inventory** เมธอด `submit()` ของ [physical-count](/th/inventory/physical-count) สร้างแถว `tb_stock_in` (ส่วนเกิน) / `tb_stock_out` (ขาด) โดยตรงที่ `doc_status = completed` พร้อม `adjustment_type_id` แบบ `eop_in` / `eop_out` ของ BU — และตั้งแต่โค้ดรอบ 2026-10 มัน**post ผ่าน `executeAdjustmentIn/Out`** ใน transaction เดียวกัน (ตรวจซ้ำ 2026-10-27; ผลสรุป "ไม่เคยเรียก ledger" ของ 2026-09-22 ใช้ไม่ได้อีกแล้ว) แถวเหล่านั้นจึงมี `inventory_transaction_id` เหมือนเอกสาร manual ที่ commit แล้ว POS sale import เป็นผู้สร้าง `tb_stock_out` รายที่สาม (type `SALE`, ตั้ง `sales_consumption_id`) write-off ของ [wastage-reporting](/th/inventory/inventory-adjustment/wastage-reporting) สร้าง `tb_stock_out` ต่อ location และ commit ผ่าน `executeAdjustmentOut` ในการเรียกเดียวกัน ทุก commit แบบ manual เรียก `InventoryTransactionService` ตัวเดียวกัน (`executeAdjustmentIn` / `executeAdjustmentOut`) กับที่ GRN, SR และ period-end ใช้ ป้อน [costing](/th/inventory/costing) สำหรับการสร้าง FIFO layer / refresh weighted-average ไม่มีโค้ด GL/journal ในโมดูลนี้ — แกน GL ของเดือน 2026-09 (`tb_gl_jv*`) ไม่มี hook จาก stock-in / stock-out
 
@@ -34,7 +34,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 
 ### 2.1 tb_adjustment_type
 
-**ตัวจำแนก reason-code** สำหรับทั้งเอกสาร `tb_stock_in` และ `tb_stock_out` แถว reason-code มี `code` (เช่น `BREAKAGE`, `FOUND_STOCK`), `name` ที่อ่านได้, ทิศทางที่ถูกจำกัดผ่าน `enum_adjustment_type` (สี่ค่า — ดูหัวข้อ 4) และ `description` แบบข้อความอิสระ Reason code ดูแลบนหน้าจอ master-data แยกต่างหาก (`/config/adjustment-type`, [master-data/adjustment-type](/th/inventory/master-data/adjustment-type)) และตอนสร้างเอกสาร adjustment ใช้เพียงขับการกรองรายการ reason ตามทิศทางฝั่ง frontend (`ADJUSTMENT_TYPE.STOCK_IN` / `STOCK_OUT` ใน `types/adjustment-type.ts`) ตารางนี้ตอนนี้มี `chart_of_accounts_id` ที่ nullable (contra GL account, ไม่มี Prisma relation; DTO ของ create/update รับค่านี้) แต่ไม่มีโค้ด stock-in/out ใดอ่านมัน; ไม่มี flag บังคับแนบเอกสารหรือ flag ตรวจสอบคุณภาพ — `info` และ `dimension` มีอยู่ใน schema แต่ไม่มีโค้ดในโมดูลนี้อ่านหรือเขียน key ที่รู้จักบนทั้งสอง
+**ตัวจำแนก reason-code** สำหรับทั้งเอกสาร `tb_stock_in` และ `tb_stock_out` แถว reason-code มี `code` (เช่น `BREAKAGE`, `FOUND_STOCK`), `name` ที่อ่านได้, ทิศทางที่ถูกจำกัดผ่าน `enum_adjustment_type` (สี่ค่า — ดูหัวข้อ 4) และ `description` แบบข้อความอิสระ Reason code ดูแลบนหน้าจอ master-data แยกต่างหาก (`/config/adjustment-type`, [master-data/adjustment-type](/th/inventory/master-data/adjustment-type)) และตอนสร้างเอกสาร adjustment ใช้ขับการกรองรายการ reason ตามทิศทาง (lookup ของฟอร์มส่ง filter active-only + `type` ไปที่ server) ตารางนี้ตอนนี้มี `chart_of_accounts_id` ที่ nullable (contra GL account, ไม่มี Prisma relation; DTO ของ create/update รับค่านี้): ไม่มีการ post GL จากมันเลย แต่ physical-count ตอน submit อ่านมันเพื่อเติม dimension default ที่บังคับให้บรรทัด stock-in / stock-out ชดเชยที่มันสร้าง และมันเข้ามีส่วนในการบังคับกฎ dimension ตอน commit IA ผ่าน account mapping (ซึ่ง key ด้วย `adjustment_type_id`) ไม่มี flag บังคับแนบเอกสารหรือ flag ตรวจสอบคุณภาพ — `info` มีอยู่ใน schema แต่ไม่มีโค้ดในโมดูลนี้อ่านหรือเขียน key ที่รู้จักบนมัน (คอลัมน์ JSON `dimension` ตัวเก่าถูกถอดไปพร้อม refactor dimension ระดับบรรทัดรอบ 2026-11)
 
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | -------- |
@@ -42,12 +42,12 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `id` | `String @db.Uuid` | No | Primary key; `gen_random_uuid()` |
 | `code` | `String @db.VarChar` | No | Reason-code mnemonic เช่น `BREAKAGE`, `FOUND_STOCK` Unique ภายใน `deleted_at` |
 | `name` | `String @db.VarChar` | No | ชื่อแสดงสำหรับ UI picker |
-| `type` | `enum_adjustment_type` | No | ตัวจำแนกทิศทาง: `stock_in` หรือ `stock_out` สำหรับ adjustment ที่ผู้ใช้สร้าง (กรอง picker ฝั่ง frontend เท่านั้น — ดู § 5 ข้อ 2); `eop_in`/`eop_out` เป็นค่าสงวนสำหรับ period-end ที่ picker ของโมดูลนี้ไม่แสดง |
+| `type` | `enum_adjustment_type` | No | ตัวจำแนกทิศทาง: `stock_in` หรือ `stock_out` สำหรับ adjustment ที่ผู้ใช้สร้าง (lookup ของฟอร์มกรองที่ server ด้วยค่านี้ร่วมกับ is_active — ดู § 3 หมายเหตุข้อ 1); `eop_in`/`eop_out` เป็นค่าสงวนสำหรับ period-end ที่ picker ของโมดูลนี้ไม่แสดง |
 | `description` | `String @db.VarChar` | Yes | คำอธิบายแบบข้อความอิสระ |
+| `chart_of_accounts_id` | `String @db.Uuid` | Yes | บัญชี GL ฝั่งตรงข้ามของประเภทการปรับปรุงนี้ (ไม่มี Prisma relation) service ของ adjustment-type ตรวจว่าเป็นบัญชี active ที่ไม่ใช่ header/summary ไม่ได้ใช้ post GL; physical-count อ่านเพื่อ default dimension บังคับของบรรทัดชดเชย และถูก resolve เป็น key ของ account mapping ตอนบังคับ dimension ของ commit IA |
 | `is_active` | `Boolean` | Yes | Default `true` Reason ที่ inactive ถูกซ่อนจาก picker ของเอกสารใหม่ แต่ยังอ่านได้บนเอกสารประวัติ |
 | `note` | `String @db.VarChar` | Yes | บันทึกแบบข้อความอิสระ |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}` ไม่พบ key ที่รู้จักถูกอ่านหรือเขียนที่ไหนในโมดูลนี้เลย ทั้ง frontend และ backend |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]` ไม่พบ key ที่รู้จักถูกใช้งาน |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง; default `now()` |
 | `created_by_id` | `String @db.Uuid` | Yes | ID ของผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การอัปเดตล่าสุด |
@@ -55,7 +55,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp soft-delete; non-null ซ่อนแถวจาก picker ของเอกสารใหม่ |
 | `deleted_by_id` | `String @db.Uuid` | Yes | ID ของผู้ทำ soft-delete |
 
-**Constraints:** `@id` บน `id` Back-relations: many `tb_stock_in`, many `tb_stock_out`
+**Constraints:** `@id` บน `id` Back-relations: many `tb_stock_in`, many `tb_stock_out`, many `tb_account_mapping`
 **Indexes:** `@@unique([code, deleted_at])` เป็น `AT1_code_u`; `@@index([code])` เป็น `AT1_code_idx`
 
 ### 2.2 tb_stock_in
@@ -68,7 +68,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `si_date` | `DateTime @db.Timestamptz(6)` | Yes | วันที่เอกสาร ตรวจสอบฝั่ง client เทียบกับช่วงงวดปัจจุบัน (Zod, `ia-form-schema.ts`) **และ**ฝั่ง server ตอน create และ commit — ต้องอยู่ใน `tb_inventory_period` ที่ `open`/`locked` (`assertDateInOpenPeriod`, `STOCK_IN_DATE_OUTSIDE_OPEN_PERIOD`, 422); commit ปฏิเสธวันที่ null (`STOCK_IN_DATE_REQUIRED`) เมื่อ create ไม่ได้รับวันที่ จะตั้งค่าเริ่มต้นภายในงวดที่ active ภายใต้ FIFO stock-in ลงวันที่ก่อนการรับล่าสุดที่ post แล้วของสินค้าเดียวกันที่ location เดียวกันในงวดไม่ได้ (`STOCK_IN_DATE_BEFORE_LATEST_RECEIPT`, 422, ตรวจตอน create, save และ commit) ขับการออกเลข `si_no` และ `at_period` ของ ledger |
 | `si_no` | `String @db.VarChar` | Yes | เลขที่ stock-in ที่อ่านได้; unique ภายใน `deleted_at` จองตอน create จาก `si_date` โดย `reserveStockDocumentNumbers` (type `STOCK-IN`) ภายใน transaction ที่สร้างเอกสาร |
 | `description` | `String @db.VarChar` | Yes | คำอธิบายข้อความอิสระระดับ header; optional (สูงสุด 256 ตัวอักษรฝั่ง client) ไม่บังคับ |
-| `adjustment_type_id` | `String @db.Uuid` | Yes | FK ไป `tb_adjustment_type.id` (`onDelete: NoAction`) picker กรองเหลือ `type = stock_in` ฝั่ง client เท่านั้น; backend ตรวจสอบเพียงว่าแถวที่อ้างอิงมีอยู่จริง ไม่ตรวจ `type` |
+| `adjustment_type_id` | `String @db.Uuid` | Yes | FK ไป `tb_adjustment_type.id` (`onDelete: NoAction`) picker กรองเหลือ `type = stock_in` ที่ server (ร่วมกับ is_active); backend ตรวจสอบเพียงว่าแถวที่อ้างอิงมีอยู่จริง ไม่ตรวจ `type` |
 | `adjustment_type_code` | `String @db.VarChar` | Yes | Snapshot ของ reason code ที่เลือก |
 | `doc_status` | `enum_doc_status` | No | Schema default `draft` — และตอนนี้ `create()` เขียนค่านั้นพอดี `commit()` → `completed`; `voidStockIn()` → `voided` (+ `deleted_at`) `in_progress` และ `cancelled` ไม่เคยถูกกำหนดโดยโมดูลนี้ (ดู [02 — กติกาทางธุรกิจ](/th/inventory/inventory-adjustment/02-business-rules) § 5) `update()` ปฏิเสธ payload ที่ `doc_status ≠ draft` (`STOCK_IN_STATUS_CHANGE_NOT_ALLOWED`) |
 | `location_id` | `String @db.Uuid` | Yes | FK ไป `tb_location.id` — location ปลายทางสำหรับขาเข้า |
@@ -86,8 +86,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `last_action_by_id` | `String @db.Uuid` | Yes | ไม่พบว่าโมดูลนี้ตั้งค่า |
 | `last_action_by_name` | `String @db.VarChar` | Yes | ไม่พบว่าโมดูลนี้ตั้งค่า |
 | `note` | `String @db.VarChar` | Yes | บันทึกแบบข้อความอิสระ |
-| `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}` `create()` ส่งผ่านค่าที่ client ให้มาโดยไม่แก้ไข (`info: item.info || null`); ไม่มี key ที่รู้จักถูก interpret โดย backend ของโมดูลนี้ |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]` ส่งผ่านโดยไม่แก้ไข ไม่มี key ที่รู้จักถูก interpret |
+| `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}` `create()` ส่งผ่านค่าที่ client ให้มาโดยไม่แก้ไข (`info: item.info || null`); ไม่มี key ที่รู้จักถูก interpret โดย backend ของโมดูลนี้ `voidStockIn()` เก็บเหตุผลการ void ไว้เป็น `info.void_reason` |
 | `doc_version` | `Int @db.Integer` | No | ตัวนับ optimistic-concurrency; default `0` ตรวจสอบใน `where` clause ของ update |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | ID ของผู้สร้าง |
@@ -101,7 +100,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 
 ### 2.3 tb_stock_in_detail
 
-**บรรทัด detail ต่อ product บนเอกสาร stock-in** หนึ่งแถวต่อบรรทัดสินค้าที่ได้รับผลกระทบ; ถือ `qty` (บวกสำหรับขาเข้า), `cost_per_unit`, `total_cost` และ back-reference `inventory_transaction_id` ที่ลิงก์ไปยังแถว ledger ของ [inventory](/th/inventory/inventory) เนื่องจากการ post เกิดขึ้นตอน commit (§ 1) `inventory_transaction_id` จึงถูกเติมในทุกแถวจริง — ไม่มีช่วง draft ที่ค่านี้เป็น null `cost_per_unit` ให้ผู้ใช้กรอกได้บนหน้าจอนี้ (เติมเริ่มต้นจากค่าเฉลี่ยปัจจุบันของ location เป็นข้อเสนอ) และเป็นค่าที่ ledger ใช้จริงในการสร้าง cost layer Comments และ attachments ต่อบรรทัด detail แขวนอยู่กับ `tb_stock_in_detail_comment`
+**บรรทัด detail ต่อ product บนเอกสาร stock-in** หนึ่งแถวต่อบรรทัดสินค้าที่ได้รับผลกระทบ; ถือ `qty` (บวกสำหรับขาเข้า), `cost_per_unit`, `total_cost` และ back-reference `inventory_transaction_id` ที่ลิงก์ไปยังแถว ledger ของ [inventory](/th/inventory/inventory) เนื่องจากการ post เกิดขึ้นตอน commit (§ 1) `inventory_transaction_id` จึงถูกเติมในทุกแถวจริง — ไม่มีช่วง draft ที่ค่านี้เป็น null `cost_per_unit` ให้ผู้ใช้กรอกได้บนหน้าจอนี้ (เติมเริ่มต้นจากค่า setting `si.cost-from` ของ BU เป็นข้อเสนอ) และเป็นค่าที่ ledger ใช้จริงในการสร้าง cost layer Comments และ attachments ต่อบรรทัด detail แขวนอยู่กับ `tb_stock_in_detail_comment`; dimension ต่อบรรทัดแขวนอยู่กับ `tb_stock_in_detail_dimension`
 
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | -------- |
@@ -122,8 +121,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `expired_at` | `DateTime @db.Timestamptz(6)` | Yes | วันหมดอายุของบรรทัด (migration `20260731120000_add_inflow_price_expiry`; DTO/swagger ตั้งแต่ 2026-08-03) รับตอน create, save และ endpoint ของ detail และคืนโดย `GET /details`; ฟอร์มที่ ship ไม่มีช่องกรอก |
 | `note` | `String @db.VarChar` | Yes | บันทึกแบบข้อความอิสระ |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}` ส่งผ่านโดยไม่แก้ไขโดย `create()`; ไม่มี key ที่รู้จัก (ไม่มีฟิลด์ lot/expiry — โมดูลนี้ไม่มี UI สำหรับป้อน lot) |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]` ส่งผ่านโดยไม่แก้ไข |
-| `doc_version` | `Int @db.Integer` | No | ตัวนับ optimistic-concurrency; default `0` |
+| `doc_version` | `Int @db.Integer` | No | ตัวนับ optimistic-concurrency; default `0` FE ส่งค่านี้กลับไปกับทุกแถวที่แก้บน `/save` (ไม่ส่งทำให้ `/save` ตอบ `stock_in_detail.update.N.doc_version: Required`) |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | ID ของผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การอัปเดตล่าสุด |
@@ -131,8 +129,8 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp soft-delete |
 | `deleted_by_id` | `String @db.Uuid` | Yes | ID ของผู้ทำ soft-delete |
 
-**Constraints:** `@id` บน `id` FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_in_id → tb_stock_in.id` (`NoAction`) Back-relations: many `tb_stock_in_detail_comment`
-**Indexes:** `@@unique([stock_in_id, product_id, dimension, deleted_at])` เป็น `SIT1_stock_in_product_dimension_u`; `@@index([stock_in_id, product_id])` เป็น `SIT2_stock_in_product_idx`; `@@index([stock_in_id])` เป็น `SIT2_stock_in_idx`
+**Constraints:** `@id` บน `id` FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_in_id → tb_stock_in.id` (`NoAction`) Back-relations: many `tb_stock_in_detail_comment`, many `tb_stock_in_detail_dimension` (cascade delete ตามบรรทัด)
+**Indexes:** `@@unique([stock_in_id, product_id, deleted_at])` เป็น `SIT1_stock_in_product_u` (คอลัมน์ `dimension` เก่าหลุดจาก dedupe key เมื่อ dimension ระดับบรรทัดกลายเป็นแถว); `@@index([stock_in_id, product_id])` เป็น `SIT2_stock_in_product_idx`; `@@index([stock_in_id])` เป็น `SIT2_stock_in_idx`
 
 ตารางคอมเมนต์ / ไฟล์แนบของโมดูลนี้ถูกแยกไปอีกหน้า — ดู [01a — โมเดลข้อมูล — ตารางคอมเมนต์](/th/inventory/inventory-adjustment/01a-data-model-comments)
 
@@ -146,7 +144,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `so_date` | `DateTime @db.Timestamptz(6)` | Yes | วันที่เอกสาร |
 | `so_no` | `String @db.VarChar` | Yes | เลขที่ stock-out ที่อ่านได้; unique ภายใน `deleted_at` จองตอน create จาก `so_date` โดย `reserveStockDocumentNumbers` (type `STOCK-OUT`) ภายใน transaction ที่สร้างเอกสาร |
 | `description` | `String @db.VarChar` | Yes | คำอธิบายระดับ header; optional |
-| `adjustment_type_id` | `String @db.Uuid` | Yes | FK ไป `tb_adjustment_type.id` (`onDelete: NoAction`) Picker กรองเหลือ `type = stock_out` ฝั่ง client เท่านั้น |
+| `adjustment_type_id` | `String @db.Uuid` | Yes | FK ไป `tb_adjustment_type.id` (`onDelete: NoAction`) Picker กรองเหลือ `type = stock_out` ที่ server (ร่วมกับ is_active) |
 | `adjustment_type_code` | `String @db.VarChar` | Yes | Snapshot |
 | `doc_status` | `enum_doc_status` | No | Schema default `draft` — เขียนโดย `StockOutService.create()`; `commit()` → `completed` (หลังการตรวจ on-hand ล่วงหน้าและการเขียน ledger); `voidStockOut()` → `voided` (+ `deleted_at`) วงจรชีวิตเดียวกับ `tb_stock_in` (§ 2.2) |
 | `location_id` | `String @db.Uuid` | Yes | FK ไป `tb_location.id` — location ต้นทางสำหรับขาออก |
@@ -164,8 +162,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `last_action_by_id` | `String @db.Uuid` | Yes | ไม่พบว่าโมดูลนี้ตั้งค่า |
 | `last_action_by_name` | `String @db.VarChar` | Yes | ไม่พบว่าโมดูลนี้ตั้งค่า |
 | `note` | `String @db.VarChar` | Yes | ข้อความอิสระ |
-| `info` | `Json @db.JsonB` | Yes | Extension bag; ส่งผ่านโดยไม่แก้ไข ไม่มี key ที่รู้จัก |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; ส่งผ่านโดยไม่แก้ไข |
+| `info` | `Json @db.JsonB` | Yes | Extension bag; ส่งผ่านโดยไม่แก้ไข ไม่มี key ที่รู้จัก `voidStockOut()` เก็บเหตุผลการ void ไว้เป็น `info.void_reason` |
 | `doc_version` | `Int @db.Integer` | No | Default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | ID ของผู้สร้าง |
@@ -174,12 +171,12 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp soft-delete |
 | `deleted_by_id` | `String @db.Uuid` | Yes | ID ของผู้ทำ soft-delete |
 
-**Constraints:** `@id` บน `id` FKs: `adjustment_type_id → tb_adjustment_type.id` (`NoAction`); `location_id → tb_location.id` (`NoAction`) Back-relations: many `tb_stock_out_detail`, many `tb_stock_out_comment`
+**Constraints:** `@id` บน `id` FKs: `adjustment_type_id → tb_adjustment_type.id` (`NoAction`); `location_id → tb_location.id` (`NoAction`); `sales_consumption_id → tb_sales_consumption.id` (stock-out ที่ Sales Consumption สร้างขึ้น) Back-relations: many `tb_stock_out_detail`, many `tb_stock_out_comment`
 **Indexes:** `@@unique([so_no, deleted_at])` เป็น `SO1_so_no_u`; `@@index([so_no])` เป็น `SO0_so_no_idx`
 
 ### 2.5 tb_stock_out_detail
 
-**บรรทัด detail ต่อ product บนเอกสาร stock-out** รูปทรงคล้าย `tb_stock_in_detail` แต่ `cost_per_unit`/`total_cost` **ไม่ถูกตั้งค่าโดย `create()`** (คงเป็น `0` ขณะเอกสารเป็น `draft`) Grid ซ่อนคอลัมน์ `cost_per_unit` สำหรับ Stock-Out ตอนแก้ไข ตอน **commit** ledger แก้ต้นทุนจริง — FIFO บริโภคจาก layer เก่าสุดก่อน, Average ใช้ค่าเฉลี่ยปัจจุบัน (ต่อ location บน `average_per_location`) — และ `getPostedCost` คัดลอก `cost_per_unit` / `total_cost` ที่ post แล้วกลับลงแถว detail พร้อม `inventory_transaction_id` (เช่นเดียวกับ wastage write-off, stock-out จาก POS sale และบรรทัดขาดของการนับ)
+**บรรทัด detail ต่อ product บนเอกสาร stock-out** รูปทรงคล้าย `tb_stock_in_detail` แต่ `cost_per_unit`/`total_cost` **ไม่ถูกตั้งค่าโดย `create()`** (คงเป็น `0` ขณะเอกสารเป็น `draft`) Grid ซ่อนคอลัมน์ `cost_per_unit` สำหรับ Stock-Out ตอนแก้ไข ตอน **commit** ledger แก้ต้นทุนจริง — FIFO บริโภคจาก layer เก่าสุดก่อน, Average ใช้ค่าเฉลี่ยปัจจุบัน (ต่อ location บน `average_per_location`) — และ `getPostedCost` คัดลอก `cost_per_unit` / `total_cost` ที่ post แล้วกลับลงแถว detail พร้อม `inventory_transaction_id` (เช่นเดียวกับ wastage write-off, stock-out จาก POS sale และบรรทัดขาดของการนับ) dimension ต่อบรรทัดแขวนอยู่กับ `tb_stock_out_detail_dimension`
 
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | -------- |
@@ -195,12 +192,11 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `product_local_name` | `String @db.VarChar` | Yes | Snapshot แบบ localised |
 | `product_sku` | `String @db.VarChar` | Yes | Snapshot ของ SKU |
 | `qty` | `Decimal @db.Decimal(20, 5)` | Yes | ปริมาณขาออก กรอกบวกบนฟอร์ม; default `0` Zod ฝั่ง client บังคับ `qty >= 0` (ผ่อนจาก `>= 1`) ตอน commit service ตรวจ Σ qty ต่อสินค้าเทียบกับ on-hand ล่วงหน้า (`STOCK_OUT_INSUFFICIENT_STOCK`) |
-| `cost_per_unit` | `Decimal @db.Decimal(20, 5)` | Yes | `0` บน draft; ตั้งเป็นต้นทุนต่อหน่วยที่ **post แล้ว** (ค่าสัมบูรณ์) ตอน commit (ดูหมายเหตุด้านบน) |
-| `total_cost` | `Decimal @db.Decimal(20, 5)` | Yes | `0` บน draft; ตั้งเป็นต้นทุนรวมที่ **post แล้ว** (ค่าสัมบูรณ์) ตอน commit เช่นเดียวกับ `cost_per_unit` preview ฝั่ง client ของ frontend (`useProductLastReceiving`) ไม่เคย persist |
+| `cost_per_unit` | `Decimal @db.Decimal(20, 5)` | Yes | `0` บน draft (ฟอร์มแสดงเพียงค่าประมาณการ และค่าประมาณการ**ไม่ถูก** persist — FE-5: ใบร่างที่เปิดซ้ำอ่าน Cost/Unit ได้ `0.00`); ตั้งเป็นต้นทุนต่อหน่วยที่ **post แล้ว** (ค่าสัมบูรณ์) ตอน commit (ดูหมายเหตุด้านบน) |
+| `total_cost` | `Decimal @db.Decimal(20, 5)` | Yes | `0` บน draft; ตั้งเป็นต้นทุนรวมที่ **post แล้ว** (ค่าสัมบูรณ์) ตอน commit เช่นเดียวกับ `cost_per_unit` preview ฝั่ง client ของ frontend (`useProductCostByLocationQty`) ไม่เคย persist |
 | `note` | `String @db.VarChar` | Yes | ข้อความอิสระ |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}` ส่งผ่านโดยไม่แก้ไข ไม่มี key ที่รู้จัก (ไม่มีฟิลด์ lot-override — โมดูลนี้ไม่มี UI สำหรับ lot) |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]` ส่งผ่านโดยไม่แก้ไข |
-| `doc_version` | `Int @db.Integer` | No | Default `0` |
+| `doc_version` | `Int @db.Integer` | No | Default `0` FE ส่งค่านี้กลับไปกับทุกแถวที่แก้บน `/save` เหมือนฝั่ง stock-in |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | ID ของผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp การอัปเดตล่าสุด |
@@ -208,13 +204,13 @@ dateCreated: 2026-05-15T13:00:00.000Z
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | Timestamp soft-delete |
 | `deleted_by_id` | `String @db.Uuid` | Yes | ID ของผู้ทำ soft-delete |
 
-**Constraints:** `@id` บน `id` FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_out_id → tb_stock_out.id` (`NoAction`) Back-relations: many `tb_stock_out_detail_comment`
-**Indexes:** `@@unique([stock_out_id, product_id, dimension, deleted_at])` เป็น `SOT1_stock_out_product_dimension_u`; `@@index([stock_out_id, product_id])` เป็น `SOT2_stock_out_product_idx`; `@@index([stock_out_id])` เป็น `SOT2_stock_out_idx`
+**Constraints:** `@id` บน `id` FKs: `inventory_transaction_id → tb_inventory_transaction.id` (`NoAction`); `product_id → tb_product.id` (`NoAction`); `stock_out_id → tb_stock_out.id` (`NoAction`) Back-relations: many `tb_stock_out_detail_comment`, many `tb_stock_out_detail_dimension` (cascade delete ตามบรรทัด)
+**Indexes:** `@@unique([stock_out_id, product_id, deleted_at])` เป็น `SOT1_stock_out_product_u`; `@@index([stock_out_id, product_id])` เป็น `SOT2_stock_out_product_idx`; `@@index([stock_out_id])` เป็น `SOT2_stock_out_idx`
 
 ## 3. ความสัมพันธ์
 
 ```
-tb_adjustment_type  (master ของ reason-code — ทิศทาง stock_in/stock_out, กรองฝั่ง client เท่านั้น)
+tb_adjustment_type  (master ของ reason-code — ทิศทาง stock_in/stock_out; picker กรองที่ server ด้วย type + is_active)
     │  enum_adjustment_type ∈ {stock_in, stock_out, eop_in, eop_out}
     │
     ├─1──*──► tb_stock_in   (เอกสารขาเข้า — draft ตอนสร้าง, completed ตอน commit, voided โดย void)
@@ -223,7 +219,8 @@ tb_adjustment_type  (master ของ reason-code — ทิศทาง stock_i
     │           │           │
     │           │           ├──► tb_inventory_transaction (inventory_transaction_id, ประทับตอน commit)
     │           │           ├──► tb_product
-    │           │           └─1──*──► tb_stock_in_detail_comment
+    │           │           ├─1──*──► tb_stock_in_detail_comment
+    │           │           └─1──*──► tb_stock_in_detail_dimension (แถว dimension ต่อบรรทัด, unique ต่อ dimension_id)
     │           │
     │           ├─1──*──► tb_stock_in_comment (comment ระดับ header)
     │           └──► tb_location  (location_id — ปลายทางของขาเข้า)
@@ -234,14 +231,15 @@ tb_adjustment_type  (master ของ reason-code — ทิศทาง stock_i
                 │           │
                 │           ├──► tb_inventory_transaction (inventory_transaction_id, ประทับตอน commit)
                 │           ├──► tb_product
-                │           └─1──*──► tb_stock_out_detail_comment
+                │           ├─1──*──► tb_stock_out_detail_comment
+                │           └─1──*──► tb_stock_out_detail_dimension (แถว dimension ต่อบรรทัด, unique ต่อ dimension_id)
                 │
                 ├─1──*──► tb_stock_out_comment
+                ├──► tb_sales_consumption (sales_consumption_id — ตั้งบน stock-out ที่ Sales Consumption สร้าง)
                 └──► tb_location  (location_id — ต้นทางของขาออก)
 
 
-create() เขียน header ที่ doc_status = completed พร้อมเขียนแถว ledger
-ในทรานแซกชันฐานข้อมูลเดียวกัน — ไม่มีขั้นตอน posting แยกต่างหาก:
+commit() เขียนแถว ledger ในทรานแซกชันเดียว (create คงเป็น draft):
     ▼
 tb_inventory_transaction  (header: inventory_doc_type ∈ {stock_in, stock_out},
                                    inventory_doc_no = tb_stock_in.id / tb_stock_out.id)
@@ -258,7 +256,8 @@ tb_inventory_transaction  (header: inventory_doc_type ∈ {stock_in, stock_out},
 
 หมายเหตุ:
 
-- **สองต้นเอกสารคู่ขนาน หนึ่งตัวจำแนก** `tb_stock_in` และ `tb_stock_out` เป็นโมเดล Prisma อิสระที่มีรูปทรงเหมือนกัน; คอลัมน์ `type` ของแถว `tb_adjustment_type` ถูกใช้โดย frontend เพื่อกรองว่า reason ตัวไหนแสดงบน picker ของเอกสารไหน แต่การตรวจสอบ header ฝั่ง backend ยืนยันเพียงว่าแถว `tb_adjustment_type` ที่อ้างอิงมีอยู่จริง — ไม่ตรวจซ้ำว่า `type` ตรงกับทิศทางของเอกสาร ข้อจำกัดนี้จึงเป็นฝั่ง client เท่านั้น
+- **สองต้นเอกสารคู่ขนาน หนึ่งตัวจำแนก** `tb_stock_in` และ `tb_stock_out` เป็นโมเดล Prisma อิสระที่มีรูปทรงเหมือนกัน; คอลัมน์ `type` ของแถว `tb_adjustment_type` กรองว่า reason ตัวไหนแสดงบน picker ของเอกสารไหน (เป็น filter `type` + `is_active` ฝั่ง server ตั้งแต่ lookup ย้ายไปค้นที่ server) แต่การตรวจสอบ header ฝั่ง backend ยืนยันเพียงว่าแถว `tb_adjustment_type` ที่อ้างอิงมีอยู่จริง — ไม่ตรวจซ้ำว่า `type` ตรงกับทิศทางของเอกสาร การเรียก API ตรง ๆ ด้วย reason ทิศทางต่างกันจึงยังไม่ถูกปฏิเสธฝั่ง server
+- **Dimension ต่อบรรทัดเป็นแถว ไม่ใช่ JSON** `tb_stock_in_detail_dimension` / `tb_stock_out_detail_dimension` เก็บหนึ่งแถวต่อหนึ่ง dimension ของบรรทัด (`dimension_id` unique ต่อบรรทัด, คอลัมน์ค่ามี type `value_text` / `value_number` / `value_date` / `value_boolean` บวก `dimension_value_id`, `dimension_code`, `value_code`); cascade delete ตามบรรทัด FE ส่ง `dimensions` ตอน create / save เฉพาะบรรทัดที่ผู้ใช้แก้ (`dimensions_dirty`) และจุดตรวจตอน commit IA อ่านแถวที่เก็บไว้ (ดู [02 — กติกาทางธุรกิจ](/th/inventory/inventory-adjustment/02-business-rules)) master ของ dimension เองคือ `tb_dimension` (เปลี่ยนชื่อจาก `gl_dimension`, `6eb676345`) — อยู่นอกขอบเขตของโมดูลนี้
 - **Back-reference ของ inventory transaction ถูกเติมตอน commit** แต่ละแถว detail ถือ `inventory_transaction_id` เป็น FK ที่ nullable: มันเป็น `null` ตลอดชีวิตของ `draft` และถูกประทับโดย `commit()` ในทรานแซกชันเดียวกับที่เขียน ledger rows (`executeAdjustmentIn` / `executeAdjustmentOut`) เอกสารที่ `completed` โดยปกติจึงมีค่านี้ — แถว rollup ของ physical-count ก็ได้ค่านี้ด้วยแล้ว (path นั้น post) ข้อยกเว้น: stock-in แบบ average-method ที่ลงวันที่ในงวดถัดไปจะ complete ตอน commit **โดยไม่มี** movement (`isHeldUntilBroughtForward`) และคงเป็น `null` จนกว่าการปิดงวดจะ post (`postHeldStockIns`) ลิงก์ย้อนกลับเป็นแค่ id — ไม่มี Prisma `@relation` จาก ledger กลับมายังบรรทัด adjustment
 - **ไม่มีข้อมูล lot ที่ไหนใน UI ของโมดูลนี้เลย** Identity ของ lot (`current_lot_no` / `from_lot_no` บน `tb_inventory_transaction_detail`, `lot_no` / `lot_index` บน `tb_inventory_transaction_cost_layer`) ถูกสร้างขึ้นเชิงกลไกโดย ledger (รูปแบบ `{location_code}{YYMM}{seq4}` จาก `buildLotNo`) — ไม่มี lot-picker, ฟิลด์ป้อน lot หรือฟิลด์วันหมดอายุที่ไหนใน `ia-item-fields.tsx` / `ia-item-table.tsx` / `ia-form-schema.ts`
 - **`adjustment_type_code` คือ snapshot ไม่ใช่ live join** เอกสารทั้งสอง persist รหัส snapshot บน header เพื่อ performance และ audit; การลบ / เปลี่ยนชื่อ reason code หลัง post ไม่เปลี่ยนเอกสารประวัติย้อนหลัง
@@ -299,5 +298,5 @@ tb_inventory_transaction  (header: inventory_doc_type ∈ {stock_in, stock_out},
 - **Frontend:** `../carmen-frontend/routes/inventory-management/inventory-adjustment/` (`ia-form.tsx`, `ia-form-hero.tsx`, `ia-form-schema.ts`, `ia-item-fields.tsx`, `use-ia-item-table.tsx`, `use-inventory-adjustment.ts`, `ia-component.tsx`), `constant/inventory-adjustment.ts` (`IA_STATUS_CONFIG`: icon ของ draft / in_progress / completed / voided)
 - **Bruno:** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/inventory/stock-in/`, `inventory/stock-out/`, `inventory/inventory-adjustment/`
 - **รอง (การตรวจสอบไขว้แนวคิด แทนที่ด้วยโค้ด — ดู § 5):** `../carmen/docs/inventory-adjustment/INV-ADJ-Overview.md`, `INV-ADJ-PRD.md`, `INV-ADJ-Business-Requirements.md`, `INV-ADJ-Business-Logic.md`, `INV-ADJ-Component-Structure.md`
-- E2E: ไม่มี spec `inventory-adjustment` เฉพาะ; แคตตาล็อก manual `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (60 เคส); `tests/031-adjustment-type.spec.ts` ครอบคลุมเฉพาะหน้าจอ master data ของ reason code
+- E2E: `tests/731-inventory-adjustment.spec.ts` (วงจรเอกสาร, TC-IADJ-70xxxx / 71xxxx) และ `tests/732-inventory-adjustment-stock.spec.ts` (ผลสต๊อก / ต้นทุน / void, TC-IADJ-80xxxx / 81xxxx / 82xxxx), helpers `tests/helpers/ia-api.ts` + `tests/helpers/ia-cost.ts`; แคตตาล็อก manual `../carmen-frontend-e2e/docs/test-cases/730-inventory-adjustment.md` (60 เคส); `tests/031-adjustment-type.spec.ts` ครอบคลุมเฉพาะหน้าจอ master data ของ reason code
 - โมดูลที่เกี่ยวข้อง: [inventory](/th/inventory/inventory) (ledger ร่วม — `tb_inventory_transaction` / `tb_inventory_transaction_detail` / `tb_inventory_transaction_cost_layer`), [costing](/th/inventory/costing) (การสร้าง FIFO layer บน Stock-In, การบริโภค FIFO / คำนวณค่าเฉลี่ยถ่วงน้ำหนักใหม่บน Stock-Out), [physical-count](/th/inventory/physical-count) (สร้างแถว `tb_stock_in`/`tb_stock_out` โดยตรงตอน commit ผลต่าง — ดู landing page § 2), [product](/th/inventory/product)

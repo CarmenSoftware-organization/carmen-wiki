@@ -2,7 +2,7 @@
 title: Equipment
 description: Kitchen equipment master — referenced from recipe preparation steps that require specific tools (sous-vide bath, deep fryer, smoker, etc.).
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-11-28T04:45:10.000Z
 tags: recipe, equipment, master-data, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -72,7 +72,7 @@ flowchart TD
 - **Category FK is `onDelete: NoAction`.** The DB will not cascade or block — application layer must reject category delete while equipment references exist (see [recipe/equipment-category](/en/inventory/recipe/equipment-category)).
 - **`category_name` is denormalised** for display and refreshed only on the equipment row's own save. Treat the FK (`category_id`) as source of truth; the string is a cache with no rename fan-out from the category side.
 - **Checkout flow not implemented** — `available_qty` / `total_qty` are schema-supported but no consuming UI or cross-field validation is wired today; nothing prevents `available_qty` exceeding `total_qty`.
-- **Equipment on preparation steps is denormalised** onto `tb_recipe_preparation_step.equipment` payload, not a join table (see [recipe/01-data-model](/en/inventory/recipe/01-data-model)). Note the current recipe create/edit screen (`recipe-form.tsx`) has no UI that reads or writes preparation steps at all, so this equipment-on-step linkage is not currently reachable from the recipe form.
+- **Equipment on preparation steps is denormalised** onto `tb_recipe_preparation_step.equipment` payload, not a join table (see [recipe/01-data-model](/en/inventory/recipe/01-data-model)). Reachable again since 2026-10: the recipe form's Steps tab (`recipe-steps-fields.tsx`) reads and writes preparation steps, and their equipment picker draws from this master.
 - **Maintenance badge is display-only.** `next_maintenance_date` drives an `overdue` / `due-soon` (≤ 14 days) / `ok` / `unset` badge on the list and in the detail summary (`eq-maintenance.ts`, `eq-maintenance-badge.tsx`, 2026-10); nothing is validated or notified, and `last_maintenance_date` / `next_maintenance_date` still have no cross-field check in the service or zod DTOs.
 
 ---
@@ -113,7 +113,7 @@ Source: tenant schema.
 - **Category FK.** `NoAction` both ways — application must guard category delete while equipment refs exist.
 - **Validation.** `code`, `name` required. No cross-field check between `available_qty` / `total_qty` or between the two maintenance dates was found in `recipe-equipment.service.ts` or the gateway zod DTOs — both pairs are independent, unvalidated integer/date fields.
 - **Quantity semantics.** `total_qty` and `available_qty` are both plain manually-entered counters; no checkout flow reads or decrements either.
-- **Lifecycle.** Inactive equipment readable on history; hidden from new-step picker (though the current recipe form has no step-adding UI at all — see [recipe/01-data-model](/en/inventory/recipe/01-data-model)).
+- **Lifecycle.** Inactive equipment readable on history; hidden from the new-step picker on the recipe form's Steps tab (see [recipe/01-data-model](/en/inventory/recipe/01-data-model)).
 - **`category_name`** is refreshed only when the equipment row itself is saved and its `category_id` is (re)resolved — there is no fan-out triggered from the category side.
 
 ## 7. Cross-References

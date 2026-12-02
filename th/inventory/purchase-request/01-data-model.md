@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล purchase-request
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-request, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 # ใบขอซื้อ (Purchase Request) — Data Model
 
 > **At a Glance**
-> **ตาราง:** `tb_purchase_request` &nbsp;·&nbsp; `tb_purchase_request_detail` &nbsp;·&nbsp; `tb_purchase_request_comment` &nbsp;·&nbsp; `tb_purchase_request_detail_comment` &nbsp;·&nbsp; `tb_purchase_request_template` / `_detail` (สำหรับ recurring order)
+> **ตาราง:** `tb_purchase_request` &nbsp;·&nbsp; `tb_purchase_request_detail` &nbsp;·&nbsp; `tb_purchase_request_detail_dimension` (dimension เชิงวิเคราะห์รายบรรทัด, 2026-11) &nbsp;·&nbsp; `tb_purchase_request_comment` &nbsp;·&nbsp; `tb_purchase_request_detail_comment` &nbsp;·&nbsp; `tb_purchase_request_template` / `_detail` (สำหรับ recurring order)
 > **กลุ่มผู้ใช้:** Developer / Auditor (เอกสารอ้างอิงสำหรับนักพัฒนา)
 > **FK สำคัญ:** header `→ tb_workflow`; detail `→ tb_product` / `tb_vendor` / `tb_pricelist_detail` / `tb_location` / `tb_delivery_point` / `tb_unit` ×3 (requested + approved + FOC); bridge แบบ many-to-many ไปยัง PO ผ่าน `tb_purchase_order_detail_tb_purchase_request_detail`
 > **Audit pattern:** มาตรฐาน `created_*` / `updated_*` / `deleted_*`; สามจำนวนต่อบรรทัด (`requested` / `approved` / FOC); JSON `history` / `stages_status` ต่อบรรทัดสำหรับ workflow
@@ -24,7 +24,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 
 ## 1. ภาพรวม
 
-โมดูล purchase-request เป็นเจ้าของหก entity ใน tenant schema ได้แก่ ส่วนหัวของเอกสาร (`tb_purchase_request`), รายการสินค้า (`tb_purchase_request_detail`), comment ของ workflow / activity-log ทั้งระดับ header และระดับบรรทัด (`tb_purchase_request_comment`, `tb_purchase_request_detail_comment`), และคู่ template ที่นำกลับมาใช้ใหม่ได้ (`tb_purchase_request_template`, `tb_purchase_request_template_detail`) สำหรับคำขอที่ทำซ้ำเป็นประจำ เช่น order market-list รายเดือน การติดตาม stage ของ workflow ไม่ได้แยกเป็นตารางต่างหาก — มันอยู่ inline บน header เป็นคอลัมน์ JSON (`workflow_history`, `workflow_current_stage`, `stages_status`) บวกกับ FK ไปยังตารางตั้งค่า `tb_workflow` ที่ใช้ร่วมกัน ส่วน timeline ของ event submit/approve/reject/send-back ที่ persist ไว้จะถูกบันทึกผ่านตาราง comment
+โมดูล purchase-request เป็นเจ้าของเจ็ด entity ใน tenant schema ได้แก่ ส่วนหัวของเอกสาร (`tb_purchase_request`), รายการสินค้า (`tb_purchase_request_detail`), junction dimension ระดับบรรทัด (`tb_purchase_request_detail_dimension`, 2026-11 — มาแทนคอลัมน์ JSON `dimension` ที่ header และบรรทัดเคยมีจนถึงการปลดระยอง JSON dimension), comment ของ workflow / activity-log ทั้งระดับ header และระดับบรรทัด (`tb_purchase_request_comment`, `tb_purchase_request_detail_comment`), และคู่ template ที่นำกลับมาใช้ใหม่ได้ (`tb_purchase_request_template`, `tb_purchase_request_template_detail`) สำหรับคำขอที่ทำซ้ำเป็นประจำ เช่น order market-list รายเดือน การติดตาม stage ของ workflow ไม่ได้แยกเป็นตารางต่างหาก — มันอยู่ inline บน header เป็นคอลัมน์ JSON (`workflow_history`, `workflow_current_stage`, `stages_status`) บวกกับ FK ไปยังตารางตั้งค่า `tb_workflow` ที่ใช้ร่วมกัน ส่วน timeline ของ event submit/approve/reject/send-back ที่ persist ไว้จะถูกบันทึกผ่านตาราง comment
 
 **Concurrency:** การแก้ไขเอกสารนี้ใช้ optimistic locking ผ่าน [system-config/doc-version](/th/inventory/system-config/doc-version) — client ต้องส่ง `doc_version` ปัจจุบันตอนบันทึก ไม่งั้นจะได้ `409 Conflict`
 
@@ -74,7 +74,7 @@ graph LR
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | ----------- |
 | `id` | `String @db.Uuid` | No | Primary key สร้างผ่าน `gen_random_uuid()` |
-| `pr_no` | `String @db.VarChar` | No | หมายเลขอ้างอิง PR ที่อ่านง่าย draft มี placeholder `draft-{n}` (ตัวนับต่อ BU); การ submit ครั้งแรกแทนที่ด้วยเลขจาก running-code — ดู [02-business-rules](/th/inventory/purchase-request/02-business-rules) `PR_VAL_001` |
+| `pr_no` | `String @db.VarChar` | No | หมายเลขอ้างอิง PR ที่อ่านง่าย draft มี placeholder `DRAFT-` + เลข 8 หลักเติมศูนย์ (ตัวนับต่อผู้เช่าใน `tb_application_config`; migration `20261124100000_draft_no_standard` แปลงรูป `draft-{n}` เดิม); การ submit ครั้งแรกแทนที่ด้วยเลขจาก running-code — ดู [02-business-rules](/th/inventory/purchase-request/02-business-rules) `PR_VAL_001` |
 | `pr_date` | `DateTime @db.Timestamptz(6)` | Yes | วันที่เอกสารที่ requestor เลือกตอน submit |
 | `description` | `String @db.VarChar` | Yes | คำอธิบาย / เหตุผลประกอบแบบ free-text ที่ใส่บน header |
 | `workflow_id` | `String @db.Uuid` | Yes | FK ไปยัง `tb_workflow` — เลือกนิยามสายอนุมัติที่ PR ใบนี้ใช้ |
@@ -97,7 +97,6 @@ graph LR
 | `base_total_amount` | `Decimal @db.Decimal(15, 5)` | No | roll-up ของ `base_total_price` ของ line (net + tax); default `0` |
 | `note` | `String @db.VarChar` | Yes | note แบบ free-text แนบกับ header |
 | `info` | `Json @db.JsonB` | Yes | extension bag สำหรับ attribute เฉพาะ tenant ที่ header; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array ของ cost-dimension (project, cost-centre, job code ฯลฯ); default `[]` |
 | `doc_version` | `Int @db.Integer` | No | ตัวนับ version สำหรับ optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง default เป็น `now()` |
 | `created_by_id` | `String @db.Uuid` | Yes | user id ที่สร้างแถว |
@@ -165,6 +164,7 @@ graph LR
 | `tax_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนภาษีในสกุลเงินธุรกรรม |
 | `base_tax_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนภาษีในสกุลเงินฐาน |
 | `is_tax_adjustment` | `Boolean` | Yes | `true` เมื่อผู้ใช้ override จำนวนภาษีด้วยมือ; default `false` |
+| `is_tax_included` | `Boolean` | No | `true` เมื่อ `pricelist_price` ของบรรทัดเป็นราคา **รวม VAT** (ปุ่ม Inc VAT ของบรรทัด) — `qty × price` จึงเป็นยอดรวมและฟังก์ชันราคากลางจะคำนวณยอดก่อน VAT ย้อนกลับจากมัน; default `false` คัดลอกไปบรรทัด PO ตอนแปลง |
 | `discount_rate` | `Decimal @db.Decimal(15, 5)` | Yes | อัตราส่วนลด %; default `0` |
 | `discount_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนส่วนลดในสกุลเงินธุรกรรม |
 | `base_discount_amount` | `Decimal @db.Decimal(20, 5)` | Yes | จำนวนส่วนลดในสกุลเงินฐาน |
@@ -180,7 +180,6 @@ graph LR
 | `stages_status` | `Json @db.JsonB` | Yes | cursor stage ต่อบรรทัด — array ของ `{ seq, name, status }`; default `{}` |
 | `current_stage_status` | `String @db.VarChar` | Yes | สำเนาที่ใช้งานของ stage status ปัจจุบัน Prisma schema ประกาศ `enum_stage_action { submit, approve, reject, review, pending }` (pass enum-cleanup พฤษภาคม 2026) ที่เจตนาใช้ type คอลัมน์นี้; ตัวคอลัมน์ยังเป็น `String?` จนกว่า migration ที่วางแผนไว้จะ validate ค่าประวัติและ retype ถือว่าค่านอก `enum_stage_action` เป็นข้อมูล legacy ที่ migration จะ normalise |
 | `info` | `Json @db.JsonB` | Yes | extension bag; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | cost dimension ต่อบรรทัด; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | version สำหรับ optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
@@ -189,12 +188,12 @@ graph LR
 | `deleted_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การ soft-delete |
 | `deleted_by_id` | `String @db.Uuid` | Yes | id ผู้ soft-delete |
 
-**Constraints:** `@id` บน `id` FK: `purchase_request_id → tb_purchase_request.id`; `product_id → tb_product.id` (required); `vendor_id → tb_vendor.id`; `pricelist_detail_id → tb_pricelist_detail.id`; `tax_profile_id → tb_tax_profile.id`; `currency_id → tb_currency.id`; `location_id → tb_location.id`; `delivery_point_id → tb_delivery_point.id`; FK ที่ตั้งชื่อด้วย `@relation` สาม FK ไปยัง `tb_unit` สำหรับหน่วย requested / approved / FOC
-**Indexes:** `@@unique([purchase_request_id, product_id, location_id, dimension, deleted_at])` ชื่อ `PR1_purchase_request_product_location_dimension_u`; `@@index([product_id])` ชื่อ `PRD1_product_id_idx`; `@@index([location_id])` ชื่อ `PRD1_location_id_idx`; `@@index([location_id, product_id])` ชื่อ `PRD1_location_product_idx`; `@@index([purchase_request_id])` ชื่อ `PRD1_purchase_request_id_idx`
+**Constraints:** `@id` บน `id` FK: `purchase_request_id → tb_purchase_request.id`; `product_id → tb_product.id` (required); `vendor_id → tb_vendor.id`; `pricelist_detail_id → tb_pricelist_detail.id`; `tax_profile_id → tb_tax_profile.id`; `currency_id → tb_currency.id`; `location_id → tb_location.id`; `delivery_point_id → tb_delivery_point.id`; FK ที่ตั้งชื่อด้วย `@relation` สาม FK ไปยัง `tb_unit` สำหรับหน่วย requested / approved / FOC back-relation: `tb_purchase_request_detail_dimension` (dimension เชิงวิเคราะห์รายบรรทัด, § 2.6)
+**Indexes:** `@@unique([purchase_request_id, product_id, location_id, deleted_at])` ชื่อ `PR1_purchase_request_product_location_u` (สมาชิก `dimension` ในคีย์ถูกเอาออกพร้อมการปลดระยอง JSON dimension เมื่อ 2026-11-17); `@@index([product_id])` ชื่อ `PRD1_product_id_idx`; `@@index([location_id])` ชื่อ `PRD1_location_id_idx`; `@@index([location_id, product_id])` ชื่อ `PRD1_location_product_idx`; `@@index([purchase_request_id])` ชื่อ `PRD1_purchase_request_id_idx`
 
 ตารางคอมเมนต์ / ไฟล์แนบของโมดูลนี้ถูกแยกไปอีกหน้า — ดู [01a — โมเดลข้อมูล — ตารางคอมเมนต์](/th/inventory/purchase-request/01a-data-model-comments)
 
-**Semantics ของการลบ:** PR ไม่เคยถูก hard-delete `DELETE /:bu_code/purchase-requests/:id` (และ `DELETE …/batch`) ประทับ `deleted_at` บน header และบน detail row แต่ละแถว — detail row ที่ key ซ้ำได้ timestamp ที่เหลื่อมกันเพื่อไม่ละเมิด partial unique index `PR1_purchase_request_product_location_dimension_u` (`purchase-request.service.ts:1753-1850`, batch path) ลบได้เฉพาะ row สถานะ `draft` และเฉพาะโดยเจ้าของ (`created_by_id` หรือ `requestor_id`, `common/helpers/document-ownership.helper.ts`) หรือ Backstage super-admin
+**Semantics ของการลบ:** PR ไม่เคยถูก hard-delete `DELETE /:bu_code/purchase-requests/:id` (และ `DELETE …/batch`) ประทับ `deleted_at` บน header และบน detail row แต่ละแถว — detail row ที่ key ซ้ำได้ timestamp ที่เหลื่อมกันเพื่อไม่ละเมิด partial unique index `PR1_purchase_request_product_location_u` (`purchase-request.service.ts:1753-1850`, batch path) ลบได้เฉพาะ row สถานะ `draft` และเฉพาะโดยเจ้าของ (`created_by_id` หรือ `requestor_id`, `common/helpers/document-ownership.helper.ts`) หรือ Backstage super-admin
 
 ### 2.3 tb_purchase_request_template
 
@@ -210,7 +209,6 @@ graph LR
 | `is_active` | `Boolean` | Yes | template ถูกเลือกได้หรือไม่; default `true` |
 | `note` | `String @db.VarChar` | Yes | note แบบ free-text |
 | `info` | `Json @db.JsonB` | Yes | extension bag; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | cost dimension default; default `[]` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |
@@ -269,7 +267,6 @@ graph LR
 | `is_discount_adjustment` | `Boolean` | Yes | flag การปรับส่วนลด default |
 | `is_active` | `Boolean` | Yes | template line นี้เปิดใช้งานหรือไม่; default `true` |
 | `info` | `Json @db.JsonB` | Yes | extension bag; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | dimension ต่อบรรทัด default; default `[]` |
 | `doc_version` | `Int @db.Integer` | No | version สำหรับ optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
@@ -279,7 +276,7 @@ graph LR
 | `deleted_by_id` | `String @db.Uuid` | Yes | id ผู้ soft-delete |
 
 **Constraints:** `@id` บน `id` FK: `purchase_request_template_id → tb_purchase_request_template.id`; `product_id → tb_product.id` (required); `currency_id → tb_currency.id`; `tax_profile_id → tb_tax_profile.id`; `location_id → tb_location.id`; FK ที่ตั้งชื่อด้วย `@relation` สอง FK ไปยัง `tb_unit` สำหรับหน่วย requested และ FOC
-**Indexes:** `@@unique([purchase_request_template_id, product_id, location_id, dimension, deleted_at])` ชื่อ `PRT1_purchase_request_template_product_location_dimension_u`; `@@index([purchase_request_template_id, product_id, location_id])` ชื่อ `PRT2_purchase_request_template_product_location_idx`; `@@index([purchase_request_template_id])` ชื่อ `PRT2_purchase_request_template_idx`
+**Indexes:** `@@unique([purchase_request_template_id, product_id, location_id, deleted_at])` ชื่อ `PRT1_purchase_request_template_product_location_u`; `@@index([purchase_request_template_id, product_id, location_id])` ชื่อ `PRT2_purchase_request_template_product_location_idx`; `@@index([purchase_request_template_id])` ชื่อ `PRT2_purchase_request_template_idx`
 
 ### 2.5 รูปแบบ API response (serializer ของ gateway)
 
@@ -300,7 +297,7 @@ detail {
   tax_profile: { id, name }, tax_rate, tax_amount, is_tax_adjustment,
   discount_rate, discount_amount, is_discount_adjustment,
   sub_total_price, net_amount, total_price,
-  current_stage_status, history[], dimension, doc_version, created_at, updated_at
+  current_stage_status, history[], dimensions[], doc_version, created_at, updated_at
 }
 header {
   id, pr_no, pr_date, pr_status, description, doc_version,
@@ -313,7 +310,27 @@ header {
 // แถวของ list ก็มี hidden_fields เช่นกัน; key ที่ถูกซ่อนเป็น null ไม่ใช่หายไป
 ```
 
-Type ฝั่ง frontend สะท้อนแบบเดียวกัน (`../carmen-frontend/types/purchase-request.ts` — `product: EntityRef | null`, `vendor: EntityRef | null`, …; commit `f303dd96`, 2026-09-17) payload สร้าง / บันทึกยังส่งฟิลด์ `*_id` แบบ flat; `@ExpandRefs` ของ gateway resolve ให้ การยุบแบบเดียวกันใช้กับ `tb_purchase_request_template` (หัวข้อ 2.4): `workflow`, `product`, `location`, `requested_unit`, `foc_unit`, `currency`, `delivery_point`, `inventory_unit` เป็น object บน wire (commit `16069088`)
+Type ฝั่ง frontend สะท้อนแบบเดียวกัน (`../carmen-frontend/types/purchase-request.ts` — `product: EntityRef | null`, `vendor: EntityRef | null`, …; commit `f303dd96`, 2026-09-17) payload สร้าง / บันทึกยังส่งฟิลด์ `*_id` แบบ flat; `@ExpandRefs` ของ gateway resolve ให้ การยุบแบบเดียวกันใช้กับ `tb_purchase_request_template` (หัวข้อ 2.4): `workflow`, `product`, `location`, `requested_unit`, `foc_unit`, `currency`, `delivery_point`, `inventory_unit` เป็น object บน wire (commit `16069088`) ตั้งแต่ 2026-11 บรรทัด detail แต่ละบรรทัดยังส่ง `dimensions[]` — projection ของตารางลูกใน § 2.6 ผ่าน `LineDimensionResponseSchema` (`dimension_id`, `dimension_code`, `dimension_value_id`, ฟิลด์ค่าแบบพิมพ์ และ label ของค่า) payload save / approve รับ `dimensions[]` ต่อบรรทัดแบบเดียวกัน
+
+### 2.6 tb_purchase_request_detail_dimension
+
+Dimension เชิงวิเคราะห์ระดับบรรทัด (2026-11) หนึ่งแถวต่อ (บรรทัด, dimension); มาแทนคอลัมน์ JSON `dimension` ที่ header และ detail มีมาก่อน จนถึง epic `feature/inventory-line-dimension` ถอดมันทิ้ง (`chore/retire-dimension-json`, 2026-11-17 — คอลัมน์ JSON ถูกถอดจาก 81 ตาราง) เติมค่าจากแถบ dimension รายบรรทัดของฟอร์ม PR และถูกตรวจตอน submit กับกฎ dimension ตามบัญชีของ BU (ดู [02-business-rules](/th/inventory/purchase-request/02-business-rules) `PR_VAL_020`)
+
+| ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
+| ----- | ----------- | -------- | ----------- |
+| `id` | `String @db.Uuid` | No | Primary key |
+| `purchase_request_detail_id` | `String @db.Uuid` | No | FK ไปยัง `tb_purchase_request_detail.id`; `onDelete: Cascade` |
+| `dimension_id` | `String @db.Uuid` | No | FK ไปยัง `tb_dimension.id` (master ของ dimension: `code` VarChar(20), `name`, `is_active`) |
+| `value_text` | `String @db.VarChar(20)` | Yes | ค่าแบบข้อความ |
+| `value_number` | `Decimal @db.Decimal(20, 5)` | Yes | ค่าแบบตัวเลข |
+| `value_date` | `DateTime @db.Date` | Yes | ค่าแบบวันที่ |
+| `value_boolean` | `Boolean` | Yes | ค่าแบบ boolean |
+| `dimension_value_id` | `String @db.Uuid` | Yes | FK ไปยัง `tb_dimension_value.id` เมื่อค่าเป็นตัวเลือก lookup |
+| `dimension_code` | `String @db.VarChar(20)` | No | snapshot ของรหัส dimension |
+| `value_code` | `String @db.VarChar(30)` | No | snapshot ของรหัสค่า |
+| `created_at` / `created_by_id` | timestamp / uuid | Yes | audit เฉพาะการสร้าง — แถว junction เขียนทดแทน (replace-on-write) ไม่มีการ update |
+
+**Constraints:** `@@unique([purchase_request_detail_id, dimension_id])` ชื่อ `purchaserequestdetaildimension_u` ตารางฝาแฝดสำหรับเอกสารอื่นในขอบเขต: `tb_purchase_order_detail_dimension`, `tb_good_received_note_detail_dimension`, `tb_store_requisition_detail_dimension`, `tb_stock_in_detail_dimension`, `tb_stock_out_detail_dimension` เอกสารจะมีแถวเหล่านี้หรือไม่ขึ้นกับขอบเขต line-dimension ของ BU (`dimension.start-from` ใน `tb_business_unit.config`, [02-business-rules](/th/inventory/purchase-request/02-business-rules) §6)
 
 ## 3. ความสัมพันธ์
 
@@ -386,7 +403,7 @@ tb_purchase_request_template_detail
 | # | รายการ | carmen/docs บอกว่า | Prisma มี | Action |
 |---|------|------------------|------------|--------|
 | 1 | ค่า status ของเอกสาร | `enum DocumentStatus { Draft, Submitted, InProgress, Completed, Rejected }` | `enum_purchase_request_doc_status { draft, in_progress, voided, approved, completed }` | ถือ Prisma เป็นตามมาตรฐาน `Submitted` ใน UI map ไปยัง `in_progress`; `Rejected` ไม่ใช่ status ที่เก็บ (การ reject ยุติ chain และ PR กลายเป็น `voided`); `approved` มีใน Prisma แต่ไม่มีใน enum ของ carmen/docs; `voided` ไม่มีคู่ใน carmen/docs ค่า `cancelled` เคยปรากฏใน wiki revision เก่าและ schema iteration ก่อน แต่ถูกตัดออกใน pass enum-cleanup พฤษภาคม 2026 — เส้นทาง termination ทั้งหมดตอนนี้ converge ที่ `voided` ปรับ `02-business-rules` และ enum สถานะของ front-end ตาม |
-| 2 | ประเภท PR | TypeScript `enum PRType { GeneralPurchase, MarketList, AssetPurchase, ServiceRequest }` | ไม่มีคอลัมน์ `pr_type` / `type` บน `tb_purchase_request`; schema ไม่มีประเภท PR ที่เป็น enum พฤติกรรมประเภท PR ปัจจุบันถูกตั้งค่าทางอ้อมผ่านการเลือก workflow และฟิลด์ extension `info`/`dimension` | เพิ่มคอลัมน์ `pr_type` ใน Prisma + enum (แนะนำ ต้อง migrate) หรือบันทึก workaround ว่าประเภท PR ถูก encode ใต้ `info.pr_type` ยังไม่ตัดสินใจ; flag ให้ backend architecture review |
+| 2 | ประเภท PR | TypeScript `enum PRType { GeneralPurchase, MarketList, AssetPurchase, ServiceRequest }` | ไม่มีคอลัมน์ `pr_type` / `type` บน `tb_purchase_request`; schema ไม่มีประเภท PR ที่เป็น enum พฤติกรรมประเภท PR ปัจจุบันถูกตั้งค่าทางอ้อมผ่านการเลือก workflow และฟิลด์ extension `info` | เพิ่มคอลัมน์ `pr_type` ใน Prisma + enum (แนะนำ ต้อง migrate) หรือบันทึก workaround ว่าประเภท PR ถูก encode ใต้ `info.pr_type` ยังไม่ตัดสินใจ; flag ให้ backend architecture review |
 | 3 | Stage ของ workflow | TypeScript `enum WorkflowStage { requester, departmentHeadApproval, purchaseCoordinatorReview, financeManagerApproval, generalManagerApproval, completed }` | ไม่มี enum stage ตายตัว Stage เป็นแถวที่ผู้ใช้ตั้งค่าได้ใน `tb_workflow` ที่อ้างผ่าน `tb_purchase_request.workflow_id`; slug ของ stage ปัจจุบันเก็บเป็น `workflow_current_stage` (string) และ label role-per-stage ใช้ `enum_stage_role` (`create / approve / purchase / issue / view_only`) | บันทึก workflow ที่ตั้งค่าได้เป็นตามมาตรฐาน enum ของ carmen/docs แสดงเพียงหนึ่งใน default configuration |
 | 4 | สถานะของ workflow | TypeScript `enum WorkflowStatus { pending, approved, rejected }` แยกจาก document status | ไม่มีคอลัมน์ workflow-status แยกต่างหาก `tb_purchase_request.last_action` (`submitted / approved / reviewed / rejected`) ครอบคลุม intent เดียวกัน | เลิกใช้ enum `WorkflowStatus` ฝั่ง front-end แล้วใช้ `last_action` + `workflow_current_stage` แทน |
 | 5 | สถานะของบรรทัด | TypeScript `PurchaseRequestItemStatus = "Pending" \| "Accepted" \| "Rejected" \| "Review"` | `tb_purchase_request_detail` ไม่มีฟิลด์ status แบบ scalar; state ต่อบรรทัดเก็บในคอลัมน์ JSON `stages_status` และ string `current_stage_status` Schema ตอนนี้ประกาศ `enum_stage_action { submit, approve, reject, review, pending }` (pass cleanup พฤษภาคม 2026) ที่เจตนา type `current_stage_status` แต่ตัวคอลัมน์ยังเป็น `String?` จนกว่า migration ที่วางแผนไว้จะ validate ค่าประวัติ — ดูแถวฟิลด์ Section 2.2 และ Section 4 สำหรับ body ของ enum | Migration เพื่อ retype `current_stage_status` เป็น `enum_stage_action` รออยู่ หลัง migration ชุด `PurchaseRequestItemStatus` ของ front-end จะ map ตรง: `Pending → pending`, `Accepted → approve`, `Rejected → reject`, `Review → review` |

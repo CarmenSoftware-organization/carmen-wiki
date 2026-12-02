@@ -2,7 +2,7 @@
 title: การปรับสต๊อก (Inventory Adjustment) — User Flow — Store Keeper
 description: Flow ประจำวันสำหรับกรอกเอกสาร Stock-In หรือ Stock-Out — Save เก็บเป็น draft, Commit post เข้า ledger
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T05:17:16.000Z'
 tags: inventory-adjustment, user-flow, store-keeper, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 # การปรับสต๊อก (Inventory Adjustment) — User Flow — Store Keeper
 
 > **At a Glance**
-> **Persona:** Store Keeper (ผู้ใช้ใดก็ตามที่มีสิทธิ์ `inventory_management.view`) &nbsp;·&nbsp; **โมดูล:** [inventory-adjustment](/th/inventory/inventory-adjustment) &nbsp;·&nbsp; **สิ่งที่เกิดขึ้น:** กรอกฟอร์ม **Save** เป็น `draft` (ยังไม่มีอะไรขยับ) **Commit** เพื่อ post — `PATCH /{id}/commit` เขียน ledger และ lock เอกสาร &nbsp;·&nbsp; **สิทธิ์หลัก:** `inventory_management.view` (ทั่วไป; ไม่มี permission สร้าง/commit เฉพาะที่ถูกตรวจสอบใน route ของโมดูลนี้)
+> **Persona:** Store Keeper (ผู้ใช้ใดก็ตามที่มีสิทธิ์ `inventory_management.inventory_adjustment.view`) &nbsp;·&nbsp; **โมดูล:** [inventory-adjustment](/th/inventory/inventory-adjustment) &nbsp;·&nbsp; **สิ่งที่เกิดขึ้น:** กรอกฟอร์ม **Save** เป็น `draft` (ยังไม่มีอะไรขยับ) **Commit** เพื่อ post — `PATCH /{id}/commit` เขียน ledger และ lock เอกสาร &nbsp;·&nbsp; **สิทธิ์หลัก:** `inventory_management.inventory_adjustment.view` (ระดับ resource; ไม่มี permission สร้าง/commit เฉพาะที่ถูกตรวจสอบใน route ของโมดูลนี้)
 > **สิ่งที่ persona นี้ทำ:** เปิด Add Stock-In / Add Stock-Out เลือก reason และตำแหน่ง กรอกบรรทัดสินค้า save แล้ว commit
 
 ### ตำแหน่งใน Workflow
@@ -28,12 +28,13 @@ graph LR
 
 ## 1. บทบาทในโมดูลนี้
 
-ไม่มีความแตกต่างระดับโค้ดระหว่าง "Store Keeper" กับผู้ใช้อื่นของหน้าจอนี้ — nav entry และ route ทั้งหมด gate ด้วยสิทธิ์ทั่วไปตัวเดียว `inventory_management.view` หน้านี้บรรยาย flow จากมุมมองของผู้กรอกเอกสารจริง (ของพบใหม่, ของแตก, ผลต่างจากการนับ) ภายในโมดูล ผู้ใช้นั้น:
+ไม่มีความแตกต่างระดับโค้ดระหว่าง "Store Keeper" กับผู้ใช้อื่นของหน้าจอนี้ — nav entry และ route ทั้งหมด gate ด้วยสิทธิ์ระดับ resource `inventory_management.inventory_adjustment.view` (route guard ยอมรับ key ย่อย `inventory_adjustment.*`; การเช็ค key ระดับโมดูลตัวเก่าที่ล็อกผู้ใช้จริงคือ regression FE-6 ซึ่งถูกแก้แล้ว — TC-IADJ-700001) หน้านี้บรรยาย flow จากมุมมองของผู้กรอกเอกสารจริง (ของพบใหม่, ของแตก, ผลต่างจากการนับ) ภายในโมดูล ผู้ใช้นั้น:
 
 - เปิด **Add Stock-In** (`/inventory-management/inventory-adjustment/new?type=stock-in`) หรือ **Add Stock-Out** (`…?type=stock-out`)
-- เลือก reason จากรายการที่กรองตามทิศทาง (แถว `tb_adjustment_type` ที่ `type` ตรงกัน), ตำแหน่ง (กรองเหลือประเภท Inventory/Consignment ฝั่ง client) และบรรทัดสินค้าหนึ่งรายการขึ้นไป
+- เลือก reason จากรายการที่กรองตามทิศทาง (แถว `tb_adjustment_type` ที่ `type` ตรงกัน — กรองที่ server ร่วมกับ active-only), ตำแหน่ง (กรองเหลือประเภท Inventory/Consignment ฝั่ง client) และบรรทัดสินค้าหนึ่งรายการขึ้นไป
 - กด **Save** เพื่อเก็บ `draft` (`POST /stock-ins` | `/stock-outs`; แอปคงอยู่ที่เอกสารใหม่ในโหมด view) หรือ **Commit** เพื่อ post การ Commit จากฟอร์มที่ยังไม่เคย save จะสร้าง draft ก่อน แล้วเรียก `PATCH /{id}/commit` (`confirmCommit`, `ia-form.tsx`)
 - เปิด draft อีกครั้งได้ (**Edit**) แก้ header และบรรทัด (`PATCH /{id}/save`) **Delete** จากโหมด view หรือ **Void** จากโหมด Edit
+- ถ้า BU เปิด dimension ต่อบรรทัด (`dimension.ia.enabled`) จะเห็นแถบชิปใต้บรรทัดแต่ละบรรทัด และต้องกรอก dimension ที่บัญชี GL ของบรรทัดนั้นกำหนด; commit จะปฏิเสธ (`LINE_DIMENSION_*`, 422) จนกว่า dimension บังคับทุกตัวของทุกบรรทัดจะครบ
 
 ## 2. จุดเริ่มต้นและ Flow หลัก
 
@@ -45,12 +46,12 @@ graph LR
 **Flow หลัก (Stock-In, 7 ขั้นตอน):**
 
 1. **เปิด Add Stock-In** วันที่ของฟอร์ม default เป็นวันนี้ ถูก cap ที่วันสิ้นสุดของงวดปัจจุบัน (`resolveDefaultDate`); ต้องอยู่ในช่วงงวดปัจจุบันและไม่เกินวันนี้ (Zod, ฝั่ง front-end เท่านั้น) และฝั่ง server ต้องอยู่ในงวด inventory ที่ open/locked
-2. **เลือก reason** ฟิลด์ **Reason** (`adjustment_type_id`) แสดงเฉพาะแถว `tb_adjustment_type` ที่ active และ `type = stock_in` กรองฝั่ง client
+2. **เลือก reason** ฟิลด์ **Reason** (`adjustment_type_id`) แสดงเฉพาะแถว `tb_adjustment_type` ที่ active และ `type = stock_in` — lookup ส่ง filter ไปที่ server (ค่าที่ใบเก่าบันทึกไว้ยัง resolve ตาม id ได้แม้ reason จะถูกปิดใช้งานไปแล้ว)
 3. **เลือกตำแหน่ง** `LookupUserLocation` กรองเหลือประเภทตำแหน่ง Inventory/Consignment
-4. **เพิ่มบรรทัด** การคลิก **Add Item** เปิด product picker ทันที (`1f0f1f1a`) และเตือนถ้ายังไม่ได้เลือกตำแหน่ง แต่ละบรรทัด: สินค้า (จำกัดขอบเขตด้วยตำแหน่งที่เลือก), `qty` (`≥ 0` ใน Zod, `min(0)`), `cost_per_unit` — เติมเริ่มต้นจากต้นทุนปัจจุบันของสินค้าที่ตำแหน่งนั้น (`useProductCostByLocationQty`, `e246abaa`) แต่แก้ไขได้ (API ยังรับ `expired_at` ต่อบรรทัด; ฟอร์มไม่มีฟิลด์นี้)
+4. **เพิ่มบรรทัด** การคลิก **Add Item** เปิด product picker ทันที (`1f0f1f1a`) และเตือนถ้ายังไม่ได้เลือกตำแหน่ง แต่ละบรรทัด: สินค้า (จำกัดขอบเขตด้วยตำแหน่งที่เลือก), `qty` (`≥ 0` ใน Zod, `min(0)`), `cost_per_unit` — เติมเริ่มต้นจากค่า *Default price for added items* ของ BU (`si.cost-from`, ผ่าน `useStockInDefaultCost` / `resolveStockInDefaultCost` ณ วันที่เอกสาร) แต่แก้ไขได้; ค่าเสนอจะถูกเขียนใหม่เฉพาะเมื่อสินค้า ตำแหน่ง หรือวันที่เอกสารเปลี่ยน ราคาที่พิมพ์เองจึงอยู่รอดเมื่อแก้ qty (API ยังรับ `expired_at` ต่อบรรทัด; ฟอร์มไม่มีฟิลด์นี้)
 5. **กรอกคำอธิบาย optional** (สูงสุด 256 ตัวอักษร; ไม่บังคับ)
 6. **Save** `POST /stock-ins` สร้าง header ที่ `draft` โดย `si_no` ออกเลขจาก `si_date`; หน้าจอสลับเป็นโหมด view บนเอกสารใหม่ ยังไม่มีอะไรขยับ
-7. **Commit** ฟอร์มถูก validate ก่อน แล้ว confirm dialog ("commit = post เข้าสต๊อก แก้ไขต่อไม่ได้") เปิด; เมื่อยืนยัน `PATCH /stock-ins/{id}/commit` พร้อม `doc_version` ปัจจุบัน post ทุกบรรทัด (`executeAdjustmentIn` — cost layer ใหม่ที่ต้นทุนที่กรอก, `at_period` จาก `si_date`), stamp `inventory_transaction_id`, ตั้ง `completed` และกลับไปหน้ารายการ
+7. **Commit** ฟอร์มถูก validate ก่อน (รวม dimension ของบรรทัด เมื่อ BU เปิด `dimension.ia.enabled`) แล้ว confirm dialog ("commit = post เข้าสต๊อก แก้ไขต่อไม่ได้") เปิด; เมื่อยืนยัน `PATCH /stock-ins/{id}/commit` พร้อม `doc_version` ปัจจุบัน post ทุกบรรทัด (`executeAdjustmentIn` — cost layer ใหม่ที่ต้นทุนที่กรอก, `at_period` จาก `si_date`), stamp `inventory_transaction_id`, ตั้ง `completed` และกลับไปหน้ารายการ
 
 **Stock-Out ต่างกันสามจุด:**
 

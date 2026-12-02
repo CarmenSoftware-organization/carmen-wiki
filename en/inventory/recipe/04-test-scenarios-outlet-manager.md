@@ -2,7 +2,7 @@
 title: Recipe — Test Scenarios — Outlet Manager
 description: Outlet Manager's test cases (read-only consumption, demand explosion, variance, feedback) for the recipe module.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-11-28T04:45:10.000Z
 tags: recipe, test-scenarios, outlet-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > **At a Glance**
 > **Persona:** Outlet Manager (read-only on recipe library) &nbsp;·&nbsp; **Module:** [recipe](/en/inventory/recipe) &nbsp;·&nbsp; **Scenarios:** ~23
 > **Categories:** Happy Path &nbsp;·&nbsp; Permission &nbsp;·&nbsp; Validation &nbsp;·&nbsp; Edge Case
-> **E2E coverage:** none for recipe internals; automated specs exist only for the master-data screens (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`). (`701-sr.spec.ts` covers ordinary SRs only — no recipe-driven auto-create path exists in code.) Re-verified 2026-10-27 (no new specs since 2026-09-22) — see [04-test-scenarios](/en/inventory/recipe/04-test-scenarios)
+> **E2E coverage:** none for recipe internals; automated specs exist for the master-data screens (`110-op-category`, `111-cuisine`, `121-recipe-equipment-category`, `131-equipment-category`) and, since 2026-10-27, the POS screens this persona uses (`140-import-pos`, `141-sales-consumption`). (`701-sr.spec.ts` covers ordinary SRs only — no recipe-driven auto-create path exists in code.) Re-verified 2026-11-28 — see [04-test-scenarios](/en/inventory/recipe/04-test-scenarios)
 
 > **Implementation status (re-verified 2026-10-27).** The Outlet Manager surface these scenarios test does not exist: no persona-specific read-only recipe permission (only generic `operation_plan.recipe.view`), no outlet-scoped recipe view, no recipe→SR auto-create (no `recipe_id` anywhere in SR code), and no variance dashboard. A recipe explosion **does** exist for POS-sales deduction ([Sales Consumption](/en/inventory/recipe/sales-consumption)); store requisitions themselves are real but manual. Treat the scenarios below as the design acceptance plan.
 

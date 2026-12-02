@@ -2,7 +2,7 @@
 title: Inventory Adjustment — User Flow — Inventory Controller
 description: Reviewing drafts before commit, voiding mistakes, and reading completed documents, their stock movements and print output — same screen and permission as the Store Keeper.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: '2026-11-28T05:17:16.000Z'
 tags: inventory-adjustment, user-flow, inventory-controller, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T13:00:00.000Z
 # Inventory Adjustment — User Flow — Inventory Controller
 
 > **At a Glance**
-> **Persona:** Inventory Controller (any user with `inventory_management.view` — same permission as Store Keeper) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment) &nbsp;·&nbsp; **What this persona can do that a Store Keeper cannot:** nothing enforced — there is no approval action or permission key separating the two; the *practice* is that the Controller commits what others drafted and reverses what went wrong
+> **Persona:** Inventory Controller (any user with `inventory_management.inventory_adjustment.view` — same permission as Store Keeper) &nbsp;·&nbsp; **Module:** [inventory-adjustment](/en/inventory/inventory-adjustment) &nbsp;·&nbsp; **What this persona can do that a Store Keeper cannot:** nothing enforced — there is no approval action or permission key separating the two; the *practice* is that the Controller commits what others drafted and reverses what went wrong
 > **What this persona actually does:** filters the list to `Draft`, opens each draft, edits / deletes / voids or **Commit**s it; reads completed documents (detail, **Stock movements**, Print); voids posted documents through the API when a reversal is needed.
 
 ### Position relative to the lifecycle
@@ -31,7 +31,7 @@ graph LR
 A 2026-05 draft of this page described an above-threshold approval authority reviewing `in_progress` documents; the 2026-07-15 revision then (correctly, for that code) said nothing was ever left in a reviewable state. Since 2026-07-30 there **is** something to review: drafts. What still does not exist:
 
 - No `in_progress` status is ever assigned by this module (`create` → `draft`, `commit` → `completed`, `void` → `voided`); the list's `In Progress` status filter is a shared component option that never matches a stock-in/stock-out.
-- No per-user threshold, no `enum_stage_role`, no workflow orchestrator call — the nav entry and every route gate on `inventory_management.view`.
+- No per-user threshold, no `enum_stage_role`, no workflow orchestrator call — the nav entry and every route gate on `inventory_management.inventory_adjustment.view`.
 - No Approve / Reject action — **Commit** is the only "approval", and anyone with the module permission can press it.
 
 ## 2. Entry Point and Primary Flow
@@ -49,7 +49,7 @@ A 2026-05 draft of this page described an above-threshold approval authority rev
 4. **Commit.** **Commit** → confirm dialog → `PATCH /{id}/commit` with the current `doc_version`. Stock-out: the service first checks the quantity drawable as of the document date per product (`STOCK_OUT_INSUFFICIENT_STOCK`, which names the date and the day the balance is lowest); both directions re-check the document date against the period, and a FIFO stock-in is refused if dated before the latest receipt of that product/location (`STOCK_IN_DATE_BEFORE_LATEST_RECEIPT`). On success the ledger rows exist, `inventory_transaction_id` is stamped on each line and the document is `completed`.
 5. **Verify.** Re-open the document → **Stock movements** shows the lot(s) and `adjustment_in` / `adjustment_out` layers; the Transaction Log ([inventory/transaction](/en/inventory/inventory/transaction)) shows the same rows under the SI / SO number.
 
-**Reversal of a posted document (API):** `DELETE /{bu}/stock-ins/{id}/void` (`{ void_reason }`) — `voidStockIn` first checks that the stock drawable from the document's date on can absorb the reversal of every posted line (422 `STOCK_IN_VOID_INSUFFICIENT_STOCK`: `Cannot void: {product} at {location} has only {on_hand} from {date} on … to take back the {requested} received`), then posts an `adjustment_out` per line at the cost the ledger resolves now, and marks the header `voided` + `deleted_at`. `voidStockOut` mirrors it with `adjustment_in` legs. The document then disappears from list/detail queries.
+**Reversal of a posted document (API):** `DELETE /{bu}/stock-ins/{id}/void` (`{ void_reason }`) — `voidStockIn` first checks that the stock drawable from the document's date on can absorb the reversal of every posted line, summed per product (422 `STOCK_IN_VOID_INSUFFICIENT_STOCK`: `Cannot void: {product} at {location} has only {on_hand} from {date} on (lowest on {day}) to take back the {requested} received`), then posts an `adjustment_out` per line that takes back exactly what that line added — its own lot first, and under average costing at the value the line added rather than the average — and marks the header `voided` + `deleted_at`. `voidStockOut` mirrors it with `adjustment_in` legs at the cost each line posted. The document then disappears from list/detail queries (2026-11-23 user ruling: a voided document must stay visible — pinned TC-IADJ-820001 / 820002).
 
 ## 3. Decision Branches
 

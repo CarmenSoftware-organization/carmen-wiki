@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios
 description: Test case แยกตาม persona, scenario ข้าม persona และ mapping ไป Playwright สำหรับโมดูล purchase-request
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-11-28T05:12:12.000Z'
 tags: purchase-request, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 > **ลำดับการรัน:** Audit / Config setup → happy path ของ persona หลัก → scenario ข้าม persona
 > **drill-down ของแต่ละ persona อยู่ที่ `04-test-scenarios-<role>.md`**
 
-> **Executable coverage (2026-10-27)** Playwright suite ใน `../carmen-frontend-e2e/` คือ executable spec ของโมดูลนี้; หน้านี้ไม่ได้ mirror case ของมัน ไม่มีหน้า catalogue `docs/test-cases/3xx-*.md` สำหรับ PR — case ที่ catalogue ไว้อยู่ใน gap report และ user story ที่ generate: `docs/test-cases/gaps/301-pr-core-gap.md` (46 case), `gaps/301-pr-from-template-gap.md` (25), `gaps/302-pr-creator-journey-gap.md` (34), `gaps/303-pr-approver-journey-gap.md` (37), `gaps/304-pr-purchaser-journey-gap.md` (36), `gaps/311-pr-returned-flow-gap.md` (30), `gaps/201-my-approvals-gap.md` (34), `gaps/310-pr-template-gap.md` (49); story `docs/user-stories/{201-my-approvals,301-pr,302-pr-creator-journey,303-pr-approver-journey,304-pr-purchaser-journey,310-pr-template,311-pr-returned-flow}.md`; spec `tests/312-pr-doc-flow.spec.ts` (5 test, `TC-PR-7000xx` — Requestor สร้าง / อ่าน / แก้ไข / ลบ draft เทียบกับ backend และตรวจ description, บรรทัดที่เก็บไว้ และหลัง Submit ว่า PR ได้เลขจริงและย้ายไป stage อนุมัติแรก; เป็นส่วนของโปรเจกต์ *movement suite* แบบ opt-in, story `docs/user-stories/312-pr-doc-flow.md`), `tests/301-pr.spec.ts` (197 test), `302-pr-creator-journey.spec.ts` (70), `303-pr-approver-journey.spec.ts` (62), `304-pr-purchaser-journey.spec.ts` (61), `311-pr-returned-flow.spec.ts` (21), `201-my-approvals.spec.ts` (21), `310-pr-template.spec.ts` (61) Route coverage ติดตามใน `docs/test-cases/COVERAGE.md` (`/procurement/purchase-request`, `/procurement/purchase-request-template`, `/procurement/my-approval` (`/procurement/approval` เดิมถูกระบุเป็น redirect); `/procurement/purchase-request/from-template` เข้าถึงด้วยการคลิก ไม่ใช่ `goto()` จึงอ่านเป็นยังไม่ครอบคลุมที่นั่น)
+> **Executable coverage (นับซ้ำ 2026-11-28)** Playwright suite ใน `../carmen-frontend-e2e/` คือ executable spec ของโมดูลนี้; หน้านี้ไม่ได้ mirror case ของมัน ไม่มีหน้า catalogue `docs/test-cases/3xx-*.md` สำหรับ PR — case ที่ catalogue ไว้อยู่ใน gap report และ user story ที่ generate: `docs/test-cases/gaps/301-pr-core-gap.md` (46 case), `gaps/301-pr-from-template-gap.md` (25), `gaps/302-pr-creator-journey-gap.md` (34), `gaps/303-pr-approver-journey-gap.md` (37), `gaps/304-pr-purchaser-journey-gap.md` (36), `gaps/311-pr-returned-flow-gap.md` (30), `gaps/201-my-approvals-gap.md` (34), `gaps/310-pr-template-gap.md` (49); story `docs/user-stories/{201-my-approvals,301-pr,302-pr-creator-journey,303-pr-approver-journey,304-pr-purchaser-journey,310-pr-template,311-pr-returned-flow}.md`; spec `tests/312-pr-lifecycle.spec.ts` (5 test, `TC-PR-7000xx` — Requestor สร้าง / อ่าน / แก้ไข / ลบ draft เทียบกับ backend และตรวจ description, บรรทัดที่เก็บไว้ และหลัง Submit ว่า PR ได้เลขจริงและย้ายไป stage อนุมัติแรก; doc-flow suite บน TEST BU (AVG) ด้วยบัญชี gmail; เปลี่ยนชื่อจาก `312-pr-doc-flow.spec.ts`, story `docs/user-stories/312-pr-lifecycle.md`), `tests/301-pr.spec.ts` (106 test), `302-pr-creator-journey.spec.ts` (42), `303-pr-approver-journey.spec.ts` (28), `304-pr-purchaser-journey.spec.ts` (31), `311-pr-returned-flow.spec.ts` (12), `201-my-approvals.spec.ts` (20), `310-pr-template.spec.ts` (32) Route coverage ติดตามใน `docs/test-cases/COVERAGE.md` (`/procurement/purchase-request`, `/procurement/purchase-request-template`, `/procurement/my-approval` (`/procurement/approval` เดิมถูกระบุเป็น redirect); `/procurement/purchase-request/from-template` เข้าถึงด้วยการคลิก ไม่ใช่ `goto()` จึงอ่านเป็นยังไม่ครอบคลุมที่นั่น)
 
 ## 1. ภาพรวม
 
@@ -75,7 +75,7 @@ Playwright suite ใต้ `../carmen-frontend-e2e/tests/` มี coverage ข�
 - ยังไม่มี spec Auditor / System Administrator เฉพาะ — flow config / threshold อยู่ในหน้า admin นอกโมดูล PR เอง **TODO**: เพิ่ม coverage ใต้ `../carmen-frontend-e2e/tests/` (การตั้งค่า stage workflow, การ setup routing rule) X-PR-08 (void ธุรการ) **ไม่ใช่** candidate — ไม่มี feature นี้อยู่
 
 ### Shared / Multi-Role
-- `../carmen-frontend-e2e/tests/301-pr.spec.ts` (197 test; gap `gaps/301-pr-core-gap.md`, 46 case) — coverage ต่อ action × ต่อ role ที่มีก่อน spec persona-journey มีประโยชน์สำหรับ regression permission / authorization ข้าม fixture `requestorTest`, `hodTest`, `fcTest`, `purchaseTest`, `gmTest` และ `noAuthTest`
+- `../carmen-frontend-e2e/tests/301-pr.spec.ts` (106 test; gap `gaps/301-pr-core-gap.md`, 46 case) — coverage ต่อ action × ต่อ role ที่มีก่อน spec persona-journey มีประโยชน์สำหรับ regression permission / authorization ข้าม fixture `requestorTest`, `hodTest`, `fcTest`, `purchaseTest`, `gmTest` และ `noAuthTest`
 - `../carmen-frontend-e2e/tests/310-pr-template.spec.ts` (61 test; gap `gaps/310-pr-template-gap.md`, 49 case) — coverage การสร้าง / edit PR Template (purchase-role + requestor-deny) ใกล้กับไฟล์ scenario Purchaser
 
 ## 6. แหล่งอ้างอิง
