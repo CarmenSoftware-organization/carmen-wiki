@@ -2,7 +2,7 @@
 title: AI Providers (ผู้ให้บริการ AI)
 description: แค็ตตาล็อกระดับแพลตฟอร์มของผู้ให้บริการ "Ask AI" (Claude, ChatGPT, Gemini ฯลฯ) พร้อม prompt เริ่มต้นและ link template ที่หน้า Purchase Request ใช้ แก้ไขได้จากหน้ารายการเดียวที่ใช้ dialog
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:40:00.000Z
 tags: book/backstage, ai-providers
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 โมดูล **AI Providers** คือแค็ตตาล็อกที่แพลตฟอร์มเป็นเจ้าของ ซึ่งอยู่เบื้องหลังปุ่ม "Ask AI" บนหน้า Purchase Request แต่ละ row คือผู้ช่วยภายนอกหนึ่งราย (Claude, ChatGPT, Gemini, DeepSeek, Grok, Google Search): ชื่อที่แสดง, ไอคอน, URL ที่ปุ่มเปิด และ **default prompt** ที่ถูกส่งหรือคัดลอกไป แค็ตตาล็อกนี้เคย hard-code อยู่ใน inventory frontend; migration `20261027120000_add_ai_provider` ย้ายมาไว้ใน `tb_ai_provider` และ seed ค่าเริ่มต้นหกรายการ เจ้าหน้าที่แพลตฟอร์มแก้ที่นี่ครั้งเดียวแล้วมีผลกับทุก business unit ขณะที่แต่ละ BU ยังเลือกเปิด/ปิด provider และ override prompt ฝั่งตัวเองได้
 
 > **At a Glance**
-> **หน้าจอ:** `AiProviderManagement` (+ `AiProviderEditDialog`) &nbsp;·&nbsp; **Route:** `/purchase-request-ai-providers` (`/ai-providers` เดิม redirect มาที่นี่, `App.tsx:400`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.ai`, `permission: 'ai_provider.read'`, `feature: 'ai_providers'` (`backstageNav.ts:57`) &nbsp;·&nbsp; **Permission key:** `ai_provider.read` / `.create` / `.update` / `.delete` &nbsp;·&nbsp; **API:** `/api-system/ai-providers` &nbsp;·&nbsp; **ตาราง:** `tb_ai_provider` &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **e2e suite:** ไม่มี (`../carmen-backstage-e2e` ไม่มี spec ของ ai-provider)
+> **หน้าจอ:** `AiProviderManagement` (+ `AiProviderEditDialog`) &nbsp;·&nbsp; **Route:** `/purchase-request-ai-providers` (`/ai-providers` เดิม redirect มาที่นี่, `App.tsx:400`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.ai`, `permission: 'ai_provider.read'`, `feature: 'ai_providers'` (`backstageNav.ts:57`) &nbsp;·&nbsp; **Permission key:** `ai_provider.read` / `.create` / `.update` / `.delete` &nbsp;·&nbsp; **API:** `/api-system/ai-providers` &nbsp;·&nbsp; **ตาราง:** `tb_ai_provider` &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §7) ไม่ครอบคลุมการเพิ่ม แก้ไข หรือลบ
 
 ## 1. ภาพรวม
 
@@ -98,3 +98,4 @@ Gate เป็นเรื่อง RBAC มาตรฐานของ backstag
 - Micro-service: `apps/micro-cluster/src/cluster/ai-provider/{ai-provider.service.ts,ai-provider.validation.ts}`
 - Schema: `packages/prisma-shared-schema-backstage/prisma/schema.prisma` (`model tb_ai_provider`) และ migration `20261027120000_add_ai_provider`
 - ที่เกี่ยวข้อง: [Business Units](/th/backstage/business-units), [Feature Flags](/th/backstage/feature-flags)
+- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (เพิ่มใน carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — smoke แบบอ่านอย่างเดียวสามเคส (TC-AIP-010001–TC-AIP-010003): หน้า render หัวข้อ "Purchase Request AI Providers", sidebar มีลิงก์ไป `/purchase-request-ai-providers` และ label ของ provider จาก `GET /api-system/ai-providers` (10 ตัวแรก) แสดงอยู่ครบ guard แบบอ่านอย่างเดียวยกเลิกการเขียนทุกครั้ง จึงไม่มีการกดปุ่มที่ทำงานจริง
