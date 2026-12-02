@@ -2,7 +2,7 @@
 title: Permission
 description: Atomic resource + action pairs bundled into application roles for RBAC; App ID allowlist and per-BU licence features are separate layers. Catalog changes since 2026-07-29: inventory_period rename, query_dataset removed.
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: '2026-12-02T13:44:08.000Z'
 tags: access-control, permission, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,6 +17,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 ## Implementation status (re-verified 2026-10-27)
 
+- **Catalog additions 2026-12-01** (BE `51905e9f6`, `seed.permission.data.ts`): six keys for per-module period close — `accounting.config.ap`, `accounting.config.ar` and `accounting.config.asset`, each with `close` and `reopen` (their `view` rows already existed). They guard `POST api/config/:bu_code/gl-periods/:id/modules/{ap,ar,asset}/{close,reopen}` (see [general-ledger](/en/inventory/general-ledger) § 1.1). The frontend `constant/permissions.ts` mirrors them as `accounting.config.{gl,ap,ar,asset}.{view,close,reopen}` and adds `accounting.gl.budget` CRUD for the Budget screen. The licence route map resolves the module routes to the licence feature `accounting.config.gl`, while RBAC checks `accounting.config.<module>`.
 - **Catalog additions since 2026-09-22** (`seed.permission.data.ts`): `configuration.chart_of_account_mapping` (`view`/`update`/`create`), `configuration.customer` (`view`/`create`/`update`/`delete`), **`system_admin.bu_api_key`** (`view`/`update`; gates the BU API key endpoints, BE `346649667`), `dashboard.bu_widget` (`view`/`create`/`update`/`delete`) and `void` on `accounting.ap` / `accounting.ar`. No resource was removed. The package is now `prisma-shared-schema-backstage` (renamed from `-platform`, BE `c820b5064`).
 - **RBAC coverage grew but the finding stands.** `@Permission(...)` now appears on **88** route decorations across 22 controllers (PO, PR, recipes — enforced on the REST recipe endpoints by BE `30612605e` — AP/AR, GL, POS sales, BU API key, Ask AI, vendor certificates, …); `PermissionGuard` is still not global (the only `APP_GUARD` is the throttler, `app.module.ts:245`). **Re-checked 2026-10-27: `config_permissions.controller.ts:33`, `config_application-roles.controller.ts:59` and `config_user-application-roles.controller.ts:58` still carry `@UseGuards(KeycloakGuard)` only — no `AppIdGuard`, no `@Permission`.** The previous round's finding is unchanged; any authenticated BU member can call role and role-assignment writes.
 - **Role picker reads the whole catalog** page by page (`usePermissionAll`) instead of `perpage=-1`, and the role detail screen ticks only permissions whose `is_granted` is true (see [access-control/application-role](/en/inventory/access-control/application-role)).

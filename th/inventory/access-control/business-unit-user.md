@@ -2,7 +2,7 @@
 title: ผู้ใช้ของหน่วยธุรกิจ (Business Unit User)
 description: Pivot สมาชิกต่อ BU (tb_user_tb_business_unit) บวก flow เชิญระดับ cluster (tb_user_invitation + _business_unit) ที่มาแทน tb_temp_bu_user ซึ่งถูก drop เมื่อ 2026-08-05
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: '2026-12-02T13:44:08.000Z'
 tags: access-control, business-unit-user, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -149,5 +149,5 @@ stateDiagram-v2
 
 - **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_user_tb_business_unit`, `tb_user_invitation`, `tb_user_invitation_business_unit`, `enum_user_business_unit_role`, `enum_user_invitation_status`; migrations `20260805000000_user_invitation`, `20260805100000_drop_temp_bu_user`
 - **Backend:** `../carmen-turborepo-backend/apps/backend-gateway/src/application/invitations/invitations.controller.ts` (`mine` `:70`, `:token` `:106`, `accept` `:148`, `accept-with-signup` `:201`, `decline` `:257`); `apps/backend-gateway/src/backstage/backstage_cluster-invitations/` (`POST` `:74`, `GET` `:147`, `DELETE :id` `:202`, `POST :id/resend` `:266`); `apps/micro-cluster/src/cluster/user-invitation/user-invitation.service.ts`; `apps/backend-gateway/src/application/user-business-units/user-business-units.controller.ts` (`POST default`, `GET`, `PUT`, `PATCH`)
-- **Bruno:** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/platform/cluster-invitations/`, `user-management/`
+- **Bruno:** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/backstage/cluster-invitations/`, `user-management/`
 - **Frontend:** `../carmen-frontend/components/navbar/bu-switcher.tsx` + `hooks/use-switch-bu.ts` (switch/default); `../carmen-frontend/routes/profile/bu-section.tsx` (self-view) ไม่มีหน้าจอ BU-membership admin CRUD หรือหน้าจอการเชิญใน frontend นี้ — ดู Backstage book
