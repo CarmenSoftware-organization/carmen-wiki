@@ -89,7 +89,7 @@ Sources: carmen-frontend `25536c17`, carmen-turborepo-backend `0439c1646`, Bruno
 
 Task 10 recaptured the ui-changed routes against `https://carmen-inventory.vercel.app` (App v2.10.0 `6e0996b`, API v4.1.0-build.20261201). The run used `WIKI_CAPTURE_WIKI_ONLY=1` with the default test users and role matrix, and `WIKI_CAPTURE_EMAIL` was not set. The capture spec has no route filter, so the whole WIKI_ONLY set ran (115 screens, written to 168 PNG files) and the out-of-scope files were restored from HEAD.
 
-- **Counts:** 168 PNG files written. 83 were out of scope and restored from HEAD. 85 were kept: wiki targets, catalog files and role variants for `/config/*`, `/system-admin/*` and `/dashboard`. 0 were rejected on review.
+- **Counts:** 168 PNG files written. 83 were out of scope and restored from HEAD. 84 were kept: wiki targets, catalog files and role variants for `/config/*`, `/system-admin/*` and `/dashboard`. 0 were rejected on review. 1 more was removed in fix round 1 and restored to e43a370: `system-config/config-email.png`, because it is the wiki target for the forbidden route config-email. It was shot from `/system-admin/email-profile`.
 - **Sidebar check:** every System Admin shot shows "Accounting Period" above "Inventory Period", and no Config shot shows "GL Period".
 - **Not recaptured:**
   - `/procurement/purchase-order/:id`, `/procurement/goods-receive-note/:id`: no seedId. `discover-seeds.ts` resolved 0 of 29 dynamic routes for the admin user in TEST BU, so the capture skipped every detail route. The PNGs from HEAD stay.
