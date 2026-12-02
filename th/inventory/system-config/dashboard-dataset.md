@@ -2,7 +2,7 @@
 title: ชุดข้อมูลแดชบอร์ด (Dashboard Dataset)
 description: แคตตาล็อก read-only ของ data feed ที่ลงทะเบียนในโค้ดของ micro-data (95 definition, เจ็ด shape รวม table, supported_renders ต่อ shape) ที่ widget บนแดชบอร์ดดึงข้อมูลจาก
 published: true
-date: '2026-12-02T13:45:50.000Z'
+date: 2026-12-02T14:16:39.000Z
 tags: system-config, dashboard, dataset, widget, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -38,7 +38,7 @@ Dashboard Dataset คือ **แคตตาล็อก data feed ของแ
 | [system-config/query-dataset](/th/inventory/system-config/query-dataset) | SQL Workbench — admin เขียน tenant view / stored procedure / function | Sysadmin สร้าง/drop catalog object | PostgreSQL catalog (`pg_class`, `pg_proc`) |
 | [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) | Widget tile แดชบอร์ดที่บันทึกไว้ — dataset ใดแสดง, ลำดับใด | BU admin (tile ระดับ BU) + ผู้ใช้แต่ละคน (tile ส่วนตัว) | `tb_dashboard_bu_widget` + `tb_dashboard_personal_widget` (tenant DB, lines ~6987/~7014 — เวอร์ชันก่อนหน้าอ้าง `tb_widget_dashboard`/`tb_widget_dashboard_item`/`tb_widget_default_layout` ซึ่งไม่มีตัวไหนอยู่ใน Prisma schema ใดเลย) |
 
-**บำรุงรักษาโดย** Engineering (code release) **เรียกดูโดย** Sysadmin เพื่อตรวจสอบ feed ที่มี **บริโภคโดย** widget picker ภายใน dialog "Add widget" ของแดชบอร์ด
+**บำรุงรักษาโดย** Engineering (code release) **เรียกดูโดย** Sysadmin เพื่อตรวจสอบ feed ที่มี **บริโภคโดย** widget picker ภายใน dialog `Add widget` ของแดชบอร์ด
 
 dataset แต่ละตัว execute ภายใน **read-only transaction** โดย `SET LOCAL search_path` ถูกตรึงไว้กับ tenant schema ของผู้เรียก ทำให้แคตตาล็อกที่ deploy ชุดเดียวให้บริการ tenant ทุกรายได้อย่างปลอดภัย backend-gateway ทำหน้าที่เป็น thin proxy: `GET /api/dashboard/datasets` รายการแคตตาล็อก (`{items,count}`) และ `GET /api/dashboard/datasets/:id?bu_code=&user_id=` execute feed เดียว (`{meta,data}`)
 
@@ -109,7 +109,7 @@ GET  /api/:bu_code/datasets              → { items: DatasetMeta[], count: numb
 GET  /api/:bu_code/datasets/:dataset_id  → { meta: DatasetMeta, data: DatasetData<shape> }
 ```
 
-ทั้งคู่ต้องการ `Authorization: Bearer <token>` และ header `X-App-Id` response รายการใช้สำหรับ widget picker; response รายตัวป้อน widget tile ที่ live ภายในนั้น gateway ไม่ได้รัน query เอง — มันส่งต่อผ่าน HTTP ไปยังบริการ micro-data (`GET /api/dashboard/datasets` และ `GET /api/dashboard/datasets/:id?bu_code=&user_id=`) ซึ่งจะ execute dataset และส่งคืนผลลัพธ์
+ทั้งคู่ต้องการ `Authorization: Bearer <token>` และ header `X-App-Id` response `list` ใช้สำหรับ widget picker; response `get` ป้อน widget tile ที่ live ภายในนั้น gateway ไม่ได้รัน query เอง — มันส่งต่อผ่าน HTTP ไปยังบริการ micro-data (`GET /api/dashboard/datasets` และ `GET /api/dashboard/datasets/:id?bu_code=&user_id=`) ซึ่งจะ execute dataset และส่งคืนผลลัพธ์
 
 ### 5.4 ที่ตั้งของ registry
 
@@ -134,7 +134,7 @@ GET  /api/:bu_code/datasets/:dataset_id  → { meta: DatasetMeta, data: DatasetD
 
 - **micro-data service (Go):** `../micro-data/` — dashboard datasets + widget CRUD. Handlers: `controller/dashboard_controller.go`; logic: `service/dashboard/`, `service/widget_service.go`; models: `model/dashboard.go`; routes: `routes/routes.go`; overview: `README.md`
 - **Gateway proxy:** `../carmen-turborepo-backend/apps/backend-gateway/src/application/dashboard-datasets/dashboard-datasets.service.ts` — HTTP proxy ไปยัง micro-data (ส่ง `x-internal-token`, `c94a625ed`); controller `dashboard-datasets.controller.ts` เปิด `GET /api/:bu_code/datasets` และ `GET /api/:bu_code/datasets/:dataset_id`
-- **Nav / permission:** `../carmen-frontend/constant/module-list.ts:736-742` — `PERMISSIONS.dashboard.dataset.view`, `licenseFeature: "dashboard.dataset"`
+- **Nav / permission:** `../carmen-frontend/constant/module-list.ts:929-938` — `PERMISSIONS.dashboard.dataset.view`, `licenseFeature: "dashboard.dataset"`
 - **E2E:** `../carmen-frontend-e2e/docs/test-cases/1112-dashboard-dataset.md` — แคตตาล็อกเท่านั้น
 - **Swagger response DTOs:** `../carmen-turborepo-backend/apps/backend-gateway/src/application/dashboard-datasets/swagger/response.ts` — `DatasetMetaDto`, `DatasetListResponseDto`, `DatasetResponseDto`
 - **Platform enum:** `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `enum_dataset_shape` (บรรทัด ~815)
