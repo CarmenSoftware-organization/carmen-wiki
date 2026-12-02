@@ -2,7 +2,7 @@
 title: Cluster — UI Screens
 description: หน้าจอ ClusterManagement (list) และ ClusterEdit (create/view/edit) — เลย์เอาต์แผ่นป้าย+แท็บ, แท็บ Licensing, filter, dialog และ persisted state
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:18:28.000Z
 tags: book/backstage, clusters, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -22,6 +22,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 - โหมด create เขียนใหม่ (commit `50386b9`) เป็นสองคอลัมน์: พรีวิว `ClusterDraftPlate` แบบสดข้างฟอร์มสองการ์ด — Identity และการ์ดใหม่ **First Quota Licence** (`licensed_bus`/`license_end_date`/Never-expires ที่จำเป็นต้องกรอก) ซึ่งออกใบโควตา BU แถวแรกให้ cluster ตั้งแต่สร้าง — ไม่มี field `max_license_bu` หรือ checkbox `is_active` บนฟอร์ม create แล้ว
 - Endpoint แบบพหูพจน์: `GET/POST /api-system/clusters`, `GET /api-system/clusters/summary` (ใหม่), `PUT/DELETE /api-system/clusters/:id`, `GET /api-system/user/clusters/:clusterId`, `POST /api-system/clusters/:id/users/:userId/seat/{release,restore}` (ใหม่), `POST /api-system/clusters/:id/logo`, `POST /api-system/clusters/:id/avatar`
 - การอัปโหลด branding บนแผ่นป้าย (ยังจริงอยู่ ไม่เปลี่ยน): รับเฉพาะ `image/jpeg`/`image/png`/`image/webp` ขนาดไม่เกิน 5 MB — ไฟล์ที่ไม่ผ่านจะขึ้น error toast โดย**ไม่ยิง API เลย**; อัปโหลดสำเร็จแล้ว **ไม่ re-fetch cluster record** (ตั้งใจ กันไม่ให้ field ที่ยังไม่ได้บันทึกบนแผ่นป้ายหาย); โหมดอ่านอย่างเดียว (`!canEdit`) แสดงแค่พรีวิว ไม่มีปุ่มอัปโหลด — logo แสดง placeholder เส้นประ, avatar แสดงอักษรย่อ (`BrandMark`) ไม่มีข้อความ "No logo"/"No avatar" แล้ว
+- **ใหม่ 2026-11:** ไม่มีคอลัมน์ Code แยกแล้ว — code เป็นบรรทัดที่สองใต้ชื่อ และไม่วาดเมื่อ code ตรงกับชื่อ (ตัดช่องว่าง, ไม่สนตัวพิมพ์); ต่ำกว่า viewport 1340 px ตารางเป็นการ์ดหนึ่งใบต่อ cluster; ลบหลายแถว (`cluster.delete`, `BulkDeleteDialog`) ข้ามแถวที่ลบแล้วและ cluster ที่ยังมี BU; ลิงก์ `?filter=quota-expiring` (จาก attention band ของ Dashboard) เปิดตัวกรองโควตาใกล้หมดและล้างคำค้น/ตัวกรอง/หน้าที่จำไว้; การ์ด Subscriptions บนแท็บ Licensing แสดง **License Modules** แทนจำนวน feature; logo/avatar ถูกย่อฝั่ง server ก่อนเก็บด้วย
 
 ## 2. References
 

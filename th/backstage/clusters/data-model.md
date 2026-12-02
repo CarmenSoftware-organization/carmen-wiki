@@ -2,7 +2,7 @@
 title: Cluster — Data Model
 description: Entity ของ cluster, ความสัมพันธ์กับ BU และ user, และ licence ledger ที่มาแทน cap แบบ static เดิม (max_license_bu/max_license_users)
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:18:28.000Z
 tags: book/backstage, clusters, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -32,6 +32,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 - ../carmen-backstage/src/utils/capacity.ts — `utilization()` (กฎ null/0 = ไม่จำกัดแบบ legacy เหลือไว้สำหรับผู้เรียกที่ไม่ส่ง `finite`) เทียบกับ `seatUtilization()` (กฎ finite เสมอ ใช้กับ**ทั้ง**โควตา BU และที่นั่งตอนนี้) บวก `toSeatPool()` ใน `utils/seatPool.ts`
 - ../carmen-backstage/src/utils/businessUnitRank.ts — การจัดอันดับ BU (`is_hq DESC, created_at ASC, id ASC`) ที่ต้องตรงกับ view `v_cluster_bu_quota`
 - ../carmen-backstage/src/services/clusterService.ts — REST client (`/api-system/clusters`, `/api-system/clusters/summary`)
+- ../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_clusters/swagger/response.ts — ตั้งแต่ backend `b2e572173` ค่า `uncapped_count` และ `uncapped_used` ของ fleet summary เป็น **0 เสมอ** เก็บไว้เพื่อความเข้ากันได้ของ contract เท่านั้น (สระที่นั่ง 0 = ศูนย์ที่นั่ง, โควตา BU 0 = ไม่มีใบครอบคลุม) ตรวจซ้ำกับ `0439c1646` (2026-12-02)
 
 ## 3. TODO
 

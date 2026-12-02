@@ -2,7 +2,7 @@
 title: Cluster — Data Model
 description: Cluster entity, relationships to BUs and users, and the licence-ledger model that replaced the static max_license_bu/max_license_users caps.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:18:28.000Z
 tags: book/backstage, clusters, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -30,7 +30,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 In their place, both caps are now the *effective* row of a dated purchase ledger:
 
 - **BU quota** — `tb_cluster_license` (§2.4): a cluster's BU-quota purchases over time. The quota in effect right now is the single **winning row** (current date falls in `[start_date, end_date]`, not cancelled), resolved by the view `v_cluster_bu_cap` — not a sum of every row. `0` (no winning row) is a real zero, never "unlimited".
-- **User seats** — `tb_business_unit_license` (§2.5): a per-BU ledger of seat purchases, summed across all of a cluster's BUs currently in effect via the view `v_business_unit_seat` to produce the cluster's aggregate seat cap (`total_max_license_users` in the SPA's `Cluster` read shape). **There is no "uncapped" seat pool any more**: since the 2026-10 round the SPA treats a 0/null/absent `total_max_license_users` as **zero seats** (`toSeatPool()` in `utils/seatPool.ts`, `seatUtilization()` in `utils/capacity.ts`; `CapacityMeter`/`CapacityGauge` are passed `finite`), matching the backend, whose `assertSeatAvailable` documents the pool cap as "never null, nothing means unlimited" (`apps/micro-cluster/src/cluster/common/seat.helper.ts`). An earlier revision of this page said `null` meant uncapped; that was reversed by commit `566418aa`.
+- **User seats** — `tb_business_unit_license` (§2.5): a per-BU ledger of seat purchases, summed across all of a cluster's BUs currently in effect via the view `v_business_unit_seat` to produce the cluster's aggregate seat cap (`total_max_license_users` in the SPA's `Cluster` read shape). **There is no "uncapped" seat pool any more**: since the 2026-10 round the SPA treats a 0/null/absent `total_max_license_users` as **zero seats** (`toSeatPool()` in `utils/seatPool.ts`, `seatUtilization()` in `utils/capacity.ts`; `CapacityMeter`/`CapacityGauge` are passed `finite`), matching the backend, whose `assertSeatAvailable` documents the pool cap as "never null, nothing means unlimited" (`apps/micro-cluster/src/cluster/common/seat.helper.ts`). An earlier revision of this page said `null` meant uncapped; that was reversed by commit `566418aa`. The fleet summary (`GET /api-system/clusters/summary`) follows the same rule: since backend `b2e572173` its `uncapped_count` and `uncapped_used` are **always 0** and kept only for contract compatibility; a 0-cap cluster adds 0 to `cap` and its seats to `used`.
 
 **`tb_cluster_user.parent_bu_id` is also gone.** The column does not appear in the current Prisma `tb_cluster_user` model at all (confirmed absent by grep across `schema.prisma`), matching the SPA's removal of the field from the Users tab UI (`../carmen-backstage` commit `1fbaf35`, "ถอด UI ของ parent_bu_id ออกจากหน้า Cluster Edit"). A cluster-user membership no longer names a "billing-owner BU" — see §2.2.
 

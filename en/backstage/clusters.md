@@ -2,7 +2,7 @@
 title: Clusters
 description: Cluster module overview — the top-level tenant grouping that owns business units and licensed users, now backed by a dated licence ledger rather than static caps.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:18:28.000Z
 tags: backstage/clusters, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z
@@ -45,7 +45,7 @@ A cluster typically represents a customer organization or a hotel group that has
 
 ## 3. Key Concepts
 
-- **Cluster** — a named container with `code`, `name`, `alias_name` (≤ 3 chars), an `is_active` flag. Soft-deletes are tracked via `deleted_at` / `deleted_by_name`. **It no longer carries a licence-cap column** — `max_license_bu` was removed from both the Prisma model and every SPA read/write path (last SPA reference deleted by commit `7fda015`, "ลบโค้ดที่อ่าน max_license_bu ที่เหลือทั้งหมด").
+- **Cluster** — a named container with `code`, `name`, `alias_name` (≤ 3 chars), an `is_active` flag. The list page shows the code as a second line under the name (hidden when it equals the name), switches to one card per cluster below a 1340 px viewport, and supports bulk delete of clusters that hold no business units (new 2026-11, see [UI Screens](/en/backstage/clusters/ui-screens) §2.6). Soft-deletes are tracked via `deleted_at` / `deleted_by_name`. **It no longer carries a licence-cap column** — `max_license_bu` was removed from both the Prisma model and every SPA read/write path (last SPA reference deleted by commit `7fda015`, "ลบโค้ดที่อ่าน max_license_bu ที่เหลือทั้งหมด").
 - **Branding (logo + avatar)** — each cluster carries a rectangular **logo** and a square **avatar**, stored as file tokens and returned by the API as embedded presigned objects. The upload controls now live compactly inside the `ClusterPlate` header itself, not a separate "Branding" tab/section — clicking either mark opens the file picker directly.
 - **Cluster ↔ Business Unit (1:N)** — every BU carries a `cluster_id`.
 - **Cluster ↔ User (M:N via `tb_cluster_user`)** — a user is added to a cluster by inserting a row whose key fields are `user_id`, `cluster_id`, `role` (`admin` | `user`), `is_active`. **There is no `parent_bu_id` any more** — the column has been dropped from the schema, and the Users tab and Add-User dialog carry no Business Unit field.
