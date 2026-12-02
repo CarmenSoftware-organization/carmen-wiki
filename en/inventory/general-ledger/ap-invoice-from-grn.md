@@ -2,7 +2,7 @@
 title: AP Invoice from GRN
 description: AP invoice built from committed GRN lines: candidates, matched_qty, the Dr inventory / Dr input VAT / Cr AP voucher, the GRN edit lock, and the separate external Dr/Cr export.
 published: true
-date: 2026-11-28T04:31:00.000Z
+date: '2026-12-02T13:22:10.000Z'
 tags: general-ledger, accounts-payable, grn, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -61,7 +61,7 @@ The AP controller carries `KeycloakGuard` + `PermissionGuard`; routes without th
 | `remaining = received_qty - Σ matched_qty` of live lines on other non-void documents must be > 0 | `AP_GRN_OVER_MATCHED` (422) | `grnLines :774`; re-checked at submit/post with row locks (`checkGrnSources`, `ap-invoice.posting.ts:171`) |
 | Product has an `inventory` account mapping (`tb_product_account_code_mapping`, product first, then item group) | `AP_INVOICE_LINE_INVALID` ("no inventory account mapping for product ...") | `resolveProductAccount` |
 | Vendor invoice number unique per vendor among live, non-void documents; on auto invoices the number is taken from the GRN (`resolveGrnVendorInvoiceNo`) | `AP_VENDOR_INVOICE_NO_DUPLICATE` (409) | partial index `apinvoice_vendor_invoice_no_u` |
-| GL period of `doc_date` is open | `GL_PERIOD_NOT_OPEN` | checked at submit and again inside the post transaction |
+| GL period of `doc_date` is open **and** (since 2026-12-01, BE `ba0e73b75` / `b8183291b` / `3ff9f02a3`) that period's **AP module period** is open — a `tb_gl_period_module` row with `module = ap`, `status = open`. Only regular periods 1–12 have module rows; the lookup ignores period 13 | `GL_PERIOD_NOT_OPEN` (GL period missing, closed or locked); `AP_PERIOD_NOT_OPEN` (409, AP module period closed or missing) | both are checked at **submit** (`ap-invoice.service.ts:937`, no lock) and again inside the **post** transaction with the GL period row locked `FOR UPDATE` (`resolvePostingPeriodState`, `gl/gl-period/gl-period-module.ts`; `ap-invoice.posting.ts:413`) |
 | (`grn_auto` only) AP total equals the GRN items' total | `grnTotalViolation` | skipped when an item was already matched — the remainder no longer lines up with the GRN's own figures (`ap-invoice.service.ts`, `createAndPostFromGrnInTx`) |
 | (`grn_auto` only) not editable / voidable from the AP side | `AP_INVOICE_IMMUTABLE` | `ap-invoice.service.ts:172` (update guard), `:454` (void guard) |
 
@@ -100,7 +100,7 @@ See [good-receive-note](/en/inventory/good-receive-note) for the GRN states and 
 
 ## 5. Voiding
 
-A draft is voided in place (tax record voided). A **posted** invoice is voided by a reversal voucher through the facade (`reverseBySource`), subject to, in order: no live payment voucher (`AP_INVOICE_HAS_PAYMENT`, 409), nothing applied against it by another document (`AP_INVOICE_IS_REFERENCED`, 409), and an open GL period for the void date (`GL_PERIOD_NOT_OPEN`). A **`grn_auto`** invoice can be voided only from the GRN side (`voidPostedFromGrnInTx`, `ap-invoice.service.ts:341`) — the AP side answers `AP_INVOICE_IMMUTABLE`; the GRN voids it automatically when its header facts change. The GL screen's own void/reverse refuses the same voucher (`isSubledgerVoucher`, `gl-posting.service.ts:79`): void the **AP invoice**, not the journal voucher.
+A draft is voided in place (tax record voided). A **posted** invoice is voided by a reversal voucher through the facade (`reverseBySource`), subject to, in order: no live payment voucher (`AP_INVOICE_HAS_PAYMENT`, 409), nothing applied against it by another document (`AP_INVOICE_IS_REFERENCED`, 409), and an open GL period **and** open AP module period for the void date (`GL_PERIOD_NOT_OPEN` / `AP_PERIOD_NOT_OPEN`; period row locked, `ap-invoice.posting.ts:908`). A **`grn_auto`** invoice can be voided only from the GRN side (`voidPostedFromGrnInTx`, `ap-invoice.service.ts:341`) — the AP side answers `AP_INVOICE_IMMUTABLE`; the GRN voids it automatically when its header facts change. The GL screen's own void/reverse refuses the same voucher (`isSubledgerVoucher`, `gl-posting.service.ts:79`): void the **AP invoice**, not the journal voucher.
 
 ## 6. External export of the same data (read-only, pull)
 
@@ -122,24 +122,27 @@ Query: `date_from`, `date_to` (inclusive, at most 366 days), optional `doc_types
 | 3 | GRN is `cash` or `consignment` | Never auto-invoiced; the per-GRN route answers `GRN_NOT_AP_POSTABLE`; the RPC-level `createFromGrn` answers `AP_GRN_NOT_COMMITTED` | `checkGrnItems` |
 | 4 | Edit a committed GRN's vendor-invoice facts while a `grn_auto` invoice exists | Unpaid auto invoices are voided and re-raised in the same update transaction; a live payment blocks the void (`AP_INVOICE_HAS_PAYMENT`) and the update fails | `planGrnApReissue`, `voidPostedFromGrnInTx` |
 | 5 | Edit a committed GRN's line after a *person-made* AP invoice (even a draft) pulled it | `GRN_AP_LINKED_NOT_EDITABLE`; void/delete the invoice first | `findActiveApInvoicesForGrn` counts any non-void, non-deleted invoice |
-| 6 | Approve while the GL period is closed | `GL_PERIOD_NOT_OPEN`; approval rolls back, invoice stays `in_review` | `approve` doc comment |
+| 6 | Submit or approve while the GL period, or only its AP module period, is closed | `GL_PERIOD_NOT_OPEN` / `AP_PERIOD_NOT_OPEN` (409); submit is refused up front, approval rolls back and the invoice stays `in_review` | `ap-invoice.service.ts:937`, `periodError`, `approve` doc comment |
 | 7 | Void the GL voucher of an AP invoice from the journal screen | `GL_JV_IMMUTABLE`; void the invoice instead | `isSubledgerVoucher` |
 | 8 | Void a posted invoice that has a payment | `AP_INVOICE_HAS_PAYMENT` | `voidPostedInTx` |
 | 9 | Invoice price differs from GRN price | Stored as `variance_amount`; stock value unchanged, ledger carries the invoice price | `ap-invoice.writer.ts:567` |
-| 10 | GRN commit with `ap_auto_from_grn` on while the GL period is closed | Whole GRN commit aborts (`GL_PERIOD_NOT_OPEN` raised inside the AP raise) — stock, GRN status, invoice and voucher roll back together | `good-received-note.logic.ts:234` |
+| 10 | GRN commit with `ap_auto_from_grn` on while the GL period is closed, **or the GL period is open but its AP module period is closed** | Whole GRN commit aborts (`GL_PERIOD_NOT_OPEN`, or `AP_PERIOD_NOT_OPEN` 409, raised inside the AP raise) — stock, GRN status, invoice and voucher roll back together; the GRN stays `saved` | `good-received-note.logic.ts:234` |
 | 11 | Call the per-GRN create route twice | Second call finds nothing left → 422 `AP_GRN_OVER_MATCHED` | `good-received-notes.controller.ts:1696` Swagger description |
 | 12 | Edit or void a `grn_auto` invoice from the AP screens | `AP_INVOICE_IMMUTABLE` — it is changed only through the GRN | `ap-invoice.service.ts:172,454` |
+| 13 | Edit a committed GRN's `invoice_no` / `invoice_date` / credit term while the AP module period of the invoice date (or of the void date) is closed | The void / re-issue fails with `AP_PERIOD_NOT_OPEN` (or `GL_PERIOD_NOT_OPEN`) and the whole GRN `PATCH` rolls back; the old auto invoice stays posted | `voidPostedFromGrnInTx` → `ap-invoice.posting.ts:908`, `planGrnApReissue` |
 
 ## 8. Code findings (not fixed)
 
 - **`enum_gl_jv_source.inventory` is still never written** - the receiving side of the ledger exists only through this AP route and the export in § 6.
 - **The old "no AP-link guard on GRN void" finding is superseded:** a committed GRN cannot be voided at all any more (`GRN_COMMITTED_NOT_VOIDABLE`, `good-received-note.service.ts:2738-2743`), and the GRN now actively voids/re-raises its own `grn_auto` invoices on header edits.
-- **Bruno samples lag the gateway:** `_uncategorized/ap-invoice/` still carries `GET-grn-candidates` / `POST-from-grn` files for routes the gateway no longer exposes; trust the controller, not the samples.
+- **Bruno samples caught up (BR `758dca4`, 2026-12-01):** the `GET-grn-candidates` / `POST-from-grn` files for routes the gateway no longer exposes moved to `_archived/2026-12-01/_uncategorized/ap-invoice/`, and the per-GRN route now has its own sample (§ 9).
 
 ## 9. References
 
 - **Backend:** `../carmen-turborepo-backend/apps/micro-business/src/ap/ap-invoice/` (`ap-invoice.service.ts`, `ap-invoice.posting.ts`, `ap-invoice.logic.ts`, `ap-invoice.writer.ts`, `ap-invoice.validation.ts`); `.../gl/gl-subledger-posting/gl-subledger-posting.service.ts`; `.../inventory/good-received-note/good-received-note.ap-link.ts` (+ `.logic.ts` commit path); `.../inventory/accounting-export/`.
 - **Gateway:** `apps/backend-gateway/src/application/ap-invoice/ap-invoice.controller.ts`; `application/good-received-notes/good-received-notes.controller.ts` (`POST :grn_id/ap-invoice :1696`); `apps/backend-gateway/src/external-api/{ap-invoice,gl-journal}/`; query schemas `packages/rpc-contract/src/schemas/accounting-export-query.ts`.
+- **API contracts (Bruno):** `../carmen-turborepo-backend-bruno/collections/carmen-inventory/procurement/good-received-note/POST-create-ap-invoice-procurement-good-received-note.bru` (`POST …/good-received-notes/:good_received_note_id/ap-invoice`, body `{}`; its docs list the 422 refusals `AP_GRN_OVER_MATCHED`, `GRN_NOT_AP_POSTABLE`, `AP_AUTO_FROM_GRN_SETUP_INCOMPLETE`); AP screens under `_uncategorized/ap-invoice/`.
+- **Period gate:** `apps/micro-business/src/gl/gl-period/gl-period-module.ts` (`resolvePostingPeriodState`, `periodError`); migration `20261201120000_gl_period_module` (`tb_gl_period_module`, enums `enum_accounting_module` `ap/ar/asset` and `enum_gl_period_module_status` `open/closed`; rows backfilled `closed` where the GL period was closed or locked).
 - **Prisma:** `packages/prisma-shared-schema-tenant/prisma/schema.prisma` - `tb_ap_invoice :7173` (incl. `source_grn_id`), `tb_ap_invoice_detail :7260`, `tb_ap_invoice_detail_source :7352`, `tb_ap_invoice_reference :7372`, `tb_ap_invoice_tax :7392`, `enum_ap_invoice_doc_type :275`, `enum_ap_invoice_status :282`, `enum_ap_invoice_source :292` (`grn_auto`); migrations `20260923060040_accounting_foundation_ap`, `20261105090000_ap_invoice_source_grn_auto`.
 - **E2E:** `../carmen-frontend-e2e/tests/805-ap-from-grn.spec.ts` (auto invoice at commit, mappings, JV check), `801-ap-invoice.spec.ts` (AP screens).
 - **Related:** [GL Posting and the Inventory Seam](/en/inventory/general-ledger/gl-posting), [good-receive-note](/en/inventory/good-receive-note), [credit-note](/en/inventory/purchase-order/credit-note).

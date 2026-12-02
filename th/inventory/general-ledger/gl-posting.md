@@ -2,7 +2,7 @@
 title: GL Posting และรอยต่อกับ Inventory
 description: journal voucher ไปถึง tb_gl_balance ได้อย่างไร (post/void/reverse/year-end), AP/AR subledger facade, lifecycle JV, cron gl_run_due และเหตุที่ไม่มีธุรกรรม inventory ใด post เข้า GL โดยตรง
 published: true
-date: '2026-11-28T04:31:00.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: general-ledger, inventory, costing, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -108,7 +108,7 @@ grep -rn -iE "tb_gl_period|gl_period" apps/micro-business/src/inventory
 
 ### 2.5 การ commit GRN post AP invoice ของตัวเอง (ใหม่ 2026-11, สวิตช์ `ap_auto_from_grn`)
 
-การเปลี่ยนแปลงใหญ่ที่สุดตั้งแต่ 2026-10-27: การรับของไม่ต้องรอให้ใครสร้าง AP invoice ด้วยมืออีกต่อไป `good-received-note.logic.ts` ตัดสินใจ **ก่อน** เปิด transaction ของการ commit (`raisesAutoApInvoice` — เฉพาะ GRN `post_type = ap` บน BU ที่เปิด `gl_setting.ap_auto_from_grn`; GRN `cash`/`consignment` ไม่ต้องอ่านสวิตช์เลย) แล้วหลังสถานะเป็น `committed` และสต๊อกเดินแล้ว จึงเรียก `raiseAutoApInvoiceInTx` ใน **`runAtomic` เดียวกัน** (`good-received-note.logic.ts:234` commit, `:405` approve) มันลงไปที่ `ApInvoiceService.createAndPostFromGrnInTx` (`ap-invoice.service.ts:343`) ซึ่งเขียน invoice (`doc_source = grn_auto`, `source_grn_id = grn id`), บังคับความซ้ำของเลขที่ invoice ของ vendor, บังคับว่ายอดรวม AP ต้องเท่ายอดรวมรายการของ GRN (ข้ามเมื่อ GRN ถูก match บางส่วนแล้ว) และ post ทันทีผ่าน `ApInvoicePosting.postInTx` — **ข้าม workflow ของ AP** error ใด ๆ ของ AP (`GL_PERIOD_NOT_OPEN`, `AP_INVOICE_LINE_INVALID` เมื่อไม่มี inventory account mapping, …) จะ abort การ commit GRN ทั้งหมด สต๊อก สถานะ GRN invoice และ voucher จึง commit พร้อมกันหรือไม่มีอะไรเกิดขึ้นเลย
+การเปลี่ยนแปลงใหญ่ที่สุดตั้งแต่ 2026-10-27: การรับของไม่ต้องรอให้ใครสร้าง AP invoice ด้วยมืออีกต่อไป `good-received-note.logic.ts` ตัดสินใจ **ก่อน** เปิด transaction ของการ commit (`raisesAutoApInvoice` — เฉพาะ GRN `post_type = ap` บน BU ที่เปิด `gl_setting.ap_auto_from_grn`; GRN `cash`/`consignment` ไม่ต้องอ่านสวิตช์เลย) แล้วหลังสถานะเป็น `committed` และสต๊อกเดินแล้ว จึงเรียก `raiseAutoApInvoiceInTx` ใน **`runAtomic` เดียวกัน** (`good-received-note.logic.ts:234` commit, `:405` approve) มันลงไปที่ `ApInvoiceService.createAndPostFromGrnInTx` (`ap-invoice.service.ts:343`) ซึ่งเขียน invoice (`doc_source = grn_auto`, `source_grn_id = grn id`), บังคับความซ้ำของเลขที่ invoice ของ vendor, บังคับว่ายอดรวม AP ต้องเท่ายอดรวมรายการของ GRN (ข้ามเมื่อ GRN ถูก match บางส่วนแล้ว) และ post ทันทีผ่าน `ApInvoicePosting.postInTx` — **ข้าม workflow ของ AP** error ใด ๆ ของ AP (`GL_PERIOD_NOT_OPEN`; ตั้งแต่ 2026-12-01 `AP_PERIOD_NOT_OPEN` (409) เมื่องวด GL เปิดแต่งวดโมดูล AP — `tb_gl_period_module`, `module = ap` — ปิดอยู่; `AP_INVOICE_LINE_INVALID` เมื่อไม่มี inventory account mapping, …) จะ abort การ commit GRN ทั้งหมด สต๊อก สถานะ GRN invoice และ voucher จึง commit พร้อมกันหรือไม่มีอะไรเกิดขึ้นเลย
 
 รูป transaction เดียวกันครอบคลุมชีวิตที่เหลือของ invoice: การแก้ข้อเท็จจริงของ vendor invoice บน GRN ที่ committed (`invoice_no`, `invoice_date`, key credit-term — `AP_REISSUE_HEADER_KEYS`, `good-received-note.ap-link.ts:19`) จะ void invoice auto ทุกใบที่ยังไม่ถูกจ่ายแล้วออกใหม่ใน transaction ของการ update; `post_type` ap→อื่น void ทุกใบ auto โดยไม่สร้างใหม่; อื่น→ap สร้างสำหรับจำนวนที่เหลือ (`planGrnApReissue`) `POST api/:bu_code/good-received-notes/:grn_id/ap-invoice` ทำเช่นเดียวกันให้ GRN ที่ commit ก่อนเปิดสวิตช์ (ปฏิเสธด้วย `AP_AUTO_FROM_GRN_SETUP_INCOMPLETE` เมื่อสวิตช์ปิด, `AP_GRN_OVER_MATCHED` เมื่อไม่เหลืออะไรให้ออก) invoice `grn_auto` ถูกล็อกจากฝั่ง AP (`AP_INVOICE_IMMUTABLE`) — เฉพาะ GRN เท่านั้นที่แก้หรือ void มันได้ รายละเอียด รูป voucher และ edge case: [AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn)
 
@@ -317,9 +317,9 @@ return { posted, reversed, skipped, failed: [{ id, reason }] }
 | 16 | `generate-all-due` สำหรับงวด 13 หรืองวด `closed` | ทั้งการเรียกล้มเหลว `GL_PERIOD_NOT_OPEN` (ไม่ใช่ 200 ที่ทุกอย่างอยู่ใน `failed`) | `gl-jv-template.service.ts:839` |
 | 17 | post พร้อมกันสองรายการเข้าปีการเงินเดียวกัน | serialise ด้วย `pg_advisory_xact_lock('gl-balance:<bu>:<year>')` ที่เอาก่อนการอ่านใด ๆ | `lockFiscalYear :211`, `gl-balance.logic.ts` |
 | 18 | void หรือ reverse voucher ที่สร้างจาก AP จากหน้าจอ GL / route `gl-posting` | `GL_JV_IMMUTABLE`; ให้ void AP invoice (การ void ของมัน reverse voucher ผ่าน facade) | `isSubledgerVoucher :79`, `voidJv :663`, `reverse :791` |
-| 19 | อนุมัติ AP invoice ขณะที่ GL period ปิดอยู่ | `GL_PERIOD_NOT_OPEN`; การอนุมัติเองถูก rollback | [AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn) § 3 |
+| 19 | อนุมัติ AP invoice ขณะที่ GL period หรือเฉพาะงวดโมดูล AP ปิดอยู่ | `GL_PERIOD_NOT_OPEN` / `AP_PERIOD_NOT_OPEN` (409); การอนุมัติเองถูก rollback | [AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn) § 3 |
 | 20 | subledger voucher ถูกเขียนเป็น `draft` ไปแล้วเมื่อการตรวจครั้งหลังล้มเหลว | ผู้เรียกต้อง `abortWith(result)` ไม่เช่นนั้น draft จะถูก commit เป็น orphan | `tx-abort.ts`, doc comment ของ facade |
-| 21 | commit GRN เมื่อ `ap_auto_from_grn` เปิดแต่ GL period ของ `grn_date` ปิดอยู่ | การ commit GRN ทั้งหมดล้มเหลว (`GL_PERIOD_NOT_OPEN` abort ผ่านการออก AP) — สต๊อก สถานะ GRN และ voucher rollback พร้อมกัน | `good-received-note.logic.ts:234`, `createAndPostFromGrnInTx` |
+| 21 | commit GRN เมื่อ `ap_auto_from_grn` เปิดแต่ GL period ของ `grn_date` หรือเฉพาะงวดโมดูล AP ปิดอยู่ | การ commit GRN ทั้งหมดล้มเหลว (`GL_PERIOD_NOT_OPEN` / `AP_PERIOD_NOT_OPEN` abort ผ่านการออก AP) — สต๊อก สถานะ GRN และ voucher rollback พร้อมกัน | `good-received-note.logic.ts:234`, `createAndPostFromGrnInTx` |
 | 22 | submit ใบร่างเดียวกันพร้อมกันสองครั้ง | serialise ด้วย lock การออกเลขของใบ (`lockJvNumbering`); ฝั่งที่แพ้อ่านซ้ำแล้วได้ `GL_JV_IMMUTABLE` | `submit :687`, `ensureRealJvNo` (2026-11-25) |
 
 ## 10. ข้อแนะนำ
