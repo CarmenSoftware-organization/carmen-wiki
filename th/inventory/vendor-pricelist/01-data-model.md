@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Data Model
 description: เอนทิตี, ฟิลด์, ความสัมพันธ์ และ enum สำหรับโมดูล vendor-pricelist
 published: true
-date: 2026-12-02T14:33:39.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: vendor-pricelist, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -23,7 +23,7 @@ dateCreated: 2026-05-15T15:00:00.000Z
 >
 > Platform schema ไม่มีโมเดล vendor-pricelist; เอนทิตีทั้งหมดอยู่ใน tenant schema ไฟล์ `generated/client/schema.prisma` เป็นสำเนา auto-generated และไม่ใช่ authoritative
 
-> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจากตารางในหน้านี้ (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
+> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจาก `tb_pricelist_template`, `tb_pricelist_template_detail`, `tb_request_for_pricing`, `tb_request_for_pricing_detail`, `tb_pricelist` และ `tb_pricelist_detail` (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
 
 ## 1. ภาพรวม
 

@@ -2,7 +2,7 @@
 title: ศูนย์ต้นทุน (Cost Center)
 description: กลุ่มศูนย์ต้นทุน ศูนย์ต้นทุน และ allow-list ผังบัญชีต่อศูนย์ — ตอนนี้มีหน้า list, กลุ่มที่ไม่บังคับ, การนำเข้าแผนกจาก Carmen GL และ guard ป้องกันการลบเมื่อมีการใช้งาน
 published: true
-date: 2026-12-02T14:33:39.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: master-data, cost-center, general-ledger, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -74,7 +74,7 @@ dateCreated: '2026-09-22T18:00:00.000Z'
 | `description` | `String? @db.VarChar` | Yes | Free text |
 | `color_tag` | `String? @db.VarChar` | Yes | สีสำหรับแสดงผล |
 | `is_active` | `Boolean?` | Yes | Default `true` |
-| `note`, `info` | — | Yes | Metadata มาตรฐาน (คอลัมน์ JSON `dimension` ถูกลบใน migration `20261117150000_drop_dimension_json`) |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน (ตารางนี้ไม่มีคอลัมน์ `dimension`) |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

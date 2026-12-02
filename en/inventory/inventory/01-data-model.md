@@ -2,7 +2,7 @@
 title: Inventory — Data Model
 description: Entities, fields, relationships, and enums for the inventory module.
 published: true
-date: 2026-12-02T14:33:39.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: inventory, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -22,7 +22,7 @@ dateCreated: 2026-05-15T12:00:00.000Z
 >
 > The `generated/client/schema.prisma` files under each package are auto-generated copies and not authoritative.
 
-> **Dimensions:** the free-form JSON `dimension` column was dropped from the tables on this page (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
+> **Dimensions:** the free-form JSON `dimension` column was dropped from `tb_inventory_transaction`, `tb_inventory_transaction_detail`, `tb_inventory_transaction_cost_layer`, `tb_location`, `tb_product_location`, `tb_inventory_period` and `tb_inventory_period_snapshot` (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## 1. Overview
 

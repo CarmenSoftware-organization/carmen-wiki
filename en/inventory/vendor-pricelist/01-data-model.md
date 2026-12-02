@@ -2,7 +2,7 @@
 title: Vendor Pricelist — Data Model
 description: Entities, fields, relationships, and enums for the vendor-pricelist module.
 published: true
-date: 2026-12-02T14:33:39.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: vendor-pricelist, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -24,7 +24,7 @@ dateCreated: 2026-05-15T15:00:00.000Z
 >
 > The platform schema contains no vendor-pricelist models; all entities live in the tenant schema. The `generated/client/schema.prisma` files are auto-generated copies and not authoritative.
 
-> **Dimensions:** the free-form JSON `dimension` column was dropped from the tables on this page (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
+> **Dimensions:** the free-form JSON `dimension` column was dropped from `tb_pricelist_template`, `tb_pricelist_template_detail`, `tb_request_for_pricing`, `tb_request_for_pricing_detail`, `tb_pricelist` and `tb_pricelist_detail` (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## 1. Overview
 

@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล inventory
 published: true
-date: 2026-12-02T14:33:39.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: inventory, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -22,7 +22,7 @@ dateCreated: 2026-05-15T12:00:00.000Z
 >
 > ไฟล์ `generated/client/schema.prisma` ใต้แต่ละ package เป็น auto-generated copies และไม่ใช่ของจริง
 
-> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจากตารางในหน้านี้ (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
+> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจาก `tb_inventory_transaction`, `tb_inventory_transaction_detail`, `tb_inventory_transaction_cost_layer`, `tb_location`, `tb_product_location`, `tb_inventory_period` และ `tb_inventory_period_snapshot` (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
 
 ## 1. ภาพรวม
 
