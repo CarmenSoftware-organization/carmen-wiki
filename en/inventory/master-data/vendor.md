@@ -2,7 +2,7 @@
 title: Vendor
 description: Suppliers and their addresses, contacts, and business-type taxonomy — the counterparty on every procurement document.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, vendor, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -16,6 +16,11 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ![Vendor screen](/screenshots/master-data/vendor.png)
 
 ![Vendor detail screen](/screenshots/master-data/vendor-detail.png)
+
+**Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
+
+![New vendor as StoreManager](/screenshots/vendor/new--StoreManager.png)
+*StoreManager: the new-vendor form opens, but **Payment Type**, **WHT Form** and **WHT Service Type** show an error state and **Create** stays disabled.*
 
 ## 1. What & Who
 

@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist)
 description: แคตตาล็อกของผู้ขายที่เก็บสินค้าพร้อมราคาที่ตกลง, หน่วย และช่วงเวลาที่มีผลใช้ — แหล่งอ้างอิงราคาของ PR/PO
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: vendor-pricelist, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -19,6 +19,11 @@ dateCreated: 2026-05-15T07:48:00.000Z
 > **ยังคงเป็นจริงที่ HEAD:** โมดูลนี้**ไม่มี workflow engine** (ไม่มีคอลัมน์ `workflow_*` ต่างจาก PR/PO/GRN/SR) และ**ไม่มี endpoint approve/reject แยกต่างหาก** — `tb_pricelist.status` และ `tb_pricelist_template.status` เป็นฟิลด์ enum ธรรมดาที่ใครก็ตามที่มีสิทธิ์แก้ไขสามารถเปลี่ยนได้ผ่าน update call ปกติ (side-effect เดียวของวงจรชีวิต: `draft → submitted` stamp `submitted_at` และลบแถวที่ไม่มีราคา) ไม่มีคะแนนคุณภาพ (quality score), ไม่มี validation engine เกินกว่าการตรวจสอบระดับฟิลด์, ไม่มีเกณฑ์อนุมัติ Manager สำหรับมูลค่าสูง/multi-currency, ไม่มี IP allowlist หรือ session limit, ไม่มี action การ revoke token และไม่มีแถวคอมเมนต์ "system" อัตโนมัติ (event ของ portal ไปที่ `tb_activity` ไม่ใช่ตาราง comment) Finance และ Audit/Config **ไม่ใช่** persona ที่แยกต่างหากในโมดูลนี้ ดู [02-business-rules](/th/inventory/vendor-pricelist/02-business-rules), [03-user-flow-finance](/th/inventory/vendor-pricelist/03-user-flow-finance) และ [03-user-flow-audit-config](/th/inventory/vendor-pricelist/03-user-flow-audit-config) สำหรับรายละเอียดที่แก้ไขแล้ว
 
 ![รายการราคาผู้ขาย (Vendor Pricelist) screen](/screenshots/vendor-pricelist/index.png)
+
+**มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
+
+![New price list — StoreManager](/screenshots/price-list/new--StoreManager.png)
+*StoreManager: เปิดฟอร์มสร้าง price list ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 ## 1. ภาพรวม
 

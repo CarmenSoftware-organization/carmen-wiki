@@ -2,7 +2,7 @@
 title: Vendor Pricelist
 description: Vendor catalogs of products with agreed prices, units, and validity periods — the reference for PR/PO pricing.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T10:30:00.000Z'
 tags: vendor-pricelist, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -19,6 +19,11 @@ dateCreated: 2026-05-15T07:48:00.000Z
 > **Still true at HEAD:** this module has **no workflow engine** (no `workflow_*` columns, unlike PR/PO/GRN/SR) and **no distinct approve/reject endpoints** — `tb_pricelist.status` and `tb_pricelist_template.status` are plain enum fields flipped by whoever has edit rights via the ordinary update call (the one lifecycle side-effect: `draft → submitted` stamps `submitted_at` and deletes unpriced rows). There is no quality score, no validation engine beyond field-level checks, no high-value/multi-currency Manager threshold, no IP allowlist or session limit, no token-revocation action, and no automatic "system" comment rows (portal events go to `tb_activity`, not the comment tables). Finance and Audit/Config are **not** distinct personas in this module. See [02-business-rules](/en/inventory/vendor-pricelist/02-business-rules), [03-user-flow-finance](/en/inventory/vendor-pricelist/03-user-flow-finance), and [03-user-flow-audit-config](/en/inventory/vendor-pricelist/03-user-flow-audit-config) for the corrected detail.
 
 ![Vendor Pricelist screen](/screenshots/vendor-pricelist/index.png)
+
+**Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
+
+![New price list as StoreManager](/screenshots/price-list/new--StoreManager.png)
+*StoreManager: the new price list form opens, but **Create** stays disabled.*
 
 ## 1. Overview
 

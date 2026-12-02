@@ -2,7 +2,7 @@
 title: ที่ตั้ง / สถานที่ (Location)
 description: สถานที่จัดเก็บและบริโภคที่จำแนกเป็น inventory, direct หรือ consignment — ขับเคลื่อนการ post สต๊อกและพฤติกรรมการ physical count
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -16,6 +16,14 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ![ที่ตั้ง / สถานที่ (Location) screen](/screenshots/master-data/location.png)
 
 ![ที่ตั้ง / สถานที่ (Location) detail screen](/screenshots/master-data/location-detail.png)
+
+**มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
+
+![Store Locations — Requestor](/screenshots/location/index--Requestor.png)
+*Requestor: รายการแสดงได้ แต่ปุ่ม **Add Store Location** ถูกปิดใช้งาน*
+
+![Add Store Location — Requestor](/screenshots/location/new--Requestor.png)
+*Requestor: เปิด URL ฟอร์มสร้าง location ตรง ๆ ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้
 

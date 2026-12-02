@@ -2,7 +2,7 @@
 title: ชั้นวาง (Shelf)
 description: ข้อมูลหลักชั้นวางระดับ BU (ลำดับการเดินนับ) กำหนดต่อแถว product-location — เพิ่มเมื่อ 2026-08 และแยกออกจาก location เมื่อ 2026-08-20
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, shelf, location, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -14,6 +14,11 @@ dateCreated: '2026-09-22T18:00:00.000Z'
 > **เจ้าของ:** Product Admin &nbsp;·&nbsp; **ตาราง:** `tb_location_shelf` &nbsp;·&nbsp; **ใช้โดย:** การกำหนด product ↔ location (`tb_product_location.shelf_*`) &nbsp;·&nbsp; **Permission:** `configuration.location_shelf.{view,create,update,delete}` &nbsp;·&nbsp; **Licence key:** `configuration.location_shelf` &nbsp;·&nbsp; รายการชั้นวาง / rack ระดับ BU พร้อมลำดับการเดินนับ `sequence_no`; **ไม่ได้** scope ตาม location แม้ชื่อตารางจะบอกอย่างนั้น
 
 ![ชั้นวาง (Shelf) screen](/screenshots/master-data/shelf.png)
+
+**มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
+
+![Store Location Shelves — StoreManager](/screenshots/shelf/index--StoreManager.png)
+*StoreManager: รายการแสดงได้ แต่ปุ่ม **Add Store Location Shelf** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้
 

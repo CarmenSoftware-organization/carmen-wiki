@@ -2,7 +2,7 @@
 title: ผู้ขาย (Vendor)
 description: ผู้ขายและที่อยู่ ผู้ติดต่อ และ taxonomy ของประเภทธุรกิจ — counterparty ของทุกเอกสารจัดซื้อ
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, vendor, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -16,6 +16,11 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ![ผู้ขาย (Vendor) screen](/screenshots/master-data/vendor.png)
 
 ![ผู้ขาย (Vendor) detail screen](/screenshots/master-data/vendor-detail.png)
+
+**มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
+
+![New vendor — StoreManager](/screenshots/vendor/new--StoreManager.png)
+*StoreManager: เปิดฟอร์มสร้าง vendor ได้ แต่ช่อง **Payment Type**, **WHT Form** และ **WHT Service Type** แสดงสถานะ error และปุ่ม **Create** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้
 

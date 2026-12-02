@@ -2,7 +2,7 @@
 title: Tax Profile
 description: Named tax rate definitions referenced by vendors, products, and every priced document line; now also classified VAT or withholding tax (WHT) with an optional GL account and PND form.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T10:30:00.000Z'
 tags: master-data, tax-profile, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,11 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **Owner:** Product Admin (or Sysadmin) &nbsp;·&nbsp; **Table:** `tb_tax_profile` &nbsp;·&nbsp; **Used by:** vendor, product, PR / PO / GRN / pricelist / credit note &nbsp;·&nbsp; Named rate (`VAT 7%`, `Zero-rated`) — line tax mode decides how it's applied.
 
 ![Tax Profile screen](/screenshots/master-data/tax-profile.png)
+
+**Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
+
+![Tax Profiles as Requestor](/screenshots/tax-profile/index--Requestor.png)
+*Requestor: the list loads, but **Add Tax Profile** is disabled.*
 
 ## 1. What & Who
 
