@@ -21,13 +21,13 @@ dateCreated: 2026-12-02T07:45:02.000Z
 | Role | อีเมลสำหรับ login | การใช้งานหลักในชุดทดสอบ E2E |
 |---|---|---|
 | Requestor | `carmensoftware.dev+requestor@gmail.com` | สร้าง PR; เป็นบัญชีสิทธิ์น้อยที่ใช้ทดสอบกรณีถูกปฏิเสธสิทธิ์เป็นส่วนใหญ่ |
-| HOD | `carmensoftware.dev+hod@gmail.com` | ขั้นอนุมัติแรก (PR, SR); My Approvals |
+| HOD | `carmensoftware.dev+hod@gmail.com` | ขั้นอนุมัติ PR ขั้นเดียวบน TEST BU (workflow: Create → HOD Approval → Purchase); อนุมัติ SR; My Approvals |
 | Purchase | `carmensoftware.dev+purchase@gmail.com` | ขั้นจัดซื้อ, PO, GRN, credit note, สร้าง/จ่าย SR, review period-end |
-| FC | `carmensoftware.dev+fc@gmail.com` | ขั้นอนุมัติฝ่ายการเงิน (PR, PO approver journey, อนุมัติ GRN/CN) |
-| GM | `carmensoftware.dev+gm@gmail.com` | ขั้นอนุมัติ PR มูลค่าสูง / escalate |
+| FC | `carmensoftware.dev+fc@gmail.com` | ขั้นอนุมัติ PO (`403-po-approver-journey`); อนุมัติ GRN / CN; ฝั่ง PR ใช้แค่ทดสอบปฏิเสธสิทธิ์และขอบเขต |
+| GM | `carmensoftware.dev+gm@gmail.com` | ทดสอบขอบเขตการ reject PR มูลค่าสูง (`301-pr.spec.ts`) — TEST BU ไม่มีขั้น escalate |
 | Owner | `carmensoftware.dev+owner@gmail.com` | ยังไม่มี spec ฝั่ง inventory ใช้ |
 | StoreManager | `carmensoftware.dev+storemanager@gmail.com` | ดูสต็อกได้อย่างเดียว — มีแค่ `stock_out.view` ชุดทดสอบจึง**ไม่**ใช้บัญชีนี้ทำ adjustment |
-| Budget | `carmensoftware.dev+budget@gmail.com` | ขั้นอนุมัติงบประมาณ (PR, อนุมัติ AP payment) |
+| Budget | `carmensoftware.dev+budget@gmail.com` | ทดสอบปฏิเสธสิทธิ์การดู PR; อนุมัติ AP payment |
 | Admin | `carmensoftware.dev+admin@gmail.com` | Master data, inventory adjustment, physical count, spot check, setup — ข้ามการตรวจสิทธิ์ |
 
 หน้า wiki และ spec รุ่นเก่าอ้าง `<role>@blueledgers.com` ซึ่งเป็น alias ของอีเมลข้างบน (`tests/fixtures/auth.paths.ts`)
@@ -79,9 +79,9 @@ dateCreated: 2026-12-02T07:45:02.000Z
 | purchase-order | purchaser | Purchase | spec `401-po`, `402-po-purchaser-journey` | — |
 | purchase-order | receiver | Purchase | `401-po.spec.ts` | — |
 | purchase-order | vendor | ไม่มีบัญชีทดสอบเฉพาะ | บุคคลภายนอก — ไม่มี login Carmen Blue | — |
-| purchase-request | approver | HOD | `303-pr-approver-journey.spec.ts` (`hodTest`) | ขั้นถัดไป: FC (`fcTest`), GM (`gmTest`), Budget |
+| purchase-request | approver | HOD | `303-pr-approver-journey.spec.ts` (`hodTest`) | workflow PR ของ TEST BU มีขั้นอนุมัติเดียว (HOD); FC / GM / Budget ใช้แค่ทดสอบสิทธิ์และขอบเขต |
 | purchase-request | audit-config | ไม่มีบัญชีทดสอบเฉพาะ | ไม่มี PR config workbench ใน source ปัจจุบัน | — |
-| purchase-request | procurement-manager | GM | `301-pr.spec.ts` (`gmTest`) | ขั้นมูลค่าสูง / escalate |
+| purchase-request | procurement-manager | GM | `301-pr.spec.ts` (`gmTest`) | ทดสอบขอบเขตการ reject มูลค่าสูงเท่านั้น (`301-pr.spec.ts`); TEST BU ไม่มีขั้น escalate |
 | purchase-request | purchaser | Purchase | `304-pr-purchaser-journey.spec.ts` (`purchaseTest`) | — |
 | purchase-request | requestor | Requestor | spec `302-pr-creator-journey`, `311-pr-returned-flow` (`requestorTest`) | — |
 | recipe | audit-config | Admin | spec master data `110`, `111`, `121`, `131` (Admin) | — |
@@ -106,7 +106,7 @@ dateCreated: 2026-12-02T07:45:02.000Z
 
 | กรณี | สิ่งที่ต้องทำ |
 |---|---|
-| อนุมัติหลายขั้น (PR: HOD → FC → GM / Budget) | login ด้วยบัญชีของแต่ละขั้นตามลำดับ; แถว scenario จะระบุบัญชีถ้าต่างจากบัญชีหลักของหน้า |
+| อนุมัติหลายขั้น | workflow PR ของ TEST BU คือ Create → HOD Approval → Purchase scenario ที่มีขั้นอนุมัติมากกว่านี้ต้องใช้ BU ที่ตั้ง workflow ไว้แบบนั้น; login ด้วยผู้ใช้ของแต่ละขั้นตามลำดับ — แถว scenario จะระบุบัญชีถ้าต่างจากบัญชีหลักของหน้า |
 | Scenario ปฏิเสธสิทธิ์ | ใช้บัญชีที่แถวระบุ (ส่วนใหญ่คือ Requestor) ห้ามใช้ Admin — Admin ข้ามการตรวจสิทธิ์ |
 | Persona ที่ map ไป Admin | ใช้ได้กับแถว happy path และ validation; แถว permission ทดสอบไม่ได้จนกว่าจะมีบัญชีเฉพาะ |
 | หน้า correction / status | ไม่มีบัญชี — หน้าเหล่านี้บันทึกสิ่งที่**ไม่มี**อยู่จริง |

@@ -21,13 +21,13 @@ The E2E suite logs in with nine accounts, one per role. Passwords are **not** re
 | Role | Login email | Typical use in the E2E suite |
 |---|---|---|
 | Requestor | `carmensoftware.dev+requestor@gmail.com` | Creates PRs; the under-privileged account for most permission-denial checks |
-| HOD | `carmensoftware.dev+hod@gmail.com` | First approval stage (PR, SR); My Approvals |
+| HOD | `carmensoftware.dev+hod@gmail.com` | The only PR approval stage on the TEST BUs (workflow: Create → HOD Approval → Purchase); SR approval; My Approvals |
 | Purchase | `carmensoftware.dev+purchase@gmail.com` | Purchasing stage, POs, GRNs, credit notes, SR create/issue, period-end review |
-| FC | `carmensoftware.dev+fc@gmail.com` | Finance approval stage (PR, PO approver journey, GRN/CN approval) |
-| GM | `carmensoftware.dev+gm@gmail.com` | Escalated / high-value PR approval stage |
+| FC | `carmensoftware.dev+fc@gmail.com` | PO approval stage (`403-po-approver-journey`); GRN / CN approval; PR permission-denial and scope checks only |
+| GM | `carmensoftware.dev+gm@gmail.com` | PR high-value reject scope check (`301-pr.spec.ts`) — the TEST BUs have no escalation stage |
 | Owner | `carmensoftware.dev+owner@gmail.com` | Not used by any inventory spec today |
 | StoreManager | `carmensoftware.dev+storemanager@gmail.com` | Read-only stock views — holds only `stock_out.view`, so the suite does **not** use it for adjustments |
-| Budget | `carmensoftware.dev+budget@gmail.com` | Budget approval stage (PR, AP payment approvals) |
+| Budget | `carmensoftware.dev+budget@gmail.com` | PR view-denial checks; AP payment approvals |
 | Admin | `carmensoftware.dev+admin@gmail.com` | Master data, inventory adjustment, physical count, spot check, setup — bypasses permission checks |
 
 Older wiki pages and specs cite `<role>@blueledgers.com`; those are aliases of the addresses above (`tests/fixtures/auth.paths.ts`).
@@ -79,9 +79,9 @@ The opt-in `movement` and `period-close` suites use a **separate** account set (
 | purchase-order | purchaser | Purchase | `401-po`, `402-po-purchaser-journey` specs | — |
 | purchase-order | receiver | Purchase | `401-po.spec.ts` | — |
 | purchase-order | vendor | No dedicated test account | External party — no Carmen Blue login | — |
-| purchase-request | approver | HOD | `303-pr-approver-journey.spec.ts` (`hodTest`) | Later stages: FC (`fcTest`), GM (`gmTest`), Budget |
+| purchase-request | approver | HOD | `303-pr-approver-journey.spec.ts` (`hodTest`) | TEST BU PR workflow has one approval stage (HOD); FC / GM / Budget appear only in permission and scope checks |
 | purchase-request | audit-config | No dedicated test account | No PR config workbench in current source | — |
-| purchase-request | procurement-manager | GM | `301-pr.spec.ts` (`gmTest`) | Escalated / high-value stage |
+| purchase-request | procurement-manager | GM | `301-pr.spec.ts` (`gmTest`) | High-value reject scope only (`301-pr.spec.ts`); no escalation stage on the TEST BUs |
 | purchase-request | purchaser | Purchase | `304-pr-purchaser-journey.spec.ts` (`purchaseTest`) | — |
 | purchase-request | requestor | Requestor | `302-pr-creator-journey`, `311-pr-returned-flow` specs (`requestorTest`) | — |
 | recipe | audit-config | Admin | `110`, `111`, `121`, `131` master-data specs (Admin) | — |
@@ -106,7 +106,7 @@ The opt-in `movement` and `period-close` suites use a **separate** account set (
 
 | Case | What to do |
 |---|---|
-| Multi-stage approval (PR: HOD → FC → GM / Budget) | Log in as each stage's account in turn; the scenario row names the account when it differs from the page's |
+| Multi-stage approval | The TEST BUs' PR workflow is Create → HOD Approval → Purchase. Scenarios with more approval stages need a BU whose workflow is configured with them; log in as each stage's user in turn — the scenario row names the account when it differs from the page's |
 | Permission-denial scenario | Use the account the row names (usually Requestor). Never use Admin — it bypasses permission checks |
 | Persona mapped to Admin | Fine for happy-path and validation rows; permission rows can't be exercised until a dedicated account exists |
 | Correction / status page | No account — the page documents what does **not** exist |

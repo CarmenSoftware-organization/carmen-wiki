@@ -59,6 +59,14 @@ legacy='(purchase|admin|requestor|hod|fc|gm|owner|storemanager|budget)@blueledge
 if [ $# -eq 0 ]; then scope=("$loc"); else scope=(); for m in "$@"; do scope+=("$loc/inventory/$m" "$loc/inventory/$m.md"); done; fi
 for f in $(grep -rlE "$legacy" "${scope[@]}" 2>/dev/null); do err "aliased legacy email in $f"; done
 
+# Legacy markers must not sit inside a code span (they would corrupt expected values)
+for f in $(grep -rlE '\((legacy — no current test account|legacy — ไม่มีบัญชีทดสอบปัจจุบัน)\)' "${scope[@]}" 2>/dev/null); do
+  awk -v F="$f" '{
+    n = split($0, parts, "`")
+    for (i = 2; i <= n; i += 2) if (parts[i] ~ /\(legacy — /) { print "FAIL: " F ":" NR " legacy marker inside code span"; bad=1 }
+  } END { exit bad }' "$f" || fail=1
+done
+
 # Persona pages
 for f in $(persona_pages "$loc" "$@"); do
   n=$(login_line "$f" | wc -l | tr -d ' ')
