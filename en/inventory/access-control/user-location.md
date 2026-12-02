@@ -2,7 +2,7 @@
 title: User Location (tb_location_user)
 description: Per-user location scoping inside a tenant — restricts a user to a subset of inventory locations. Table renamed tb_user_location → tb_location_user on 2026-09-04; edited via PATCH /api/config/:bu_code/users/:user_id.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: '2026-12-02T13:22:10.000Z'
 tags: access-control, user-location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -64,7 +64,7 @@ One consumer is now explicit in code: `GET api/config/:bu_code/workflows/:workfl
 - **Empty-set semantics.** Conventionally "no row-level restriction" — confirm with service code if relying on this default for a sensitive path.
 - **Cross-schema integrity.** `user_id` references backstage `tb_user.id` (`prisma-shared-schema-backstage`, renamed from the platform schema in BE `c820b5064`) but is **not** a Prisma FK — application validates on insert.
 - **Two write paths, one table.** The user-side `PATCH` (add/remove diff) and the `locations-users/:userId` `PUT` (replace list) both write `tb_location_user`; the `PATCH` is transactional across backstage (roles) and tenant (locations) writes and reports the tenant failure as `USER_ACCESS_LOCATION_WRITE_FAILED`.
-- **Per-document overrides.** This table is the **default scope** for pickers; specific workflows may broaden (e.g. an approver in [store-requisition](/en/inventory/store-requisition) needs both source and destination).
+- **Per-document overrides.** This table is the **default scope** for pickers; specific workflows may broaden (e.g. an approver in [store-requisition](/en/inventory/store-requisition) needs both source and destination). **Exception — receiving against a PO (BE `747e3448c`, owner decision 2026-12-02):** the GRN vendor PO picker (`findAllForGrnByVendorId`) no longer reads `tb_location_user`; a PO location is receivable when it is recorded and not deleted, so a receiver can take every location the vendor delivers to. The price list, stock replenishment, physical count, product and location lookups still read this table (`git grep tb_location_user apps/micro-business/src`).
 - **Reassignment is two ops.** Soft-delete A row, insert B row — open documents keep working.
 
 ---
@@ -108,7 +108,7 @@ Licence route keys `config:locations-users`, `config:user-locations` (now orphan
 - **Cross-schema integrity.** Application validates `user_id` on insert; maintenance job cleans up after user deletion.
 - **Deletion guards.** Hard-delete allowed (no transactional FK targets); soft-delete preserves audit.
 - **Lifecycle.** Reassignment is two operations (soft-delete + insert); document-level FKs target `tb_location`, so open work is preserved.
-- **Per-document overrides.** Default scope only — specific workflows may broaden or narrow.
+- **Per-document overrides.** Default scope only — specific workflows may broaden or narrow; receiving against a PO ignores it entirely (§4).
 
 ## 7. Cross-References
 
