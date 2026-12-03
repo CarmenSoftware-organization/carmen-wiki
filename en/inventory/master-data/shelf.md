@@ -2,7 +2,7 @@
 title: Shelf
 description: BU-wide shelf master (walk order for counts) assigned per product-location row — added 2026-08, decoupled from location on 2026-08-20.
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, shelf, location, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -17,7 +17,7 @@ dateCreated: '2026-09-22T18:00:00.000Z'
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![Store Location Shelves as StoreManager](/screenshots/shelf/index--StoreManager.png)
+![Store Location Shelves as StoreManager](/screenshots/shelf/index--storemanager.png)
 *StoreManager: the list loads, but **Add Store Location Shelf** is disabled.*
 
 ## 1. What & Who

@@ -2,7 +2,7 @@
 title: Price List Template
 description: Reusable RFQ / pricelist scaffold defining currency, validity, vendor instructions, and a per-product MOQ list — the source template Request for Pricing rounds are issued from.
 published: true
-date: '2026-12-02T14:29:43.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: templates, price-list, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![New price list template as StoreManager](/screenshots/price-list-template/new--StoreManager.png)
+![New price list template as StoreManager](/screenshots/price-list-template/new--storemanager.png)
 *StoreManager: the new-template form opens, but **Create** stays disabled.*
 
 > **Re-verified 2026-11-28:** no schema or API-shape change since 2026-10-27; backend `price-list-template.service.ts` untouched. The one feature change is frontend-only — **the template now has a Comments surface**: a `Comment` button next to `Activity` on the form opens the shared `EntityCommentSheet` against `pricelist-template-comments` (backend table `tb_pricelist_template_comment`, already there; commit `5312b833`, 2026-11-02; shown only for saved templates). Everything else since 10-27 is restyling (cards, data-grid chips, column hiding). **Earlier, 2026-10-27:** one behaviour change — the **name-uniqueness check moved out of the update Zod schema into the service** (`create()` and `update()` both do a case-insensitive `findFirst` among non-deleted templates and answer `409` with catalog code `PRICE_LIST_TEMPLATE_NAME_ALREADY_EXISTS`; the Zod duplicate check was dropped because it pre-empted the 409 with a generic 400, and `update()` only checks when the name changes). Frontend: the list shows a description line under the name and a product-count column (an empty template is flagged, since it cannot be sent for pricing), the product tree is only fetched in edit mode, and return-to-list restores filter / sort / page. Schema tables unchanged. **Earlier, 2026-09-22:** no backend feature commits touched this module since 2026-07-29; the one contract change is that the gateway now serialises entity references as objects (`@Serialize(PricelistTemplateDetailResponseSchema)` / `PricelistTemplateListItemResponseSchema`, `pricelist-templates.controller.ts:90,153`): `currency: { id, code }`, each product as `product: { id, name, … }` and each MOQ tier's unit as `unit: { id, name }` (FE `types/price-list-template.ts:17-20`, commit `bf9f2c3a`, 2026-09-17). The create / update **request** still sends flat `product_id` / `unit_id` (`types/price-list-template.ts:48-52`), and the RFP module still returns `moq[]` with flat `unit_id` / `unit_name`. Everything else in the callout below still holds.

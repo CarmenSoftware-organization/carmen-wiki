@@ -2,7 +2,7 @@
 title: Vendor Pricelist
 description: Vendor catalogs of products with agreed prices, units, and validity periods — the reference for PR/PO pricing.
 published: true
-date: 2026-12-02T14:03:31.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: vendor-pricelist, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -22,7 +22,7 @@ dateCreated: 2026-05-15T07:48:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![New price list as StoreManager](/screenshots/price-list/new--StoreManager.png)
+![New price list as StoreManager](/screenshots/price-list/new--storemanager.png)
 *StoreManager: the new price list form opens, but **Create** stays disabled.*
 
 ## 1. Overview

@@ -2,7 +2,7 @@
 title: Profile ภาษี (Tax Profile)
 description: นิยามอัตราภาษีแบบมีชื่อที่ถูกอ้างอิงโดยผู้ขาย สินค้า และทุกบรรทัดเอกสารที่มีราคา ตอนนี้จัดประเภท VAT หรือภาษีหัก ณ ที่จ่าย (WHT) พร้อมบัญชี GL และแบบ PND ที่ไม่บังคับ
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, tax-profile, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![Tax Profiles — Requestor](/screenshots/tax-profile/index--Requestor.png)
+![Tax Profiles — Requestor](/screenshots/tax-profile/index--requestor.png)
 *Requestor: รายการแสดงได้ แต่ปุ่ม **Add Tax Profile** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้

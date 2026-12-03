@@ -2,7 +2,7 @@
 title: คำขอใบเสนอราคา (Request for Quotation)
 description: เอกสารคำขอราคา outbound (RFQ) ส่ง email ไปยังผู้ขายหนึ่งรายหรือมากกว่า — แต่ละรายได้ลิงก์ portal ที่หมดอายุได้; submission ลงเป็น pricelist ที่ submitted
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: vendor-pricelist, rfq, procurement, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -21,7 +21,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![New request for pricing — StoreManager](/screenshots/request-price-list/new--StoreManager.png)
+![New request for pricing — StoreManager](/screenshots/request-price-list/new--storemanager.png)
 *StoreManager: เปิดฟอร์มสร้าง request for pricing ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 ## 1. ภาพรวมและผู้ใช้งาน

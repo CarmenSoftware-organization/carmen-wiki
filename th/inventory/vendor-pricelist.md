@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist)
 description: แคตตาล็อกของผู้ขายที่เก็บสินค้าพร้อมราคาที่ตกลง, หน่วย และช่วงเวลาที่มีผลใช้ — แหล่งอ้างอิงราคาของ PR/PO
 published: true
-date: 2026-12-02T14:03:31.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: vendor-pricelist, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -22,7 +22,7 @@ dateCreated: 2026-05-15T07:48:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![New price list — StoreManager](/screenshots/price-list/new--StoreManager.png)
+![New price list — StoreManager](/screenshots/price-list/new--storemanager.png)
 *StoreManager: เปิดฟอร์มสร้าง price list ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 ## 1. ภาพรวม

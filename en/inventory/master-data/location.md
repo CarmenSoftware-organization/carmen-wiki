@@ -2,7 +2,7 @@
 title: Location
 description: Storage and consumption locations classified as inventory, direct, or consignment — drives stock posting and physical-count behaviour.
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -19,10 +19,10 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![Store Locations as Requestor](/screenshots/location/index--Requestor.png)
+![Store Locations as Requestor](/screenshots/location/index--requestor.png)
 *Requestor: the list loads, but **Add Store Location** is disabled.*
 
-![Add Store Location as Requestor](/screenshots/location/new--Requestor.png)
+![Add Store Location as Requestor](/screenshots/location/new--requestor.png)
 *Requestor: opening the new-location URL directly shows the form, but **Create** stays disabled.*
 
 ## 1. What & Who

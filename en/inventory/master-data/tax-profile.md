@@ -2,7 +2,7 @@
 title: Tax Profile
 description: Named tax rate definitions referenced by vendors, products, and every priced document line; now also classified VAT or withholding tax (WHT) with an optional GL account and PND form.
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, tax-profile, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![Tax Profiles as Requestor](/screenshots/tax-profile/index--Requestor.png)
+![Tax Profiles as Requestor](/screenshots/tax-profile/index--requestor.png)
 *Requestor: the list loads, but **Add Tax Profile** is disabled.*
 
 ## 1. What & Who

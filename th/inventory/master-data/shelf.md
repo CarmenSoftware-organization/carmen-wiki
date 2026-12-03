@@ -2,7 +2,7 @@
 title: ชั้นวาง (Shelf)
 description: ข้อมูลหลักชั้นวางระดับ BU (ลำดับการเดินนับ) กำหนดต่อแถว product-location — เพิ่มเมื่อ 2026-08 และแยกออกจาก location เมื่อ 2026-08-20
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, shelf, location, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -17,7 +17,7 @@ dateCreated: '2026-09-22T18:00:00.000Z'
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![Store Location Shelves — StoreManager](/screenshots/shelf/index--StoreManager.png)
+![Store Location Shelves — StoreManager](/screenshots/shelf/index--storemanager.png)
 *StoreManager: รายการแสดงได้ แต่ปุ่ม **Add Store Location Shelf** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้

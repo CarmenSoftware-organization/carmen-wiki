@@ -2,7 +2,7 @@
 title: หน่วยนับ (Unit)
 description: หน่วยนับและการแปลงระหว่างหน่วยที่ใช้โดยเอกสารธุรกรรมและระเบียนสินค้าทุกใบ
 published: true
-date: 2026-12-02T14:33:39.000Z
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, unit, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![Units of Measurement — Requestor](/screenshots/unit/index--Requestor.png)
+![Units of Measurement — Requestor](/screenshots/unit/index--requestor.png)
 *Requestor: รายการแสดงได้ แต่ปุ่ม **Add Unit** ถูกปิดใช้งาน*
 
 > **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจาก`tb_unit` และ `tb_unit_conversion` (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
