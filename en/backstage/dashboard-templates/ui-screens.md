@@ -2,7 +2,7 @@
 title: Dashboard Templates — UI Screens
 description: The Dashboard Templates page tab by tab - System and BU default widget lists, the add/edit widget dialog, reorder arrows, and the Deploy tab with its overwrite confirmation.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:00:00.000Z
 tags: book/backstage, dashboard-templates, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -76,7 +76,7 @@ Hint text with the current version, an alert when the active BU-default set is e
 | Column | Content |
 |---|---|
 | (checkbox) | per-row and select-all |
-| Business unit | `code - name` |
+| Business unit | The BU name, then the code in muted monospace (name first since 2026-11, carmen-backstage `b2511499`) |
 | Deploy status | Badge: `current` (green), `outdated` (amber), `customized` (grey), `never` (outline), `unknown` before the first check (outline), `error` (red); spinner while checking/deploying; per-row result line ("Deployed N widget(s)", a skipped note, or the error) |
 | Deployed version | `deployed_version` or a dash |
 | Deployed at / Customized at | locale-formatted date-time, dash when null |

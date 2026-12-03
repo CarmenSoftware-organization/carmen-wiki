@@ -2,7 +2,7 @@
 title: Tenant Seed — UI Screens
 description: หน้า Tenant Seed ทีละส่วน — การ์ดสรุป fleet, ตาราง business unit พร้อม action Check และ Seed ราย row, dialog ยืนยันการเลือก set, บรรทัดความคืบหน้าแบบ batch และการส่งออก CSV
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:55:00.000Z
 tags: book/backstage, tenant-seed, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -33,12 +33,11 @@ dateCreated: 2026-10-27T00:00:00.000Z
 
 ### 2.3 ตาราง
 
-`DataTable` ฝั่ง client, 25 row ต่อหน้า, เรียงเริ่มต้นตาม Code จากน้อยไปมาก, global filter จากช่องค้นหา (โฟกัสด้วย shortcut ค้นหาส่วนกลาง) คอลัมน์:
+`DataTable` ฝั่ง client, 25 row ต่อหน้า, เรียงเริ่มต้นตาม Name จากน้อยไปมาก, global filter จากช่องค้นหา (โฟกัสด้วย shortcut ค้นหาส่วนกลาง) คอลัมน์:
 
 | คอลัมน์ | เนื้อหา |
 |---|---|
-| Code | ลิงก์ไปหน้าแก้ไขของ BU |
-| Name | |
+| Name | ชื่อ BU เป็นลิงก์ไปหน้าแก้ไขของ BU และมี code อยู่ใต้ชื่อเป็น monospace สีจาง ตั้งแต่ 2026-11 (carmen-backstage `b2511499`) คอลัมน์นี้แทนคอลัมน์ Code และ Name ที่แยกกันเดิม ช่องค้นหายังหาด้วย code ได้ |
 | Status | Badge: Seeded (เขียว), "N missing" (เหลืองอำพัน), No DB (เทา, tooltip "This business unit has no database pool or schema configured."), Error (แดง), Not checked (outline) ขณะ seeding มีบรรทัดสด `Seeding done/total - <set key>`; row ที่ Error พิมพ์ข้อความของมันด้วย |
 | Missing sets | Chip `key present/defined` (ป้ายของ set เป็น tooltip) สำหรับแต่ละ set ที่มีอะไรขาด; ไม่งั้นเป็นขีดกลาง |
 | Last Checked | เวลา `HH:MM:SS` ตามเครื่องของการ check ล่าสุดบน row นี้ |
@@ -50,7 +49,7 @@ Check ใช้ได้ด้วย `read`; Seed ถูก disable พร้อ
 
 ### 2.4 แถบความคืบหน้า batch
 
-ขณะ Seed-all ทำงาน จะมีบรรทัดสถานะแบบ monospace เหนือตาราง: `BU i/n - CODE` ตามด้วย set ปัจจุบันและ `done/total` ของสตรีมของ BU นั้น
+ขณะ Seed-all ทำงาน จะมีบรรทัดสถานะแบบ monospace เหนือตาราง: `BU i/n - NAME` (ชื่อ BU หรือ code เมื่อไม่มีชื่อ) ตามด้วย set ปัจจุบันและ `done/total` ของสตรีมของ BU นั้น
 
 ### 2.5 `SeedSetPickerDialog`
 
@@ -61,7 +60,7 @@ Check ใช้ได้ด้วย `read`; Seed ถูก disable พร้อ
 | Title | "Seed default data?" | "Seed all missing tenants?" |
 | Description | ระบุชื่อ BU; "Rows that already exist are skipped." | "...across N business units, one at a time ... Leaving this page stops before the next business unit." |
 | ตัวเลือก | set ของ BU นั้นที่มี row ขาด | ยูเนียนของทุก BU ที่ Missing; badge "N missing in M BU" |
-| ลูกศรขยาย | แสดง key ของ row ที่ขาด | แสดงบรรทัด `BU code - n` |
+| ลูกศรขยาย | แสดง key ของ row ที่ขาด | แสดงบรรทัด `BU name · n` (ใช้ code เมื่อไม่มีชื่อ) |
 
 ทุก set ถูกติ๊กไว้ก่อนทุกครั้งที่เปิด dialog; "Select all / Clear" สลับทั้งหมด ปุ่มยืนยันถูก disable เมื่อเลือกศูนย์ row และแสดง "Seed N rows" การยืนยันปิด dialog ทันที; ความคืบหน้าแสดงบนหน้าแทน เพราะการ await สตรีมยาวภายใน modal จะบล็อก UI
 

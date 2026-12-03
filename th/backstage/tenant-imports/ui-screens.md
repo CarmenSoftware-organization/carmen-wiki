@@ -2,7 +2,7 @@
 title: การนำเข้าเทแนนต์ — หน้าจอ UI (UI Screens)
 description: ลำดับสี่หน้าจอของ TenantImportWizard — เลือก business unit, อัปโหลด Preconfig.xlsx, ทบทวนผลตรวจไฟล์ แล้วทำงานทีละขั้นตอน
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:00:00.000Z
 tags: book/backstage, tenant-imports, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **State machine ของหน้าจอ:** `pick-bu` → `upload` → `check` → `steps` (`type Screen`, `TenantImportWizard.tsx`) &nbsp;·&nbsp; **เปลือกที่ใช้ร่วมกัน:** `Layout`, `PageHeader` (หัวข้อ "Tenant Data Import"), ปุ่มบน header ที่เปิด command palette `BuSwitcher` ที่ใช้ร่วมกัน, `DevDebugSheet` เฉพาะตอน dev &nbsp;·&nbsp; **ไม่มีปุ่มย้อนกลับ:** เมื่อถึง `steps` แล้วไม่มีปุ่มไหนย้อนกลับไป `check` โดยที่ไฟล์ที่โหลดไว้ยังอยู่ — ทางเดียวที่จะย้อนกลับไป `upload` คือผ่าน `BuSwitcher` ซึ่งทิ้งความคืบหน้าทั้งหมดของ wizard ฝั่ง client (§6) &nbsp;·&nbsp; **e2e suite:** ไม่มี — พฤติกรรมทุกอย่างด้านล่างอ่านตรงจาก source ของ `../carmen-backstage`
 
-![การนำเข้าเทแนนต์ — หน้าจอ UI (UI Screens) screen](/screenshots/platform/tenant-imports/ui-screens.png)
+![การนำเข้าเทแนนต์ — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/tenant-imports/ui-screens.png)
 
 ## 1. ภาพรวม
 
@@ -21,7 +21,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 2. หน้าจอที่ 1 — เลือก Business Unit (`pick-bu`)
 
-**ถามอะไร:** ยังไม่มีอะไร — มีข้อความกึ่งกลางหน้าจอ ("Pick the business unit that will receive the data," `pages.tenantImport.pickBuHint`) และปุ่ม "Select business unit" ที่เปิด `BuSwitcher` ซึ่งเป็น component เดียวกับที่ [SQL Workbench](/th/backstage/sql-workbench) ใช้: พิมพ์เพื่อกรองตาม code/name/cluster, ใช้ลูกศรเลื่อน, กด Enter เพื่อเลือก นี่คือปุ่มเดิมที่ปรากฏบน header ทุกหน้าจอถัดไปด้วย ("BU: `{code}`") — เปิดใหม่จากที่ไหนก็ได้จะรีเซ็ต wizard ทั้งหมด (§6)
+**ถามอะไร:** ยังไม่มีอะไร — มีข้อความกึ่งกลางหน้าจอ ("Pick the business unit that will receive the data," `pages.tenantImport.pickBuHint`) และปุ่ม "Select business unit" ที่เปิด `BuSwitcher` ซึ่งเป็น component เดียวกับที่ [SQL Workbench](/th/backstage/sql-workbench) ใช้: พิมพ์เพื่อค้นหา, ใช้ลูกศรเลื่อน, กด Enter เพื่อเลือก ตั้งแต่ 2026-11 switcher ค้นหา business unit ฝั่ง server (code, name, description; หน้าละ 20 โหลดเพิ่มเมื่อเลื่อน) และแสดงแต่ละ BU ด้วยชื่อโดยมี code สีจาง (carmen-backstage `b1ff2b77`, `b2511499`) นี่คือปุ่มเดิมที่ปรากฏบน header ทุกหน้าจอถัดไปด้วย ("BU: `{name}`" จาก `pages.tenantImport.buPrefix` ใช้ชื่อ BU หรือ code เมื่อไม่มีชื่อ) — เปิดใหม่จากที่ไหนก็ได้จะรีเซ็ต wizard ทั้งหมด (§6)
 
 **ตรวจอะไร:** ไม่มีอะไร — ยังไม่มีการแตะไฟล์เลย ระหว่างที่แสดงหน้าจอนี้ wizard ยิงคำขอสองตัวพร้อมกันอิสระต่อกัน (`Promise.allSettled`, `TenantImportWizard.tsx`): `fetchAllBusinessUnits()` (เดินทีละหน้าผ่านรายการ business unit หน้าละ 100 สูงสุด 10 หน้า) เพื่อเติมตัวเลือก และ `preconfigImportService.getSteps()` (`GET /steps`) เพื่อโหลดแคตตาล็อกขั้นตอน ความล้มเหลวของแต่ละอันแยก toast กันเอง และไม่บล็อกอีกอันหนึ่ง — session ที่ list business unit ได้แต่ไม่มี `data_import.manage` ยังเห็นตัวเลือกเติมข้อมูลได้ตามปกติ แต่จะมีแบนเนอร์ error ของแคตตาล็อกรอที่หน้าจอถัดไป (§3)
 
@@ -106,7 +106,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 ไม่มีปุ่มใดบนหน้าจอ `steps` ที่กลับไปที่ `check` (เพื่อดูตารางผลตรวจไฟล์อีกครั้ง) หรือ `upload` (เพื่อโหลดไฟล์อื่น) โดยที่ไฟล์ปัจจุบัน**ยังโหลดค้างอยู่** ทางเดียวที่ย้อนกลับไปหน้าจอก่อนหน้าได้คือ:
 
 - **"Choose another file"** บนหน้าจอ `check` (§4) — เข้าถึงได้ก่อนกด "Continue" เท่านั้น
-- **การเปิด `BuSwitcher` ใหม่** (ปุ่ม header "BU: `{code}`" ที่มีทุกหน้าจอ) — การเลือก business unit ใด ๆ แม้จะเป็นตัวที่เลือกอยู่แล้ว จะเคลียร์ไฟล์ รายงานผลตรวจ และสถานะ preview/import ของทุกขั้นตอนอย่างไม่มีเงื่อนไข แล้วกลับไป `upload`
+- **การเปิด `BuSwitcher` ใหม่** (ปุ่ม header "BU: `{name}`" ที่มีทุกหน้าจอ) — การเลือก business unit ใด ๆ แม้จะเป็นตัวที่เลือกอยู่แล้ว จะเคลียร์ไฟล์ รายงานผลตรวจ และสถานะ preview/import ของทุกขั้นตอนอย่างไม่มีเงื่อนไข แล้วกลับไป `upload`
 
 ทั้งสองทางไม่ย้อนแถวที่แบตช์ที่คอมมิตไปแล้วระหว่างการ import ครั้งก่อนบน business unit นั้นเลย — ทั้งคู่รีเซ็ตแค่มุมมองฝั่ง client ของ wizard เท่านั้น ผู้ทดสอบที่ต้องการดูผลตรวจไฟล์อีกครั้งหลังจากเริ่มทำงานกับขั้นตอนแล้ว ต้องอัปโหลดไฟล์เดิมซ้ำ (เรียก `check` ใหม่ ไม่มีผลเสียและทำซ้ำได้เสมอ) แทนที่จะย้อนกลับได้ตรง ๆ
 

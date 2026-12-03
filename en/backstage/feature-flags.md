@@ -2,7 +2,7 @@
 title: Feature Flags
 description: The single screen that sets every feature's visibility (active/inactive/hide) across the Platform and Cluster-admin consoles — ungated by any feature key of its own.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:01:28.000Z
 tags: book/backstage, feature-flags
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,9 +13,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 The **Feature Flags** module is one screen, `FeatureFlagManagement` at `/backstage/features`, that sets a three-way visibility switch — `active`, `inactive`, or `hide` — for every gated menu row in both the Backstage sidebar and the separate Cluster-admin sidebar. It is the mechanism every other module in this book states a feature key for, and the one module whose own menu row deliberately carries no feature key of its own (§2). Nothing else in the product resembles this page: it has no table, no search, no pagination, and edits nothing a person created — it edits a fixed catalog baked into the frontend build (§3.3).
 
 > **At a Glance**
-> **Component:** `FeatureFlagManagement` &nbsp;·&nbsp; **Route:** `/backstage/features` &nbsp;·&nbsp; **Nav:** `permission: 'feature_flag.manage'`, **no `feature` key** — deliberately not gated by a feature flag (§2) &nbsp;·&nbsp; **Read gate:** none — `GET` is open to every signed-in user (§4.2) &nbsp;·&nbsp; **Write gate:** `feature_flag.manage` alone, held only by the `Backstage Admin` role bundle among the four seeded platform roles (§4.1) &nbsp;·&nbsp; **Scope:** 28 flag keys total — 24 for the Platform console, 4 for the separate Cluster-admin console (§3.3) &nbsp;·&nbsp; **e2e suite:** **none** — `../carmen-backstage-e2e/tests/` has no `feature-flags` directory; every claim below is sourced from `../carmen-backstage` and `../carmen-turborepo-backend` implementation directly (§4.4) &nbsp;·&nbsp; **Sub-pages:** 1
+> **Component:** `FeatureFlagManagement` &nbsp;·&nbsp; **Route:** `/backstage/features` &nbsp;·&nbsp; **Nav:** `permission: 'feature_flag.manage'`, **no `feature` key** — deliberately not gated by a feature flag (§2) &nbsp;·&nbsp; **Read gate:** none — `GET` is open to every signed-in user (§4.2) &nbsp;·&nbsp; **Write gate:** `feature_flag.manage` alone, held only by the `Backstage Admin` role bundle among the four seeded platform roles (§4.1) &nbsp;·&nbsp; **Scope:** 35 flag keys total — 31 for the Backstage console (two of them, `license_ai_credit` and `license_storage_quota`, gate no menu row and default to `hide`), 4 for the separate Cluster-admin console (§3.3) &nbsp;·&nbsp; **e2e suite:** one read-only smoke spec, `tests/feature-flags/feature-flags-smoke.spec.ts` (page renders, sidebar link present); everything else below is sourced from `../carmen-backstage` and `../carmen-turborepo-backend` implementation directly (§4.4) &nbsp;·&nbsp; **Sub-pages:** 1
 
-![Feature Flags screen](/screenshots/platform/feature-flags/index.png)
+![Feature Flags screen](/screenshots/backstage/feature-flags/index.png)
 
 ## 1. Overview
 
@@ -25,7 +25,7 @@ The **Feature Flags** module is one screen, `FeatureFlagManagement` at `/backsta
 
 This module exists because every other gated screen in the product needs an operator-controllable kill switch that does not require a redeploy — `hide` lets an unfinished or broken feature disappear from the menu entirely, and `inactive` lets it stay visible as a "coming soon" preview without being reachable. Both states are read from the identical `tb_backstage_config` row every other config key shares (data model page §2).
 
-**Why this page's own row carries no `feature` key: no feature-flag comment is quoted as fact without being checked against the code around it.** `backstageNav.ts` states the reasoning directly above the row: "ไม่มี feature โดยเจตนา — สวิตช์ที่ปิดตัวเองได้จะเปิดกลับไม่ได้อีกจากหน้าจอ" / "Deliberately ungated: a switch that could hide itself could never be restored from the UI" (`backstageNav.ts:52-53`), and the row itself confirms it — it is the **only** entry in the entire 26-row `ALL_BACKSTAGE_NAV_ITEMS` array with a `permission` but genuinely no `feature` property at all (verified by reading every row in the file, not by trusting the comment). The honest phrasing for this row is **"no feature key, deliberately — gated by `feature_flag.manage`,"** never "no permission check" or "unguarded" — the permission gate is real and separately enforced server-side (§4.2).
+**Why this page's own row carries no `feature` key: no feature-flag comment is quoted as fact without being checked against the code around it.** `backstageNav.ts` states the reasoning directly above the row: "ไม่มี feature โดยเจตนา — สวิตช์ที่ปิดตัวเองได้จะเปิดกลับไม่ได้อีกจากหน้าจอ" / "Deliberately ungated: a switch that could hide itself could never be restored from the UI" (`backstageNav.ts:52-53`), and the row itself confirms it — it is the only entry in the 33-row `ALL_BACKSTAGE_NAV_ITEMS` array that is *deliberately* left without a `feature` property. Since 2026-11 one other row also has a `permission` and no `feature`: **Storage Usage** (`/storage-usage`, `storage_quota.read` with `widePermission`). No comment explains that one, and it can't be hidden from this page. The honest phrasing for this row is **"no feature key, deliberately — gated by `feature_flag.manage`,"** never "no permission check" or "unguarded" — the permission gate is real and separately enforced server-side (§4.2).
 
 A second, broader comment in `featureFlags.ts` lists eight routes as deliberately carrying no feature key at all: `/dashboard`, `/backstage/features`, `/profile`, `/changelog`, `/login`, `/`, `/403`, `/404` (lines 39-41). Reading `App.tsx` confirms every one of them: `/`, `/login`, and `/changelog` are not wrapped in `PrivateRoute` at all; `/dashboard`, `/profile`, and `/403` are wrapped in a bare `<PrivateRoute>` with no `feature` prop; and `/404` is the unauthenticated catch-all route. The comment's own wording already separates two distinct reasons rather than treating all eight identically — "closing any of them would lock the app **or the switch itself**" — and only the second half of that sentence applies to this page: the other seven are ungated because they are unauthenticated, universal, or error destinations that gating would make nonsensical, not because gating them would create a self-referential lock the way gating Feature Flags would.
 
@@ -49,9 +49,11 @@ The comment beside `buildBackstageNav()`'s filter states the reason `inactive` (
 
 ### 3.3 Full flag-key inventory — both consoles
 
-All 28 keys `FEATURE_CATALOG` defines, the menu each one controls, and which console it belongs to (full field-level detail — `groupKey`, default state — is on the [data model page](/en/backstage/feature-flags/data-model) §3):
+All 35 keys `FEATURE_CATALOG` defines, the menu each one controls, and which console it belongs to (full field-level detail — `groupKey`, default state — is on the [data model page](/en/backstage/feature-flags/data-model) §3):
 
-**Platform console (24 keys)** — `clusters`, `business_units`, `tenant_migrations`, `tenant_imports`, `users` (Organization); `licenses`, `license_feature_groups`, `license_features` (License Management); `report_templates`, `report_form_groups`, `news`, `broadcasts` (Content); `usage_analytics`, `activity_events` (Analytics); `cronjobs` (Scheduling); `applications`, `email_settings`, `backstage_config`, `backstage_roles`, `super_admins`, `user_backstage` (Platform); `backstage_migrations`, `sql_workbench`, `database_pools` (Database).
+**Backstage console (31 keys)** — `clusters`, `business_units`, `tenant_migrations`, `tenant_seeds`, `tenant_imports`, `users`, `customers` (Organization); `licenses`, `license_feature_groups`, `license_features`, `license_intakes`, `license_ai_credit`, `license_storage_quota` (License Management); `report_templates`, `report_form_groups`, `dashboard_templates`, `news`, `broadcasts` (Content); `ai_providers` (AI); `usage_analytics`, `activity_events` (Analytics); `cronjobs` (Scheduling); `applications`, `email_settings`, `backstage_config`, `backstage_roles`, `super_admins`, `user_backstage` (Backstage); `backstage_migrations`, `sql_workbench`, `database_pools` (Database). `sql_workbench` also gates the DB Objects row (`/db-objects`).
+
+**Added since 2026-10-27:** `customers` and `license_intakes` (both default `active`, each gates its own new menu row), and two keys that gate **no** menu row or route. `license_ai_credit` controls the AI credit cards, tab and fields spread across several pages. `license_storage_quota` controls only the DB-quota part of a storage licence (limit, %, bar, quota source); the DB size used is still shown. Both default to **`hide`**, by the owner's call on 2026-11-19, which breaks the earlier "everything defaults to `active`" rule. For `license_storage_quota`, `useDbQuotaOn()` treats `inactive` the same as `hide`: only `active` turns the DB quota on.
 
 **Cluster-admin console (4 keys, a separate namespace)** — `cluster_admin_cluster` (Cluster), `cluster_admin_business_units` (Business Units), `cluster_admin_licenses` (Licenses), `cluster_admin_users` (Users). `clusterAdminNav.ts`'s own comment states these are deliberately separate from the platform side "ที่ชื่อเมนูซ้ำกัน" ("whose menu names happen to be the same," line 12) — three of the four labels (Business Units, Licenses, Users) are identical strings to a platform-console row, but setting the platform key `hide` never touches the cluster-admin row of the same name, and vice versa; a reader who assumes one key covers both consoles will be wrong.
 
@@ -79,7 +81,7 @@ All 28 keys `FEATURE_CATALOG` defines, the menu each one controls, and which con
 
 The `GET` being open to every authenticated caller — not just Backstage Admins — is stated by the controller's own Swagger description as deliberate: "the map decides what the UI renders, so a user who cannot read it sees the frontend built-in defaults instead" (`feature_flags.controller.ts:88-89`). Reading `BackstagePermissionGuard.canActivate()` in full confirms the super-admin short-circuit applies here exactly as it does on every other `@RequireBackstagePermission` route: `is_super_admin === true` returns `true` before `feature_flag.manage` is checked at all — a super admin can write this endpoint with no `feature_flag.*` grant of their own.
 
-### 4.3 This module's own row is UI-only — a security fact, not an inference
+### 4.3 Flags are UI-only — a security fact, not an inference (one exception since 2026-11)
 
 Three independent sources state the same thing, so this is reported as fact, not inferred from reading one mechanism and extrapolating:
 
@@ -89,9 +91,11 @@ Three independent sources state the same thing, so this is reported as fact, not
 
 The practical consequence for a tester: setting a route's feature to `hide` or `inactive` changes only what the SPA renders for that path. It has no bearing on whether the corresponding backend endpoint accepts a direct request — that is decided entirely by whatever RBAC permission the endpoint itself requires (documented on that module's own page), which continues to apply whether or not the frontend currently shows a menu entry for it.
 
-### 4.4 e2e coverage: none
+**Exception: `license_storage_quota` also changes backend behaviour.** The gateway's storage-quota service reads the same `feature_flags` row and sets `db_quota_enabled` only when this key is exactly `active` (`DB_QUOTA_FLAG_KEY` in `apps/backend-gateway/src/storage-quota/storage-quota.service.ts`; the SPA's `DB_QUOTA_FLAG` must match it). While the key is not `active`, the gateway treats every BU's database quota as unlimited. A failed read of the flag row is logged and also counts as off. The source comment calls it "the first flag that affects the backend too". So flipping this one key changes enforcement, not just what the screen shows. The seeded permission description and the page subtitle quoted above still say "frontend visibility only" and don't mention this exception.
 
-`../carmen-backstage-e2e/tests/` has no `feature-flags` (or similarly named) directory — confirmed by listing the repository's `tests/` tree directly. Every behavioral claim on this page and its data model sub-page is sourced from reading `../carmen-backstage` and `../carmen-turborepo-backend` implementation, not from an executable spec.
+### 4.4 e2e coverage: smoke only
+
+`../carmen-backstage-e2e/tests/feature-flags/feature-flags-smoke.spec.ts` (E2E `317083466`) has two read-only tests, run as a super admin with a guard that aborts any POST/PUT/PATCH/DELETE: TC-FF-010001 opens `/backstage/features` and expects the "Feature Flags" heading (not Access Denied, Page Not Found or Coming soon), and TC-FF-010002 expects a sidebar link to `/backstage/features` reading "Feature Flags". Its paths use `/backstage/...` (the earlier `/platform/...` paths were fixed). No test flips a flag. Every other behavioral claim on this page and its data model sub-page is sourced from reading `../carmen-backstage` and `../carmen-turborepo-backend` implementation, not from an executable spec.
 
 ## 5. Related Modules
 
@@ -113,7 +117,9 @@ All paths below are `../carmen-backstage` (the Backstage SPA, HEAD `157a65e`, 20
 - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/feature_flags/feature_flags.controller.ts` — the dedicated `GET`/`PUT` pair and guards (§4.2).
 - `../carmen-turborepo-backend/apps/backend-gateway/src/auth/guards/backstage-permission.guard.ts` — the super-admin short-circuit shared by every `@RequireBackstagePermission` route (§4.2).
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` and `seed.backstage-role-permission.data.ts` — the `feature_flag.manage` catalog entry and its single role assignment (§4.1, §4.3).
-- `../carmen-backstage-e2e/tests/` — listed directly to confirm no `feature-flags` suite exists (§4.4).
+- `../carmen-backstage-e2e/tests/feature-flags/feature-flags-smoke.spec.ts` — the read-only smoke cover (§4.4).
+- `../carmen-backstage/src/hooks/useDbQuotaOn.ts` and `../carmen-turborepo-backend/apps/backend-gateway/src/storage-quota/storage-quota.service.ts` (`DB_QUOTA_FLAG_KEY`) — the one flag with a backend effect (§4.3).
+- Catalogue, nav rows and the DB-quota flag re-checked against `carmen-backstage` `d0ee59d1` and `carmen-turborepo-backend` `0439c1646` (2026-12-02).
 
 ## 7. Pages in This Module
 

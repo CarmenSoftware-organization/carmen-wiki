@@ -1,8 +1,8 @@
 ---
 title: การตั้งค่าแพลตฟอร์ม — โมเดลข้อมูล (Data Model)
-description: tb_backstage_config ตาราง namespace-ต่อ-แถว, BACKSTAGE_CONFIG_REGISTRY ทั้งสิบสองคีย์ (สิบคีย์อยู่บนหน้าจอนี้ สองคีย์เป็นของโมดูลอื่น) และแผนที่ผู้อ่านหลายกระบวนการเบื้องหลังผลของแต่ละคีย์
+description: tb_backstage_config ตาราง namespace-ต่อ-แถว, BACKSTAGE_CONFIG_REGISTRY ทั้งสิบสี่คีย์ (สิบสองคีย์อยู่บนหน้าจอนี้ สองคีย์เป็นของโมดูลอื่น) และแผนที่ผู้อ่านหลายกระบวนการเบื้องหลังผลของแต่ละคีย์
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T11:04:36.000Z
 tags: book/backstage, backstage-config, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # การตั้งค่าแพลตฟอร์ม — โมเดลข้อมูล (Data Model)
 
 > **At a Glance**
-> **`tb_backstage_config`** — หนึ่งแถวต่อหนึ่ง config *namespace* (ออบเจกต์ JSON) ไม่เคยเป็นสเกลาร์เดี่ยว &nbsp;·&nbsp; **`BACKSTAGE_CONFIG_REGISTRY`** (micro-cluster) — แหล่งความจริงเดียวว่ามีคีย์อะไรบ้าง schema ฝั่งอ่าน/เขียนของแต่ละคีย์เป็น Zod แบบไหน และ default คืออะไร รวมสิบสองคีย์ สิบคีย์ render โดยหน้าจอของโมดูลนี้เอง (§3) &nbsp;·&nbsp; **ตรวจสองชั้นอิสระต่อกัน:** controller ฝั่ง gateway ตรวจส่วน `:config_key` ของ path ด้วย regex ก่อนถึงชั้น service ใด ๆ; `BackstageConfigService` ของ micro-cluster ตรวจการเป็นสมาชิกของ registry และค่ากับ Zod schema ของคีย์นั้นแยกต่างหากอีกที &nbsp;·&nbsp; **Concurrency:** `doc_version` มีเป็นคอลัมน์แต่**ไม่มี**เส้นทางเขียนไหนบังคับใช้เป็น optimistic lock ในวันนี้ &nbsp;·&nbsp; **หน้าจอเองไม่มี cache** — `GET /api-system/backstage/configs` อ่านสดเสมอ ส่วน cache 60 วินาทีที่เอกสารไว้ใน [หน้าลงจอด](/th/backstage/backstage-config) §3.2 เป็นของ*ผู้อ่านฝั่งบังคับใช้*สามตัวที่เฉพาะเจาะจง ไม่ใช่ของ service อ่าน/เขียนตารางนี้เอง
+> **`tb_backstage_config`** — หนึ่งแถวต่อหนึ่ง config *namespace* (ออบเจกต์ JSON) ไม่เคยเป็นสเกลาร์เดี่ยว &nbsp;·&nbsp; **`BACKSTAGE_CONFIG_REGISTRY`** (micro-cluster) — แหล่งความจริงเดียวว่ามีคีย์อะไรบ้าง schema ฝั่งอ่าน/เขียนของแต่ละคีย์เป็น Zod แบบไหน และ default คืออะไร รวมสิบสี่คีย์ สิบสองคีย์ render โดยหน้าจอของโมดูลนี้เอง (§3) &nbsp;·&nbsp; **ตรวจสองชั้นอิสระต่อกัน:** controller ฝั่ง gateway ตรวจส่วน `:config_key` ของ path ด้วย regex ก่อนถึงชั้น service ใด ๆ; `BackstageConfigService` ของ micro-cluster ตรวจการเป็นสมาชิกของ registry และค่ากับ Zod schema ของคีย์นั้นแยกต่างหากอีกที &nbsp;·&nbsp; **Concurrency:** `doc_version` มีเป็นคอลัมน์แต่**ไม่มี**เส้นทางเขียนไหนบังคับใช้เป็น optimistic lock ในวันนี้ &nbsp;·&nbsp; **หน้าจอเองไม่มี cache** — `GET /api-system/backstage/configs` อ่านสดเสมอ ส่วน cache 60 วินาทีที่เอกสารไว้ใน [หน้าลงจอด](/th/backstage/backstage-config) §3.2 เป็นของ*ผู้อ่านฝั่งบังคับใช้*สามตัวที่เฉพาะเจาะจง ไม่ใช่ของ service อ่าน/เขียนตารางนี้เอง
 
 > **Source of truth:** Prisma schema ฝั่ง backend และ registry ของ micro-cluster ที่นิยามทุกคีย์ อ่านสองไฟล์นี้ก่อนเสมอเมื่อจะเขียนหรือปรับหน้านี้:
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
@@ -22,7 +22,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 1. ภาพรวม
 
-`tb_backstage_config` คือตารางเดียวที่รับหน้าที่แทนอย่างน้อยสิบสองค่าตั้งที่ไม่เกี่ยวข้องกันเลย แยกกันด้วยสตริง `key` กับ JSONB `value` เท่านั้น ไม่มีตารางแยกต่อคีย์ ไม่มีชุดคอลัมน์แยกต่อคีย์ — ทุกฟิลด์ของทุกค่าตั้งอยู่ในออบเจกต์ JSON ก้อนเดียวนั้น และสิ่งเดียวที่บอกว่าฟิลด์ไหนถูกต้อง ต้องเป็นชนิดอะไร และควรคืนอะไรเมื่อแถวยังไม่มี คือ registry ในโค้ดตัวเดียว `BACKSTAGE_CONFIG_REGISTRY` (§3) ซึ่งอยู่ใน service ของ **micro-cluster** ไม่ใช่ใน controller ของ gateway ที่ UI ของโมดูลนี้คุยด้วยตรง ๆ gateway (`backstage_configs.controller.ts`) เป็นแค่ตัวส่งต่อบาง ๆ: บังคับสองด่าน RBAC ที่เอกสารไว้ใน[หน้าลงจอด](/th/backstage/backstage-config) §4 แล้วส่งต่อไป micro-cluster ผ่าน RPC ซึ่งเป็นที่ที่ค่าทุกตัวถูกตรวจ เติม default และเขียนจริง
+`tb_backstage_config` คือตารางเดียวที่รับหน้าที่แทนอย่างน้อยสิบสี่ค่าตั้งที่ไม่เกี่ยวข้องกันเลย แยกกันด้วยสตริง `key` กับ JSONB `value` เท่านั้น ไม่มีตารางแยกต่อคีย์ ไม่มีชุดคอลัมน์แยกต่อคีย์ — ทุกฟิลด์ของทุกค่าตั้งอยู่ในออบเจกต์ JSON ก้อนเดียวนั้น และสิ่งเดียวที่บอกว่าฟิลด์ไหนถูกต้อง ต้องเป็นชนิดอะไร และควรคืนอะไรเมื่อแถวยังไม่มี คือ registry ในโค้ดตัวเดียว `BACKSTAGE_CONFIG_REGISTRY` (§3) ซึ่งอยู่ใน service ของ **micro-cluster** ไม่ใช่ใน controller ของ gateway ที่ UI ของโมดูลนี้คุยด้วยตรง ๆ gateway (`backstage_configs.controller.ts`) เป็นแค่ตัวส่งต่อบาง ๆ: บังคับสองด่าน RBAC ที่เอกสารไว้ใน[หน้าลงจอด](/th/backstage/backstage-config) §4 แล้วส่งต่อไป micro-cluster ผ่าน RPC ซึ่งเป็นที่ที่ค่าทุกตัวถูกตรวจ เติม default และเขียนจริง
 
 ## 2. Entity: `tb_backstage_config`
 
@@ -31,7 +31,7 @@ Schema บรรทัด 1793 (`../carmen-turborepo-backend/packages/prisma-sha
 | ฟิลด์ | ชนิด Prisma | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | ----------- |
 | `id` | `String @db.Uuid` | ไม่ | Primary key, `gen_random_uuid()` |
-| `key` | `String @db.VarChar` | ไม่ | namespace ของ config เช่น `invitation`, `license` — หนึ่งในสิบสองคีย์ของ `BACKSTAGE_CONFIG_KEYS` (§3) ค่าอื่นถูกปฏิเสธก่อนถึงตารางนี้ |
+| `key` | `String @db.VarChar` | ไม่ | namespace ของ config เช่น `invitation`, `license` — หนึ่งในสิบสี่คีย์ของ `BACKSTAGE_CONFIG_KEYS` (§3) ค่าอื่นถูกปฏิเสธก่อนถึงตารางนี้ |
 | `value` | `Json @default("{}") @db.JsonB` | ไม่ | ค่าตั้งทั้งหมดของ namespace นั้น เป็นออบเจกต์ JSON ก้อนเดียว ไม่เคยเป็นสเกลาร์ |
 | `doc_version` | `Int @default(0) @db.Integer` | ไม่ | มีอยู่ในตาราง **ไม่ถูกอ่านหรือเพิ่มค่าโดยเส้นทางเขียนใดที่พบ** (§5) |
 | ชุด audit + soft delete | — | ใช่ | `created_at`/`created_by_id`/`updated_at`/`updated_by_id`/`deleted_at`/`deleted_by_id` แบบมาตรฐาน |
@@ -42,7 +42,7 @@ Schema บรรทัด 1793 (`../carmen-turborepo-backend/packages/prisma-sha
 
 ## 3. `BACKSTAGE_CONFIG_REGISTRY` — ทุกคีย์ ครบทุกตัว
 
-นิยามไว้ที่เดียว `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backstage-config/backstage-config.schema.ts:297-427` รวมสิบสองคีย์ สองคีย์สุดท้ายไม่เคย render โดยหน้าจอของโมดูลนี้เอง (ดู §3.5 ของหน้าลงจอดว่าทำไม และใครเป็นเจ้าของแทน)
+นิยามไว้ที่เดียว `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backstage-config/backstage-config.schema.ts` (`BACKSTAGE_CONFIG_REGISTRY`) รวมสิบสี่คีย์ตั้งแต่ 2026-11 (เพิ่ม `storage_quota` และ `ai_credit`; ตรวจซ้ำกับ backend `0439c1646`, 2026-12-02) สองคีย์สุดท้ายไม่เคย render โดยหน้าจอของโมดูลนี้เอง (ดู §3.5 ของหน้าลงจอดว่าทำไม และใครเป็นเจ้าของแทน)
 
 | คีย์ | ฟิลด์ — ชนิด (ขอบเขต), default | อยู่บนหน้าจอนี้ไหม |
 | --- | --- | --- |
@@ -56,6 +56,8 @@ Schema บรรทัด 1793 (`../carmen-turborepo-backend/packages/prisma-sha
 | `backstage_migration` | `api_enabled: boolean` = `false` | ใช่ |
 | `google_sign_in` | `backstage: boolean` = `false`; `app: boolean` = `false` | ใช่ — การ์ด Google Sign-in (หน้าลงจอด §3.2) |
 | `external_api` | `base_url: string` (URL http/https ที่ไม่มี `/api/ext` หรือสตริงว่าง) = `''` | ใช่ — การ์ด External API (หน้าลงจอด §3.2) |
+| `storage_quota` | `default_db_bytes: int (บวก)` = `5368709120` (5 GB); `default_file_bytes: int (บวก)` = `5368709120`; `team_emails: string[] (email)` = `[]`; `enforce: boolean` = `false`; `grace_days: int (0–365)` = `7` | ใช่ — การ์ด Storage quota policy ใหม่ 2026-11 (หน้าลงจอด §3.2) ช่องโควตา DB ตั้งต้นแสดงเฉพาะตอนที่ flag `license_storage_quota` เป็น `active` |
+| `ai_credit` | `low_threshold: int (0–1,000,000)` = `100` | เฉพาะตอนที่ flag `license_ai_credit` เป็น `active` (ค่าเริ่มต้น `hide`) — การ์ด AI credit alerts ใหม่ 2026-11 |
 | `email_routing` | `default: string (uuid)`; `register`, `verify_email`, `invitation`, `forgot_password`, `notification`: `string (uuid)` ทั้งหมด optional | **ไม่** — แก้จากโมดูล Email Settings (หน้าลงจอด §3.5) |
 | `feature_flags` | `Record<string, 'active' \| 'inactive' \| 'hide'>` (ชุดคีย์แบบอิสระ) default `{}` | **ไม่** — เข้าถึงได้ผ่านคู่ `/api-system/backstage/feature-flags` เฉพาะของตัวเองเท่านั้น (หน้าลงจอด §3.5) |
 
@@ -75,6 +77,8 @@ Schema บรรทัด 1793 (`../carmen-turborepo-backend/packages/prisma-sha
 | `backstage_migration` | `BackstageMigrationGuard` (backend-gateway) | 60 วิ | Fail-**closed**: ไม่มีแถว หรือแถวอ่านไม่ได้ อ่านเป็น `false` (ปิด API) — ทิศตรงข้ามกับ `license` เพราะสิ่งที่สวิตช์นี้คุ้มกัน (`prisma migrate deploy` บนฐานข้อมูลกลางที่ทุก cluster ใช้ร่วมกัน) ต้องไม่ถูก DB สะดุดเปิดค้างไว้ ขณะที่ลำดับความสำคัญของ `license` คือ "ต้องไม่บล็อกลูกค้าที่จ่ายเงินโดยผิดพลาด" |
 | `google_sign_in` | `GoogleSignInFlagService` (backend-gateway, `auth/google-sign-in-flag.service.ts`) ผ่าน RPC `findOne` ของ micro-cluster; กั้น flow authorize/callback ของ Google ต่อ target (`backstage` / `app`) | ไม่มี — `isEnabledFor()` อ่านแถวทุกครั้งที่เรียก | Fail-closed: ไม่มีแถว ค่าผิดรูป RPC ล้มเหลว หรือคีย์ที่ไม่รู้จัก อ่านเป็นปิดทั้งหมด (`=== true` ไม่ใช่ truthy; `google-sign-in-flag.service.ts:36-60`) |
 | `external_api` | `ExternalApiBaseUrlService` (backend-gateway, `external-api/external-api-base-url.service.ts`) ผ่าน RPC `findOne` ของ micro-cluster; แสดงเป็น `base_url` ของ API key ของ BU (`config_bu-api-key.service.ts`) | 60 วิ และ TTL สั้นลงหลังการค้นล้มเหลว (`external-api-base-url.service.ts:9-11`) | RPC ล้มเหลวจะ log คำเตือนและคืน `null`; ค่าว่างก็หมายถึงยังไม่ตั้ง: API key ของ BU ตอบ `base_url: null` ไม่มี fallback จาก environment variable |
+| `storage_quota` | `StorageQuotaService` ของ backend-gateway (`storage-quota/storage-quota.service.ts`) ผ่าน RPC `findOne` ของ micro-cluster แล้วเติม `db_quota_enabled` จาก `feature_flags.license_storage_quota` นอกจากนี้ controller config ของ gateway เรียก `refreshAllQuotas()` หลังเขียนคีย์นี้สำเร็จทุกครั้ง | 60 วินาที (`configCache`, `CACHE_TTL_MS = 60_000`); `refreshAllQuotas()` อ่านค่าสด | อ่าน row ของ feature flag ไม่สำเร็จจะ log คำเตือนและถือว่าโควตา DB ปิด |
+| `ai_credit` | `AiCreditService` ของ micro-cluster (`cluster/ai-credit/ai-credit.service.ts`) ตอนคำนวณ flag `low` ของยอดคงเหลือของ BU | ยังไม่ได้ตรวจที่นี่ | ยังไม่ได้ตรวจที่นี่ |
 | `email_routing` | `platform-email.service.ts` (micro-notification, `PlatformEmailService.resolveSmtpConfig()` และการค้นหาเส้นทาง) และ `useEmailRouting.ts:45` ของโมดูล Email Settings (frontend ผ่าน `backstageConfigService.getByKey('email_routing')` — service ทั่วไปตัวเดียวกับที่โมดูลนี้ใช้) | ไม่ได้ตรวจในหน้านี้ — นอกขอบเขตของโมดูลนี้ | ไม่ได้ตรวจในหน้านี้ |
 | `feature_flags` | ทุกหน้าของ SPA ผ่านคู่ `/api-system/backstage/feature-flags` เฉพาะของตัวเอง ไม่ใช่พื้นผิวทั่วไปของตารางนี้ | ไม่ได้ตรวจในหน้านี้ | ไม่ได้ตรวจในหน้านี้ |
 
@@ -84,10 +88,10 @@ Schema บรรทัด 1793 (`../carmen-turborepo-backend/packages/prisma-sha
 
 ทุกการเขียน — `PUT` หรือ `PATCH` ตัวไหนก็ตาม — ถูกตรวจและบันทึกด้วยโค้ดชุดเดียวกัน (`BackstageConfigService.upsert()`/`.patch()` ทั้งคู่จบที่ `writeValue()` ร่วมกัน, `backstage-config.service.ts:200-236,261-377`) เข้าถึงผ่านตัวส่งต่อของ gateway (`BackstageConfigsService`, backend-gateway) ทาง RPC สองจุดเข้าต่างกันแค่วิธีประกอบค่าที่จะตรวจ:
 
-- **`PUT` (`upsert`)** — payload ของผู้เรียกถูกตรวจ*ตามที่ส่งมา*กับ schema ฝั่งเขียน (ถอด default แล้ว, §3) ต้องมีทุกฟิลด์ที่ schema รู้จัก ไม่งั้น `safeParse` ล้มเหลวและทั้งคำขอตอบ `COMMON_VALIDATION_FAILED` ไม่มีการ์ดใดในโมดูลนี้เรียกเส้นทางนี้ (หน้าลงจอด §3.4)
+- **`PUT` (`upsert`)** — payload ของผู้เรียกถูกตรวจ*ตามที่ส่งมา*กับ schema ฝั่งเขียน (ถอด default แล้ว, §3) ต้องมีทุกฟิลด์ที่ schema รู้จัก ไม่งั้น `safeParse` ล้มเหลวและทั้งคำขอตอบ `COMMON_VALIDATION_FAILED` มีสองการ์ดที่เรียกเส้นทางนี้ ซึ่งเพิ่มเมื่อ 2026-11 ทั้งคู่ คือ Storage quota policy (`storage_quota`) และ AI credit alerts (`ai_credit`) การ์ดอื่นทุกใบใช้ `PATCH` (หน้าลงจอด §3.4)
 - **`PATCH` (`patch`)** — payload ของผู้เรียกถูกตรวจทีละฟิลด์กับรายชื่อฟิลด์ที่รู้จักของคีย์นั้นก่อน (`rejectBadPatchShape()`, บรรทัด 324-337): ออบเจกต์ว่างถูกปฏิเสธทันที (ไม่งั้นมันจะสร้างแถวเต็มไปด้วย default ให้คีย์ที่ไม่มีใครแตะเลย) และชื่อฟิลด์ใดที่ schema ไม่รู้จักถูกปฏิเสธโดยระบุชื่อ ไม่เคยถูกทิ้งเงียบ ๆ จากนั้นค่าที่เก็บไว้เดิมถูกอ่านและผ่าน `parseStored()` — ไม่ใช้ JSON ดิบ — เพื่อให้แถวที่บันทึกก่อนมีฟิลด์ใดถูกเติมด้วย default ของฟิลด์นั้น*ก่อน*ที่ payload บางส่วนของผู้เรียกจะถูกผสานทับ มีแค่ออบเจกต์ที่ผสานแล้วครบเท่านั้นที่ถูกตรวจกับ schema ฝั่งเขียนและบันทึกจริง
 
-ทั้งสองเส้นทางตรวจ**คีย์ที่ไม่รู้จักด้วยตัวเอง**อีกชั้นหนึ่ง (`isBackstageConfigKey()`, micro-cluster) นอกเหนือจากการตรวจ `KEY_REGEX` (`^[a-zA-Z0-9_.-]+$`) ของ path segment ที่ gateway ทำไปแล้ว (`backstage_configs.controller.ts:47`) — คีย์ที่ผ่าน regex แต่ไม่ใช่หนึ่งในสิบรายการของ registry (เช่นพิมพ์ผิด หรือคีย์ที่ถูกถอดออกจาก registry แล้ว) ก็ยังถูกปฏิเสธ พร้อมรายชื่อคีย์ที่รองรับทั้งหมดในข้อความ error
+ทั้งสองเส้นทางตรวจ**คีย์ที่ไม่รู้จักด้วยตัวเอง**อีกชั้นหนึ่ง (`isBackstageConfigKey()`, micro-cluster) นอกเหนือจากการตรวจ `KEY_REGEX` (`^[a-zA-Z0-9_.-]+$`) ของ path segment ที่ gateway ทำไปแล้ว (`backstage_configs.controller.ts:47`) — คีย์ที่ผ่าน regex แต่ไม่ใช่หนึ่งในสิบสี่รายการของ registry (เช่นพิมพ์ผิด หรือคีย์ที่ถูกถอดออกจาก registry แล้ว) ก็ยังถูกปฏิเสธ พร้อมรายชื่อคีย์ที่รองรับทั้งหมดในข้อความ error
 
 `user_id` เป็นข้อบังคับในทุกการเขียน (`upsert`/`patch` ทั้งคู่ปฏิเสธด้วย `COMMON_VALIDATION_FAILED` ถ้าไม่มี) ทุกแถวที่บันทึกจึงมี `created_by_id`/`updated_by_id` ระบุตัวได้เสมอ
 

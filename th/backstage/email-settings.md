@@ -2,7 +2,7 @@
 title: การตั้งค่าอีเมล (Email Settings)
 description: หน้าจอเดียว สอง section ที่เป็น peer กัน — รายการโปรไฟล์ผู้ส่ง SMTP ที่ตั้งชื่อได้ กับแผนที่เส้นทางที่ตัดสินว่าอีเมลขาออกทั้งห้าเส้นทางส่งด้วยโปรไฟล์ไหน
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:04:36.000Z
 tags: book/backstage, email-settings
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,9 +13,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 โมดูล **Email Settings** คือหน้าจอเดียว `EmailSettingManagement` ที่ `/backstage/email-settings` ซึ่งดูแลสองสิ่งที่เคยเป็นเรื่องเดียวกัน: รายการหลักที่ตั้งชื่อได้ของโปรไฟล์ผู้ส่ง SMTP ขาออก (`tb_email_sender_profile`) กับแผนที่เส้นทาง (`email_routing` ซึ่งเป็นคีย์หนึ่งของ `tb_backstage_config` — ตาราง config **เดียวกัน** กับที่โมดูล [Backstage Config](/th/backstage/backstage-config) แก้ไข) ที่ตัดสินว่าโปรไฟล์ไหนส่งอีเมลขาออกทั้งห้าเส้นทาง ได้แก่ สมัคร/บัญชีมีอยู่แล้ว, ยืนยันอีเมล, คำเชิญ, ลืมรหัสผ่าน, และแจ้งเตือน ทั้งสองสิ่งเคยเป็นเรื่องเดียวกัน — หนึ่งแถวโปรไฟล์ต่อหนึ่งค่า enum `purpose` ที่ตายตัว — จนกระทั่ง migration `20260808130000_email_profile_master_and_routing` แยกออกจากกัน โดยมีเป้าหมายชัดเจนให้ผู้ดูแลเพิ่มผู้ส่งใหม่ หรือเปลี่ยนว่าเส้นทางไหนใช้โปรไฟล์ไหน ได้จากหน้าจอ แทนที่จะต้องแก้ enum แล้ว deploy ใหม่ (§2)
 
 > **At a Glance**
-> **Component:** `EmailSettingManagement` &nbsp;·&nbsp; **Route:** `/backstage/email-settings` &nbsp;·&nbsp; **Nav:** `permission: 'email_setting.read'`, `feature: 'email_settings'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:44`) &nbsp;·&nbsp; **ด่านของโมดูลนี้เอง:** `email_setting.read` (ดู) / `email_setting.manage` (สร้าง/แก้/ลบโปรไฟล์ผู้ส่ง, ส่งอีเมลทดสอบ) — สอดคล้องกันทั้งฝั่ง frontend และ backend สำหรับทุก endpoint **ของโมดูลนี้เอง** (§4.1) &nbsp;·&nbsp; **จุดเดียวที่ไม่ใช่ด่านของโมดูลนี้เอง:** การ์ด Email Routing ซึ่งอ่านและเขียนแถว `backstage_config` ผ่าน endpoint ที่ใช้ร่วมกับโมดูล Backstage Config — ดู §4.2 ความไม่ตรงกันที่หน้านี้ถูกขอให้ไล่ตามให้ครบวงจรโดยเฉพาะ &nbsp;·&nbsp; **e2e suite:** มีเพียง smoke spec แบบ read-only (`../carmen-backstage-e2e/tests/email-settings/email-settings-smoke.spec.ts`: หน้า render ได้, มีลิงก์ใน sidebar) ซึ่งยังชี้ไปที่ `/platform/email-settings` ก่อน rename จึงทำให้ assertion ของ sidebar บน `a[href="/platform/email-settings"]` ไม่ตรงกับลิงก์ `/backstage/email-settings` ที่ render จริงอีกต่อไป; ทุกคำกล่าวอ้างเชิงพฤติกรรมด้านล่างมาจากการอ่าน `../carmen-backstage`, `../carmen-turborepo-backend` และ `../micro-notification` โดยตรง &nbsp;·&nbsp; **หน้าย่อย:** 1
+> **Component:** `EmailSettingManagement` &nbsp;·&nbsp; **Route:** `/backstage/email-settings` &nbsp;·&nbsp; **Nav:** `permission: 'email_setting.read'`, `feature: 'email_settings'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:44`) &nbsp;·&nbsp; **ด่านของโมดูลนี้เอง:** `email_setting.read` (ดู) / `email_setting.manage` (สร้าง/แก้/ลบโปรไฟล์ผู้ส่ง, ส่งอีเมลทดสอบ) — สอดคล้องกันทั้งฝั่ง frontend และ backend สำหรับทุก endpoint **ของโมดูลนี้เอง** (§4.1) &nbsp;·&nbsp; **จุดเดียวที่ไม่ใช่ด่านของโมดูลนี้เอง:** การ์ด Email Routing ซึ่งอ่านและเขียนแถว `backstage_config` ผ่าน endpoint ที่ใช้ร่วมกับโมดูล Backstage Config — ดู §4.2 ความไม่ตรงกันที่หน้านี้ถูกขอให้ไล่ตามให้ครบวงจรโดยเฉพาะ &nbsp;·&nbsp; **e2e suite:** มีเพียง smoke spec แบบ read-only (`../carmen-backstage-e2e/tests/email-settings/email-settings-smoke.spec.ts`, TC-EML-010001/010002: หน้า render ได้, มีลิงก์ใน sidebar) ตั้งแต่ E2E `b3d56a4` (2026-11-05) สเปกชี้ไปที่ `/backstage/email-settings` และ assert บน `a[href="/backstage/email-settings"]` จึงตรงกับ route ปัจจุบันแล้ว; ทุกคำกล่าวอ้างเชิงพฤติกรรมด้านล่างมาจากการอ่าน `../carmen-backstage`, `../carmen-turborepo-backend` และ `../micro-notification` โดยตรง &nbsp;·&nbsp; **หน้าย่อย:** 1
 
-![การตั้งค่าอีเมล (Email Settings) screen](/screenshots/platform/email-settings/index.png)
+![การตั้งค่าอีเมล (Email Settings) screen](/screenshots/backstage/email-settings/index.png)
 
 ## 1. ภาพรวม
 

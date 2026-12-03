@@ -2,7 +2,7 @@
 title: Tenant Seed (ข้อมูลเริ่มต้นของ Tenant)
 description: หน้าจอระดับ fleet ที่ตรวจว่าฐานข้อมูลของ business unit ใดขาดข้อมูล seed พื้นฐาน (running code, template, adjustment type ฯลฯ) และเติมส่วนที่ขาดด้วยการ stream การรัน seed ราย BU
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:40:00.000Z
 tags: book/backstage, tenant-seed
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 business unit ทุกแห่งมีฐานข้อมูล tenant ของตัวเอง tenant ที่เพิ่งสร้างหรืออยู่มานานอาจขาด row พื้นฐานที่แอปพลิเคชัน inventory สมมติว่ามีอยู่: รูปแบบ running code ของเอกสาร, vendor business type, prefix ของ GL journal, notification template, adjustment type และอื่น ๆ **Tenant Seed** คือคอนโซลที่หาช่องว่างเหล่านั้นทั่วทั้ง fleet และเติมให้ โดยสร้างเฉพาะที่ขาด ไม่แตะ row ที่มีอยู่แล้ว มันเป็นคู่ฝั่งข้อมูลของ [Tenant Migrations](/th/backstage/tenant-migrations) ซึ่งดูแลการเปลี่ยน schema
 
 > **At a Glance**
-> **หน้าจอ:** `TenantSeedManagement` (+ `SeedFleetSummary`, `SeedSetPickerDialog`) ที่ `/tenant-seeds` &nbsp;·&nbsp; **Nav:** กลุ่ม Organization, เป็นลูกของ Business Units (`parentPath: '/business-units'`), `permission: 'tenant_seed.read'`, `feature: 'tenant_seeds'` (`backstageNav.ts:18`) &nbsp;·&nbsp; **Permission key:** `tenant_seed.read` (สถานะ), `tenant_seed.apply` (seed) &nbsp;·&nbsp; **API:** `GET /api-system/tenant/seeds/:bu_id/status`, `POST /api-system/tenant/seeds/:bu_id/deploy/stream` (NDJSON) &nbsp;·&nbsp; **Kill switch:** env ของ gateway `TENANT_MIGRATION_API_ENABLED` ต้องเป็น true &nbsp;·&nbsp; **Seed set:** 8 &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **e2e suite:** ไม่มี
+> **หน้าจอ:** `TenantSeedManagement` (+ `SeedFleetSummary`, `SeedSetPickerDialog`) ที่ `/tenant-seeds` &nbsp;·&nbsp; **Nav:** กลุ่ม Organization, เป็นลูกของ Business Units (`parentPath: '/business-units'`), `permission: 'tenant_seed.read'`, `feature: 'tenant_seeds'` (`backstageNav.ts:18`) &nbsp;·&nbsp; **Permission key:** `tenant_seed.read` (สถานะ), `tenant_seed.apply` (seed) &nbsp;·&nbsp; **API:** `GET /api-system/tenant/seeds/:bu_id/status`, `POST /api-system/tenant/seeds/:bu_id/deploy/stream` (NDJSON) &nbsp;·&nbsp; **Kill switch:** env ของ gateway `TENANT_MIGRATION_API_ENABLED` ต้องเป็น true &nbsp;·&nbsp; **Seed set:** 8 &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §7) ไม่ครอบคลุมการ check หรือ seed
 
 ## 1. ภาพรวม
 
@@ -93,3 +93,4 @@ Seeding สร้างเฉพาะที่ขาด ดังนั้น�
 - Gateway: `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/tenant-seeds/tenant-seeds.controller.ts` (`@Controller('api-system/tenant/seeds')`), guard `src/auth/guards/tenant-migration.guard.ts`
 - Micro-business: `apps/micro-business/src/authen/tenant_seed/` (`tenant_seed.service.ts`, `seed-sets/`)
 - ที่เกี่ยวข้อง: [Tenant Migrations](/th/backstage/tenant-migrations), [Business Units](/th/backstage/business-units), [Tenant Imports](/th/backstage/tenant-imports)
+- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (เพิ่มใน carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — smoke แบบอ่านอย่างเดียวสามเคส (TC-TSD-010001–TC-TSD-010003): หน้า render หัวข้อ "Tenant seed data", sidebar มีลิงก์ไป `/tenant-seeds` และตัวเลข "… / N tenants seeded" บนการ์ดสรุปตรงกับจำนวน business unit ที่มี schema tenant guard แบบอ่านอย่างเดียวยกเลิกการเขียนทุกครั้ง จึงไม่มีการกดปุ่มที่ทำงานจริง

@@ -2,7 +2,7 @@
 title: User — Data Model
 description: User entity, profile extension, status, per-cluster BU assignments.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:30:00.000Z
 tags: book/backstage, users, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -46,6 +46,7 @@ The identity row. One row per platform user, driving sign-in. This table does no
 | `email_verified_at` | `DateTime? @db.Timestamptz(6)` | Yes | — | Added by migration `20260804000000_user_email_verification`. **No SPA surface on this module's own screens** — `UserEdit.tsx`/`UserManagement.tsx` never read it; it is surfaced only on the [Backstage Users](/en/backstage/user-backstage) screen (`UserBackstageEdit.tsx` lines 44, 198, `!!userRecord?.email_verified_at`) — see that module's own page for what sets the column and the other two below |
 | `email_verification_token_hash` | `String? @db.VarChar` | Yes | — | Same migration as `email_verified_at`. No SPA surface found anywhere in `carmen-backstage/src` — backend-only |
 | `email_verification_expires_at` | `DateTime? @db.Timestamptz(6)` | Yes | — | Same migration. No SPA surface found |
+| `is_system_account` | `Boolean` | No | `false` | Added 2026-10-29 (migration `20261029140000_add_license_intake`, backend `130e8bd97`). Marks a non-human identity with no Keycloak user, such as `license-master` (seeded by `seed-system-user`, email `license-master@system.invalid`). Login, token refresh and the Keycloak sign-in lookup all answer a system account exactly like an unknown user (`auth.service.ts`). Referenced by `tb_application.system_user_id` (see [Applications — Data Model](/en/backstage/applications/data-model)). No SPA surface |
 | `doc_version` | `Int` | No | `0` | Optimistic-concurrency token, added platform-wide (35 tables, incl. `tb_user` and `tb_user_profile`) on 2026-07-16. `UserEdit` resends it on every `PUT`; a stale write is rejected with `409` and the SPA reloads the record with a conflict toast instead of overwriting silently |
 | `created_at` | `DateTime? @db.Timestamptz(6)` | Yes | `now()` | Audit: row creation time |
 | `created_by_id` | `String? @db.Uuid` | Yes | — | Audit: FK to `tb_user.id` of the creator |

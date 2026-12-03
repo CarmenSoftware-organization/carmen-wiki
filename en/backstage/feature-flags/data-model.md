@@ -1,8 +1,8 @@
 ---
 title: Feature Flags — Data Model
-description: FEATURE_CATALOG (the frontend's 28-entry source of truth for what can be gated), the feature_flags row it is layered onto inside the shared tb_backstage_config table, and the dedicated REST pair — PUT-only, no PATCH — that reads and writes it.
+description: FEATURE_CATALOG (the frontend's 35-entry source of truth for what can be gated), the feature_flags row it is layered onto inside the shared tb_backstage_config table, and the dedicated REST pair — PUT-only, no PATCH — that reads and writes it.
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T11:02:29.000Z
 tags: book/backstage, feature-flags, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,14 +11,14 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # Feature Flags — Data Model
 
 > **At a Glance**
-> **Storage:** one row of the shared `tb_backstage_config` table, `key = 'feature_flags'` — the entity itself is documented in full on [Backstage Config](/en/backstage/backstage-config/data-model) §2; this page covers only what is specific to this key &nbsp;·&nbsp; **Shape:** a free-form `Record<string, 'active' | 'inactive' | 'hide'>` (`FeatureFlagsConfigSchema`, a Zod `record`, not an object) — the **only** registry key with no fixed field list, which is also why it is the only key that can never be `PATCH`ed (§4) &nbsp;·&nbsp; **Source of truth for *what exists*:** `FEATURE_CATALOG` in the frontend (`src/constants/featureFlags.ts`), 28 entries — the backend stores states only, never validates key names against any catalog &nbsp;·&nbsp; **Reachable only through its own pair:** `GET`/`PUT /api-system/backstage/feature-flags`, never the generic `/api-system/backstage/configs` surface (§4)
+> **Storage:** one row of the shared `tb_backstage_config` table, `key = 'feature_flags'` — the entity itself is documented in full on [Backstage Config](/en/backstage/backstage-config/data-model) §2; this page covers only what is specific to this key &nbsp;·&nbsp; **Shape:** a free-form `Record<string, 'active' | 'inactive' | 'hide'>` (`FeatureFlagsConfigSchema`, a Zod `record`, not an object) — the **only** registry key with no fixed field list, which is also why it is the only key that can never be `PATCH`ed (§4) &nbsp;·&nbsp; **Source of truth for *what exists*:** `FEATURE_CATALOG` in the frontend (`src/constants/featureFlags.ts`), 35 entries — the backend stores states only, never validates key names against any catalog &nbsp;·&nbsp; **Reachable only through its own pair:** `GET`/`PUT /api-system/backstage/feature-flags`, never the generic `/api-system/backstage/configs` surface (§4)
 
 > **Source of truth:** the frontend catalog that defines what can be gated, and the backend schema/controller that store and serve it. Always read these first when writing or updating this page:
 > - `../carmen-backstage/src/constants/featureFlags.ts`
 > - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backstage-config/backstage-config.schema.ts`
 > - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/feature_flags/feature_flags.controller.ts`
 >
-> Verified against `carmen-turborepo-backend` HEAD `937cf5ac4` (2026-09-06) and `carmen-backstage` HEAD `157a65e` (2026-09-04).
+> Verified against `carmen-turborepo-backend` HEAD `937cf5ac4` (2026-09-06) and `carmen-backstage` HEAD `157a65e` (2026-09-04). The catalogue (§3) and the fallback defaults (§5, §6) were re-checked against `carmen-backstage` `d0ee59d1` and `carmen-turborepo-backend` `0439c1646` (2026-12-02).
 
 ## 1. Overview
 
@@ -35,42 +35,49 @@ Two things back this key, owned by two different sides of the stack. The **shape
 
 ## 3. `FEATURE_CATALOG` — every key, in full
 
-Defined once, `../carmen-backstage/src/constants/featureFlags.ts:47-88`. 28 entries — confirmed by direct count of the array, and cross-checked against the union of every `feature:` value used across `backstageNav.ts` (24 keys) and `clusterAdminNav.ts` (4 keys): the two sets are identical, so nothing in either nav file references a key the catalog does not define, and the catalog defines nothing an actual menu row does not use. All 28 default to `active` — the file's own comment states this is deliberate: "a deploy must never hide anything on its own" (line 36-37).
+Defined once, `../carmen-backstage/src/constants/featureFlags.ts` (`FEATURE_CATALOG`). 35 entries as of `carmen-backstage` `d0ee59d1` (2026-12-02), counted from the array and cross-checked against every `feature:` value in `backstageNav.ts` (29 distinct keys; `sql_workbench` is used by two rows, SQL Workbench and DB Objects) and `clusterAdminNav.ts` (4 keys). No nav file references a key the catalog does not define. The other way round no longer holds: **`license_ai_credit` and `license_storage_quota` gate no menu row**. They are read by `useFeature()` inside pages to hide cards, tabs, columns and fields. Seven keys were added since 2026-10-27's count of 28: `tenant_seeds`, `dashboard_templates` and `ai_providers` (already in the code then, missing from the page), plus `customers`, `license_intakes`, `license_ai_credit` and `license_storage_quota`. The file's comment still says every key defaults to `active` on purpose ("a deploy must never hide anything on its own"), with two named exceptions: `license_ai_credit` and `license_storage_quota` default to **`hide`** by the owner's call on 2026-11-19. AI credit stays hidden until an OCR feature consumes credits, and the DB quota stays hidden until it is ready to sell. While `license_storage_quota` is not `active`, the gateway also treats the DB quota as unlimited (landing page §4.3).
 
-| # | Key | Menu label | Console | `groupKey` |
-| - | --- | --- | --- | --- |
-| 1 | `clusters` | Clusters | Platform | `navGroup.organization` |
-| 2 | `business_units` | Business Units | Platform | `navGroup.organization` |
-| 3 | `tenant_migrations` | Tenant Migrations | Platform | `navGroup.organization` |
-| 4 | `tenant_imports` | Data Import | Platform | `navGroup.organization` |
-| 5 | `users` | Users | Platform | `navGroup.organization` |
-| 6 | `licenses` | Licenses | Platform | `navGroup.licenseManagement` |
-| 7 | `license_feature_groups` | License Feature Groups | Platform | `navGroup.licenseManagement` |
-| 8 | `license_features` | License Features | Platform | `navGroup.licenseManagement` |
-| 9 | `report_templates` | Report Templates | Platform | `navGroup.content` |
-| 10 | `report_form_groups` | Form Groups | Platform | `navGroup.content` |
-| 11 | `news` | News | Platform | `navGroup.content` |
-| 12 | `broadcasts` | Broadcasts | Platform | `navGroup.content` |
-| 13 | `usage_analytics` | Usage Analytics | Platform | `navGroup.analytics` |
-| 14 | `activity_events` | Activity Events | Platform | `navGroup.analytics` |
-| 15 | `cronjobs` | Scheduled Jobs | Platform | `navGroup.scheduling` |
-| 16 | `applications` | Applications | Platform | `navGroup.backstage` |
-| 17 | `email_settings` | Email Settings | Platform | `navGroup.backstage` |
-| 18 | `backstage_config` | Backstage Config | Platform | `navGroup.backstage` |
-| 19 | `backstage_roles` | Platform Roles | Platform | `navGroup.backstage` |
-| 20 | `super_admins` | Super Admins | Platform | `navGroup.backstage` |
-| 21 | `user_backstage` | Platform Users | Platform | `navGroup.backstage` |
-| 22 | `backstage_migrations` | Backstage Migrations | Platform | `navGroup.database` |
-| 23 | `sql_workbench` | SQL Workbench | Platform | `navGroup.database` |
-| 24 | `database_pools` | Database Pools | Platform | `navGroup.database` |
-| 25 | `cluster_admin_cluster` | Cluster | Cluster admin | `navGroup.clusterAdmin` |
-| 26 | `cluster_admin_business_units` | Business Units | Cluster admin | `navGroup.clusterAdmin` |
-| 27 | `cluster_admin_licenses` | Licenses | Cluster admin | `navGroup.clusterAdmin` |
-| 28 | `cluster_admin_users` | Users | Cluster admin | `navGroup.clusterAdmin` |
+| # | Key | Menu label | Console | `groupKey` | Default |
+| - | --- | --- | --- | --- | --- |
+| 1 | `clusters` | Clusters | Backstage | `navGroup.organization` | `active` |
+| 2 | `business_units` | Business Units | Backstage | `navGroup.organization` | `active` |
+| 3 | `tenant_migrations` | Tenant Migrations | Backstage | `navGroup.organization` | `active` |
+| 4 | `tenant_seeds` | Tenant Seed Data | Backstage | `navGroup.organization` | `active` |
+| 5 | `tenant_imports` | Data Import | Backstage | `navGroup.organization` | `active` |
+| 6 | `users` | Users | Backstage | `navGroup.organization` | `active` |
+| 7 | `customers` | Customers | Backstage | `navGroup.organization` | `active` |
+| 8 | `licenses` | Licenses | Backstage | `navGroup.licenseManagement` | `active` |
+| 9 | `license_feature_groups` | License Modules | Backstage | `navGroup.licenseManagement` | `active` |
+| 10 | `license_features` | License Features | Backstage | `navGroup.licenseManagement` | `active` |
+| 11 | `license_intakes` | License Intakes | Backstage | `navGroup.licenseManagement` | `active` |
+| 12 | `license_ai_credit` | License AI Credit (no menu row) | Backstage | `navGroup.licenseManagement` | **`hide`** |
+| 13 | `license_storage_quota` | License DB Quota (no menu row) | Backstage | `navGroup.licenseManagement` | **`hide`** |
+| 14 | `report_templates` | Report Templates | Backstage | `navGroup.content` | `active` |
+| 15 | `report_form_groups` | Form Groups | Backstage | `navGroup.content` | `active` |
+| 16 | `dashboard_templates` | Dashboard Templates | Backstage | `navGroup.content` | `active` |
+| 17 | `news` | News | Backstage | `navGroup.content` | `active` |
+| 18 | `broadcasts` | Broadcasts | Backstage | `navGroup.content` | `active` |
+| 19 | `ai_providers` | Purchase Request AI Providers | Backstage | `navGroup.ai` | `active` |
+| 20 | `usage_analytics` | Usage Analytics | Backstage | `navGroup.analytics` | `active` |
+| 21 | `activity_events` | Activity Events | Backstage | `navGroup.analytics` | `active` |
+| 22 | `cronjobs` | Scheduled Jobs | Backstage | `navGroup.scheduling` | `active` |
+| 23 | `applications` | Applications | Backstage | `navGroup.backstage` | `active` |
+| 24 | `email_settings` | Email Settings | Backstage | `navGroup.backstage` | `active` |
+| 25 | `backstage_config` | Backstage Config | Backstage | `navGroup.backstage` | `active` |
+| 26 | `backstage_roles` | Backstage Roles | Backstage | `navGroup.backstage` | `active` |
+| 27 | `super_admins` | Super Admins | Backstage | `navGroup.backstage` | `active` |
+| 28 | `user_backstage` | Backstage Users | Backstage | `navGroup.backstage` | `active` |
+| 29 | `backstage_migrations` | Backstage Migrations | Backstage | `navGroup.database` | `active` |
+| 30 | `sql_workbench` | SQL Workbench | Backstage | `navGroup.database` | `active` |
+| 31 | `database_pools` | Database Pools | Backstage | `navGroup.database` | `active` |
+| 32 | `cluster_admin_cluster` | Cluster | Cluster admin | `navGroup.clusterAdmin` | `active` |
+| 33 | `cluster_admin_business_units` | Business Units | Cluster admin | `navGroup.clusterAdmin` | `active` |
+| 34 | `cluster_admin_licenses` | Licenses | Cluster admin | `navGroup.clusterAdmin` | `active` |
+| 35 | `cluster_admin_users` | Users | Cluster admin | `navGroup.clusterAdmin` | `active` |
 
-Rows 25-28 are a **separate key namespace from the platform console**, despite three of the four sharing an identical menu label with a platform-side row (`business_units`/`Business Units`, `licenses`/`Licenses`, `users`/`Users`) — `clusterAdminNav.ts`'s own comment is explicit: "คีย์ของฝั่งนี้แยกจากของ platform ที่ชื่อเมนูซ้ำกัน" ("this side's keys are separate from the platform side's, whose menu names happen to be the same," line 12). Setting `business_units` to `hide` removes the platform-console **Business Units** row only; the cluster-admin console's own **Business Units** row keeps rendering until `cluster_admin_business_units` is separately set. There is no key that controls both at once.
+Rows 32-35 are a **separate key namespace from the platform console**, despite three of the four sharing an identical menu label with a platform-side row (`business_units`/`Business Units`, `licenses`/`Licenses`, `users`/`Users`) — `clusterAdminNav.ts`'s own comment is explicit: "คีย์ของฝั่งนี้แยกจากของ platform ที่ชื่อเมนูซ้ำกัน" ("this side's keys are separate from the platform side's, whose menu names happen to be the same," line 12). Setting `business_units` to `hide` removes the platform-console **Business Units** row only; the cluster-admin console's own **Business Units** row keeps rendering until `cluster_admin_business_units` is separately set. There is no key that controls both at once.
 
-Only **Feature Flags** carries no feature key at all, and so is the only menu row with no line in this table (`/backstage/features`, permission-gated only, §4 of the landing page). **Super Admins** is not a second exception — it has a feature key, `feature: 'super_admins'` (row 20), gated by `hide`/`inactive` exactly like every other row in this table. What makes its row unusual is that it carries a **second, independent** gate on top of that: `superAdminOnly`, checked at the nav level and unrelated to the feature flag. The two mechanisms stack rather than substitute for each other — a session without super-admin status never sees the row regardless of what `super_admins` is set to, and for a session that does have super-admin status, `super_admins` can still `hide` the row or mark it `comingSoon` exactly as it would for any other key.
+Two permission-gated menu rows carry no feature key and so have no line in this table: **Feature Flags** (`/backstage/features`, deliberately, §2 of the landing page) and, since 2026-11, **Storage Usage** (`/storage-usage`, `storage_quota.read` with `widePermission`; no source comment says why). **Super Admins** is not an exception — it has a feature key, `feature: 'super_admins'` (row 27), gated by `hide`/`inactive` exactly like every other row in this table. What makes its row unusual is that it carries a **second, independent** gate on top of that: `superAdminOnly`, checked at the nav level and unrelated to the feature flag. The two mechanisms stack rather than substitute for each other — a session without super-admin status never sees the row regardless of what `super_admins` is set to, and for a session that does have super-admin status, `super_admins` can still `hide` the row or mark it `comingSoon` exactly as it would for any other key.
 
 ## 4. Write-path mechanics — validated twice, independently, and PUT-only
 
@@ -89,7 +96,7 @@ No consumer of this data caches it beyond the lifetime described below; every st
 
 | Consumer | Process | What it does with `hide` / `inactive` / `active` |
 | --- | --- | --- |
-| `FeatureFlagProvider` (`FeatureFlagContext.tsx`) | Frontend, app-wide | Fetches the whole map exactly **twice** per browser session — once on mount if a token is already in `localStorage` (line 49-62), and again on `login()` — never polled, never re-fetched by any other consumer below; all of them read the same in-memory `states` object. A failed fetch is caught and silently replaced with `DEFAULT_FEATURE_STATES` (every catalog key at `active`) — no toast, by explicit design: "an ordinary user can do nothing about it... and the app still works" (lines 23-27). `flagOf(key)` on an unrecognized key returns `'active'` (line 65) — a typo'd key can never hide a menu row. |
+| `FeatureFlagProvider` (`FeatureFlagContext.tsx`) | Frontend, app-wide | Fetches the whole map exactly **twice** per browser session — once on mount if a token is already in `localStorage` (line 49-62), and again on `login()` — never polled, never re-fetched by any other consumer below; all of them read the same in-memory `states` object. A failed fetch is caught and silently replaced with `DEFAULT_FEATURE_STATES` (every catalog key at its `defaultState`: `active`, except `license_ai_credit` and `license_storage_quota` at `hide`) — no toast, by explicit design: "an ordinary user can do nothing about it... and the app still works" (lines 23-27). `flagOf(key)` on an unrecognized key returns `'active'` (line 65) — a typo'd key can never hide a menu row. |
 | `buildBackstageNav()` (`backstageNav.ts:85-103`) | Frontend, platform sidebar | Filters `ALL_BACKSTAGE_NAV_ITEMS`: a row whose `feature` resolves to `hide` is dropped from the array entirely (line 98); a row resolving to `inactive` is kept in its original array position but gains `comingSoon: true` (line 100-102). A row with no `feature` key at all — like Feature Flags' own row — always passes both checks unconditionally. |
 | `buildClusterAdminNav()` (`clusterAdminNav.ts:22-26`) | Frontend, cluster-admin sidebar | The **identical** hide-then-map-to-comingSoon logic, re-implemented independently rather than sharing a helper with `buildBackstageNav()` — confirmed by reading both functions in full; they are two separate 4-6 line blocks, not one shared utility. A future change to one filter's behavior (e.g. adding a fourth state) would need to be applied to both by hand. |
 | `Sidebar.tsx`'s `navGroups` (lines 105-114) | Frontend, both sidebars | Groups the **already-filtered** array (post `hide`-removal) into headings by consecutive runs of `groupKey`, using the exact same "same key as the previous item → same group, otherwise start a new group" loop `FeatureFlagManagement.tsx`'s own `groups` useMemo (`featureFlags.ts` consumer, lines 58-66) replicates for the settings page's own card layout — two independent implementations of the identical algorithm, confirmed by reading both. A `comingSoon` row renders as a non-`<Link>`, `aria-disabled="true"` `<div>` — the component's own comment notes this is deliberate: a `<Link>` with `pointer-events: none` is still keyboard-focusable and activatable with Enter, which merely disabling via CSS would not prevent (`Sidebar.tsx`, comment above the `comingSoon` branch). |
@@ -101,7 +108,7 @@ No consumer of this data caches it beyond the lifetime described below; every st
 | --- | --- |
 | Two admins open the Feature Flags page at the same time and each change a different key, then both click Save | The second `PUT` to land wins outright — it sends its own full draft (seeded from the map as it was when *that* admin's page loaded), silently reverting the first admin's already-saved change to the key the second admin never touched. There is no merge, no conflict detection, and no version check (§4) — this is the ordinary last-write-wins-on-the-whole-map behavior every key of `tb_backstage_config` has (documented generally on [Backstage Config — Data Model](/en/backstage/backstage-config/data-model) §6), sharper here because the *entire* map is one key's value rather than one namespace among several. |
 | A key is removed from `FEATURE_CATALOG` in a later frontend release, but its state was previously saved | `isFeatureKey()` returns `false` for it; the Feature Flags page's own `orphans` computation (`FeatureFlagManagement.tsx:44-47`) surfaces it in a dedicated "Unknown keys" card with a Remove action. Removing it only edits the in-memory `draft` (`setDraft`, line 163-168) — the row is not actually deleted from the backend until the next Save, because `PUT` always replaces the whole map (§4). Until then, refreshing the page without saving brings the orphaned key straight back. |
-| The `GET /api-system/backstage/feature-flags` request fails (network error, backend down) | Every consumer in §5 falls back to `DEFAULT_FEATURE_STATES` — every catalog key at `active` — silently, with `isReady` still flipping to `true` so no page hangs on a loader waiting for a request that already failed (`FeatureFlagContext.tsx:41-46`). The practical effect is that a failure to reach this endpoint makes the **entire product look fully enabled**, never partially hidden. |
+| The `GET /api-system/backstage/feature-flags` request fails (network error, backend down) | Every consumer in §5 falls back to `DEFAULT_FEATURE_STATES` — every catalog key at its default, so `active` except the two `hide` licence keys — silently, with `isReady` still flipping to `true` so no page hangs on a loader waiting for a request that already failed (`FeatureFlagContext.tsx:41-46`). The practical effect is that a failure to reach this endpoint makes every menu row look enabled, never partially hidden; the AI credit and DB quota UI stay hidden because their defaults are `hide`. A successful fetch is layered on top of the defaults key by key (`{ ...DEFAULT_FEATURE_STATES, ...remote }`), so a saved map that lacks the two new keys also leaves them hidden. |
 | Two rapid `PUT`s race on an unsaved key (no row yet exists for `feature_flags`) | `BackstageConfigService.upsert()`'s `findFirst`-then-`create`/`update` pattern (documented for the shared table on [Backstage Config — Data Model](/en/backstage/backstage-config/data-model) §2) applies identically here: both could observe no existing row and both `create()`, leaving two live rows for `key = 'feature_flags'`. Every reader (`findOne`, and this key's own `GET` handler) takes the most-recently-updated one, so the practical symptom is the *older* of the two writes silently disappearing rather than an error — not something this key's own code guards against specially. |
 | A value that is not `'active'`/`'inactive'`/`'hide'` reaches a `flagOf()` call (e.g. a hand-edited row, or a key the frontend never uses `FEATURE_STATES` to validate against) | The gateway's `PUT` validation (§4) prevents this from ever being *saved* through the product's own UI, but does not retroactively fix a row edited directly in the database. `flagOf()` has no runtime guard beyond the TypeScript type — an unexpected string would be treated as neither `'hide'` nor `'inactive'` by every `!== 'hide'` / `=== 'inactive'` comparison in §5, which means it behaves exactly like `'active'` everywhere without ever being validated as such. Not verified against a live database — reasoned from the comparison operators alone. |
 

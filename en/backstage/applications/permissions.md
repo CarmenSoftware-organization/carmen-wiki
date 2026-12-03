@@ -2,7 +2,7 @@
 title: Applications — Permissions
 description: The application.* gate matrix, how machine-client access (x-app-id + api_names) differs from user RBAC, and edge cases for testers.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, applications, permissions
 editor: markdown
 dateCreated: 2026-06-10T12:30:00.000Z
@@ -26,7 +26,7 @@ All gates resolve through the single `hasPermission` resolver documented in [Bac
 | `/applications` | `PrivateRoute requiredPermission` + `feature` | `application.read` + `feature="applications"` | `../carmen-backstage/src/App.tsx` |
 | `/applications/new` | `PrivateRoute requiredPermission` + `feature` | `application.create` + `feature="applications"` | `../carmen-backstage/src/App.tsx` |
 | `/applications/:id/edit` | `PrivateRoute requiredPermission` + `feature` | `application.update` + `feature="applications"` | `../carmen-backstage/src/App.tsx` |
-| Sidebar "Applications" (Backstage group) | nav filter | `application.read`, `feature: 'applications'` | `../carmen-backstage/src/components/nav/backstageNav.ts` (line 45) — **not** `Layout.tsx`, which no longer defines nav rows |
+| Sidebar "Applications" (Backstage group) | nav filter | `application.read`, `feature: 'applications'` | `../carmen-backstage/src/components/nav/backstageNav.ts` (line 49) — **not** `Layout.tsx`, which no longer defines nav rows |
 | Add Application (list header **and** empty state) | `<Can>` | `application.create` | `ApplicationManagement.tsx` |
 | Row Edit (actions dropdown) | `<Can>` | `application.update` | `ApplicationManagement.tsx` |
 | Row Delete (actions dropdown) | `<Can>` | `application.delete` | `ApplicationManagement.tsx` |
@@ -104,5 +104,5 @@ Both headers travel together on every **authenticated** Platform SPA request —
 - **Prefer explicit lists over `allow_all` outside dev.** `allow_all` is the machine equivalent of super-admin — useful for bootstrap and internal tooling, but it makes the grant list meaningless and hides missing-grant defects, exactly like testing RBAC from a super-admin session.
 - ~~Close the empty-state gate gap at the source.~~ **Done** — the `EmptyState` CTA is now wrapped in `<Can permission="application.create">`, matching the header button; no further action needed here.
 
-**References:** all paths `../carmen-backstage` unless noted. `src/App.tsx` (the three `application.*` route guards, each also `feature="applications"`) · `src/components/nav/backstageNav.ts` (sidebar entry, line 45 — not `Layout.tsx`, which defines no nav rows today) · `src/pages/ApplicationManagement.tsx` (`<Can>` gates, empty state, row View History) · `src/pages/ApplicationEdit.tsx` (Edit-toggle gate, hero View History) · `src/utils/permissions.ts` (`BACKSTAGE_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (the View History feature; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` (catalog generation).
+**References:** all paths `../carmen-backstage` unless noted. `src/App.tsx` (the three `application.*` route guards, each also `feature="applications"`) · `src/components/nav/backstageNav.ts` (sidebar entry, line 49 — not `Layout.tsx`, which defines no nav rows today) · `src/pages/ApplicationManagement.tsx` (`<Can>` gates, empty state, row View History) · `src/pages/ApplicationEdit.tsx` (Edit-toggle gate, hero View History) · `src/utils/permissions.ts` (`BACKSTAGE_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (the View History feature; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` (catalog generation).
 **Cross-links:** [Applications landing](/en/backstage/applications) &nbsp;·&nbsp; [Data Model](/en/backstage/applications/data-model) &nbsp;·&nbsp; [UI Screens](/en/backstage/applications/ui-screens) &nbsp;·&nbsp; [Backstage Roles — Permissions](/en/backstage/rbac/permissions)

@@ -19,7 +19,7 @@ Work is organized as `<locale>/<book>/<module>/`. Two books are defined: **Carme
 | Book | Location | Audience |
 |------|----------|----------|
 | Inventory | `en/inventory/`, `th/inventory/` | Developers and QA working on Carmen Blue ERP |
-| Backstage | `en/backstage/`, `th/backstage/` | Developers and support working on the Backstage admin product (renamed from `platform/` on 2026-10-29; screenshot asset URLs keep `/screenshots/platform/`) |
+| Backstage | `en/backstage/`, `th/backstage/` | Developers and support working on the Backstage admin product (renamed from `platform/` on 2026-10-29; screenshots moved to `/screenshots/backstage/` on 2026-12-02) |
 
 Screenshots live under `assets/screenshots/<book>/<module>/<slug>.png`.
 

@@ -19,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets" / "screenshots"
 LOCALES = ("en", "th")
-# The backstage book was named platform until 2026-10-29; its asset URLs keep the old slug.
-URL_PREFIX = {"inventory": "/screenshots", "backstage": "/screenshots/platform"}
+# The backstage book was named platform until 2026-10-29; its asset URLs moved to /screenshots/backstage/ on 2026-12-02.
+URL_PREFIX = {"inventory": "/screenshots", "backstage": "/screenshots/backstage"}
 SKIP_NAME = re.compile(r"(data-model|business-rules|test-scenarios|user-flow|permissions)")
 SKIP_PAGES = {
     "inventory/costing", "inventory/costing/calculation-methods",

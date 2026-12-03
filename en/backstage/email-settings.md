@@ -2,7 +2,7 @@
 title: Email Settings
 description: One screen, two peer sections — a named list of SMTP sender profiles, and the routing map that decides which of the five outbound mail flows uses which profile.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:04:36.000Z
 tags: book/backstage, email-settings
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,9 +13,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 The **Email Settings** module is one screen, `EmailSettingManagement` at `/backstage/email-settings`, that manages two things which used to be one: a named master list of outbound SMTP sender profiles (`tb_email_sender_profile`), and a routing map (`email_routing`, a `tb_backstage_config` key — the **same** shared config table the [Backstage Config](/en/backstage/backstage-config) module edits) that decides which profile sends each of five outbound mail flows: sign-up/account-exists, email verification, invitation, forgot-password, and notification. The two used to be one thing — one profile row per hard-coded `purpose` enum value — until migration `20260808130000_email_profile_master_and_routing` split them apart specifically so an operator could add a new sender, or repoint a flow to a different one, from a screen instead of an enum change and a deploy (§2).
 
 > **At a Glance**
-> **Component:** `EmailSettingManagement` &nbsp;·&nbsp; **Route:** `/backstage/email-settings` &nbsp;·&nbsp; **Nav:** `permission: 'email_setting.read'`, `feature: 'email_settings'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:44`) &nbsp;·&nbsp; **This module's own gate:** `email_setting.read` (view) / `email_setting.manage` (create/update/delete sender profiles, send a test email) — consistent on both frontend and backend for every one of its **own** endpoints (§4.1) &nbsp;·&nbsp; **The one surface that is *not* this module's own gate:** the Email Routing card, which reads and writes a `backstage_config` row through the Backstage Config module's shared endpoint — see §4.2, the mismatch this page was specifically asked to trace end to end &nbsp;·&nbsp; **e2e suite:** read-only smoke spec only (`../carmen-backstage-e2e/tests/email-settings/email-settings-smoke.spec.ts`: page renders, sidebar link present; it still targets the pre-rename `/platform/email-settings`, so its sidebar assertion on `a[href="/platform/email-settings"]` no longer matches the rendered `/backstage/email-settings` link); every behavioural claim below is sourced from `../carmen-backstage`, `../carmen-turborepo-backend` and `../micro-notification` directly &nbsp;·&nbsp; **Sub-pages:** 1
+> **Component:** `EmailSettingManagement` &nbsp;·&nbsp; **Route:** `/backstage/email-settings` &nbsp;·&nbsp; **Nav:** `permission: 'email_setting.read'`, `feature: 'email_settings'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:44`) &nbsp;·&nbsp; **This module's own gate:** `email_setting.read` (view) / `email_setting.manage` (create/update/delete sender profiles, send a test email) — consistent on both frontend and backend for every one of its **own** endpoints (§4.1) &nbsp;·&nbsp; **The one surface that is *not* this module's own gate:** the Email Routing card, which reads and writes a `backstage_config` row through the Backstage Config module's shared endpoint — see §4.2, the mismatch this page was specifically asked to trace end to end &nbsp;·&nbsp; **e2e suite:** read-only smoke spec only (`../carmen-backstage-e2e/tests/email-settings/email-settings-smoke.spec.ts`, TC-EML-010001/010002: page renders, sidebar link present; since E2E `b3d56a4` (2026-11-05) it targets `/backstage/email-settings` and asserts on `a[href="/backstage/email-settings"]`, so it matches the current route); every behavioural claim below is sourced from `../carmen-backstage`, `../carmen-turborepo-backend` and `../micro-notification` directly &nbsp;·&nbsp; **Sub-pages:** 1
 
-![Email Settings screen](/screenshots/platform/email-settings/index.png)
+![Email Settings screen](/screenshots/backstage/email-settings/index.png)
 
 ## 1. Overview
 

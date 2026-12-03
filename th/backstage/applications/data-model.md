@@ -2,7 +2,7 @@
 title: Applications — แบบจำลองข้อมูล (Data Model)
 description: ตาราง tb_application, tb_application_api, tb_application_bypass_user (รวมคอลัมน์สถานะบริการและ app-secret), shape read/write ไม่สมมาตร, replace ของ PUT, api-catalog และ tb_application_role
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:30:00.000Z
 tags: book/backstage, applications, data-model
 editor: markdown
 dateCreated: 2026-06-10T15:15:00.000Z
@@ -45,6 +45,7 @@ API client ที่ลงทะเบียน Schema บรรทัด 65
 | `status_until` | `DateTime? @db.Timestamptz(6)` | Yes | เวลา "expected back" ที่ประกาศไว้; แสดงผลเท่านั้น — ไม่มีอะไรสลับสถานะกลับอัตโนมัติ service ปฏิเสธค่าที่ไม่ใช่ ISO |
 | `status_changed_at` / `status_changed_by_id` | `DateTime?` / `String? @db.Uuid` | Yes | ใครเปลี่ยนสถานะล่าสุดและเมื่อไร (FK ไป `tb_user`; API คืน `status_changed_by_name`) |
 | `require_secret` | `Boolean` | No | Default `false`; เมื่อ true gateway ปฏิเสธคำขอที่ไม่มี `x-app-secret` ที่ถูกต้อง (`401 APP_SECRET_INVALID`) CHECK ใน migration: อนุญาตเฉพาะเมื่อ `secret_ciphertext` ถูกตั้ง |
+| `system_user_id` | `String? @db.Uuid` | Yes | เพิ่มเมื่อ 2026-10-29 (migration `20261029140000_add_license_intake`, backend `130e8bd97`) ผู้ใช้ระบบ (`tb_user` ที่ `is_system_account: true`) ที่ผู้เรียกฝั่งเครื่องใช้เป็นตัวตน FK ไป `tb_user` แบบ `onDelete: SetNull` allowlist ของ gateway เปิดค่านี้ผ่าน `getMachineActor(appId)` ซึ่ง guard ของ license-intake ต้องการ เขียนโดย seed เท่านั้น: ตั้งตอนสร้าง และตอน update เฉพาะเมื่อยังเป็น NULL ไม่ทับค่าเดิม ไม่มีหน้าจอใน SPA |
 | `secret_ciphertext` | `String?` | Yes | `enc:v1:<iv>:<tag>:<ct>` — AES-256-GCM ผ่าน `@repo/secret-crypto` ด้วย `SECRET_ENCRYPTION_KEY`; ถอดรหัสเฉพาะใน micro-cluster ไม่เคยส่งไป SPA |
 | `secret_last4` | `String? @db.VarChar(4)` | Yes | สี่ตัวอักษรสุดท้ายของ plaintext ตั้งพร้อมกับ ciphertext; ขับเคลื่อน stub ที่ปิดบังและ `has_secret` |
 | `secret_rotated_at` / `secret_rotated_by_id` | `DateTime?` / `String? @db.Uuid` | Yes | การ generate/rotate ล่าสุด (API คืน `secret_rotated_by_name`) |
@@ -113,6 +114,7 @@ Schema บรรทัด 112 หนึ่ง row ต่อการยกเว
 tb_application  1 ─── M  tb_application_api          (Prisma FK, NoAction/NoAction)
 tb_application  1 ─── M  tb_application_bypass_user   (Prisma FK, onDelete Cascade)
 tb_application_bypass_user.user_id  ──>  tb_user.id
+tb_application.system_user_id  ──>  tb_user.id   (Prisma FK, onDelete SetNull; ตัวตนของผู้เรียกฝั่งเครื่อง)
 tb_application.created_by_id / updated_by_id / status_changed_by_id / secret_rotated_by_id  ──>  tb_user.id   (Prisma FK)
 tb_application_api.created_by_id / updated_by_id  ──>  tb_user.id  (audit actor, Prisma FK)
 ```
@@ -174,7 +176,7 @@ REST surface ที่ `applicationService.ts` ใช้:
 **หลัก (source of truth):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_application` (บรรทัด 65), `tb_application_bypass_user` (บรรทัด 112), `tb_application_api` (บรรทัด 126); ตระกูลที่มีเฉพาะใน schema ที่บรรทัด 19, 44, 805 อ่านซ้ำ 2026-10-27 ที่ origin/main: คอลัมน์สถานะ คอลัมน์ secret และตาราง bypass เป็นของใหม่ตั้งแต่การอ่านเมื่อ 2026-09-05
 - `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` — generator ของ catalog (การสแกน `AppIdGuard`, กฎการจัดกลุ่ม, path ของ output)
-- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — catalog ที่ generate จริง: 1,140 key `api_name` ใน 181 กลุ่มโมดูล ตามที่นับเมื่อ 2026-10-27 (เดิม 900/148 เมื่อ 2026-09-05)
+- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — catalog ที่ generate จริง: 1,239 key `api_name` ใน 194 กลุ่มโมดูล ตามที่นับเมื่อ 2026-12-02 (1,140/181 เมื่อ 2026-10-27, 900/148 เมื่อ 2026-09-05)
 
 **รอง (shape ฝั่ง consumer):**
 - `../carmen-backstage/src/types/index.ts` — `Application` (รวม `doc_version?: number`), `ApplicationWritePayload`, `ApiCatalogGroup`, `ApplicationSummaryData`, `DeviceCount`

@@ -2,7 +2,7 @@
 title: พูลฐานข้อมูล (Database Pools)
 description: ทะเบียน CRUD ของ Postgres connection pool ที่แชร์ระดับแพลตฟอร์ม (tb_database_pool) — แหล่งเดียวของ credential ฐานข้อมูล tenant หลัง db_connection ถูกลบ แทนด้วย database_pool_id + db_schema
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:35:00.000Z
 tags: book/backstage, database-pools
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # พูลฐานข้อมูล (Database Pools)
 
 > **At a Glance**
-> **จุดประสงค์โมดูล:** ทะเบียนของเซิร์ฟเวอร์ฐานข้อมูลที่แชร์กันระดับแพลตฟอร์ม ซึ่ง business unit แต่ละตัวชี้ schema ของ tenant ตัวเองไปหา — โมดูลนี้เป็นเจ้าของ `tb_database_pool` ตารางที่ `tb_business_unit.database_pool_id` ถูกผูกไปหลังจาก `db_connection` ถูกลบ &nbsp;·&nbsp; **หน้าจอ:** `DatabasePoolManagement` (รายการ, `/backstage/database-pools`) และ `DatabasePoolEdit` ใช้ทั้งสร้าง (`/backstage/database-pools/new`) และแก้ไข (`/backstage/database-pools/:id/edit`) &nbsp;·&nbsp; **Sidebar:** `permission: 'database_pool.read'` กลุ่ม `navGroup.database` (อยู่กลุ่มเดียวกับ Backstage Migrations — หน้า wiki [Backstage Migrations](/th/backstage/backstage-migrations) — และ `sql_workbench`) &nbsp;·&nbsp; **Feature flag:** `database_pools` &nbsp;·&nbsp; **`superAdminOnly`:** ไม่ใช่ — gate ด้วย RBAC permission ปกติ ไม่ใช่ flag super-admin &nbsp;·&nbsp; **โมเดลสอง permission:** `database_pool.read` (list/get และ — ดู §4 — เป็น permission **เดียว** ที่ frontend route guard เช็คบนทั้งสามเส้นทาง รวมถึง `/new` และ `/:id/edit`) กับ `database_pool.manage` (create/update/delete บังคับด้วย `<Can>` บนทุกปุ่มที่เขียนข้อมูล **และ** เช็คซ้ำใน submit handler) &nbsp;·&nbsp; **ความลับ:** ทุก pool มี `password` ที่รับเข้ามาเป็น plaintext แต่เก็บเป็น ciphertext — API มาสก์เป็น `••••••` ในทุก response และ**ไม่มี endpoint เปิดเผยค่าจริง**เลยในโค้ดชุดนี้ &nbsp;·&nbsp; **e2e suite:** ไม่มี — `../carmen-backstage-e2e/tests/` ไม่มีโฟลเดอร์ `database-pools` &nbsp;·&nbsp; **หน้าย่อย:** 2
+> **จุดประสงค์โมดูล:** ทะเบียนของเซิร์ฟเวอร์ฐานข้อมูลที่แชร์กันระดับแพลตฟอร์ม ซึ่ง business unit แต่ละตัวชี้ schema ของ tenant ตัวเองไปหา — โมดูลนี้เป็นเจ้าของ `tb_database_pool` ตารางที่ `tb_business_unit.database_pool_id` ถูกผูกไปหลังจาก `db_connection` ถูกลบ &nbsp;·&nbsp; **หน้าจอ:** `DatabasePoolManagement` (รายการ, `/backstage/database-pools`) และ `DatabasePoolEdit` ใช้ทั้งสร้าง (`/backstage/database-pools/new`) และแก้ไข (`/backstage/database-pools/:id/edit`) &nbsp;·&nbsp; **Sidebar:** `permission: 'database_pool.read'` กลุ่ม `navGroup.database` (อยู่กลุ่มเดียวกับ Backstage Migrations — หน้า wiki [Backstage Migrations](/th/backstage/backstage-migrations) — และ `sql_workbench`) &nbsp;·&nbsp; **Feature flag:** `database_pools` &nbsp;·&nbsp; **`superAdminOnly`:** ไม่ใช่ — gate ด้วย RBAC permission ปกติ ไม่ใช่ flag super-admin &nbsp;·&nbsp; **โมเดลสอง permission:** `database_pool.read` (list/get และ — ดู §4 — เป็น permission **เดียว** ที่ frontend route guard เช็คบนทั้งสามเส้นทาง รวมถึง `/new` และ `/:id/edit`) กับ `database_pool.manage` (create/update/delete บังคับด้วย `<Can>` บนทุกปุ่มที่เขียนข้อมูล **และ** เช็คซ้ำใน submit handler) &nbsp;·&nbsp; **ความลับ:** ทุก pool มี `password` ที่รับเข้ามาเป็น plaintext แต่เก็บเป็น ciphertext — API มาสก์เป็น `••••••` ในทุก response และ**ไม่มี endpoint เปิดเผยค่าจริง**เลยในโค้ดชุดนี้ &nbsp;·&nbsp; **e2e suite:** สาม spec ใน `../carmen-backstage-e2e/tests/database-pools/` (HEAD `3170834`) ทั้งหมดอ่านอย่างเดียว POST/PUT/PATCH/DELETE ที่หน้าพยายามส่งจะถูกยกเลิก: `database-pools-smoke.spec.ts` (หน้า render ที่ `/backstage/database-pools` และมีลิงก์ sidebar `a[href="/backstage/database-pools"]`), `database-pool-create.spec.ts` (ข้อความช่องบังคับเมื่อกดบันทึกตอนว่าง, ปุ่มแสดง/ซ่อนรหัสผ่าน ไม่บันทึกจริง) และ `database-pool-edit.spec.ts` (เปิดแบบอ่านอย่างเดียวแล้วสลับเป็นฟอร์มเมื่อกด Edit การบันทึกโดยไม่ใส่รหัสผ่านใหม่ส่ง `PUT` หนึ่งครั้งที่ไม่มี key `password` ซึ่ง guard ยกเลิก) ไม่มีเทสใดสร้าง แก้ไข หรือลบจริง &nbsp;·&nbsp; **หน้าย่อย:** 2
 
 ![พูลฐานข้อมูล (Database Pools) screen](/screenshots/backstage/database-pools/index.png)
 
@@ -85,7 +85,7 @@ Controller ฝั่ง gateway (`BackstageDatabasePoolsController`, `apps/backe
 - `../carmen-turborepo-backend/packages/secret-crypto/src/crypto.util.ts` — `encryptSecret`/`decryptSecret`, `SECRET_ENCRYPTION_KEY` (fail-closed ไม่มีค่า default)
 - `../carmen-turborepo-backend/packages/db-connection-utils/src/tenant-url.ts` — `buildTenantUrl`/`resolveTenantUrl`
 - ยืนยันกับ `carmen-backstage` HEAD `8405788f` และ `carmen-turborepo-backend` HEAD `c9d788829` (ทั้งสอง origin/main, 2026-10-27)
-- `../carmen-backstage-e2e/tests/database-pools/database-pools-smoke.spec.ts` (HEAD `9584887`) — e2e เดียวที่ครอบคลุม: smoke test แบบอ่านอย่างเดียวสองตัว ใช้ path `/platform/database-pools` ที่ล้าสมัยแล้ว
+- `../carmen-backstage-e2e/tests/database-pools/{database-pools-smoke,database-pool-create,database-pool-edit}.spec.ts` (HEAD `3170834`) — smoke แบบอ่านอย่างเดียว และ spec ฟอร์มสร้าง/แก้ไขแบบไม่บันทึก ใช้ path `/backstage/database-pools` ตั้งแต่ `b3d56a4` (2026-11-05)
 
 ## 7. หน้าในโมดูลนี้
 

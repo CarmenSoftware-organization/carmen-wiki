@@ -2,7 +2,7 @@
 title: News — Permissions
 description: The news.* gate matrix for authors (including bulk publish/archive/delete), the reader-side visibility rules on the anonymous public endpoints (status, published_at cutoff, global vs BU targeting), and the edge-case matrix for testers.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, news, permissions
 editor: markdown
 dateCreated: 2026-06-10T13:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-06-10T13:00:00.000Z
 # News — Permissions
 
 > **At a Glance**
-> **Gate:** routes carry `news.read` / `.create` / `.update` on `PrivateRoute`; sidebar entry on `.read` &nbsp;·&nbsp; **In-page `<Can>`/in-component gates:** Add News (header **and** empty-state CTA, `.create`), row Edit (`.update`), row Delete (`.delete` — no SPA route requires it), Edit toggle (`.update`), bulk Publish/Archive Selected (`.update`), bulk Delete Selected (`.delete`), row / edit-page-header **View History** (`activity_log.read`, `PLATFORM_SCOPED_RECORD` — not in the `NewsMasthead` actions slot) &nbsp;·&nbsp; **Server-side (API):** `POST`/`PUT`/`DELETE` enforce the caller's own `news.*` permission (`BackstagePermissionGuard`, added 2026-08-20); all four `GET` routes check only `x-app-id` — deliberately unenforced on the user-permission axis, so the mobile app's tenant-level users can keep reading news &nbsp;·&nbsp; **Reader side:** `/api/public/news` is **anonymous** — visibility is decided by `status = published` + `published_at <= now()` + targeting, not by any permission key
+> **Gate:** routes carry `news.read` / `.create` / `.update` on `PrivateRoute`; sidebar entry on `.read` &nbsp;·&nbsp; **In-page `<Can>`/in-component gates:** Add News (header **and** empty-state CTA, `.create`), row Edit (`.update`), row Delete (`.delete` — no SPA route requires it), Edit toggle (`.update`), bulk Publish/Archive Selected (`.update`), bulk Delete Selected (`.delete`), row / edit-page-header **View History** (`activity_log.read`, `BACKSTAGE_SCOPED_RECORD` — not in the `NewsMasthead` actions slot) &nbsp;·&nbsp; **Server-side (API):** `POST`/`PUT`/`DELETE` enforce the caller's own `news.*` permission (`BackstagePermissionGuard`, added 2026-08-20); all four `GET` routes check only `x-app-id` — deliberately unenforced on the user-permission axis, so the mobile app's tenant-level users can keep reading news &nbsp;·&nbsp; **Reader side:** `/api/public/news` is **anonymous** — visibility is decided by `status = published` + `published_at <= now()` + targeting, not by any permission key
 
 ## 1. Overview
 
@@ -27,10 +27,10 @@ All SPA gates resolve through the single permission resolver documented in [Back
 
 | Surface | Mechanism | Key | Source |
 |---|---|---|---|
-| `/news` | `PrivateRoute requiredPermission` | `news.read` | `src/App.tsx` |
-| `/news/new` | `PrivateRoute requiredPermission` | `news.create` | `src/App.tsx` |
-| `/news/:id/edit` | `PrivateRoute requiredPermission` | `news.update` | `src/App.tsx` |
-| Sidebar "News" (Content group, Newspaper icon) | nav filter | `news.read` | `src/components/nav/backstageNav.ts` (line 32 — not `Layout.tsx`, which defines no nav rows) |
+| `/news` | `PrivateRoute requiredPermission` + `feature` | `news.read` + `feature="news"` | `src/App.tsx` |
+| `/news/new` | `PrivateRoute requiredPermission` + `feature` | `news.create` + `feature="news"` | `src/App.tsx` |
+| `/news/:id/edit` | `PrivateRoute requiredPermission` + `feature` | `news.update` + `feature="news"` | `src/App.tsx` |
+| Sidebar "News" (Content group, Newspaper icon) | nav filter | `news.read` | `src/components/nav/backstageNav.ts` (line 36 — not `Layout.tsx`, which defines no nav rows) |
 | Add News (list header) | `<Can>` | `news.create` | `NewsManagement.tsx` |
 | Add News (empty-state CTA) | `<Can>` | `news.create` | `NewsManagement.tsx` |
 | Row Edit (actions dropdown) | `<Can>` | `news.update` | `NewsManagement.tsx` |
@@ -39,8 +39,8 @@ All SPA gates resolve through the single permission resolver documented in [Back
 | Bulk Publish Selected / Archive Selected | in-component (`canUpdate`) | `news.update` | `NewsManagement.tsx` |
 | Bulk Delete Selected | in-component (`canDelete`) | `news.delete` | `NewsManagement.tsx` |
 | Edit toggle (edit-page masthead) | `<Can>` | `news.update` | `NewsEdit.tsx` |
-| Row **View History** (actions dropdown) | `<Can>` | `activity_log.read`, `clusterId={PLATFORM_SCOPED_RECORD}` | `NewsManagement.tsx` — cross-cutting Activity Trail feature |
-| Edit-page **View History** (top header row, next to the back link — existing records only; not in the masthead) | `<Can>` | `activity_log.read`, `clusterId={PLATFORM_SCOPED_RECORD}` | `NewsEdit.tsx` |
+| Row **View History** (actions dropdown) | `<Can>` | `activity_log.read`, `clusterId={BACKSTAGE_SCOPED_RECORD}` | `NewsManagement.tsx` — cross-cutting Activity Trail feature |
+| Edit-page **View History** (top header row, next to the back link — existing records only; not in the masthead) | `<Can>` | `activity_log.read`, `clusterId={BACKSTAGE_SCOPED_RECORD}` | `NewsEdit.tsx` |
 | `GET /api/news/tags` | `AppIdGuard` only | `news.findAll` (same key as the list) | `news.controller.ts` |
 | `GET /api/news/summary` | `AppIdGuard` only | `news.findAll` (reused, not a distinct key) | `news.controller.ts` |
 | `POST /api/news` | `AppIdGuard` **+ `BackstagePermissionGuard`** (server-side, added 2026-08-20) | `news.create` (both axes) | `news.controller.ts` |
@@ -52,7 +52,7 @@ Tester-relevant asymmetries, mirroring the Applications module:
 
 - **`.delete` has no SPA route, but it does have a server-side check.** No route requires it and the edit page has no delete action — the key's *client-side* surface is the list row's dropdown item plus the bulk Delete Selected button. A `.read`-only session sees the list with an empty actions dropdown and no selection checkboxes at all (`canSelect` requires `.update` or `.delete`). This is a client-routing fact only: since 2026-08-20 the `DELETE` endpoint itself also rejects a caller lacking `news.delete`, independent of what the SPA shows.
 - **Save is not separately gated.** Only the Edit *toggle* is `<Can>`-wrapped; the Save/Cancel row renders only in edit mode, which is unreachable without the toggle (create mode sits behind the route's `.create`). Backend enforcement on `PUT` — the `doc_version` requirement **and**, since 2026-08-20, the `news.update` permission check — is the real boundary.
-- **The empty-state CTA is gated, matching the header Add button.** `ListEmptyState`'s "Add News" affordance is wrapped in the same `<Can permission="news.create">` as the header button (`NewsManagement.tsx:642`) — a `.create`-less session sees neither.
+- **The empty-state CTA is gated, matching the header Add button.** `ListEmptyState`'s "Add News" affordance is wrapped in the same `<Can permission="news.create">` as the header button (`NewsManagement.tsx:648`) — a `.create`-less session sees neither.
 - **Export is ungated.** Any session that reaches the list (`.read`) can CSV-export the loaded page; there is no `<Can>` wrap on the Export button.
 - **The read routes are permanently, deliberately ungated on the user-permission axis.** `news.read` gates only the SPA's route/sidebar; `GET /api/news`, `/:id`, `/tags`, and `/summary` accept any authenticated caller from an app-id-allowed application, with no `news.read` check server-side — because the same routes serve the mobile app's tenant-level users, who hold no platform role. Do not expect a 403 from these four routes based on a missing `news.*` key; expect one only from a missing/disallowed `x-app-id`.
 - **Bulk actions reuse the single-row keys** — Publish/Archive Selected gate on `.update` (the same key as row Edit and the Edit toggle), Delete Selected on `.delete`. There is no separate "bulk" permission; a session that can edit or delete one row can bulk-edit or bulk-delete many, subject to the same server-side `doc_version` check per row, and (since 2026-08-20) the same server-side permission check per row.
@@ -118,5 +118,5 @@ Consequences for testers:
 - **Test View History independently of the `news.*` keys** — `activity_log.read` is a separate grant; a session can hold one, both, or neither.
 - **Treat the ignored list sort as a known issue** — verify behaviour matches [Data Model](/en/backstage/news/data-model) §5 rather than filing a duplicate; it is an affordance/UX gap with server-side enforcement (the `updated_at DESC` override) intact. The empty-state CTA is **not** a known issue any more — it is `<Can>`-gated the same as the header button.
 
-**References:** `../carmen-backstage/src/App.tsx` (the three route guards) · `src/components/nav/backstageNav.ts` (sidebar entry, line 32 — not `Layout.tsx`, which defines no nav rows) · `src/pages/NewsManagement.tsx` / `NewsEdit.tsx` (`<Can>` gates, bulk toolbar, View History) · `src/utils/permissions.ts` (`PLATFORM_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (View History; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/apps/backend-gateway/src/application/news/news.controller.ts` (KeycloakGuard on every route; `AppIdGuard` per route including `GET tags`/`summary`; `BackstagePermissionGuard` + `RequireBackstagePermission` added to the three write routes only, commit `9b474a3fc1c4478ef18d5e5caf9b62d9098f1344`, 2026-08-20) · `public-news.controller.ts` (no guards) · `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/news/news.service.ts` (BU validation, tag normalization, `doc_version` lock, soft-delete filtering, `findPublicAll`/`findPublicOne` filters) · `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` (the four keys) · `seed.backstage-role-permission.data.ts` (Backstage Admin holds all four; Support Manager holds read/create/update, not delete; Support Staff holds read only; Security Officer holds none).
+**References:** `../carmen-backstage/src/App.tsx` (the three route guards) · `src/components/nav/backstageNav.ts` (sidebar entry, line 36 — not `Layout.tsx`, which defines no nav rows) · `src/pages/NewsManagement.tsx` / `NewsEdit.tsx` (`<Can>` gates, bulk toolbar, View History) · `src/utils/permissions.ts` (`BACKSTAGE_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (View History; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/apps/backend-gateway/src/application/news/news.controller.ts` (KeycloakGuard on every route; `AppIdGuard` per route including `GET tags`/`summary`; `BackstagePermissionGuard` + `RequireBackstagePermission` added to the three write routes only, commit `9b474a3fc1c4478ef18d5e5caf9b62d9098f1344`, 2026-08-20) · `public-news.controller.ts` (no guards) · `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/news/news.service.ts` (BU validation, tag normalization, `doc_version` lock, soft-delete filtering, `findPublicAll`/`findPublicOne` filters) · `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` (the four keys) · `seed.backstage-role-permission.data.ts` (Backstage Admin holds all four; Support Manager holds read/create/update, not delete; Support Staff holds read only; Security Officer holds none).
 **Cross-links:** [News landing](/en/backstage/news) &nbsp;·&nbsp; [Data Model](/en/backstage/news/data-model) &nbsp;·&nbsp; [UI Screens](/en/backstage/news/ui-screens) &nbsp;·&nbsp; [Backstage Roles — Permissions](/en/backstage/rbac/permissions) &nbsp;·&nbsp; [Applications](/en/backstage/applications)

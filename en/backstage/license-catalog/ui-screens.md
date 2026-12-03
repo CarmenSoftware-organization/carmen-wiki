@@ -2,7 +2,7 @@
 title: License Catalog — UI Screens
 description: The LicenseCatalog shell's tab mechanics in full, FeatureCatalogPanel (Features), GroupCatalogPanel (Bundles), LicenseFeatureGroupEdit, and the shared feature-picker/composition-bar components.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:14:10.000Z
 tags: book/backstage, license-catalog, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Shell:** `LicenseCatalog` (`/license-features`, `/license-modules`) — one component, `tab` prop, tabs are routes not state &nbsp;·&nbsp; **Features tab:** `FeatureCatalogPanel` — read-mostly, per-row `state` toggle only, no create/delete &nbsp;·&nbsp; **Modules tab** (code: `tab="bundles"`): `GroupCatalogPanel` — full CRUD list for `tb_license_feature_group`; the SPA's on-screen word for a feature group has been **Module** since 2026-10-27 (commit `e848573c`: "License Modules", "New module", "Features in this module"; the old tree root "Module" is now "Feature area"), while this page keeps "bundle"/"group" for code-level names &nbsp;·&nbsp; **Editor:** `LicenseFeatureGroupEdit` (`/license-modules/{new,:id/edit}`) — one component, two modes &nbsp;·&nbsp; **Shared picker:** `FeatureSelectionCard` — used **only** by the editor now, not by any sales screen &nbsp;·&nbsp; **No View History / Activity Trail** — a grep of `src/pages/licenseCatalog/`, `src/pages/licenseFeatures/`, `LicenseCatalog.tsx`, and `LicenseFeatureGroupEdit.tsx` for `activity_log.read`/`ActivityTrail`/`PLATFORM_SCOPED_RECORD` returns nothing (the `PLATFORM_SCOPED_RECORD` token is now spelt in `BACKSTAGE_*` form — re-grep if checking) &nbsp;·&nbsp; **e2e: smoke only** (`license-features-smoke.spec.ts`, `license-modules-smoke.spec.ts`) — every claim below is sourced from implementation, not a test spec
 
-![License Catalog — UI Screens screen](/screenshots/platform/license-catalog/ui-screens.png)
+![License Catalog — UI Screens screen](/screenshots/backstage/license-catalog/ui-screens.png)
 
 ## 1. Overview
 
@@ -45,7 +45,7 @@ Client-filtered, not server-paginated: `licenseFeatureService.getAll()` (`GET /a
 
 **The state summary bar (`CatalogStateBar`) counts before the state filter, after the search box** — standard facet-count behaviour: counting after the state filter too would make every unselected bucket read `0` the instant any filter was applied, making the whole bar meaningless exactly when it is being used. A count of `0` is never disabled — "nothing is hidden yet" is itself a meaningful answer a click should be able to confirm.
 
-**`ModuleShelf` groups rows by root module**, one card per module, replacing what used to be a flat 76-to-112-row list with a repeated "Module" column value on every row. A shelf's header summarises **all children of that module, always, never the filtered subset** — a count that shrank under an active filter would misrepresent how large the module actually is; while filtering, the header instead reads "showing *N* of *total*," which describes the current view without touching the underlying fact. Children (and grandchildren, indented further — see [Data Model](/en/backstage/license-catalog/data-model) §3 for why a tree can now be three levels deep) are listed depth-first, not by raw `sort_order`, so a grandchild always renders under its own parent rather than in whatever numeric band the generator assigned it.
+**`ModuleShelf` groups rows by root module**, one card per module, replacing what used to be a flat 76-to-112-row list with a repeated "Module" column value on every row. A shelf's header summarises **all children of that module, always, never the filtered subset** — a count that shrank under an active filter would misrepresent how large the module actually is; while filtering, the header instead reads "showing *N* of *total*," which describes the current view without touching the underlying fact. Children (and grandchildren, indented further — see [Data Model](/en/backstage/license-catalog/data-model) §3 for why a tree can now be three levels deep) are listed depth-first, not by raw `sort_order`, so a grandchild always renders under its own parent rather than in whatever numeric band the generator assigned it. Feature labels and keys **wrap** instead of truncating (`overflow-wrap:anywhere`, 2026-11): the old truncation hid the end of the key on 82 of the 112 rows, and the key is what a tester needs to read.
 
 A per-row description is shown **only when it says something the label does not already say** — most generator-authored descriptions are a bare `"View " + label`, which would otherwise repeat the row's own name on every one of 112 rows for no new information.
 

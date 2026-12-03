@@ -2,7 +2,7 @@
 title: ผู้ดูแลคลัสเตอร์ — สิทธิ์ (Permissions)
 description: ไม่มี RBAC permission key เลยในโมดูลนี้ — กั้นด้วยสมาชิกภาพของคลัสเตอร์ผ่าน isClusterAdminOf แทน ตรวจก่อน feature flag เสมอบนทุก route และ backend ตรวจสมาชิกภาพซ้ำเป็นอิสระในทุกการเขียน
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:19:57.000Z
 tags: book/backstage, cluster-admin, permissions
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -82,7 +82,7 @@ Action การเขียนในหน้าจอ กั้นด้วย
 - **อย่าทดสอบการควบคุมการเข้าถึงของโมดูลนี้ด้วยการตรวจ RBAC permission grant** session ทดสอบจริงต้องมีแถว `tb_cluster_user` ที่มี `role: 'admin'` สำหรับคลัสเตอร์เป้าหมาย ไม่ใช่การมอบหมาย `backstage_role` — สองแกนนี้เป็นอิสระต่อกัน (ดู [Landing](/th/backstage/cluster-admin) §3.5)
 - **ทดสอบการเสียสมาชิกภาพกลางเซสชันบนทั้งห้าหน้าจอต่อคลัสเตอร์** และยืนยันช่องว่างของ `ClusterAdminLicenses` โดยเฉพาะ (กรณีพิเศษที่ 5) ก่อนสมมติว่ามันทำงานเหมือนพี่น้องทั้งสี่ตัว
 - **อย่าเรียก gate ของโมดูลนี้ว่าเป็นการไม่มีการตรวจที่ไหนเลย** — "ไม่มี RBAC permission key — กั้นด้วยสมาชิกภาพของคลัสเตอร์ผ่าน `isClusterAdminOf` แทน" คือวลีเดียวที่ควรใช้ ไม่ว่าจะในบรรทัด At-a-Glance ตารางกรณีพิเศษ หรือใน prose — มีสามโมดูลอื่นในแผนนี้ที่เคยพลาดเรื่องนี้มาแล้วครั้งละหนึ่งครั้ง
-- **เมื่อโมดูลนี้ได้ e2e suite** (ปัจจุบันมีแค่การ capture screenshot ของ wiki ที่แตะมัน) ลำดับสมาชิกภาพ-ก่อน-flag (§2, กรณีพิเศษที่ 1/2/7) คือเคสที่คุ้มค่าที่สุดที่ควรเขียนไว้ก่อน เพราะเป็นสิ่งเดียวที่ผู้อ่านสรุปเองไม่ได้จากแค่การกรองด้วย feature flag ของ nav
+- **ตอนนี้มี e2e suite แล้ว** (`tests/cluster-admin/`, 2026-11): `cluster-admin-scope.spec.ts` ครอบคลุม gate สมาชิกภาพ (เข้าได้เฉพาะ cluster ของตัวเอง, cluster อื่นถูกปฏิเสธ, API ตอบ 403) แต่ยังไม่มี spec ไหนครอบคลุมลำดับสมาชิกภาพ-ก่อน-flag (§2, กรณีพิเศษที่ 1/2/7) ซึ่งยังเป็นเคสที่คุ้มค่าที่สุดที่ควรเพิ่ม เพราะเป็นสิ่งเดียวที่ผู้อ่านสรุปเองไม่ได้จากแค่การกรองด้วย feature flag ของ nav
 - **การเข้าถึง route ได้ไม่ใช่โมเดล permission ในตัวมันเอง** — `ClusterProfile`/`BusinessUnitForm`'s `canEdit = !accessLost` (§2) หมายความว่าผู้ดูแลทุกคนของคลัสเตอร์หนึ่งเขียนทุกอย่างที่หน้าจอของโมดูลนี้เปิดให้สำหรับคลัสเตอร์นั้นได้ อย่าทดสอบหา permission แบบละเอียดกว่านี้ที่ไม่มีอยู่ในซอร์สวันนี้
 
 **อ้างอิง:** path ทั้งหมดคือ `../carmen-backstage` (HEAD `8405788f`) เว้นแต่ระบุไว้ `src/App.tsx:625-652` (route) · `src/components/{AuthedRoute,ClusterAdminRoute}.tsx` (guard) · `src/components/nav/clusterAdminNav.ts` (nav) · `src/context/AuthContext.tsx` (`isClusterAdminOf`, `adminScope`, `hasClusterAdminScope`) · `src/pages/clusterAdmin/{ClusterProfile,BusinessUnitForm,ClusterUsers,ClusterAdminLicenses}.tsx` (gate ในหน้าจอ) · `../carmen-turborepo-backend/apps/micro-cluster/src/common/cluster-admin-authz.service.ts` (ภาพสะท้อนฝั่ง backend, HEAD `c9d788829`) · `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_me-admin-clusters/backstage_me-admin-clusters.controller.ts` และ `packages/prisma-shared-schema-backstage/prisma/check.api-system-permission-coverage.ts` (การอ่านแบบ self-scope ที่ตั้งใจไม่กั้นด้วย permission)

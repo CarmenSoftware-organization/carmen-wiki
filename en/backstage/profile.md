@@ -2,7 +2,7 @@
 title: Profile
 description: Self-service page where a signed-in user views and edits their own identity fields and changes their password. Mounted at two routes sharing one component.
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: backstage/profile, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-05-19T00:00:00.000Z
 > **At a Glance**
 > **Module purpose:** Self-service page where a signed-in user views and edits their own identity fields and changes their password &nbsp;·&nbsp; **Audience:** The signed-in user themselves &nbsp;·&nbsp; **Access:** authenticated-only — the `/profile` route carries no `requiredPermission` and no `feature` key &nbsp;·&nbsp; **Mounted twice:** `/profile` (platform view) and `/cluster-admin/:clusterId/profile` (cluster-admin view) both render the same `Profile` component with identical content and data — only the chrome differs (§1) &nbsp;·&nbsp; **Key entities/tables:** `user`, `user_info`, `business_unit` (read-only display) &nbsp;·&nbsp; **Sub-pages:** 0
 
-![Profile screen](/screenshots/platform/profile/index.png)
+![Profile screen](/screenshots/backstage/profile/index.png)
 
 ## 1. Overview
 

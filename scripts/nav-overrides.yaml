@@ -129,6 +129,9 @@ books:
           - slug: users
             label_en: "Users"
             label_th: "Users"
+          - slug: customers
+            label_en: "Customers"
+            label_th: "Customers"
       - label_en: "License Management"
         label_th: "License Management"
         modules:
@@ -138,6 +141,16 @@ books:
           - slug: license-catalog
             label_en: "License Catalog"
             label_th: "License Catalog"
+          - slug: license-intakes
+            label_en: "License Intakes"
+            label_th: "License Intakes"
+          - slug: storage-usage
+            label_en: "Storage Usage"
+            label_th: "Storage Usage"
+          # ai-credits: no SPA menu row; hidden by default behind license_ai_credit.
+          - slug: ai-credits
+            label_en: "AI Credits"
+            label_th: "AI Credits"
       - label_en: "Content"
         label_th: "Content"
         modules:
@@ -208,6 +221,9 @@ books:
           - slug: backstage-migrations
             label_en: "Backstage Migrations"
             label_th: "Backstage Migrations"
+          - slug: db-objects
+            label_en: "DB Objects"
+            label_th: "DB Objects"
           - slug: database-pools
             label_en: "Database Pools"
             label_th: "Database Pools"

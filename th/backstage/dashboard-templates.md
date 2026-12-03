@@ -2,7 +2,7 @@
 title: Dashboard Templates (เทมเพลตแดชบอร์ด)
 description: เทมเพลต widget แดชบอร์ดที่แพลตฟอร์มจัดการ — widget "system" แบบอ่านอย่างเดียวที่แสดงบนแดชบอร์ดโมดูลของทุก BU และชุด "BU default" ที่มีเวอร์ชันซึ่งเจ้าหน้าที่ deploy เข้าแดชบอร์ดของแต่ละ business unit
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:40:00.000Z
 tags: book/backstage, dashboard-templates
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -18,7 +18,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 | **BU default** (`bu_default`) | board widget ของ BU เองที่แก้ไขได้ (`tb_dashboard_bu_widget`) รวมถึงหน้า `/dashboard` หลัก | ถูก**คัดลอก**เข้าฐานข้อมูล tenant ของ BU ด้วย action **Deploy** ที่สั่งชัดเจน และติดตามเทียบกับหมายเลขเวอร์ชันส่วนกลางหนึ่งค่า |
 
 > **At a Glance**
-> **หน้าจอ:** `DashboardTemplateManagement` พร้อมแท็บ System / BU default / Deploy &nbsp;·&nbsp; **Route:** `/dashboard-templates` (`?tab=system|bu_default|deploy`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.content`, `permission: 'dashboard_template.read'`, `feature: 'dashboard_templates'` (`backstageNav.ts:30`) &nbsp;·&nbsp; **Permission key:** `dashboard_template.read` / `.create` / `.update` / `.delete` / `.deploy` &nbsp;·&nbsp; **API:** `/api-system/dashboard-templates[/...]` &nbsp;·&nbsp; **ตาราง:** `tb_dashboard_widget_template`, `tb_dashboard_bu_default_version` &nbsp;·&nbsp; **หน้าย่อย:** 3 &nbsp;·&nbsp; **e2e suite:** ไม่มี
+> **หน้าจอ:** `DashboardTemplateManagement` พร้อมแท็บ System / BU default / Deploy &nbsp;·&nbsp; **Route:** `/dashboard-templates` (`?tab=system|bu_default|deploy`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.content`, `permission: 'dashboard_template.read'`, `feature: 'dashboard_templates'` (`backstageNav.ts:30`) &nbsp;·&nbsp; **Permission key:** `dashboard_template.read` / `.create` / `.update` / `.delete` / `.deploy` &nbsp;·&nbsp; **API:** `/api-system/dashboard-templates[/...]` &nbsp;·&nbsp; **ตาราง:** `tb_dashboard_widget_template`, `tb_dashboard_bu_default_version` &nbsp;·&nbsp; **หน้าย่อย:** 3 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §9) ไม่ครอบคลุมการสร้าง แก้ไข หรือ deploy
 
 ## 1. ภาพรวม
 
@@ -113,3 +113,4 @@ endpoint เขียนและ deploy ใช้ `BackstagePermissionGuard` �
 - Gateway: `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_dashboard-templates/` (`api-system/dashboard-templates`, deploy ใต้ `api-system/dashboard-templates/deploy`)
 - Micro-cluster: `apps/micro-cluster/src/cluster/dashboard-template/` Micro-data: `micro-data/service/bu_widget_deploy.go`
 - ที่เกี่ยวข้อง: [Report Templates](/th/backstage/report-templates) (โมดูลอีกตัวในกลุ่ม "Content"), [Feature Flags](/th/backstage/feature-flags)
+- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (เพิ่มใน carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — smoke แบบอ่านอย่างเดียวสามเคส (TC-DTP-010001–TC-DTP-010003): หน้า render หัวข้อ "Dashboard Templates", sidebar มีลิงก์ไป `/dashboard-templates` และมีมุมมอง "System widgets" กับ "BU default" โดยตาราง widget ไม่ว่างเมื่อ `GET /api-system/dashboard-templates` คืน system widget guard แบบอ่านอย่างเดียวยกเลิกการเขียนทุกครั้ง จึงไม่มีการกดปุ่มที่ทำงานจริง

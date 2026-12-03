@@ -2,7 +2,7 @@
 title: Tenant Seed
 description: Fleet-wide screen that checks which business-unit databases are missing baseline seed data (running codes, templates, adjustment types and similar) and fills the gaps by streaming a per-BU seed run.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:40:00.000Z
 tags: book/backstage, tenant-seed
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 Every business unit has its own tenant database. A freshly created or long-lived tenant can be missing baseline rows the inventory application assumes exist: document running-code formats, vendor business types, GL journal prefixes, notification templates, adjustment types and so on. **Tenant Seed** is the console that finds those gaps across the whole fleet and fills them, create-if-missing only, without touching rows that already exist. It is the data counterpart of [Tenant Migrations](/en/backstage/tenant-migrations), which handles schema changes.
 
 > **At a Glance**
-> **Screen:** `TenantSeedManagement` (+ `SeedFleetSummary`, `SeedSetPickerDialog`) at `/tenant-seeds` &nbsp;·&nbsp; **Nav:** Organization group, child of Business Units (`parentPath: '/business-units'`), `permission: 'tenant_seed.read'`, `feature: 'tenant_seeds'` (`backstageNav.ts:18`) &nbsp;·&nbsp; **Permission keys:** `tenant_seed.read` (status), `tenant_seed.apply` (seed) &nbsp;·&nbsp; **API:** `GET /api-system/tenant/seeds/:bu_id/status`, `POST /api-system/tenant/seeds/:bu_id/deploy/stream` (NDJSON) &nbsp;·&nbsp; **Kill switch:** gateway env `TENANT_MIGRATION_API_ENABLED` must be true &nbsp;·&nbsp; **Seed sets:** 8 &nbsp;·&nbsp; **Sub-pages:** 2 &nbsp;·&nbsp; **e2e suite:** none
+> **Screen:** `TenantSeedManagement` (+ `SeedFleetSummary`, `SeedSetPickerDialog`) at `/tenant-seeds` &nbsp;·&nbsp; **Nav:** Organization group, child of Business Units (`parentPath: '/business-units'`), `permission: 'tenant_seed.read'`, `feature: 'tenant_seeds'` (`backstageNav.ts:18`) &nbsp;·&nbsp; **Permission keys:** `tenant_seed.read` (status), `tenant_seed.apply` (seed) &nbsp;·&nbsp; **API:** `GET /api-system/tenant/seeds/:bu_id/status`, `POST /api-system/tenant/seeds/:bu_id/deploy/stream` (NDJSON) &nbsp;·&nbsp; **Kill switch:** gateway env `TENANT_MIGRATION_API_ENABLED` must be true &nbsp;·&nbsp; **Seed sets:** 8 &nbsp;·&nbsp; **Sub-pages:** 2 &nbsp;·&nbsp; **e2e suite:** read-only smoke only (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §7); no check or seed coverage
 
 ## 1. Overview
 
@@ -93,3 +93,4 @@ Every call logs an audit line `tenant-seed.audit` with actor (`ci:deploy-token`,
 - Gateway: `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/tenant-seeds/tenant-seeds.controller.ts` (`@Controller('api-system/tenant/seeds')`), guard `src/auth/guards/tenant-migration.guard.ts`.
 - Micro-business: `apps/micro-business/src/authen/tenant_seed/` (`tenant_seed.service.ts`, `seed-sets/`).
 - Related: [Tenant Migrations](/en/backstage/tenant-migrations), [Business Units](/en/backstage/business-units), [Tenant Imports](/en/backstage/tenant-imports).
+- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (added in carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — read-only smoke cover, three cases (TC-TSD-010001–TC-TSD-010003): the page renders its "Tenant seed data" heading, the sidebar links to `/tenant-seeds`, and the summary card's "… / N tenants seeded" matches the number of business units that have a tenant schema. A read-only guard aborts any write, so no operational button is ever clicked.

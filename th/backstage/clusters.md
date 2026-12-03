@@ -2,7 +2,7 @@
 title: คลัสเตอร์ (Clusters)
 description: ภาพรวมโมดูล Clusters — กลุ่ม tenant ระดับบนสุดที่เป็นเจ้าของ business unit และ user ตามไลเซนส์ ปัจจุบันอ้างอิงจาก licence ledger แบบมีวันหมดอายุแทน cap แบบ static เดิม
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:18:28.000Z
 tags: backstage/clusters, carmen-software
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-05-19T00:00:00.000Z
 > **At a Glance**
 > **วัตถุประสงค์ของโมดูล:** container ของ tenant ที่รวม business unit (BU) และ user ที่ผูกกับ BU เหล่านั้น และลิงก์ไปยัง licence ledger ที่ปัจจุบันเป็นที่เก็บ cap ของจำนวน BU และจำนวนที่นั่ง &nbsp;·&nbsp; **กลุ่มผู้ใช้:** นักพัฒนาและ QA ที่ทำงานกับ Backstage SPA; การเข้าถึงของ operator ต้องได้รับ grant permission `cluster.*` ([rbac](/th/backstage/rbac)) และ feature flag `clusters` ต้องเปิดอยู่ &nbsp;·&nbsp; **เอนทิตี/ตารางหลัก:** `tb_cluster` (ฟิลด์: `code`, `name`, `alias_name`, `logo_file_token`, `avatar_file_token`, `is_active`, `doc_version`, soft-delete trio — **ไม่มีคอลัมน์ licence-cap อีกต่อไป**), `tb_business_unit` (1:N), `tb_cluster_user` (M:N join ที่ถือ role per-cluster เป็น `admin`/`user` — **ไม่มี `parent_bu_id` แล้ว**), `tb_cluster_license` (ledger การซื้อโควตา BU ของ cluster) &nbsp;·&nbsp; `tb_cluster_note` (ใหม่ 2026-10-26 — บันทึกภายในและไฟล์ของเจ้าหน้าที่) &nbsp;·&nbsp; **หน้าย่อย:** 3 &nbsp;·&nbsp; **Permission key:** `cluster.read` (list/nav) + `cluster.create`/`cluster.update`/`cluster.delete` บวก `activity_log.read` (View History) และ `cluster_note.view`/`cluster_note.manage` ใหม่ (แท็บ Notes) &nbsp;·&nbsp; **Feature-flag key:** `clusters` &nbsp;·&nbsp; **superAdminOnly:** ไม่ใช่ — gate ด้วย permission ไม่ใช่ flag แบบ super-admin-only (อ้างอิง `../carmen-backstage/src/components/nav/backstageNav.ts`)
 
-![คลัสเตอร์ (Clusters) screen](/screenshots/platform/clusters/index.png)
+![คลัสเตอร์ (Clusters) screen](/screenshots/backstage/clusters/index.png)
 
 ## 1. ภาพรวม
 
@@ -45,7 +45,7 @@ dateCreated: 2026-05-19T00:00:00.000Z
 
 ## 3. แนวคิดสำคัญ
 
-- **Cluster** — container ที่มีชื่อ ประกอบด้วย `code`, `name`, `alias_name` (ไม่เกิน 3 ตัวอักษร), flag `is_active` ส่วน soft-delete ติดตามผ่าน `deleted_at` / `deleted_by_name` **ไม่มีคอลัมน์ licence-cap อีกต่อไป** — `max_license_bu` ถูกถอดออกทั้งจาก Prisma model และทุก path อ่าน/เขียนฝั่ง SPA (โค้ดฝั่ง SPA ตัวสุดท้ายที่อ่านค่านี้ถูกลบโดย commit `7fda015`)
+- **Cluster** — container ที่มีชื่อ ประกอบด้วย `code`, `name`, `alias_name` (ไม่เกิน 3 ตัวอักษร), flag `is_active` ส่วน soft-delete ติดตามผ่าน `deleted_at` / `deleted_by_name` **ไม่มีคอลัมน์ licence-cap อีกต่อไป** — `max_license_bu` ถูกถอดออกทั้งจาก Prisma model และทุก path อ่าน/เขียนฝั่ง SPA (โค้ดฝั่ง SPA ตัวสุดท้ายที่อ่านค่านี้ถูกลบโดย commit `7fda015`) หน้ารายการแสดง code เป็นบรรทัดที่สองใต้ชื่อ (ไม่แสดงเมื่อ code ตรงกับชื่อ) ต่ำกว่า viewport 1340 px แสดงเป็นการ์ดหนึ่งใบต่อ cluster และลบหลายแถวพร้อมกันได้เฉพาะ cluster ที่ไม่มี business unit (ใหม่ 2026-11)
 - **Branding (logo + avatar)** — แต่ละ cluster มี **logo** สี่เหลี่ยมผืนผ้าและ **avatar** สี่เหลี่ยมจัตุรัส เก็บเป็น file token และ API คืนค่าเป็น presigned object ฝังในตัว ปุ่มอัปโหลดตอนนี้อยู่ในส่วนหัว `ClusterPlate` แบบกะทัดรัด ไม่ใช่แท็บ/ส่วน "Branding" แยกต่างหากแล้ว
 - **Cluster ↔ Business Unit (1:N)** — BU ทุกตัวถือ `cluster_id`
 - **Cluster ↔ User (M:N ผ่าน `tb_cluster_user`)** — เพิ่ม user เข้า cluster โดย insert row ที่มี key fields คือ `user_id`, `cluster_id`, `role` (`admin` | `user`), `is_active` **ไม่มี `parent_bu_id` แล้ว** — คอลัมน์นี้ถูกถอดออกจาก schema และแท็บ Users กับ dialog Add User ไม่มี field ของ Business Unit อีกต่อไป

@@ -2,7 +2,7 @@
 title: บันทึกกิจกรรม — โมเดลข้อมูล (Data Model)
 description: ทุกฟิลด์ของเรคคอร์ด tb_activity_event — ใครเป็นคนเขียน ฟิลด์ไหนจำเป็น ฟิลด์ที่เพิ่มเข้ามาเฉพาะตอนอ่าน พร้อมงาน retention 365 วันและ rollup รายวันที่คุมว่าแถวมีชีวิตอยู่นานแค่ไหน
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, activity-events, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -12,7 +12,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 หน้านี้บันทึก `tb_activity_event` ตาราง UI telemetry แบบ append-only ที่อยู่เบื้องหลัง [Activity Events](/th/backstage/activity-events) และโมดูลพี่น้องที่เป็นตัวสรุป [Usage Analytics](/th/backstage/usage-analytics) มันไม่ใช่ `tb_activity` ตาราง change-history/audit ที่อยู่เบื้องหลังปุ่ม "View History" ที่อื่นในผลิตภัณฑ์ — ดูความแตกต่างเต็ม ๆ ที่ §2 ของหน้าหลัก ไม่มีเนื้อหาส่วนไหนในหน้านี้พูดถึง `tb_activity`
 
-โมเดลนี้นิยามอยู่ที่ `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:1813-1840` (HEAD `c9d788829`, 2026-10-27) คอมเมนต์หัวไฟล์ของมันเองระบุเจตนาการออกแบบไว้ตรง ๆ และเส้นทาง write/retention ด้านล่างก็ยืนยันสิ่งนี้ ไม่ใช่แค่พูดซ้ำ: "Raw UI telemetry (append-only) — ไม่มี soft delete / audit columns โดยตั้งใจ: ปริมาณสูง ไม่แก้ไขราย row มีแต่ retention job ลบเป็นชุด (micro-cronjobs)" (`schema.prisma:1818-1819`)
+โมเดลนี้นิยามอยู่ที่ `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:2182-2209` (HEAD `c9d788829`, 2026-10-27) คอมเมนต์หัวไฟล์ของมันเองระบุเจตนาการออกแบบไว้ตรง ๆ และเส้นทาง write/retention ด้านล่างก็ยืนยันสิ่งนี้ ไม่ใช่แค่พูดซ้ำ: "Raw UI telemetry (append-only) — ไม่มี soft delete / audit columns โดยตั้งใจ: ปริมาณสูง ไม่แก้ไขราย row มีแต่ retention job ลบเป็นชุด (micro-cronjobs)" (`schema.prisma:2187-2188`)
 
 ## 1. เรคคอร์ด (Record)
 
@@ -26,7 +26,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 | `app_id` | uuid | ไม่จำเป็น | **Server** จาก header `x-app-id` | ค่าเดียวกันทุกแถวในหนึ่ง batch (หนึ่ง HTTP request = หนึ่ง header); เป็น `null` ถ้า header หายไปหรือไม่ใช่ UUID |
 | `domain` | string, สูงสุด 253 ตัวอักษร | ไม่จำเป็น | **Server** จาก header `Origin` | เฉพาะ hostname (ตัด scheme/port/path ออก, แปลงเป็นตัวพิมพ์เล็ก); เป็น `null` ถ้า `Origin` หายไปหรือแปลงไม่ได้ |
 | `user_agent` | string, สูงสุด 512 ตัวอักษร | ไม่จำเป็น | **Server** จาก header `User-Agent` | ตัดความยาวเหลือ 512 ตัวอักษรก่อนบันทึก |
-| `event_type` | enum: `click` \| `page_view` | เสมอ | Client ต่อ event | `enum_activity_event_type` (`schema.prisma:1813-1816`) |
+| `event_type` | enum: `click` \| `page_view` | เสมอ | Client ต่อ event | `enum_activity_event_type` (`schema.prisma:2182-2185`) |
 | `page_path` | string, สูงสุด 512 ตัวอักษร | เสมอ | Client ต่อ event | `window.location.pathname` ณ ขณะเกิด event |
 | `element_id` | string, สูงสุด 100 ตัวอักษร | ไม่จำเป็น | Client เฉพาะ event ประเภท `click` | ได้จากลำดับ: attribute `data-track` → `id` ของ element → `aria-label` → ข้อความที่ตัดช่องว่างแล้ว ไม่เคยถูกตั้งค่าสำหรับ `page_view` |
 | `element_text` | string, สูงสุด 200 ตัวอักษร | ไม่จำเป็น | Client เฉพาะ event ประเภท `click` | `textContent` ของ element ที่ถูกคลิก ตัดช่องว่างแล้ว ไม่เคยถูกตั้งค่าสำหรับ `page_view` |
@@ -61,7 +61,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ### 4.1 Retention — คำตอบ และจุดที่บังคับใช้จริง
 
-**แถวดิบถูกเก็บไว้ 365 วัน แล้วถูกลบทิ้งจริง** จุดบังคับใช้คือ `ActivityRetentionExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_retention.go` เต็ม) ถูก dispatch เมื่อ `job_type` ของ cron job เป็น `"activity_retention"` (`executor.go:84-85`) มันทำงานเป็นลูปลบแบบแบ่ง batch ไม่ใช่คำสั่งเดียว:
+**แถวดิบถูกเก็บไว้ 365 วัน แล้วถูกลบทิ้งจริง** จุดบังคับใช้คือ `ActivityRetentionExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_retention.go` เต็ม) ถูก dispatch เมื่อ `job_type` ของ cron job เป็น `"activity_retention"` (`executor.go:88-89`) มันทำงานเป็นลูปลบแบบแบ่ง batch ไม่ใช่คำสั่งเดียว:
 
 ```
 DELETE FROM tb_activity_event
@@ -80,7 +80,7 @@ WHERE id IN (
 
 ### 4.2 Rollup — อะไร feed เข้า `tb_activity_event_daily` และใครอ่านมันบ้าง
 
-ก่อน retention จะรันในแต่ละวัน มีงานที่สองสรุปยอดแถวดิบล่าสุดเข้า `tb_activity_event_daily` (`schema.prisma:1845-1860`) — ตารางสรุปที่ key ด้วย `(day, bu_code, domain, app_id, event_type, page_path, element_id)` เก็บ `clicks`/`sessions`/`users` จุดบังคับใช้คือ `ActivityRollupExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_rollup.go` เต็ม 80 บรรทัด) ถูก dispatch เมื่อ `job_type = "activity_rollup"` (`executor.go:82-83`) seed ไว้เป็น active ที่ `cron_expression = '30 3 * * *'` (03:30 ทุกวัน ก่อนหน้า retention ตอน 04:00), `job_data = {"days_back":2}` (`migrations/20260730092930_seed_activity_rollup_job.up.sql`) มันจะสรุปยอดใหม่ทีละหนึ่งวันปฏิทินแบบ **UTC** เต็มวัน ย้อนหลังไป `days_back` วัน และข้ามวันปัจจุบัน (ที่ยังไม่จบ) เสมอ การ upsert ใช้ `ON CONFLICT ... DO UPDATE` การรันซ้ำสำหรับวันที่สรุปไปแล้วจึงปลอดภัยและ idempotent — เป็นการออกแบบที่คอมเมนต์ของไฟล์เองยืนยันว่าตั้งใจ ("Idempotent — upserts via `ON CONFLICT` so re-running the same day is safe")
+ก่อน retention จะรันในแต่ละวัน มีงานที่สองสรุปยอดแถวดิบล่าสุดเข้า `tb_activity_event_daily` (`schema.prisma:2214-2229`) — ตารางสรุปที่ key ด้วย `(day, bu_code, domain, app_id, event_type, page_path, element_id)` เก็บ `clicks`/`sessions`/`users` จุดบังคับใช้คือ `ActivityRollupExecutor.Execute()` (`../micro-cronjobs/internal/executor/activity_rollup.go` เต็ม 80 บรรทัด) ถูก dispatch เมื่อ `job_type = "activity_rollup"` (`executor.go:86-87`) seed ไว้เป็น active ที่ `cron_expression = '30 3 * * *'` (03:30 ทุกวัน ก่อนหน้า retention ตอน 04:00), `job_data = {"days_back":2}` (`migrations/20260730092930_seed_activity_rollup_job.up.sql`) มันจะสรุปยอดใหม่ทีละหนึ่งวันปฏิทินแบบ **UTC** เต็มวัน ย้อนหลังไป `days_back` วัน และข้ามวันปัจจุบัน (ที่ยังไม่จบ) เสมอ การ upsert ใช้ `ON CONFLICT ... DO UPDATE` การรันซ้ำสำหรับวันที่สรุปไปแล้วจึงปลอดภัยและ idempotent — เป็นการออกแบบที่คอมเมนต์ของไฟล์เองยืนยันว่าตั้งใจ ("Idempotent — upserts via `ON CONFLICT` so re-running the same day is safe")
 
 `tb_activity_event_daily` **ไม่เคยถูกลบ** โดยงานทั้งสองนี้ หรือโดยสิ่งอื่นใดที่พบ: การ grep ประวัติ migration/model ทั้งหมดหาคำว่า `tb_activity_event_daily` นอกเหนือจากตอนสร้างตารางเองกับ `INSERT` ของ rollup เจอ `DELETE` อยู่แค่จุดเดียว และมันไม่ใช่กลไก retention — เป็นคำสั่งครั้งเดียวที่มี guard อยู่ใน schema migration ตัวหนึ่ง (`20260731000000_activity_event_client_context/migration.sql`) ที่ล้างตาราง *เฉพาะเมื่อ* unique index ของมันยังไม่มีคอลัมน์ `domain`/`app_id` ที่กำลังถูกเพิ่มใน migration เดียวกัน เพื่อป้องกันไม่ให้ rollup รอบถัดไปนับซ้ำภายใต้ key แบบเก่า มันรันได้อย่างมากแค่ครั้งเดียว เป็น no-op บนฐานข้อมูลใดก็ตามที่ apply ไปแล้ว และไม่เกี่ยวข้องกับ retention 365 วันของแถวดิบที่รันต่อเนื่องอยู่เลย
 
@@ -95,7 +95,7 @@ WHERE id IN (
 
 ## 6. แหล่งอ้างอิง
 
-- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:1813-1860` (HEAD `c9d788829`, 2026-10-27) — `enum_activity_event_type`, `tb_activity_event`, `tb_activity_event_daily`, และคอมเมนต์หัวไฟล์ของแต่ละตัว
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma:2182-2229` (HEAD `c9d788829`, 2026-10-27) — `enum_activity_event_type`, `tb_activity_event`, `tb_activity_event_daily`, และคอมเมนต์หัวไฟล์ของแต่ละตัว
 - `../carmen-turborepo-backend/apps/backend-gateway/src/common/dto/activity-event/activity-event.dto.ts` (เต็ม) — `ActivityEventSchema`/`ActivityEventBatchSchema`, เพดานความยาวของทุกฟิลด์และเพดาน batch 1–100 event
 - `../carmen-turborepo-backend/apps/backend-gateway/src/common/helpers/extract_client_context.ts` (เต็ม 62 บรรทัด) — `ExtractClientContext()`, การประทับ `app_id`/`domain`/`user_agent` พร้อมเพดาน/ค่า fallback
 - `../carmen-turborepo-backend/apps/backend-gateway/src/application/analytics-events/analytics-events.controller.ts` (เต็ม) — `POST api/analytics-events`, `ExtractRequestHeader` สำหรับ `user_id`, guard ต่าง ๆ
@@ -105,7 +105,7 @@ WHERE id IN (
 - `../carmen-frontend/lib/analytics.ts:30-42` (HEAD `72d6cd340`, 2026-09-04) — รูปร่าง `AnalyticsEvent` ฝั่ง client (ยืนยันว่าไม่มี `user_id` อยู่ในนั้น)
 - `../micro-cronjobs/internal/executor/activity_retention.go` (เต็ม, HEAD `d17d8eb9bc3`, 2026-09-04) — executor การลบแบบ batch สำหรับ retention
 - `../micro-cronjobs/internal/executor/activity_rollup.go` (เต็ม 80 บรรทัด) — executor การ upsert รายวันสำหรับ rollup
-- `../micro-cronjobs/internal/executor/executor.go:73-92` — switch การ dispatch ตาม `job.JobType` ยืนยันว่า job type ทั้งสองต่อเข้ากับ executor ของตัวเองจริง
+- `../micro-cronjobs/internal/executor/executor.go:77-100` — switch การ dispatch ตาม `job.JobType` ยืนยันว่า job type ทั้งสองต่อเข้ากับ executor ของตัวเองจริง
 - `../micro-cronjobs/migrations/20260730093731_seed_activity_retention_job.up.sql` — cron entry retention ที่ seed ไว้และ active (365 วัน, 04:00 ทุกวัน)
 - `../micro-cronjobs/migrations/20260730092930_seed_activity_rollup_job.up.sql` — cron entry rollup ที่ seed ไว้และ active (03:30 ทุกวัน, ย้อนหลัง 2 วัน)
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/migrations/20260731000000_activity_event_client_context/migration.sql` — การล้าง `tb_activity_event_daily` แบบครั้งเดียวที่มี guard ผูกกับการเปลี่ยน dimension key `domain`/`app_id` ไม่ใช่กลไก retention

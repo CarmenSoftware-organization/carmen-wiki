@@ -2,7 +2,7 @@
 title: Broadcasts — สิทธิ์การเข้าถึง (Permissions)
 description: สี่คีย์ broadcast.* (read/send/update/delete) กั้นหน้าจอ List/Compose/Edit และ endpoint ฝั่ง server ที่ตรงกัน — เนื้อหาถูกล็อกเมื่อออกอากาศแล้ว
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, broadcasts, permissions
 editor: markdown
 dateCreated: 2026-06-10T16:00:00.000Z
@@ -23,9 +23,9 @@ Broadcasts ย้ายจาก key gate เดียวมาเป็นส�
 
 | Surface | กลไก | Key | แหล่งที่มา |
 |---|---|---|---|
-| route `/broadcasts` + รายการใน nav | `PrivateRoute` / nav filter | `broadcast.read` | `src/App.tsx`, `src/components/nav/backstageNav.ts` |
-| route `/broadcasts/:id/edit` (เปิดในโหมดดู) | `PrivateRoute` | `broadcast.read` | `src/App.tsx` |
-| route `/broadcasts/new` | `PrivateRoute requiredPermission` | `broadcast.send` | `src/App.tsx` |
+| route `/broadcasts` + รายการใน nav | `PrivateRoute` / nav filter | `broadcast.read` + `feature="broadcasts"` | `src/App.tsx`, `src/components/nav/backstageNav.ts` |
+| route `/broadcasts/:id/edit` (เปิดในโหมดดู) | `PrivateRoute` | `broadcast.read` + `feature="broadcasts"` | `src/App.tsx` |
+| route `/broadcasts/new` | `PrivateRoute requiredPermission` | `broadcast.send` + `feature="broadcasts"` | `src/App.tsx` |
 | "New Broadcast" (หัวหน้า List + empty state) | `<Can>` | `broadcast.send` | `BroadcastManagement.tsx` |
 | ปุ่ม Send (Compose) | `<Can>` | `broadcast.send` | `BroadcastCompose.tsx` |
 | แท็บ audience "All users" + "Specific users" | in-component `hasPermission('broadcast.send')` | `broadcast.send` | `BroadcastCompose.tsx` — code ป้องกันที่ไปไม่ถึงจริง เพราะการเข้าหน้านี้ได้ก็ต้องมี key เดียวกันอยู่แล้ว |

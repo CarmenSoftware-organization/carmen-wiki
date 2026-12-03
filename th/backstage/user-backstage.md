@@ -2,7 +2,7 @@
 title: ผู้ใช้ Backstage (Backstage Users)
 description: มอบ role แบบ RBAC — ทั้งแพลตฟอร์มหรือเฉพาะ cluster — ให้บัญชีผู้ใช้ที่มีอยู่แล้ว หน้าจอทะเบียนสิทธิ์ที่แยกออกมาจาก RBAC และ Users
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, user-backstage
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Component:** `UserBackstageManagement` (รายการ) &nbsp;·&nbsp; `UserBackstageEdit` (detail รายบุคคล) &nbsp;·&nbsp; **Route:** `/backstage/user-backstage` &nbsp;·&nbsp; `/backstage/user-backstage/:userId` — **สังเกตว่าพารามิเตอร์คือ `:userId` และไม่มี `/edit` ต่อท้าย** ต่างจาก edit route แทบทุกตัวในหนังสือเล่มนี้ &nbsp;·&nbsp; **Nav:** `permission: 'user_backstage.read'`, `feature: 'user_backstage'`, `groupKey: 'navGroup.backstage'` (`backstageNav.ts:48`) — **ไม่ใช่** `superAdminOnly` &nbsp;·&nbsp; **Permission key:** `user_backstage.read` (ทั้งสอง route) + `user_backstage.manage` (ทุกจุดที่เขียนได้บนทั้งสองหน้าจอ) &nbsp;·&nbsp; **ข้อพึ่งพาที่สองที่ไม่ได้ประกาศไว้:** ส่วนใหญ่ที่หน้า detail แสดงยังต้องการ `user.read` ด้วย ซึ่งเป็นคีย์ของโมดูล [Users](/th/backstage/users) ที่ route guard ของโมดูลนี้เองไม่เคยตรวจ — ดู §4 และ [Permissions](/th/backstage/user-backstage/permissions) §3 สำหรับการไล่รอยแบบเต็ม &nbsp;·&nbsp; **e2e suite:** `user-platform` (2 specs) — มี coverage ต่างจากโมดูลส่วนใหญ่ในชุดนี้ แต่ทั้งสอง spec เล็งไปที่ UI ที่หน้าจอนี้ไม่มีแล้ว — ดู [UI Screens](/th/backstage/user-backstage/ui-screens) §4 &nbsp;·&nbsp; **หน้าย่อย:** 2
 
-![ผู้ใช้ Backstage (Backstage Users) screen](/screenshots/platform/user-backstage/index.png)
+![ผู้ใช้ Backstage (Backstage Users) screen](/screenshots/backstage/user-backstage/index.png)
 
 ## 1. ภาพรวม
 

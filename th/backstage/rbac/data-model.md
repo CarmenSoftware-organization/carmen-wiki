@@ -2,7 +2,7 @@
 title: Backstage Roles — แบบจำลองข้อมูล (Data Model)
 description: ตาราง RBAC ทั้งห้า — permission catalog, role, join role-permission, assignment แบบมี scope, flag super-admin — การ rollout doc_version เมื่อ 2026-07-16 และความต่างจาก shape ของ SPA
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T10:57:17.000Z
 tags: book/backstage, rbac, data-model
 editor: markdown
 dateCreated: 2026-06-10T15:00:00.000Z
@@ -51,6 +51,31 @@ permission catalog หนึ่ง row ต่อ action ที่มอบสิ
 - `@@unique([resource, action, deleted_at])` — map `"backstage_permission_resource_action_deleted_at_u"` — หนึ่ง live row ต่อ key; key ที่ถูก soft-delete สามารถนำกลับมาใหม่ได้
 
 **Index:** ไม่มีนอกเหนือจาก unique map
+
+**Key ที่เพิ่มตั้งแต่ 2026-10-27** (`seed.backstage-permission.data.ts`, backend `0439c1646`) comment หัวไฟล์ seed ไม่ระบุจำนวน resource อีกแล้ว (ตัดคำว่า "23 active resources" ออก) มี row ใหม่เก้า row:
+
+| Key | คำอธิบายใน seed | ใช้ที่ |
+|---|---|---|
+| `subscription.approve` | ยืนยันหรือปฏิเสธ license intake ที่รออยู่ (ผูกยอดขายที่ถูก push เข้ามากับ BU และออก licence ให้) | ปุ่ม confirm/reject ของ [License Intakes](/th/backstage/license-intakes) |
+| `storage_quota.read` | ดูการใช้พื้นที่และโควตาต่อ BU | [Storage Usage](/th/backstage/storage-usage), การ์ดพื้นที่จัดเก็บในหน้า BU Edit (เฉพาะสิทธิ์ระดับ backstage ทั้งระบบ) |
+| `storage_quota.manage` | แก้โควตาพื้นที่ต่อ BU, ตั้ง flag exempt และสั่งวัดขนาด | ปุ่ม measure ของ Storage Usage, reclaim บนการ์ดพื้นที่จัดเก็บของ BU |
+| `db_object.read` | ดูทะเบียนกลางของ view, function และ procedure ของ tenant และเทียบทุก BU กับทะเบียนนั้น | รายการของ [DB Objects](/th/backstage/db-objects) |
+| `db_object.manage` | สร้าง แก้ไข import และลบ definition ในทะเบียนกลาง | การเขียน definition ใน DB Objects |
+| `db_object.approve` | อนุมัติ definition ในทะเบียนกลางเพื่อให้ apply กับ BU ได้จริง | การอนุมัติใน DB Objects |
+| `tenant_reset.apply` | ล้าง schema ของ BU ทดสอบที่อยู่ใน allow-list แล้ว apply base seed ใหม่ (ย้อนกลับไม่ได้) | `POST api-system/tenant/resets/:bu_id` (ไม่มีหน้าจอใน SPA) |
+| `customer.read` | ดูลูกค้า (เลข AR) และ BU ที่ลูกค้ารายนั้นเป็นผู้จ่าย | [Customers](/th/backstage/customers) |
+| `customer.manage` | สร้าง แก้ไข และลบลูกค้า และผูก BU เข้ากับลูกค้า | การเขียนข้อมูลลูกค้า, การผูก BU กับลูกค้า |
+
+**Grant ของ role ที่ seed ไว้สำหรับ key ใหม่** (`seed.backstage-role-permission.data.ts`):
+
+| Role | ได้เพิ่ม |
+|---|---|
+| Backstage Admin | `db_object.*`, `storage_quota.*`, `customer.*` และ `subscription.approve` ผ่าน wildcard `subscription.*` ที่มีอยู่เดิม |
+| Support Manager | `subscription.approve` (ระบุชื่อตรง; เจ้าของตัดสินเมื่อ 2026-10-29), `storage_quota.read`, `customer.read`, `customer.manage` |
+| Support Staff | `customer.read` |
+| Security Officer | ไม่มี |
+
+`tenant_reset.apply` ไม่ถูกผูกกับ role ใดเลยโดยตั้งใจ comment ใน seed ระบุว่าล้าง BU ได้เฉพาะ deploy token หรือ super admin เท่านั้น
 
 ### 2.2 `tb_backstage_role`
 
@@ -225,6 +250,7 @@ REST surface ที่ service ของ SPA ใช้ (`roleService.ts`, `permi
 
 **หลัก (source of truth):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` (backend origin/main `c9d788829`, 2026-10-27) — model `tb_backstage_permission` (บรรทัด 1288), `tb_backstage_role` (บรรทัด 1307), `tb_backstage_role_tb_permission` (บรรทัด 1327), `tb_user_tb_backstage_role` (บรรทัด 1348), `tb_backstage_super_admin` (บรรทัด 1371) เลขบรรทัดอ่านซ้ำเมื่อ 2026-10-27 และจะเลื่อนทุกครั้งที่โมดูลอื่นเพิ่มตารางก่อนหน้านี้ในไฟล์
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` และ `seed.backstage-role-permission.data.ts` (backend `0439c1646`, 2026-12-02) — row ของ key catalogue และ grant ของ role ที่เพิ่มตั้งแต่ 2026-10-27 (§2.1)
 
 **รอง (shape ฝั่ง consumer):**
 - `../carmen-backstage/src/types/index.ts` — `Role`, `PermissionCatalogItem`, `UserRoleAssignment`, `Scope`, `EffectivePermissions`, `RolesSummaryData`

@@ -2,7 +2,7 @@
 title: ผู้ดูแลคลัสเตอร์ — หน้าจอ UI (UI Screens)
 description: ClusterAdminEntry, ClusterProfile, BusinessUnitList/BusinessUnitForm, ClusterUsers, ClusterAdminLicenses (อ่านอย่างเดียว) และ Profile ที่ใช้ร่วม — จำกัดที่ :clusterId เดียว เทียบกับคู่ฝั่ง platform
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:19:57.000Z
 tags: book/backstage, cluster-admin, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,9 +13,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **หน้าจอ:** `ClusterAdminEntry` (`/cluster-admin`) &nbsp;·&nbsp; `ClusterProfile` (`/cluster-admin/:clusterId/cluster`) &nbsp;·&nbsp; `BusinessUnitList`/`BusinessUnitForm` (`/cluster-admin/:clusterId/business-units[/:buId/edit]`) &nbsp;·&nbsp; `ClusterUsers` (`/cluster-admin/:clusterId/users`) &nbsp;·&nbsp; `ClusterAdminLicenses` (`/cluster-admin/:clusterId/licenses` อ่านอย่างเดียวทั้งหมด) &nbsp;·&nbsp; `Profile` ที่ใช้ร่วมกัน (`/cluster-admin/:clusterId/profile`) &nbsp;·&nbsp; **Gate บนทุกหน้าจอต่อคลัสเตอร์:** ไม่มี RBAC permission key — กั้นด้วยสมาชิกภาพของคลัสเตอร์ผ่าน `isClusterAdminOf` แทน ตรวจก่อน feature flag เสมอ (ดู [Permissions](/th/backstage/cluster-admin/permissions)) &nbsp;·&nbsp; **การเขียนในหน้าจอกั้นด้วยการเข้าถึง route ได้เท่านั้น** — `canEdit` ของ `ClusterProfile` และ `BusinessUnitForm` คำนวณจากการเข้าถึงได้ล้วน ๆ ไม่มีการตรวจ permission หรือ role ใด ๆ ใน component เลย &nbsp;·&nbsp; **ไม่มี e2e suite** — ทุกคำกล่าวอ้างด้านล่างมาจากการอ่าน `../carmen-backstage` โดยตรง
 
-![ผู้ดูแลคลัสเตอร์ — หน้าจอ UI (UI Screens) screen](/screenshots/platform/cluster-admin/ui-screens.png)
+![ผู้ดูแลคลัสเตอร์ — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/cluster-admin/ui-screens.png)
 
-![ผู้ดูแลคลัสเตอร์ — หน้าจอ UI (UI Screens) form screen](/screenshots/platform/cluster-admin/ui-screens-form.png)
+![ผู้ดูแลคลัสเตอร์ — หน้าจอ UI (UI Screens) form screen](/screenshots/backstage/cluster-admin/ui-screens-form.png)
 
 ## 1. ภาพรวม
 
@@ -54,6 +54,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 1. **ไม่มีปุ่มสร้างเลยที่ไหนทั้งสิ้น** — ไม่มีปุ่มที่หัวเพจ ไม่มี CTA ที่ empty state คอมเมนต์ของ `BusinessUnitForm.tsx` เองระบุเหตุผล: "การสร้าง BU กิน `max_license_bu` (โควตา BU) ซึ่งเป็นการตัดสินใจระดับแพลตฟอร์ม" — route `/cluster-admin/:clusterId/business-units/new` ไม่มีอยู่เลย route แก้ไขที่อยู่ข้าง ๆ กันต้องมี `:buId` เดิมอยู่แล้วเสมอ
 2. **ป้าย "Over limit" ranking** บนคอลัมน์ Name ใช้สูตรเดียวกันเป๊ะกับที่ [Business Units](/th/backstage/business-units) บันทึกไว้สำหรับโมดูลของตัวเอง (`rankBusinessUnits()`/`countOverLimit()` ตรงกับ DB view `v_cluster_bu_quota` เป๊ะ) แต่ copy ซ้ำมาไว้ใน i18n namespace ของหน้านี้เอง แทนที่จะ import ข้ามโมดูล ตามธรรมเนียมที่คอมเมนต์ในซอร์สระบุว่า namespace ของแต่ละหน้าเป็นของ slice ตัวเอง
 3. **Action ที่หัวเพจมีแค่ Export** ส่วนที่เหลือเป็นรูปแบบเดียวกัน: ช่องค้นหาแบบ debounce, Filters sheet ตามสถานะ, state ที่แคชใน `localStorage` (คีย์ลงท้ายด้วย `_ca_business_units` ของหน้านี้เอง คนละชุดกับรายการฝั่ง platform) และคอลัมน์ audit Created/Updated ผ่าน `auditColumns()` ที่ใช้ร่วมกัน ตั้งแต่ PR #293 คอลัมน์ **HQ** เรียงฝั่ง server ได้ (`is_hq` เป็นคอลัมน์จริงที่ backend เรียงให้อยู่แล้ว — หัวคอลัมน์แค่ถูกปิดไว้ด้วย `enableSorting: false`)
+4. **คอลัมน์ Alias และแบนเนอร์ alias ที่ต้องแก้ (ใหม่ 2026-11)** คอลัมน์ **Alias** (monospace, `-` เมื่อว่าง) อยู่ถัดจาก Name และ avatar `BrandMark` ในช่อง Name ใช้ alias เป็นตัวอักษรเมื่อมี `AliasConflictBanner` ตัวเดียวกับหน้ารายการฝั่ง platform (ดู [Business Units — UI Screens](/th/backstage/business-units/ui-screens)) จะแสดงเมื่อ BU ใน **cluster นี้** มี alias ยาวเกิน 3 ตัวอักษรหรือซ้ำกับ BU อื่นในนี้ (`useAliasConflicts(clusterId)`) **View list** ตั้ง `?alias=conflicts` และแสดงรายการพร้อมคอลัมน์ "Needs fixing because"
 
 อันดับ/จำนวน Over-limit มาจากการดึงข้อมูลครั้งที่สองที่ไม่แบ่งหน้า ดึงทุก BU ในคลัสเตอร์ (จำเป็นเพราะการจัดอันดับต้องเห็นทุกแถว ไม่ใช่แค่หน้าปัจจุบัน) และ fail open — ถ้าดึงไม่สำเร็จ cap จะไม่รู้ค่าและป้ายจะไม่ render แทนที่จะโชว์ตัวเลขผิด
 
@@ -101,7 +102,7 @@ Shell แบบแท็บ (Members / Invitations) ไม่ใช่ราย�
 โครงหน้า (PR #291 จัดลำดับใหม่รอบ ledger ทั้งสี่):
 
 1. **`CapacityStrip`** — component เดียวกันและสองสระเดียวกันกับ `ClusterProfile` §3 อ่านค่า `bu_used`/`bu_cap`/`users_count`/`total_max_license_users` ของคลัสเตอร์เองตรง ๆ (ไม่ใช่ผลรวมฝั่ง client จากแถวที่โหลดด้านล่าง) แถบนี้กับของ `ClusterProfile` จึงไม่มีทางขัดแย้งกันเลย
-2. **`SubscriptionsCard`** (`clusterAdmin/licenses/SubscriptionsCard.tsx` บนฐาน `CoverageCard` ที่ใช้ร่วมกัน) — ทุก subscription ในคลัสเตอร์ จัดกลุ่มตาม BU และเรียงตามวันสิ้นสุด แต่ละแถวมี badge สถานะที่ backend คำนวณ แถบความคุ้มครอง และ badge ใกล้หมดอายุเทียบกับ `subscription_days` แถวลิงก์ไปแท็บ Licenses ของ BU ใน shell นี้ **แม้ผู้เรียกจะถือ `subscription.read` ด้วยก็ตาม** — ตามคอมเมนต์ใน source การออกจาก shell ของ cluster-admin กลางงานทำให้ผู้อ่านเสียบริบท
+2. **`SubscriptionsCard`** (`clusterAdmin/licenses/SubscriptionsCard.tsx` บนฐาน `CoverageCard` ที่ใช้ร่วมกัน) — ทุก subscription ในคลัสเตอร์ จัดกลุ่มตาม BU และเรียงตามวันสิ้นสุด แต่ละแถวมี badge สถานะที่ backend คำนวณ แถบความคุ้มครอง และ badge ใกล้หมดอายุเทียบกับ `subscription_days` แถวลิงก์ไปแท็บ Licenses ของ BU ใน shell นี้ **แม้ผู้เรียกจะถือ `subscription.read` ด้วยก็ตาม** — ตามคอมเมนต์ใน source การออกจาก shell ของ cluster-admin กลางงานทำให้ผู้อ่านเสียบริบท ตั้งแต่ 2026-11 แต่ละแถวแสดง **License Modules** (ชื่อโมดูล) ของสัญญาแทนจำนวน feature และถอยไปแสดงจำนวนเฉพาะเมื่อ gateway ไม่ส่ง `groups`
 3. **`InterfaceLicensesCard`** (`clusterAdmin/licenses/InterfaceLicensesCard.tsx`) — ทุก interface licence ของทุก BU ในคลัสเตอร์ ดึงทีละ BU ด้วย `Promise.allSettled` (`useClusterInterfaceLicenses` เลียนแบบตารางที่นั่ง เพื่อให้ BU ที่ตอบไม่ได้ล้มเหลวแบบเดียวกันทั้งสองที่) แผ่เป็น BU × licence และเรียงตามวันหมดอายุ เพราะคำถามของ cluster admin คือ "ใบไหนต้องต่ออายุก่อน" **วาดเฉพาะแถวที่ `in_force`**; แถวที่หมดอายุ รอเริ่ม และถูกสัญญาจำกัด ถูกนับในหัวการ์ดแต่ไม่แสดงรายการ (คำตัดสินของเจ้าของ) ตั้งแต่ 2026-10 (commit `7f38ccef`) การ์ด coverage ทั้งสองเตือนเฉพาะ**licence ที่ใกล้หมดอายุ**: แถวเป็นบรรทัด flex แบบแบน (ข้อความยืดซ้าย ตัวควบคุมท้ายแถวไม่หด ทำให้ทุกแถวสูงเท่ากัน) ใส่ขอบเตือนเฉพาะเมื่อใกล้หมดอายุ และแถบ coverage ต่อแถวกับ badge "N days left" วาดเฉพาะแถวเหล่านั้น — แถวอื่นทุกแถวจะวาดแถบเหมือนกันเปี๊ยบ และ badge "Active" รายแถวจะจริงทุกแถวโดยโครงสร้าง badge มาจาก `in_force`/`state` ของ backend ไม่เคยมาจากวันที่ BU ที่โหลดไม่ได้ถูกระบุชื่อในบรรทัด "could not load N units" พร้อมปุ่ม Retry ไม่ใช่ render เหมือนไม่มี licence
 4. **`SeatsByBuTable`** — หนึ่งแถวต่อหนึ่ง business unit ในคลัสเตอร์ แต่ละแถวโชว์จำนวนที่นั่ง active รวมของตัวเองและวันหมดอายุที่ใกล้ที่สุด ดึงแบบขนานทีละ BU (`useClusterSeatLicenses`, `Promise.allSettled` เพราะไม่มี endpoint ระดับคลัสเตอร์) ตอนนี้มีหัวการ์ดสไตล์เดียวกับการ์ดอื่น, แถบสัดส่วนต่อ BU (วาดเฉพาะเมื่อทุก BU โหลดสำเร็จ เพราะยอดรวมบางส่วนจะยืดทุกแถบ), สรุป "N of M units have no seat licence", **ชื่อ** BU แทน code (commit `1fd2b7d4`) และแยกแยะแถวที่โหลดไม่สำเร็จอย่างชัดเจน: จะโชว์ข้อความ "โหลดไม่สำเร็จ" ไม่ใช่ `0` เงียบ ๆ เพราะในระบบนี้ที่นั่งศูนย์แปลว่าเชิญผู้ใช้ใหม่ไม่ได้จริง
 5. **`QuotaLedgerCard`** (ยุบไว้เป็นค่าเริ่มต้น) — ทุกแถวการซื้อโควตา BU ของคลัสเตอร์ พร้อมป้าย "In force" บนใบที่ชนะอยู่ในปัจจุบัน (`activeLicense`, `start_date` ใหม่สุดชนะ) — ตอกย้ำกติกานับแบบชนะ-กินรวบที่ [Licenses — Data Model](/th/backstage/licenses/data-model) §3 บันทึกไว้ ไม่ใช่การรวมยอด
@@ -129,6 +130,9 @@ path ทั้งหมดคือ `../carmen-backstage` (HEAD `8405788f`, 2026
 - `src/pages/clusterAdmin/ClusterAdminEntry.tsx` (§2)
 - `src/pages/clusterAdmin/ClusterProfile.tsx`, `src/pages/clusterAdmin/{CapacityStrip,ClusterBusinessUnitsCard,ClusterPeopleCard,SummaryCardHeader}.tsx` (§3)
 - `src/pages/clusterAdmin/BusinessUnitList.tsx`, `src/utils/businessUnitRank.ts` (§4)
+- `src/pages/businessUnitManagement/{AliasConflictBanner,aliasConflicts,aliasConflictColumns}.ts(x)`, `src/components/BrandMark.tsx` — แบนเนอร์ alias และตัวอักษร avatar ที่ใช้ร่วมกับหน้ารายการฝั่ง platform (§4) ส่วน `src/pages/clusterAdmin/businessUnitForm/{BuStorageQuotaCard,StorageMeter}.tsx` อยู่ในโฟลเดอร์นี้ แต่ที่ `d0ee59d1` ถูก mount เฉพาะบนหน้า BU Edit ฝั่ง platform — ฟอร์ม BU ของ cluster admin ไม่มีการ์ด storage
+- `../carmen-backstage-e2e/tests/cluster-admin/{cluster-admin,cluster-admin-scope,cluster-admin-bu-edit}.spec.ts` — ใหม่ 2026-11 (ดู [Cluster Admin](/th/backstage/cluster-admin))
+- ตรวจซ้ำกับ `carmen-backstage` `d0ee59d1` และ `carmen-backstage-e2e` `317083466` (2026-12-02)
 - `src/pages/clusterAdmin/BusinessUnitForm.tsx`, `src/pages/clusterAdmin/businessUnitForm/{BuPropertyPlate,ClusterBuDocument,ClusterBuTabs,SeatMeter,AddressBlock,LicenseTypeTabs,LicenseTile,BuSeatLicensesCard,BuSubscriptionsCard,BuInterfaceLicensesCard,ConfigurationReadout}.tsx`, `src/pages/businessUnitEdit/{BusinessUnitUsersCard,BusinessUnitLicensesCard,BusinessUnitInterfaceLicensesCard,useBusinessUnitUsers,useBusinessUnitSubscriptions}.ts(x)` (§5)
 - `src/pages/clusterAdmin/{ClusterUsers,MembersTable,InvitationsTable,InviteUserDialog}.tsx`, `src/components/clusterSeat/*`, `src/utils/seatPool.ts`, `src/services/clusterAdminService.ts` (§6)
 - `src/pages/clusterAdmin/ClusterAdminLicenses.tsx`, `src/pages/clusterAdmin/licenses/{BuRankingCard,CollapsibleGroupCard,CoverageCard,InterfaceLicensesCard,QuotaLedgerCard,SeatsByBuTable,SubscriptionsCard}.tsx`, `src/pages/licenses/{useLicenseLedger,useClusterSeatLicenses,useClusterSubscriptions,useClusterInterfaceLicenses}.ts` (§7)

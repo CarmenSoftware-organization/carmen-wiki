@@ -2,7 +2,7 @@
 title: Tenant Seed — Lifecycle
 description: การตรวจสถานะ seed และการรัน seed แบบ stream ทำงานตั้งแต่ต้นจนจบอย่างไร — การ resolve connection, การตรวจ row ที่ขาดราย set, โปรโตคอล event NDJSON, สรุป done และพฤติกรรมการยกเลิก
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:55:00.000Z
 tags: book/backstage, tenant-seed, lifecycle
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 # Tenant Seed — Lifecycle
 
 > **At a Glance**
-> **Operation:** ตรวจสถานะ · seed stream ของ BU เดียว · fleet seed (SPA วน loop) &nbsp;·&nbsp; **ไม่มีในโมดูลนี้:** ลบหรือรีเซ็ตข้อมูล seed, อัปเดต row ที่มีอยู่, การตั้งเวลา, endpoint "ทุก BU" ฝั่ง server &nbsp;·&nbsp; **Endpoint:** `GET .../:bu_id/status`, `POST .../:bu_id/deploy/stream` ใต้ `api-system/tenant/seeds` &nbsp;·&nbsp; **ผลข้ามเอนทิตี:** เขียนลงฐานข้อมูล tenant ของ BU เท่านั้น
+> **Operation:** ตรวจสถานะ · seed stream ของ BU เดียว · fleet seed (SPA วน loop) &nbsp;·&nbsp; **ไม่มีในโมดูลนี้:** ลบหรือรีเซ็ตข้อมูล seed (การ reset BU ทดสอบทั้งก้อนอยู่ที่ gateway ของ Tenant Migrations, §5.1), อัปเดต row ที่มีอยู่, การตั้งเวลา, endpoint "ทุก BU" ฝั่ง server &nbsp;·&nbsp; **Endpoint:** `GET .../:bu_id/status`, `POST .../:bu_id/deploy/stream` ใต้ `api-system/tenant/seeds` &nbsp;·&nbsp; **ผลข้ามเอนทิตี:** เขียนลงฐานข้อมูล tenant ของ BU เท่านั้น
 
 ## 1. ภาพรวม
 
@@ -87,6 +87,10 @@ emit done{created = work.length, skipped = definedTotal - created}
 
 ไม่มีแนวคิดนี้ฝั่ง server `seedAll(selectedKeys)` สร้างแผนจาก row ที่ถูกทำเครื่องหมาย Missing อยู่ (`pickMissing` นำ set ที่ขาดของแต่ละ BU มาตัดกับ key ที่เลือก ข้าม BU ที่ไม่เหลืออะไร) แล้วรัน stream ของ BU เดียว**ตามลำดับ** BU ที่ล้มเหลวจะถูกนับและ loop ดำเนินต่อ; toast สุดท้ายคือ "Seeded N business units." หรือ "Seeded N - M failed." การ unmount ตั้ง flag cancelled ที่ยกเลิก fetch ที่ยังทำอยู่และกันไม่ให้เริ่ม BU ถัดไป
 
+### 5.1 การ reset tenant จะ seed ข้อมูลตั้งต้นใหม่ด้วย
+
+ตั้งแต่ 2026-11 `POST api-system/tenant/resets/:bu_id` (มีแค่ API อธิบายไว้ใน [Tenant Migrations](/th/backstage/tenant-migrations) §3.4a) จะล้าง schema tenant ของ BU ทดสอบที่อยู่ใน allow-list แล้วเรียก seed ข้อมูลตั้งต้นชุดเดียวกับที่หน้านี้ stream เป็นขั้นตอนเดียวฝั่ง server ผลลัพธ์มี `seeds.success`, `created` และ `skipped` ถ้า `seeds.success` เป็น `false` แปลว่า schema ว่างไปแล้ว ให้รัน seed stream ของโมดูลนี้ (`POST .../:bu_id/deploy/stream`) ซ้ำ ซึ่งจะข้ามรายการที่มีอยู่แล้ว หน้าจอ Tenant Seed เรียก reset ไม่ได้
+
 ## 6. การยกเลิก พูดกันตรง ๆ
 
 การ abort ในเบราว์เซอร์แค่หยุดให้ SPA ฟัง gateway จึง unsubscribe ซึ่งตั้ง flag `cancelled` ใน micro-business และถูกตรวจ**ระหว่าง row** ยังไม่ได้ตรวจสอบใน source ว่า unsubscribe ส่งต่อผ่าน RPC transport ไปถึง flag นั้นหรือไม่ (SPA service บอกไว้ในคอมเมนต์ของตัวเอง) ให้ถือว่าการรันที่ถูกยกเลิกอาจเสร็จไปแล้ว; ตรวจสถานะซ้ำก่อนรันอีกครั้ง
@@ -96,4 +100,5 @@ emit done{created = work.length, skipped = definedTotal - created}
 - Gateway: `apps/backend-gateway/src/backstage/tenant-seeds/{tenant-seeds.controller.ts,tenant-seeds.service.ts}`, `src/auth/guards/tenant-migration.guard.ts`
 - Micro-business: `apps/micro-business/src/authen/tenant_seed/{tenant_seed.service.ts,progress-event.ts}`, `seed-sets/*.seed-set.ts`
 - SPA: `src/services/tenantSeedService.ts`, `src/pages/TenantSeedManagement.tsx`
+- Reset: `apps/micro-business/src/authen/tenant_reset/tenant_reset.service.ts` (`reapplySeeds`), `docs/ops-tenant-reset.md` (carmen-turborepo-backend `3e66c4b90`)
 - หน้าข้างเคียง: [Tenant Seed](/th/backstage/tenant-seed), [UI Screens](/th/backstage/tenant-seed/ui-screens); ที่เกี่ยวข้อง: [Tenant Migrations](/th/backstage/tenant-migrations)

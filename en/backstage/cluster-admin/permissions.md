@@ -2,7 +2,7 @@
 title: Cluster Admin — Permissions
 description: No RBAC permission key anywhere in this module — gated instead by cluster membership via isClusterAdminOf, checked before the feature flag on every route, and re-enforced independently by the backend on every write.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:19:57.000Z
 tags: book/backstage, cluster-admin, permissions
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -82,7 +82,7 @@ This is the same "backend enforces independently of the frontend's key" shape [L
 - **Never test this module's access control by checking RBAC permission grants.** A real test session needs a `tb_cluster_user` row with `role: 'admin'` for the target cluster, not a `backstage_role` assignment — the two axes are independent (see [Landing](/en/backstage/cluster-admin) §3.5).
 - **Test membership-loss mid-session on all five per-cluster screens**, and specifically confirm `ClusterAdminLicenses`'s gap (edge case 5) before assuming it behaves like its four siblings.
 - **Do not describe this module's gate as an absence anywhere** — "no RBAC permission key — gated instead by cluster membership via `isClusterAdminOf`" is the one phrasing to use, in an At-a-Glance line, an edge-case table, or prose; three other modules in this plan have already gotten this wrong once each.
-- **When this module gets an e2e suite** (today only the wiki-screenshot capture touches it), the membership-before-flag ordering (§2, edge cases 1/2/7) is the single highest-value case to encode first, since it is the one thing a reader cannot infer just from the nav's own feature-flag filtering.
+- **The e2e suite now exists** (`tests/cluster-admin/`, 2026-11): `cluster-admin-scope.spec.ts` covers the membership gate (own cluster only, other clusters denied, 403 from the API), but no spec yet covers the membership-before-flag ordering (§2, edge cases 1/2/7). That is still the highest-value case to add, since it is the one thing a reader cannot infer just from the nav's own feature-flag filtering.
 - **Route reachability is not itself a permission model** — `ClusterProfile`/`BusinessUnitForm`'s `canEdit = !accessLost` (§2) means every cluster admin of a given cluster can write everything this module's screens expose for it; do not test for a finer-grained write permission that does not exist in source today.
 
 **References:** all paths `../carmen-backstage` (HEAD `8405788f`) unless noted. `src/App.tsx:625-652` (routes) · `src/components/{AuthedRoute,ClusterAdminRoute}.tsx` (guards) · `src/components/nav/clusterAdminNav.ts` (nav) · `src/context/AuthContext.tsx` (`isClusterAdminOf`, `adminScope`, `hasClusterAdminScope`) · `src/pages/clusterAdmin/{ClusterProfile,BusinessUnitForm,ClusterUsers,ClusterAdminLicenses}.tsx` (in-page gates) · `../carmen-turborepo-backend/apps/micro-cluster/src/common/cluster-admin-authz.service.ts` (backend mirror, HEAD `c9d788829`) · `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_me-admin-clusters/backstage_me-admin-clusters.controller.ts` and `packages/prisma-shared-schema-backstage/prisma/check.api-system-permission-coverage.ts` (the deliberately ungated self-scope read).

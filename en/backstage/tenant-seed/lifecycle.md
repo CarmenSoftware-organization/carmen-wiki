@@ -2,7 +2,7 @@
 title: Tenant Seed — Lifecycle
 description: How a seed status check and a streamed seed run work end to end - connection resolution, per-set missing detection, the NDJSON event protocol, the done summary and cancellation behaviour.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:55:00.000Z
 tags: book/backstage, tenant-seed, lifecycle
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 # Tenant Seed — Lifecycle
 
 > **At a Glance**
-> **Operations:** status check · single-BU seed stream · fleet seed (SPA loop) &nbsp;·&nbsp; **Not in this module:** delete or reset seed data, update existing rows, scheduling, a server-side "all BUs" endpoint &nbsp;·&nbsp; **Endpoints:** `GET .../:bu_id/status`, `POST .../:bu_id/deploy/stream` under `api-system/tenant/seeds` &nbsp;·&nbsp; **Cross-entity effects:** writes into the BU's tenant database only
+> **Operations:** status check · single-BU seed stream · fleet seed (SPA loop) &nbsp;·&nbsp; **Not in this module:** delete or reset seed data (a full test-BU reset lives on the Tenant Migrations gateway, §5.1), update existing rows, scheduling, a server-side "all BUs" endpoint &nbsp;·&nbsp; **Endpoints:** `GET .../:bu_id/status`, `POST .../:bu_id/deploy/stream` under `api-system/tenant/seeds` &nbsp;·&nbsp; **Cross-entity effects:** writes into the BU's tenant database only
 
 ## 1. Overview
 
@@ -87,6 +87,10 @@ Notes:
 
 No server concept. `seedAll(selectedKeys)` builds a plan from the rows currently flagged Missing (`pickMissing` intersects each BU's missing sets with the chosen keys, skipping BUs with nothing left), then runs the single-BU stream **sequentially**. A failed BU is counted and the loop continues; the end toast is "Seeded N business units." or "Seeded N - M failed.". Unmount sets a cancelled flag that aborts live fetches and prevents starting the next BU.
 
+### 5.1 A tenant reset re-applies the base seeds
+
+Since 2026-11 `POST api-system/tenant/resets/:bu_id` (API only, documented in [Tenant Migrations](/en/backstage/tenant-migrations) §3.4a) empties an allow-listed test BU's tenant schema and then calls the same base seed run this page streams, as one step on the server. Its response carries `seeds.success`, `created` and `skipped`. When `seeds.success` is `false` the schema is already empty: run this module's seed stream (`POST .../:bu_id/deploy/stream`) again; it skips anything that already exists. The reset is not reachable from the Tenant Seed screen.
+
 ## 6. Cancellation, honestly
 
 Aborting in the browser stops the SPA listening. The gateway then unsubscribes, which sets the `cancelled` flag in micro-business and is checked **between rows**. Whether the unsubscribe propagates over the RPC transport to that flag is not verified in source (the SPA service says so in its own comment). Treat a cancelled run as possibly finished; re-check status before re-running.
@@ -96,4 +100,5 @@ Aborting in the browser stops the SPA listening. The gateway then unsubscribes, 
 - Gateway: `apps/backend-gateway/src/backstage/tenant-seeds/{tenant-seeds.controller.ts,tenant-seeds.service.ts}`, `src/auth/guards/tenant-migration.guard.ts`.
 - Micro-business: `apps/micro-business/src/authen/tenant_seed/{tenant_seed.service.ts,progress-event.ts}`, `seed-sets/*.seed-set.ts`.
 - SPA: `src/services/tenantSeedService.ts`, `src/pages/TenantSeedManagement.tsx`.
+- Reset: `apps/micro-business/src/authen/tenant_reset/tenant_reset.service.ts` (`reapplySeeds`), `docs/ops-tenant-reset.md` (carmen-turborepo-backend `3e66c4b90`).
 - Siblings: [Tenant Seed](/en/backstage/tenant-seed), [UI Screens](/en/backstage/tenant-seed/ui-screens); related: [Tenant Migrations](/en/backstage/tenant-migrations).

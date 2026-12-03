@@ -5,9 +5,9 @@ Usage: python3 scripts/upload_assets.py assets/screenshots/<book>/<module>/<file
 
 Folder layout (spec 2026-09-23 §2.1):
   inventory -> screenshots/<module>/            URL /screenshots/<module>/<file>
-  backstage -> screenshots/platform/<module>/   URL /screenshots/platform/<module>/<file>
-  (the book was renamed platform -> backstage on 2026-10-29; the asset folder kept
-  its old slug so already-embedded image URLs stay valid)
+  backstage -> screenshots/backstage/<module>/   URL /screenshots/backstage/<module>/<file>
+  (the book was renamed platform -> backstage on 2026-10-29; screenshots moved from
+  /screenshots/platform/ to /screenshots/backstage/ on 2026-12-02)
 Reads WIKI_API_URL / WIKI_API_TOKEN from scripts/.env.
 """
 import hashlib, json, os, subprocess, sys, urllib.request
@@ -22,8 +22,8 @@ for line in (ROOT / "scripts" / ".env").read_text().splitlines():
 API = os.environ["WIKI_API_URL"]
 TOKEN = os.environ["WIKI_API_TOKEN"]
 BASE = os.environ.get("WIKI_BASE", API.rsplit("/graphql", 1)[0])
-# On-disk book folder -> Wiki.js asset folder, where the two differ.
-ASSET_FOLDER = {"backstage": "platform"}
+# On-disk book folder -> Wiki.js asset folder, where the two differ (none since 2026-12-02).
+ASSET_FOLDER = {}
 
 
 def gql(query: str, variables: dict) -> dict:

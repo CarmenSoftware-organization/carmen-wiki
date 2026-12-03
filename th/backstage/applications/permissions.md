@@ -2,7 +2,7 @@
 title: Applications — สิทธิ์ (Permissions)
 description: เมทริกซ์ของ gate application.*, การเข้าถึงของ machine-client (x-app-id + api_names) ต่างจาก RBAC ของผู้ใช้อย่างไร และกรณีพิเศษสำหรับผู้ทดสอบ
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, applications, permissions
 editor: markdown
 dateCreated: 2026-06-10T15:15:00.000Z
@@ -26,7 +26,7 @@ gate ทุกตัว resolve ผ่าน resolver `hasPermission` ตัว�
 | `/applications` | `PrivateRoute requiredPermission` + `feature` | `application.read` + `feature="applications"` | `../carmen-backstage/src/App.tsx` |
 | `/applications/new` | `PrivateRoute requiredPermission` + `feature` | `application.create` + `feature="applications"` | `../carmen-backstage/src/App.tsx` |
 | `/applications/:id/edit` | `PrivateRoute requiredPermission` + `feature` | `application.update` + `feature="applications"` | `../carmen-backstage/src/App.tsx` |
-| sidebar "Applications" (กลุ่ม Backstage) | nav filter | `application.read`, `feature: 'applications'` | `../carmen-backstage/src/components/nav/backstageNav.ts` (บรรทัด 45) — **ไม่ใช่** `Layout.tsx` ซึ่งไม่นิยาม nav row อีกต่อไป |
+| sidebar "Applications" (กลุ่ม Backstage) | nav filter | `application.read`, `feature: 'applications'` | `../carmen-backstage/src/components/nav/backstageNav.ts` (บรรทัด 49) — **ไม่ใช่** `Layout.tsx` ซึ่งไม่นิยาม nav row อีกต่อไป |
 | Add Application (header ของหน้า list **และ** empty state) | `<Can>` | `application.create` | `ApplicationManagement.tsx` |
 | Edit ของ row (dropdown action) | `<Can>` | `application.update` | `ApplicationManagement.tsx` |
 | Delete ของ row (dropdown action) | `<Can>` | `application.delete` | `ApplicationManagement.tsx` |
@@ -103,5 +103,5 @@ header ทั้งสองเดินทางไปด้วยกันบ�
 - **เลือกใช้รายการระบุชัดแทน `allow_all` นอก dev** `allow_all` คือ super-admin ฉบับ machine — มีประโยชน์สำหรับ bootstrap และ tooling ภายใน แต่มันทำให้รายการ grant ไร้ความหมายและซ่อน defect แบบ missing-grant เหมือนกับการทดสอบ RBAC จาก session ของ super-admin เป๊ะ ๆ
 - ~~ปิดช่องว่างของ gate บน empty-state ที่ต้นทาง~~ **เสร็จแล้ว** — CTA ของ `EmptyState` ถูกห่อด้วย `<Can permission="application.create">` แล้ว ตรงกับปุ่ม header ไม่ต้องดำเนินการเพิ่มเติมตรงนี้
 
-**แหล่งข้อมูลอ้างอิง:** path ทั้งหมดคือ `../carmen-backstage` เว้นแต่ระบุไว้ `src/App.tsx` (route guard `application.*` ทั้งสาม แต่ละตัวมี `feature="applications"` ด้วย) · `src/components/nav/backstageNav.ts` (รายการ sidebar, บรรทัด 45 — ไม่ใช่ `Layout.tsx` ซึ่งไม่นิยาม nav row อีกต่อไป) · `src/pages/ApplicationManagement.tsx` (gate `<Can>`, empty state, View History ของ row) · `src/pages/ApplicationEdit.tsx` (gate ของ toggle Edit, View History ของ hero) · `src/utils/permissions.ts` (`BACKSTAGE_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (ฟีเจอร์ View History; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` (การ generate catalog)
+**แหล่งข้อมูลอ้างอิง:** path ทั้งหมดคือ `../carmen-backstage` เว้นแต่ระบุไว้ `src/App.tsx` (route guard `application.*` ทั้งสาม แต่ละตัวมี `feature="applications"` ด้วย) · `src/components/nav/backstageNav.ts` (รายการ sidebar, บรรทัด 49 — ไม่ใช่ `Layout.tsx` ซึ่งไม่นิยาม nav row อีกต่อไป) · `src/pages/ApplicationManagement.tsx` (gate `<Can>`, empty state, View History ของ row) · `src/pages/ApplicationEdit.tsx` (gate ของ toggle Edit, View History ของ hero) · `src/utils/permissions.ts` (`BACKSTAGE_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (ฟีเจอร์ View History; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` (การ generate catalog)
 **Cross-link:** [หน้า landing ของ Applications](/th/backstage/applications) &nbsp;·&nbsp; [Data Model](/th/backstage/applications/data-model) &nbsp;·&nbsp; [UI Screens](/th/backstage/applications/ui-screens) &nbsp;·&nbsp; [Backstage Roles — Permissions](/th/backstage/rbac/permissions)

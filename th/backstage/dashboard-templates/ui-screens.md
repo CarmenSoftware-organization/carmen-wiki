@@ -2,7 +2,7 @@
 title: Dashboard Templates — UI Screens
 description: หน้า Dashboard Templates ทีละแท็บ — รายการ widget ของ System และ BU default, dialog เพิ่ม/แก้ไข widget, ลูกศรจัดลำดับ และแท็บ Deploy พร้อมการยืนยัน overwrite
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:00:00.000Z
 tags: book/backstage, dashboard-templates, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -76,7 +76,7 @@ dialog เดียวกันที่โหลดค่าจาก row `kind
 | คอลัมน์ | เนื้อหา |
 |---|---|
 | (checkbox) | ราย row และเลือกทั้งหมด |
-| Business unit | `code - name` |
+| Business unit | ชื่อ BU ตามด้วย code เป็น monospace สีจาง (ชื่อนำตั้งแต่ 2026-11, carmen-backstage `b2511499`) |
 | Deploy status | Badge: `current` (เขียว), `outdated` (เหลืองอำพัน), `customized` (เทา), `never` (outline), `unknown` ก่อนการตรวจครั้งแรก (outline), `error` (แดง); spinner ขณะตรวจ/deploy; บรรทัดผลลัพธ์ราย row ("Deployed N widget(s)", หมายเหตุว่าข้าม หรือ error) |
 | Deployed version | `deployed_version` หรือขีดกลาง |
 | Deployed at / Customized at | วันที่-เวลาจัดรูปแบบตาม locale, ขีดกลางเมื่อเป็น null |
