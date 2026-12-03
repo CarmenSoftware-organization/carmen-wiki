@@ -2,7 +2,7 @@
 title: Vendor
 description: Suppliers and their addresses, contacts, and business-type taxonomy — the counterparty on every procurement document.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, vendor, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![New vendor as StoreManager](/screenshots/vendor/new--StoreManager.png)
+![New vendor as StoreManager](/screenshots/vendor/new--storemanager.png)
 *StoreManager: the new-vendor form opens, but **Payment Type**, **WHT Form** and **WHT Service Type** show an error state and **Create** stays disabled.*
 
 ## 1. What & Who
@@ -104,7 +104,7 @@ Source: tenant schema.
 | `default_currency_id`, `default_currency_code` | `UUID?`, `VarChar(3)?` | Yes | Default currency and its code snapshot (API only). |
 | `credit_term_id`, `credit_term_name`, `credit_term_days` | `UUID?`, `VarChar?`, `Int?` | Yes | Default credit term and its name / days snapshot (API only). |
 | `ap_chart_of_accounts_id` | `UUID?` | Yes | AP posting account; no FK, validated postable on write. |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
@@ -126,7 +126,7 @@ Source: tenant schema.
 | `postal_code` | `String? @db.VarChar` | Yes | ZIP / postcode. |
 | `country` | `String? @db.VarChar` | Yes | Country. |
 | `is_active` | `Boolean?` | Yes | Active flag. |
-| `description`, `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `description`, `note`, `info` | — | Yes | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([vendor_id, address_type, deleted_at])` — at most one of each address type per vendor. Indexes on `(vendor_id, address_type)` and `vendor_id`.
@@ -144,7 +144,7 @@ Source: tenant schema.
 | `phone` | `String? @db.VarChar` | Yes | Phone. |
 | `is_primary` | `Boolean?` | Yes | Primary contact (default `false`). |
 | `is_active` | `Boolean?` | Yes | Active flag. |
-| `description`, `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `description`, `note`, `info` | — | Yes | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([vendor_id, name, deleted_at])`. Indexes on `(vendor_id, name)` and `vendor_id`.
@@ -159,8 +159,8 @@ The vendor-certification feature moved into this module's UI on 2026-09-03: the 
 
 | Table | Purpose | Key fields |
 | --- | --- | --- |
-| `tb_certificate` | BU-wide catalogue of certificate types (ISO 9001, HACCP, …) | `code`, `name` (each `@@unique` with `deleted_at`), `description`, `note`, `is_active`, `attachments` JSON (`[]`), `info`, `dimension`, `doc_version`, audit |
-| `tb_vendor_certificate` | One certificate held by one vendor | `vendor_id`, `master_certificate_id` → `tb_certificate`, `certificate_no`, `issued_date`, `expiry_date`, `attachments` JSON of `{originalName, fileToken, contentType}`, `is_active`, `description`, `note`, `info`, `dimension`, `doc_version`, audit |
+| `tb_certificate` | BU-wide catalogue of certificate types (ISO 9001, HACCP, …) | `code`, `name` (each `@@unique` with `deleted_at`), `description`, `note`, `is_active`, `attachments` JSON (`[]`), `info`, `doc_version`, audit |
+| `tb_vendor_certificate` | One certificate held by one vendor | `vendor_id`, `master_certificate_id` → `tb_certificate`, `certificate_no`, `issued_date`, `expiry_date`, `attachments` JSON of `{originalName, fileToken, contentType}`, `is_active`, `description`, `note`, `info`, `doc_version`, audit |
 
 Default list sort for the master is `name:asc` (`vendor-master-certificate.service.ts`); for per-vendor rows `created_at:desc`. This mirrors the product-side eco-label pair (`tb_eco_label` / `tb_product_eco_label`, [product/01-data-model](/en/inventory/product/01-data-model) § 2.10).
 

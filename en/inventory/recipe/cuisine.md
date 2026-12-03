@@ -2,7 +2,7 @@
 title: Cuisine
 description: Cuisine catalogue — regional / style label applied to recipes for menu segmentation (Thai, Italian, French, fusion, etc.).
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: recipe, cuisine, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![Add Cuisine Type as Requestor](/screenshots/cuisine/new--Requestor.png)
+![Add Cuisine Type as Requestor](/screenshots/cuisine/new--requestor.png)
 *Requestor: the Add Cuisine Type form opens, but **Create** stays disabled.*
 
 > **Re-verified 2026-09-22.** Schema, enum and service rules below are unchanged. `GET /api/config/{bu}/recipe-cuisines` now defaults to `sort=name:asc` (`928f3b950`, 2026-09-13); the list's Region column is plain text rather than a six-colour badge (`3174e9df`). E2E: `tests/111-cuisine.spec.ts` (17 tests, 2026-09-20).
@@ -90,7 +90,7 @@ Source: tenant schema.
 | `popular_dishes` | `Json @db.JsonB` | No | Curated canonical dishes (defaults `[]`). |
 | `key_ingredients` | `Json @db.JsonB` | No | Curated characteristic ingredients (defaults `[]`). |
 | `image_file_token` | `String? @db.VarChar` | Yes | Cuisine image, set via the `recipe-cuisines.set-image` multipart flow. |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

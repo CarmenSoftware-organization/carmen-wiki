@@ -2,7 +2,7 @@
 title: location ของผู้ใช้ (User Location, tb_location_user)
 description: Scope ของ location ต่อผู้ใช้ภายใน tenant — จำกัด user ให้เห็นเฉพาะบาง location สต๊อก ตาราง tb_location_user (เดิม tb_user_location) แก้ไขผ่าน PATCH /api/config/:bu_code/users/:user_id
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: access-control, user-location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -64,7 +64,7 @@ Tenant migration `20260904131500_rename_shelf_and_user_location` (BE `d49a81b34`
 - **Empty-set semantics** ตามข้อตกลง "ไม่มีข้อจำกัดระดับ row" — ยืนยันกับ service code ถ้าพึ่งพา default นี้สำหรับเส้นทาง sensitive
 - **Cross-schema integrity** `user_id` อ้างอิง backstage `tb_user.id` (`prisma-shared-schema-backstage` เปลี่ยนชื่อจาก platform schema ใน BE `c820b5064`) แต่ **ไม่ใช่** Prisma FK — แอป validate ตอน insert
 - **สองเส้นทางเขียน ตารางเดียว** `PATCH` ฝั่ง user (diff add/remove) และ `PUT` ของ `locations-users/:userId` (แทนที่ทั้ง list) เขียน `tb_location_user` ทั้งคู่; `PATCH` เป็น transaction ข้ามการเขียน backstage (role) และ tenant (location) และรายงานความล้มเหลวฝั่ง tenant เป็น `USER_ACCESS_LOCATION_WRITE_FAILED`
-- **การ override ต่อเอกสาร** ตารางนี้เป็น **scope default** สำหรับ picker; เวิร์กโฟลว์เฉพาะอาจขยาย (เช่น ผู้อนุมัติใน [store-requisition](/th/inventory/store-requisition) ต้องการทั้งต้นทางและปลายทาง)
+- **การ override ต่อเอกสาร** ตารางนี้เป็น **scope default** สำหรับ picker; เวิร์กโฟลว์เฉพาะอาจขยาย (เช่น ผู้อนุมัติใน [store-requisition](/th/inventory/store-requisition) ต้องการทั้งต้นทางและปลายทาง) **ข้อยกเว้น — การรับของตาม PO (BE `747e3448c`, เจ้าของตัดสิน 2026-12-02):** PO picker ของผู้ขายสำหรับ GRN (`findAllForGrnByVendorId`) ไม่อ่าน `tb_location_user` แล้ว location ของ PO รับได้เมื่อมีบันทึกไว้และยังไม่ถูกลบ คนรับจึงรับได้ทุก location ที่ผู้ขายส่งของมา ส่วน price list, stock replenishment, physical count, lookup ของสินค้าและ location ยังอ่านตารางนี้ (`git grep tb_location_user apps/micro-business/src`)
 - **Reassignment เป็นสอง op** Soft-delete row A, insert row B — เอกสารที่เปิดยังทำงาน
 
 ---
@@ -108,7 +108,7 @@ Licence route key `config:locations-users`, `config:user-locations` (ตอน�
 - **Cross-schema integrity** แอป validate `user_id` ตอน insert; maintenance job clean up หลังการลบ user
 - **การ์ดการลบ** Hard-delete อนุญาต (ไม่มี FK target ธุรกรรม); soft-delete รักษา audit
 - **Lifecycle** Reassignment เป็นสอง operation (soft-delete + insert); FK ระดับเอกสาร target `tb_location` ดังนั้นงานที่เปิดถูกรักษา
-- **การ override ต่อเอกสาร** Scope default เท่านั้น — เวิร์กโฟลว์เฉพาะอาจขยายหรือแคบลง
+- **การ override ต่อเอกสาร** Scope default เท่านั้น — เวิร์กโฟลว์เฉพาะอาจขยายหรือแคบลง; การรับของตาม PO ไม่ใช้ตารางนี้เลย (§4)
 
 ## 7. การอ้างอิงข้าม
 

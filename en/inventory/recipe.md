@@ -2,7 +2,7 @@
 title: Recipe
 description: Recipes (ingredient lists with yields) — the bridge between menu items and inventory consumption.
 published: true
-date: 2026-11-28T04:45:10.000Z
+date: 2026-12-02T14:03:31.000Z
 tags: recipe, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -86,6 +86,7 @@ The other major business function the module supports is **theoretical vs. actua
 - [master-data/currency](/en/inventory/master-data/currency) — recipe cost and selling price expressed in the property's base currency
 - [system-config/application-config](/en/inventory/system-config/application-config) — tenant-level defaults (target food-cost %, rounding, status policy)
 - [reporting-audit/activity](/en/inventory/reporting-audit/activity) — recipe create/update/delete events in the shared activity log
+- [reporting-audit/report](/en/inventory/reporting-audit/report) — Recipe Card Report (list report, plus the Landscape / Portrait print forms the recipe page's Print button uses; amounts rounded to 2 dp like the screen) and Material Consumption Report (what each sold recipe took out of stock, from posted Sales Consumption). See § 5.5.2 and § 5.5.4 there.
 - [reporting-audit/attachment](/en/inventory/reporting-audit/attachment) — recipe gallery images (`tb_recipe_image`) and step photos (`tb_recipe_preparation_step_image`) via file tokens
 
 ## 6. Reference Sources

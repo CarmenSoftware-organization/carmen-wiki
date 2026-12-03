@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow — Purchaser
 description: Purchaser's flow within the good-receive-note module — own-PO GRN review and vendor coordination. Department Manager reviews cost-centre.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-02T13:53:13.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, user-flow, purchaser, inventory, carmen-software
 editor: markdown
@@ -72,7 +72,7 @@ The Purchaser is a **review-only** participant in the GRN module — they observ
 - **Clean receipt** (`received_qty = pending_qty`, no Receiver-written variance comment): no vendor contact needed. The PO line advances at the Receiver's commit (`approved` / `sent_or_print → partial → completed`); the Purchaser's involvement ends here.
 - **Short receipt** (`received_qty < pending_qty`): chase the vendor for the remainder. The source PO stays at `po_status = partial` with the unfulfilled balance open; the next shipment creates a second GRN against the same PO. If the vendor cannot fulfil the shortfall, raise a PO line cancellation on the `[purchase-order](/en/inventory/purchase-order)` flow.
 - **Wrong item** (delivery refused at the dock — no GRN line saved by the Receiver): log the vendor-side error on the PO activity log and either amend the PO with a substitution line or release the open commitment.
-- **Department Manager cost-centre review** (Department Manager subset): independent of variance — for every GRN posting to the department's cost-centre, review that the received goods match what was ordered for the department. **Unconfirmed:** no dedicated cost-centre-allocation override or signoff screen was found in current source; department/cost-centre context lives in the header's `dimension` JSON array (see [01-data-model.md](./01-data-model.md)), not a structured workflow field.
+- **Department Manager cost-centre review** (Department Manager subset): independent of variance — for every GRN posting to the department's cost-centre, review that the received goods match what was ordered for the department. **Unconfirmed:** no dedicated cost-centre-allocation override or signoff screen was found in current source; the header has no department or cost-centre field (its `dimension` JSON was dropped in migration `20261117150000_drop_dimension_json`); cost analysis tags live on the lines as accounting dimensions (`tb_good_received_note_detail_dimension`, see [01-data-model.md](./01-data-model.md) and [system-config/dimension](/en/inventory/system-config/dimension)), not in a structured workflow field.
 
 ## 4. Exit Point / Handoffs
 

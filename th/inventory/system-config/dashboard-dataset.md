@@ -2,7 +2,7 @@
 title: ชุดข้อมูลแดชบอร์ด (Dashboard Dataset)
 description: แคตตาล็อก read-only ของ data feed ที่ลงทะเบียนในโค้ดของ micro-data (95 definition, เจ็ด shape รวม table, supported_renders ต่อ shape) ที่ widget บนแดชบอร์ดดึงข้อมูลจาก
 published: true
-date: '2026-12-02T09:30:00.000Z'
+date: 2026-12-02T14:16:39.000Z
 tags: system-config, dashboard, dataset, widget, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -24,6 +24,7 @@ dateCreated: 2026-06-04T00:00:00.000Z
 - **shape `table` ใช้งานจริงแล้ว** (micro-data, ต.ค. 2026): `inventory.slow-moving` คืนหนึ่งแถวต่อสินค้า (`f_inventory_slow_moving_product`, migration 164-165) พร้อมช่วงเวลา idle ที่ปรับได้ (`days`: 30/60/90/180, ค่าเริ่มต้น 30) และเพดานจำนวนแถว (`limit`: 10/20/50/100, ค่าเริ่มต้น 20); `calculation_method` ของ BU ถูกฉีดเป็น context param (`CtxCalculationMethod`) เพราะ tenant schema ไม่เก็บมัน "การเคลื่อนไหวล่าสุด" = เอกสารจริงใด ๆ (RC / CN / SR / SI / SO / EOP-IN / EOP-OUT) ตามวันที่เอกสาร; การยกยอดเปิด/ปิดงวดไม่นับเป็นการเคลื่อนไหว (`service/dashboard/slow_moving.go`) `SupportedRenders(table)` คือ `["table"]` (`dashboard.go:161-185`)
 - **ข้อมูล widget โหลดผ่านคิวฝั่ง client ขนาด 3** (`runWidgetDataTask`, `createConcurrencyLimiter(3)`, `hooks/use-dashboard-dataset.ts`, FE `9acb2b9b`): การดึง detail ของ dataset ถูกปล่อยทีละสามตัวตามลำดับที่ card เข้า viewport แทนที่จะพร้อมกันทั้งหมด QA: tile ด้านบนควรแสดงข้อมูลก่อน; ไม่เปลี่ยน endpoint หรือ cache key
 - tile KPI "pending" ของ PR/PO/SR/GRN ย้ายจาก function `fn_dash_*_pending` ต่อเอกสารไปเป็น entry `document.{pr,po,sr,grn}-pending` เหนือ view `v_dash_*_base` ที่ใช้ร่วมกัน (comment ใน registry `:20-25`); id รูปแบบ `workflow.<doc>-pending-approval` สำหรับสี่ตัวนั้นไม่มีอยู่แล้ว
+- **dataset ใหม่ 2026-12-01** (micro-data `9a4fdaa`, `ca7e3ac`, `7b7370a`): `document.sr-awaiting-issue` (+ `-count`), `inventory.physical-count-incomplete-locations`, `inventory.value-total`, `inventory.value-by-category`, `inventory.consumption-by-category`, `inventory.uncommitted-docs` (+ `-by-type`, dimension ใหม่ `document_type`), `procurement.po-on-time-delivery` และ `procurement.po-order-completeness` (unit `percent`) และ `procurement.purchasing-by-vendor.fiscal-ytd` ส่วน `inventory.physical-count-completed-locations` เปลี่ยนมาใช้กฎคลังของงวดปัจจุบันเดียวกับตัวนับที่ยังไม่เสร็จ ทั้งสองจึงรวมกันได้เท่ากับจำนวนคลังในการตรวจนับ จำนวนรวม (95) ใน description นับไว้ก่อน dataset ชุดนี้ รายละเอียด: [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) § 1.8
 
 ## 1. คืออะไรและใครใช้
 
@@ -37,7 +38,7 @@ Dashboard Dataset คือ **แคตตาล็อก data feed ของแ
 | [system-config/query-dataset](/th/inventory/system-config/query-dataset) | SQL Workbench — admin เขียน tenant view / stored procedure / function | Sysadmin สร้าง/drop catalog object | PostgreSQL catalog (`pg_class`, `pg_proc`) |
 | [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) | Widget tile แดชบอร์ดที่บันทึกไว้ — dataset ใดแสดง, ลำดับใด | BU admin (tile ระดับ BU) + ผู้ใช้แต่ละคน (tile ส่วนตัว) | `tb_dashboard_bu_widget` + `tb_dashboard_personal_widget` (tenant DB, lines ~6987/~7014 — เวอร์ชันก่อนหน้าอ้าง `tb_widget_dashboard`/`tb_widget_dashboard_item`/`tb_widget_default_layout` ซึ่งไม่มีตัวไหนอยู่ใน Prisma schema ใดเลย) |
 
-**บำรุงรักษาโดย** Engineering (code release) **เรียกดูโดย** Sysadmin เพื่อตรวจสอบ feed ที่มี **บริโภคโดย** widget picker ภายใน dialog "Add widget" ของแดชบอร์ด
+**บำรุงรักษาโดย** Engineering (code release) **เรียกดูโดย** Sysadmin เพื่อตรวจสอบ feed ที่มี **บริโภคโดย** widget picker ภายใน dialog `Add widget` ของแดชบอร์ด
 
 dataset แต่ละตัว execute ภายใน **read-only transaction** โดย `SET LOCAL search_path` ถูกตรึงไว้กับ tenant schema ของผู้เรียก ทำให้แคตตาล็อกที่ deploy ชุดเดียวให้บริการ tenant ทุกรายได้อย่างปลอดภัย backend-gateway ทำหน้าที่เป็น thin proxy: `GET /api/dashboard/datasets` รายการแคตตาล็อก (`{items,count}`) และ `GET /api/dashboard/datasets/:id?bu_code=&user_id=` execute feed เดียว (`{meta,data}`)
 
@@ -108,7 +109,7 @@ GET  /api/:bu_code/datasets              → { items: DatasetMeta[], count: numb
 GET  /api/:bu_code/datasets/:dataset_id  → { meta: DatasetMeta, data: DatasetData<shape> }
 ```
 
-ทั้งคู่ต้องการ `Authorization: Bearer <token>` และ header `X-App-Id` response รายการใช้สำหรับ widget picker; response รายตัวป้อน widget tile ที่ live ภายในนั้น gateway ไม่ได้รัน query เอง — มันส่งต่อผ่าน HTTP ไปยังบริการ micro-data (`GET /api/dashboard/datasets` และ `GET /api/dashboard/datasets/:id?bu_code=&user_id=`) ซึ่งจะ execute dataset และส่งคืนผลลัพธ์
+ทั้งคู่ต้องการ `Authorization: Bearer <token>` และ header `X-App-Id` response `list` ใช้สำหรับ widget picker; response `get` ป้อน widget tile ที่ live ภายในนั้น gateway ไม่ได้รัน query เอง — มันส่งต่อผ่าน HTTP ไปยังบริการ micro-data (`GET /api/dashboard/datasets` และ `GET /api/dashboard/datasets/:id?bu_code=&user_id=`) ซึ่งจะ execute dataset และส่งคืนผลลัพธ์
 
 ### 5.4 ที่ตั้งของ registry
 
@@ -133,7 +134,7 @@ GET  /api/:bu_code/datasets/:dataset_id  → { meta: DatasetMeta, data: DatasetD
 
 - **micro-data service (Go):** `../micro-data/` — dashboard datasets + widget CRUD. Handlers: `controller/dashboard_controller.go`; logic: `service/dashboard/`, `service/widget_service.go`; models: `model/dashboard.go`; routes: `routes/routes.go`; overview: `README.md`
 - **Gateway proxy:** `../carmen-turborepo-backend/apps/backend-gateway/src/application/dashboard-datasets/dashboard-datasets.service.ts` — HTTP proxy ไปยัง micro-data (ส่ง `x-internal-token`, `c94a625ed`); controller `dashboard-datasets.controller.ts` เปิด `GET /api/:bu_code/datasets` และ `GET /api/:bu_code/datasets/:dataset_id`
-- **Nav / permission:** `../carmen-frontend/constant/module-list.ts:736-742` — `PERMISSIONS.dashboard.dataset.view`, `licenseFeature: "dashboard.dataset"`
+- **Nav / permission:** `../carmen-frontend/constant/module-list.ts:929-938` — `PERMISSIONS.dashboard.dataset.view`, `licenseFeature: "dashboard.dataset"`
 - **E2E:** `../carmen-frontend-e2e/docs/test-cases/1112-dashboard-dataset.md` — แคตตาล็อกเท่านั้น
 - **Swagger response DTOs:** `../carmen-turborepo-backend/apps/backend-gateway/src/application/dashboard-datasets/swagger/response.ts` — `DatasetMetaDto`, `DatasetListResponseDto`, `DatasetResponseDto`
 - **Platform enum:** `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `enum_dataset_shape` (บรรทัด ~815)

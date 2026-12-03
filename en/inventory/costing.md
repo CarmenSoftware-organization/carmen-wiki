@@ -2,7 +2,7 @@
 title: Costing
 description: Inventory valuation methods (FIFO, Weighted Average) and the costing engine that calculates COGS and ending inventory value.
 published: true
-date: 2026-10-28T00:00:00.000Z
+date: '2026-12-02T13:53:13.000Z'
 tags: costing, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -62,7 +62,7 @@ Operationally, costing is where **food cost control** lives. Plate cost, recipe 
 - [master-data/currency](/en/inventory/master-data/currency) — transaction and base currencies plus FX rates; **confirmed 2026-09-22:** the ledger stores **base currency only** — the GRN feeds `base_net_amount` and converts the extra-cost share with `calcBase(share, exchange_rate)` (`good-received-note.ledger.ts:137`); no per-layer FX rate is kept
 - [master-data/unit](/en/inventory/master-data/unit) — base unit conversion required to value any costed line
 - [system-config/period](/en/inventory/system-config/period) — inventory period (`tb_inventory_period`, HTTP `/inventory-periods`, permission `system_admin.inventory_period`) that gates costing posting (a GRN's period is resolved from `grn_date` by date range, `open` or `locked` only) and locks valuation
-- [system-config](/en/inventory/system-config) cost centres — `tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account` (`20260904103000_add_cost_center`) are **not linked to costing**: no inventory table carries `cost_center_id` (the only FK is `tb_gl_jv_detail.cost_center_id`); inventory rows carry a free-form `dimension` JSON only
+- [system-config](/en/inventory/system-config) cost centres — `tb_cost_center`, `tb_cost_center_group`, `tb_cost_center_account` (`20260904103000_add_cost_center`) are **not linked to costing**: no inventory table carries `cost_center_id` (the only FK is `tb_gl_jv_detail.cost_center_id`); the ledger and cost-layer tables carry no dimensions at all (their `dimension` JSON was dropped in migration `20261117150000_drop_dimension_json`) — accounting dimensions sit on document lines only (`*_detail_dimension`, see [system-config/dimension](/en/inventory/system-config/dimension))
 - [reporting-audit/activity](/en/inventory/reporting-audit/activity) — costing recalculation and posting activity log for audit
 
 ## 6. Reference Sources

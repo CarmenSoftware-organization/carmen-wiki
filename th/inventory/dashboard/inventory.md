@@ -1,8 +1,8 @@
 ---
 title: แดชบอร์ดคลังสินค้า (Inventory Dashboard)
-description: "ถูกลบแล้วเมื่อ 2026-06-27 เก็บไว้เป็นข้อมูลอ้างอิงเชิงประวัติศาสตร์เท่านั้น: ห้องนักบินของฝ่ายปฏิบัติการคลังสินค้า — pipeline สถานะ, ตารางสต๊อกเคลื่อนไหวช้า / เติมสต๊อก / PST กรองตาม location, มูลค่าตาม material group, การแจ้งเตือนของหมดอายุ และกราฟการบริโภคตาม location และหมวด"
+description: "ถูกลบแล้วเมื่อ 2026-06-27 เป็นข้อมูลอ้างอิงเชิงประวัติศาสตร์เท่านั้น: ห้องนักบินคลังสินค้า — pipeline สถานะ, ตารางสต๊อกเคลื่อนไหวช้า / เติมสต๊อก / PST ตาม location, มูลค่าตาม material group, ของหมดอายุ และกราฟการบริโภคตาม location และหมวด"
 published: true
-date: 2026-07-16T01:35:43.000Z
+date: '2026-12-02T13:46:48.000Z'
 tags: dashboard, inventory, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-16T15:00:00.000Z
 ## สถานะการ implement (ตรวจสอบเมื่อ 2026-07-16)
 
 หน้านี้ document `dashboard-inventory.tsx` (เดิมคือ `routes/dashboard/_components/dashboard-inventory.tsx`) และ fixture `mock/inventory.ts` ของมัน `/dashboard/inventory` ไม่เคยมีอยู่ใน `routes/router.tsx` — sidebar entry ของ Dashboard resolve ไปยัง component เดียวเท่านั้นเสมอมา คือหน้า [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) ในปัจจุบัน ไฟล์ demo นี้ถูกลบพร้อมไฟล์พี่น้องอีก 7 ไฟล์ใน commit `03891e3d` ("refactor(dashboard): convert to idiomatic structure, drop dead demo code", `carmen-frontend`, 2026-06-27) ซึ่ง commit message ระบุว่ามันและ mock fixture ของมัน "no importers anywhere" เนื้อหาด้านล่างทั้งหมดอธิบายหน้าจอ demo ที่ถูกลบและไม่เคยมี route จริงนี้ — เก็บไว้เป็นข้อมูลอ้างอิงเชิงประวัติศาสตร์เท่านั้น ถือว่าทุกข้อความ "ยังเป็น mock data ในปัจจุบัน", "เมื่อ live" และการอ้าง route ในส่วนที่เหลือของหน้านี้เป็นโมฆะ — จะไม่มีวัน live ภายใต้หน้านี้
+
+> **ตัวที่ใช้งานจริง (2026-12-01)** การ์ด Status Pipeline ของ demo ตอนนี้มีเป็น dataset ที่ผู้ใช้ปักบน [dashboard/widget-workspace](/th/inventory/dashboard/widget-workspace) ได้ (§ 1.8): Stock-Take Not Complete → `inventory.physical-count-incomplete-locations`, Stock-Take Complete → `inventory.physical-count-completed-locations`, Uncommitted Docs → `inventory.uncommitted-docs` (+ `-by-type`), Inventory Value → `inventory.value-total` (+ `inventory.value-by-category` สำหรับกราฟตามกลุ่มวัตถุดิบ), Consumption by Category → `inventory.consumption-by-category`, callout SR → ใกล้ที่สุดคือ `document.sr-awaiting-issue` (SR ที่รอจ่ายของ ไม่ใช่รอรับ) ตัวนับการตรวจนับทั้งสองใช้กฎเดียวกัน — คลังที่ active ไม่ใช่ `direct` และ `physical_count_type = yes` โดยดูที่งวดสินค้าคงคลังปัจจุบัน — ดังนั้น **นับเสร็จ + ยังไม่เสร็จ = จำนวนคลังในการตรวจนับ**
 
 ![แดชบอร์ดคลังสินค้า (Inventory Dashboard) screen](/screenshots/dashboard/inventory.png)
 

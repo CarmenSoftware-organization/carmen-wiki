@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum สำหรับโมดูลสูตรอาหาร
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: 2026-12-02T14:33:39.000Z
 tags: recipe, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -21,6 +21,8 @@ dateCreated: 2026-05-15T16:00:00.000Z
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
 >
 > ไฟล์ `generated/client/schema.prisma` ใต้แต่ละแพ็กเกจเป็นสำเนาที่สร้างอัตโนมัติ ไม่ใช่ฉบับทางการ
+
+> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจาก`tb_recipe_category` และ `tb_recipe_cuisines` (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
 
 ## 1. ภาพรวม
 
@@ -254,7 +256,6 @@ Snapshot เวอร์ชันเต็มของสูตรในจุ�
 | `default_cost_settings` | `Json @default("{}") @db.JsonB` | No | การตั้งค่าต้นทุน default ต่อหมวดหมู่ (% food-cost เป้าหมาย, % labor, % overhead ฯลฯ) ที่สูตรใหม่สืบทอด |
 | `default_margins` | `Json @default("{}") @db.JsonB` | No | การตั้งค่า margin default ต่อหมวดหมู่ |
 | `info` | `Json? @default("{}") @db.JsonB` | Yes | Extension bag |
-| `dimension` | `Json? @default("[]") @db.JsonB` | Yes | Cost-dimension default สำหรับหมวดหมู่ |
 | `doc_version` | `Int @default(0) @db.Integer` | No | Counter optimistic-concurrency |
 | `created_at` | `DateTime? @default(now()) @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String? @db.Uuid` | Yes | id ผู้สร้าง |
@@ -282,7 +283,6 @@ Snapshot เวอร์ชันเต็มของสูตรในจุ�
 | `key_ingredients` | `Json @default("[]")` | No | Array ของวัตถุดิบ signature |
 | `image_file_token` | `String? @db.VarChar` | Yes | รูปภาพ cuisine ตั้งผ่าน flow `recipe-cuisines.set-image` |
 | `info` | `Json? @default("{}") @db.JsonB` | Yes | Extension bag |
-| `dimension` | `Json? @default("[]") @db.JsonB` | Yes | Cost-dimension default |
 | `doc_version` | `Int @default(0) @db.Integer` | No | Counter optimistic-concurrency |
 | `created_at` | `DateTime? @default(now()) @db.Timestamptz(6)` | Yes | Timestamp การสร้าง |
 | `created_by_id` | `String? @db.Uuid` | Yes | id ผู้สร้าง |

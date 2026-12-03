@@ -2,7 +2,7 @@
 title: อัตราแลกเปลี่ยน (Exchange Rate)
 description: ประวัติอัตราแปลงสกุลเงินไปยังสกุลเงินฐานแบบมีวันที่ — เอกสารธุรกรรมทุกใบ snapshot อัตราที่มีผลในวันที่ของเอกสาร
 published: true
-date: '2026-09-23T01:30:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, exchange-rate, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -36,7 +36,8 @@ Exchange Rate เก็บ **ประวัติอัตราแบบมี
 | อาการ / ข้อความ | สาเหตุ | การจัดการ |
 |---|---|---|
 | "Must be at least 0" | ใส่อัตราติดลบใน dialog Add Manual / Edit (Zod `min(0)` ฝั่ง client) | ใส่ศูนย์หรือค่าบวก |
-| Duplicate rate for the same date | มีแถวสำหรับ `(currency, at_date)` อยู่แล้ว — `create()` ปฏิเสธด้วย "Exchange rate already exists"; `createBulk()` ข้ามแถวนั้นเงียบ ๆ แทน | แก้แถวที่มีอยู่; อย่าแทรกแถวที่สอง |
+| Duplicate rate for the same date | มีแถวสำหรับ `(currency, at_date)` อยู่แล้ว — `create()` ปฏิเสธด้วย "Exchange rate already exists"; `createBulk()` ข้ามแถวนั้นและใส่ไว้ใน `skipped` พร้อมเหตุผล `Already exists` | แก้แถวที่มีอยู่; อย่าแทรกแถวที่สอง |
+| `EXCHANGE_RATE_BASE_CURRENCY` (409) — "อัตราของสกุลเงินหลักเป็น 1 เสมอ ตั้งหรือแก้ไม่ได้" | `create()` หรือ `update()` ระบุสกุลเงินหลักของ BU ที่เรียก (`tb_business_unit.default_currency_id`); ตอน update ดูทั้ง `currency_id` ของแถวเดิมและที่ส่งมา (backend `6f57b3856`) | อย่าใส่อัตราให้สกุลเงินหลัก — เป็น 1 เสมอ แถวเดิมของสกุลเงินหลักยังลบได้ |
 | เอกสารแสดง warning **"rate not in history"** | ไม่มี `tb_exchange_rate` row ที่หรือก่อนวันที่เอกสารสำหรับสกุลเงินนั้น | เพิ่ม backdated rate แล้วเปิดเอกสารใหม่ให้ resolution ทำงาน |
 | **ยังไม่ยืนยัน** — backend ไม่มี validation อะไรนอกจาก "สกุลเงินมีอยู่จริง" | `ExchangeRateCreateSchema`/`ExchangeRateUpdateSchema` (`exchange-rate.dto.ts`) เช็คแค่ว่า `currency_id` resolve ไปยังแถวจริงได้ — ไม่มีการเช็คอัตราเป็นบวก ไม่มี future-date horizon ไม่มีการเช็คสกุลเงิน active และไม่มีการเช็คงวดปิด ที่ไหนใน `exchange-rate.service.ts` เลย | เดิมหน้านี้ระบุว่า "rate must be > 0", "date too far in future", "currency must be active" และ "period is closed" เป็น error ที่บังคับใช้จริงฝั่ง server — ไม่พบทั้งสี่ในรอบนี้; ให้ถือว่าเป็น**เฉพาะฝั่ง client หรือไม่มีเลย** ไม่ใช่การรับประกันจาก server จนกว่าจะตรวจสอบซ้ำ |
 
@@ -65,9 +66,9 @@ Exchange Rate เก็บ **ประวัติอัตราแบบมี
 | `currency_id` | `String? @db.Uuid` | Yes | FK ไปยัง `tb_currency` |
 | `currency_code` | `String? @db.VarChar(3)` | Yes | สำเนาแสดงผลแบบ denormalised (`USD`, `THB`) |
 | `currency_name` | `String? @db.VarChar` | Yes | สำเนาแสดงผลแบบ denormalised |
-| `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | อัตราเทียบกับ BU default currency (default `1`) |
+| `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | อัตราเทียบกับสกุลเงินหลัก (default) ของ BU (default `1`) สกุลเงินหลักเองไม่มีแถว: create/update ปฏิเสธ และการค้นอัตราตอบ 1 ให้เอง |
 | `note` | `String? @db.VarChar` | Yes | Free text (เช่น "Daily fix from BoT") |
-| `info`, `dimension` | `Json?` | Yes | Metadata มาตรฐาน |
+| `info` | `Json?` | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`); DTO ของการอัปเดตบังคับต้องส่งมา และปฏิเสธถ้าไม่ตรงกัน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
@@ -75,12 +76,13 @@ Exchange Rate เก็บ **ประวัติอัตราแบบมี
 
 ## 6. กติกาทางธุรกิจ
 
-- **Uniqueness** หนึ่งแถว non-deleted ต่อ `(at_date, currency_id)`, บังคับระดับ DB `create()` ปฏิเสธแถวที่ซ้ำเป๊ะด้วย "Exchange rate already exists" แทนที่จะอัปเดตให้; `createBulk()` ข้ามแถวซ้ำเงียบ ๆ แทนที่จะ error การแก้แถวที่มีอยู่ต้องเปิดแถวนั้นตรง ๆ (เรียก `update()` แยกต่างหากพร้อม `doc_version`)
+- **Uniqueness** หนึ่งแถว non-deleted ต่อ `(at_date, currency_id)`, บังคับระดับ DB `create()` ปฏิเสธแถวที่ซ้ำเป๊ะด้วย "Exchange rate already exists" แทนที่จะอัปเดตให้; `createBulk()` ไม่ error: ข้ามแถวซ้ำด้วยเหตุผล `Already exists` และแถวสกุลเงินหลักด้วยเหตุผล `Base currency rate is always 1` แล้วส่งทั้งคู่กลับใน `skipped` (`{ currency_id, at_date, reason }`) การแก้แถวที่มีอยู่ต้องเปิดแถวนั้นตรง ๆ (เรียก `update()` แยกต่างหากพร้อม `doc_version`)
 - **Validation (ยืนยัน)** `ExchangeRateCreateSchema`/`ExchangeRateUpdateSchema` (`exchange-rate.dto.ts`) บังคับแค่ให้ `currency_id` resolve ไปยังแถว `tb_currency` ที่มีอยู่ (`validateCurrencyIdExists` — ไม่กรอง `is_active` ดังนั้นแม้สกุลเงินที่ inactive หรือ soft-deleted ก็ผ่านได้) ไม่มีการเช็คฝั่ง server ว่า `exchange_rate` เป็นบวก ไม่มี future-date horizon และไม่มีการเช็คงวดปิดที่ไหนใน `exchange-rate.service.ts` เลย dialog Add Manual / Edit ฝั่ง frontend บังคับ `exchange_rate >= 0` เอง (Zod `min(0)`, ดังนั้น `0` เองก็ผ่าน) และ `currency_id`/`at_date` ต้องไม่ว่างบนฟอร์ม manual — เป็นแค่ฝั่ง client เท่านั้น
 - **Optimistic lock** การอัปเดตต้องส่ง `doc_version` มา; ค่าที่ล้าสมัยจะถูกปฏิเสธ การสร้างใหม่ไม่ต้องใช้
 - **Precision** เก็บที่ `Decimal(15, 5)`; ยอดรวมบรรทัดปัดเศษเป็น money precision (2 dp) ตามกติกาการปัดเศษ
 - **Rate resolution** Engine เลือกแถวที่ `at_date <= document_date` ที่ใหญ่ที่สุดสำหรับสกุลเงินเอกสาร ถ้าไม่มีแถว ให้ fall back ไปที่ `tb_currency.exchange_rate` และ flag เอกสาร
 - **Snapshot semantics** เมื่อเอกสารบันทึกอัตราที่ resolve ได้แล้ว มันจะ frozen การ re-approving / re-routing / re-posting จะไม่ดึงค่าใหม่โดยอัตโนมัติ; ฟิลด์ยังแก้ไขได้โดยผู้ใช้ และการเลือกสกุลเงินใหม่บน header เอกสารจะเติมค่าใหม่จาก cache `tb_currency.exchange_rate` ปัจจุบัน — ไม่มี action "Refresh FX" แยกเฉพาะอยู่ที่ไหนในโค้ดเบสเลย
+- **สกุลเงินหลัก (ตั้งแต่ 2026-11-30)** อัตราของสกุลเงินหลักของ BU เป็น 1 เสมอ `create()` และ `update()` ปฏิเสธด้วย `EXCHANGE_RATE_BASE_CURRENCY` (409), `createBulk()` ข้าม และ `delete()` ยังลบแถวเก่าของสกุลเงินหลักได้ (`exchange-rate.service.ts`; 409 มีเอกสารใน `config_exchange-rates.controller.ts`)
 - **Currency inactivation** ไม่ลบประวัติอัตรา การ soft-delete แถวอัตราจะลบออกจาก resolution ใหม่เท่านั้น
 - **Backdated entry** อนุญาต; ไม่อัปเดตเอกสารที่ posted ย้อนหลัง
 - **Response shape (2026-09-17)** แถว list และ detail มี `currency: { id, code, name }` เป็น nested object — ไม่เหลือคู่ `currency_id` / `currency_code` แบบแบนบน wire อีก (`types/exchange-rate.ts:4-12`, frontend fix `75244fde`) คอลัมน์ snapshot `currency_code` / `currency_name` ใน § 5.1 ยังมีอยู่ในตารางแต่ไม่ใช่สิ่งที่ UI อ่าน

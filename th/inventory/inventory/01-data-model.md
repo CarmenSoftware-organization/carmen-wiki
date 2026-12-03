@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล inventory
 published: true
-date: '2026-10-28T00:00:00.000Z'
+date: 2026-12-02T14:36:34.000Z
 tags: inventory, data-model, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T12:00:00.000Z
@@ -21,6 +21,8 @@ dateCreated: 2026-05-15T12:00:00.000Z
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
 >
 > ไฟล์ `generated/client/schema.prisma` ใต้แต่ละ package เป็น auto-generated copies และไม่ใช่ของจริง
+
+> **Dimension:** คอลัมน์ JSON `dimension` แบบอิสระถูกลบจาก `tb_inventory_transaction`, `tb_inventory_transaction_detail`, `tb_inventory_transaction_cost_layer`, `tb_location`, `tb_product_location`, `tb_inventory_period` และ `tb_inventory_period_snapshot` (migration `20261117150000_drop_dimension_json`, 2026-11-17) ค่า dimension อยู่ที่บรรทัดเอกสารในตาราง `tb_<doc>_detail_dimension` แทน ดู [system-config/dimension](/th/inventory/system-config/dimension)
 
 ## 1. ภาพรวม
 
@@ -72,7 +74,6 @@ graph LR
 | `doc_version` | `Int` | No | counter optimistic-concurrency; default `0` เปิดเผยใน response list/detail ของ `GET` สำหรับ audit/versioning; row ของ transaction ไม่มี endpoint อัปเดต ดังนั้นในทางปฏิบัติ field ไม่เคยขยับพ้น `0` |
 | `note` | `String @db.VarChar` | Yes | บันทึก free-text แนบกับ movement |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension สำหรับ metadata movement เฉพาะ tenant; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension (project, cost-centre, job code); default `[]` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง; default `now()` |
 | `created_by_id` | `String @db.Uuid` | Yes | user id ที่ post movement |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |
@@ -102,7 +103,6 @@ graph LR
 | `total_cost` | `Decimal @db.Decimal(20, 5)` | Yes | `qty × cost_per_unit`; default `0` Signed ตาม `qty` |
 | `note` | `String @db.VarChar` | Yes | บันทึก free-text |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension; default `[]` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |
@@ -139,7 +139,6 @@ graph LR
 | `average_cost_per_unit` | `Decimal @db.Decimal(20, 5)` | Yes | moving-average unit cost หลัง movement ที่ `(location_id, product_id)`; default `0` |
 | `note` | `String @db.VarChar` | Yes | Free-text |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |
@@ -167,7 +166,6 @@ graph LR
 | `is_active` | `Boolean` | Yes | Default `true` |
 | `note` | `String @db.VarChar` | Yes | Free-text |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension; default `{}` |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension; default `[]` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |
@@ -193,7 +191,6 @@ graph LR
 | `par_qty` | `Decimal @db.Decimal(20, 5)` | Yes | ระดับ par สำหรับการเติม outlet; default `0` |
 | `note` | `String @db.VarChar` | Yes | Free-text |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension |
 | `doc_version` | `Int` | No | counter optimistic-concurrency; default `0` |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
@@ -220,7 +217,6 @@ graph LR
 | `status` | `enum_period_status` | No | `open` (default — รับ posting), `closed` (ไม่มี movement ใหม่, snapshot คำนวณแล้ว), `locked` (audit แล้วและ immutable) |
 | `note` | `String @db.VarChar` | Yes | Free-text |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |
@@ -267,7 +263,6 @@ graph LR
 | `diff_amount` | `Decimal @db.Decimal(20, 5)` | Yes | ผลต่างจากการกระทบยอด (ปกติจาก physical-count adjustment ที่จับใน period) |
 | `note` | `String @db.VarChar` | Yes | Free-text |
 | `info` | `Json @db.JsonB` | Yes | กระเป๋า extension |
-| `dimension` | `Json @db.JsonB` | Yes | array cost-dimension |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การสร้าง |
 | `created_by_id` | `String @db.Uuid` | Yes | id ผู้สร้าง |
 | `updated_at` | `DateTime @db.Timestamptz(6)` | Yes | timestamp การอัปเดตล่าสุด |

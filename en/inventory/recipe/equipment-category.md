@@ -2,7 +2,7 @@
 title: Equipment Category
 description: Functional grouping for kitchen equipment — preparation, cooking, holding, refrigeration, dispense, cleaning, etc.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-12-02T14:32:47.000Z
 tags: recipe, equipment, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -66,7 +66,7 @@ Source: tenant schema.
 | `name` | `String @db.VarChar` | No | Display name (e.g. `Cooking`, `Refrigeration`). |
 | `description`, `note` | `String? @db.VarChar` | Yes | Free text / internal note. |
 | `is_active` | `Boolean?` | Yes | Active flag, defaults `true`. |
-| `info`, `dimension` | `Json?` | Yes | Standard metadata. |
+| `info` | `Json?` | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

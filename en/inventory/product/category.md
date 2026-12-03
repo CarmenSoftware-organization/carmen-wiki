@@ -2,7 +2,7 @@
 title: Product Category
 description: Three-level product taxonomy (category > sub-category > item group) that drives catalogue navigation, attribute inheritance, deviation tolerances, the Inventory / Direct GL account defaults used by account mapping, and an overwrite-to-descendants flow.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-12-02T14:32:47.000Z
 tags: product, category, taxonomy, master-data, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -86,7 +86,7 @@ Source: tenant schema. **The taxonomy is THREE FIXED LEVELS** — each level a s
 | `is_used_in_recipe` | `Boolean?` | Yes | Inherited default (default `true`). |
 | `is_sold_directly` | `Boolean?` | Yes | Inherited default (default `false`). |
 | `tax_profile_id` / `tax_rate` | mixed | Yes | Default tax setup. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([code, deleted_at])`, `@@unique([code, name, deleted_at])`. Reverse relations to `tb_product_sub_category`, `tb_product_category_comment`, `tb_tax_profile`.

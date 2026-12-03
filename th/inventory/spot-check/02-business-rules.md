@@ -2,7 +2,7 @@
 title: การสุ่มตรวจ (Spot Check) — Business Rules
 description: กฎการตรวจสอบ การคำนวณ การกำหนดสิทธิ์ การ post และกฎข้ามโมดูลของการสุ่มตรวจ
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T14:29:43.000Z'
 tags: spot-check, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T14:30:00.000Z
@@ -20,7 +20,7 @@ dateCreated: 2026-05-15T14:30:00.000Z
 
 หน้านี้รวบรวมกฎการดำเนินงานที่บังคับใช้จริงโดย **โมดูล spot-check** — ต้นไม้เอกสารแบนสองระดับ (`tb_spot_check` → `tb_spot_check_detail`) และ flow แบบตระกูลหน้าจอเดียว (list → create → entry → review → submit) ที่บรรยายใน [spot-check/03-user-flow](/th/inventory/spot-check/03-user-flow) ทุกกฎด้านล่างถูกตรวจสอบกับ `spot-check.service.ts`, `spot-check.logic.ts` และ component ฝั่ง frontend ใน `../carmen-frontend/routes/inventory-management/spot-check/`; กฎที่เคยปรากฏในดราฟต์ก่อนหน้าของหน้านี้แต่ไม่มีโค้ดรองรับ (recount, variance-tolerance threshold, rollup เข้า `tb_stock_in`/`tb_stock_out`, GL posting, surface Approver/Auditor/Sysadmin แยกต่างหาก) ถูกลบออกแทนที่จะเก็บไว้เป็น scaffolding ที่ยังไม่ยืนยัน เพราะการค้นทั้ง repo ไม่พบโค้ดรองรับสำหรับสิ่งใดเลย Rule ID ใช้ `SPC_VAL_*` (validation), `SPC_CALC_*` (calculation), `SPC_AUTH_*` (authorization), `SPC_POST_*` (posting), `SPC_XMOD_*` (cross-module)
 
-มีข้อสังเกตเชิงโครงสร้างสองข้อที่ผลต่อทุกกฎด้านล่าง **ข้อแรก** ต่างจาก [physical-count](/th/inventory/physical-count) — ซึ่ง rollup ของตัวเองอย่างน้อยยังสร้างแถว `tb_stock_in`/`tb_stock_out` ดิบที่ไม่ post — การ submit ขั้นสุดท้ายของ spot check ไม่เขียนอะไรที่ไหนเลยนอกจาก `doc_status`/`end_date` ของตัวมันเอง **ข้อที่สอง** ไม่มี source ใน `carmen/docs` สำหรับกฎ `SPC_*`; § 5.1 ด้านล่างเปรียบเทียบโค้ดจริงกับเอกสารระดับวางแผนหนึ่งฉบับจาก E2E repo ที่ข้อกล่าวอ้างหลัก "posting is pending" ตรงกับโค้ดจริง แต่รายละเอียด status lifecycle ไม่ตรง
+มีข้อสังเกตเชิงโครงสร้างสองข้อที่ผลต่อทุกกฎด้านล่าง **ข้อแรก** ต่างจาก [physical-count](/th/inventory/physical-count) — ซึ่ง rollup ของมันสร้างเอกสาร `tb_stock_in`/`tb_stock_out` ประเภท `eop_in` / `eop_out` และโพสต์ทุกบรรทัดลง ledger — การ submit ขั้นสุดท้ายของ spot check ไม่เขียนอะไรที่ไหนเลยนอกจาก `doc_status`/`end_date` ของตัวมันเอง **ข้อที่สอง** ไม่มี source ใน `carmen/docs` สำหรับกฎ `SPC_*`; § 5.1 ด้านล่างเปรียบเทียบโค้ดจริงกับเอกสารระดับวางแผนหนึ่งฉบับจาก E2E repo ที่ข้อกล่าวอ้างหลัก "posting is pending" ตรงกับโค้ดจริง แต่รายละเอียด status lifecycle ไม่ตรง
 
 ## 2. กฎ Validation
 
@@ -67,7 +67,7 @@ Rule ID ใช้รูปแบบ `SPC_POST_NNN` "Posting" สำหรับ�
 | Rule ID | กฎ |
 | ------- | ---- |
 | `SPC_POST_001` | `submit()` ตั้ง `doc_status = completed` และ stamp `end_date = now()` นั่นคือผลทั้งหมดของการ submit ขั้นสุดท้าย |
-| `SPC_POST_002` | ไม่มีเอกสาร `tb_stock_in`/`tb_stock_out` ถูกสร้าง และไม่มี row `tb_inventory_transaction` ถูกเขียน โดย `submit()` — ยืนยันทั้งจากการไม่มี import/call ที่ตรงกันใน `spot-check.service.ts` และ doc-comment ของ method เอง: *"Does not create stock-in/stock-out — any follow-up adjustments are user-driven."* นี่เป็นกลไกที่ง่ายกว่า (และ automate น้อยกว่า) มากกว่าการ submit ขั้นสุดท้ายของ [physical-count](/th/inventory/physical-count) เอง (ซึ่งอย่างน้อยยังสร้างแถว stock-in/out ดิบโดยไม่ post ไปยัง ledger) |
+| `SPC_POST_002` | ไม่มีเอกสาร `tb_stock_in`/`tb_stock_out` ถูกสร้าง และไม่มี row `tb_inventory_transaction` ถูกเขียน โดย `submit()` — ยืนยันทั้งจากการไม่มี import/call ที่ตรงกันใน `spot-check.service.ts` และ doc-comment ของ method เอง: *"Does not create stock-in/stock-out — any follow-up adjustments are user-driven."* นี่เป็นกลไกที่ง่ายกว่า (และ automate น้อยกว่า) มากกว่าการ submit ขั้นสุดท้ายของ [physical-count](/th/inventory/physical-count) เอง (ซึ่งสร้างเอกสาร stock-in/out ประเภท `eop_in` / `eop_out` และโพสต์ทุกบรรทัดลง ledger — `PHC_POST_003`) |
 | `SPC_POST_003` | การแก้ไขผลต่างที่ยืนยันแล้วจึงต้องให้ผู้ใช้สร้างเอกสาร Stock In/Out ธรรมดาแยกต่างหากใน [inventory-adjustment](/th/inventory/inventory-adjustment) เอง ไม่มีฟิลด์ convention JSON หรือ description string ใด ๆ เชื่อมเอกสารนั้นย้อนกลับไปยัง spot check ที่พบผลต่าง — audit trail ถ้าจำเป็นต้องสร้างขึ้นมาต้องทำ manual (เช่น จับคู่ location และวันที่) |
 | `SPC_POST_004` | เมื่อ `submit()` สำเร็จแล้ว การเรียก Save/Submit-for-Review เพิ่มเติมต่อเอกสารเดียวกันถูก reject โดย `SPC_VAL_007` (guard สถานะของ `saveItems()` เอง) **`reviewItems()` ไม่มี guard ที่เทียบเท่า** — มันจะคำนวณและเขียนทับ `on_hand_qty`/`actual_qty`/`diff_qty`/`counted_at` บนทุกแถว detail ของเอกสารที่ `completed` (หรือ `void`) แล้ว หาก endpoint นั้นถูกเรียกอีก เช่น เปิด spot check ที่ completed แล้วจาก tab History ของหน้ารายการ (ซึ่ง click handler routing ไปหน้า entry เดียวกันไม่ว่างสถานะใด) แล้วกด "Submit for Review" อีกครั้ง มีเพียง call `submit()` ขั้นสุดท้ายเท่านั้นที่ถูก guard (`SPC_VAL_008`) นี่เป็นช่องว่างที่ยืนยันแล้วในโค้ด ไม่ได้ถูกทดสอบด้วย automated test แยกต่างหาก |
 
@@ -105,4 +105,4 @@ Rule ID ใช้รูปแบบ `SPC_XMOD_NNN`
 - **Secondary (ระดับวางแผน ยืนยันบางส่วน):** `../carmen-frontend-e2e/docs/persona-doc/System Process/tx-10-spot-check.md`
 - **Frontend:** `../carmen-frontend/routes/inventory-management/spot-check/` (`sc-component.tsx`, `sc-form.tsx`, `sc-entry-component.tsx`, `sc-review-component.tsx`); `constant/permissions.ts`
 - **E2E:** `../carmen-frontend-e2e/tests/` — ยังไม่มี spec spot-check; manual test-case catalog `docs/test-cases/760-spot-check.md` (44 cases, re-verify 2026-09-20)
-- ชุดกฎที่เกี่ยวข้อง: [physical-count/02-business-rules](/th/inventory/physical-count/02-business-rules) (`PHC_*` — คู่เทียบการนับเต็มที่อย่างน้อยยังสร้างแถว stock-in/out ที่ไม่ post ตอน submit), [inventory-adjustment/02-business-rules](/th/inventory/inventory-adjustment/02-business-rules) (`ADJ_*` — จุดที่ต้อง manual แก้ไขผลต่างที่ยืนยันแล้ว), [inventory/02-business-rules](/th/inventory/inventory/02-business-rules) (semantics ของ ledger — โมดูลนี้ไม่เคยไปถึงเลย)
+- ชุดกฎที่เกี่ยวข้อง: [physical-count/02-business-rules](/th/inventory/physical-count/02-business-rules) (`PHC_*` — คู่เทียบการนับเต็มที่สร้างและโพสต์เอกสาร stock-in/out แบบ EOP ตอน submit), [inventory-adjustment/02-business-rules](/th/inventory/inventory-adjustment/02-business-rules) (`ADJ_*` — จุดที่ต้อง manual แก้ไขผลต่างที่ยืนยันแล้ว), [inventory/02-business-rules](/th/inventory/inventory/02-business-rules) (semantics ของ ledger — โมดูลนี้ไม่เคยไปถึงเลย)

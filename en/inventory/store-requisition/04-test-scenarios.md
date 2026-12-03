@@ -2,7 +2,7 @@
 title: Store Requisition — Test Scenarios
 description: Test cases by persona, cross-persona scenarios, and Playwright mapping for store-requisition.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -59,7 +59,7 @@ The table below is the integration layer. Each row spans at least one handoff fr
 | 12 | Auto-created SR flows through the normal lifecycle — **re-anchored 2026-09-22 to stock replenishment** | Stock Replenishment wizard → Requester (reviews) → Approver → Fulfiller | Below-par rows exist for a location; the user picks a source location and an SR workflow in the wizard (`POST .../stock-replenishment/sr`). | One SR draft per `(from_location, location_id)` pair is created through `StoreRequisitionLogic.create()`; it then walks `draft → in_progress → completed` like any manual SR. The recipe auto-create path previously described here has no code behind it (`SR_XMOD_006`). |
 | 13 | ~~Period-close reconciliation~~ — corrected this pass | — | — | **Removed.** This scenario depended on GL/journal-entry posting from SR, which still has no code path (the GL module has no SR hook). The open-period gate itself is Scenario 10. |
 | 15 | Owner-only draft deletion, single and batch — **added 2026-09-22** | Requester A (owner), Requester B | A has two drafts; B is not a backstage super-admin. | B's `DELETE .../store-requisitions/:id` on A's draft → `SR_DELETE_FORBIDDEN` (403); A's `DELETE .../batch` with one draft and one `in_progress` id → nothing deleted, `SR_BATCH_DELETE_BLOCKED` (400) listing the blocked item with `reason = not_draft`; A's batch with two own drafts → both soft-deleted. |
-| 16 | Duplicate an SR — **added 2026-09-22** | Requester | Any saved SR in view mode. | **Duplicate** opens `/new?duplicate_id=<id>` with header and lines pre-filled and the form already dirty; **Save** creates a new draft with a fresh `draft-<seq>` number; the original is untouched. |
+| 16 | Duplicate an SR — **added 2026-09-22** | Requester | Any saved SR in view mode. | **Duplicate** opens `/new?duplicate_id=<id>` with header and lines pre-filled and the form already dirty; **Save** creates a new draft with a fresh `DRAFT-NNNNNNNN` number; the original is untouched. |
 | 14 | ~~Workflow / RBAC config change~~ — corrected this pass | — | — | **Narrowed.** `tb_workflow` is a real, tenant-configurable table shared with PR/PO/GRN — changing its stage definitions, and its amount/department/category `routing_rules` (real, confirmed — `SR_XMOD_008`), is a generic workflow-config action, not an SR-specific feature. No SR-specific SoD-relaxation-threshold field was found to configure. |
 
 ## 5. E2E Test Mapping

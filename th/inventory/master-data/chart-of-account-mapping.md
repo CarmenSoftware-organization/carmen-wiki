@@ -2,7 +2,7 @@
 title: การ map ผังบัญชี (Chart of Account Mapping)
 description: ตาราง location x item group x movement ที่กำหนดบัญชี GL และ cost center ที่การเคลื่อนไหว inventory (GRN, CN, adjustment, SR) ถูก export ไป — ลำดับ resolve, override, generate, review, API
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: master-data, account-mapping, chart-of-accounts, general-ledger, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -22,9 +22,17 @@ dateCreated: 2026-10-27T00:00:00.000Z
 | **AP** | `grn`, `cn` | บัญชีฝั่งเจ้าหนี้ของ goods-receipt / credit-note (อีกด้านของ debit inventory) |
 | **GL** | `grn`, `cn`, `sr_in`, `sr_out`, `adjustment` | บัญชีฝั่ง inventory/direct ของ movement เดียวกัน, ขา in/out ของ store-requisition และหนึ่งแถวต่อ adjustment type สำหรับ adjustment แบบ stock-in/out |
 
-consumer ที่ใช้งานจริงเพียงตัวเดียวที่พบคือ external export API (`GET api/ext/v1/gl-journals` สำหรับ SR / stock-in / stock-out, `GET api/ext/v1/ap-invoices` สำหรับ GRN / CN) ซึ่งเรียก `AccountMappingService.resolveKeys` ผ่าน `export-core.service.ts` - **อ่านอย่างเดียว ไม่สร้างแถว** `resolveForPosting` (แทรก key ที่ขาดด้วย `origin = auto_posting`, `is_reviewed = false`) มีอยู่แต่ comment ของมันเองระบุว่า **ยังไม่มีผู้เรียก** การ posting inventory ในแอปยังไม่เขียน ledger entry ใดๆ (ดู [general-ledger/gl-posting](/th/inventory/general-ledger/gl-posting))
+consumer ที่ใช้งานจริงมีสองตัว ทั้งคู่อ่านอย่างเดียว **(1) การ resolve dimension รายบรรทัด** (BE `ebd2e5cf0`, `e500b6434`; `apps/micro-business/src/master/dimension/line-dimension/resolve-line-dimension-rules.ts`) หาบัญชีของแต่ละบรรทัดเอกสารจากตารางนี้แล้วใช้กฎ dimension ของบัญชีนั้น เอกสารแต่ละชนิดอ่านฝั่งเดียว:
 
-**บำรุงรักษาโดย** Sysadmin / Finance **อ่านโดย** การ export ทางบัญชี; cost center เริ่มต้นมาจาก [location](/th/inventory/master-data/location) และบัญชีเริ่มต้นมาจาก [ต้นไม้ category ของสินค้า](/th/inventory/product/category)
+| บรรทัดเอกสาร | `mapping_type` | `movement` |
+|---|---|---|
+| ใบขอซื้อ, ใบสั่งซื้อ, GRN | AP | `grn` |
+| ใบเบิก (store requisition) | GL | `sr_out` และ `sr_in` |
+| inventory adjustment | GL | `adjustment` (+ `adjustment_type_id` ของบรรทัด) |
+
+`accounts[]` ใน response ของ resolve ระบุ `mapping_type` และ `movement` ที่ใช้ บน build dev/local chip แหล่งที่มาของบรรทัดแสดง "AP grn …" หรือ "GL …" และลิงก์ไปแท็บที่ตรงกันของหน้านี้ (`components/dimension/line-dimension-source-chip.tsx` render เฉพาะเมื่อ `isDevAppEnv`) **(2) external export API** (`GET api/ext/v1/gl-journals` สำหรับ SR / stock-in / stock-out, `GET api/ext/v1/ap-invoices` สำหรับ GRN / CN) ซึ่งเรียก `AccountMappingService.resolveKeys` ผ่าน `export-core.service.ts` - **อ่านอย่างเดียว ไม่สร้างแถว** `resolveForPosting` (แทรก key ที่ขาดด้วย `origin = auto_posting`, `is_reviewed = false`) มีอยู่แต่ comment ของมันเองระบุว่า **ยังไม่มีผู้เรียก** การ posting inventory ในแอปยังไม่เขียน ledger entry ใดๆ (ดู [general-ledger/gl-posting](/th/inventory/general-ledger/gl-posting))
+
+**บำรุงรักษาโดย** Sysadmin / Finance **อ่านโดย** การ resolve dimension รายบรรทัดและการ export ทางบัญชี; cost center เริ่มต้นมาจาก [location](/th/inventory/master-data/location) และบัญชีเริ่มต้นมาจาก [ต้นไม้ category ของสินค้า](/th/inventory/product/category)
 
 ## 2. งานที่พบบ่อย
 

@@ -9,15 +9,17 @@ How to read: each row is a sub-process. **BR/UF/TS** = covered in the module's
 `02-business-rules` / `03-user-flow*` / `04-test-scenarios*` page(s).
 Symbols: ✅ complete · 🟡 partial/stub · ⬜ missing. See "How status is judged".
 
+Source HEADs for the 2026-12-02 re-sync: carmen-frontend `25536c175`, carmen-turborepo-backend `0439c1646`, bruno `b64f43107`, e2e `2a098748a`; baseline = frontend `4a2416bf1`, backend `dea0b6e2c`, e2e `e7b8e9990`, bruno `3e471ea24`.
+
 Source HEADs for the 2026-10-27 re-sync: carmen-turborepo-backend `c9d788829`, carmen-frontend `391062b5`, bruno `5c98670`, e2e `d795a25`; baseline = the 2026-09-22 HEADs.
 
 Source HEADs for the 2026-09-22 re-sync (history): backend-v2 `ef4d6f08f`, frontend-react `0713cbc9`, bruno `7f96637`, e2e `809d8e3`; baseline wiki `21fa189` (2026-07-29).
 
-## Summary (as of 2026-10-27 — EN re-sync; TH deferred)
+## Summary (as of 2026-12-02 — EN and TH both current; TH caught up in the 8d catch-up)
 
 | Module | Sub-processes | Done | Partial | Not yet | % complete |
 |--------|--------------:|-----:|--------:|--------:|-----------:|
-| Good Receive Note | 28 | 21 | 7 | 0 | 75% |
+| Good Receive Note | 31 | 24 | 7 | 0 | 77% |
 | Purchase Request | 34 | 25 | 9 | 0 | 74% |
 | Purchase Order | 36 | 32 | 4 | 0 | 89% |
 | Store Requisition | 29 | 24 | 5 | 0 | 83% |
@@ -29,16 +31,16 @@ Source HEADs for the 2026-09-22 re-sync (history): backend-v2 `ef4d6f08f`, front
 | Vendor Pricelist | 26 | 22 | 4 | 0 | 85% |
 | Physical Count | 14 | 14 | 0 | 0 | 100% |
 | Spot Check | 14 | 13 | 1 | 0 | 93% |
-| Master Data | 20 | 19 | 1 | 0 | 95% |
-| System Config | 19 | 19 | 0 | 0 | 100% |
-| Dashboard | 12 | 12 | 0 | 0 | 100% |
-| Access Control | 11 | 10 | 1 | 0 | 91% |
-| Reporting & Audit | 13 | 13 | 0 | 0 | 100% |
+| Master Data | 21 | 20 | 1 | 0 | 95% |
+| System Config | 21 | 21 | 0 | 0 | 100% |
+| Dashboard | 13 | 13 | 0 | 0 | 100% |
+| Access Control | 13 | 12 | 1 | 0 | 92% |
+| Reporting & Audit | 16 | 16 | 0 | 0 | 100% |
 | Templates | 4 | 4 | 0 | 0 | 100% |
-| General Ledger | 5 | 4 | 0 | 1 | 80% |
-| **Project total** | 381 | 326 | 54 | 1 | 86% |
+| General Ledger | 7 | 6 | 0 | 1 | 86% |
+| **Project total** | 395 | 340 | 54 | 1 | 86% |
 
-Arithmetic (2026-10-27): Done = 21 + 25 + 32 + 24 + 13 + 15 + 34 + 12 + 20 + 22 + 14 + 13 + 19 + 19 + 12 + 10 + 13 + 4 + 4 = **326**; Partial = 7 + 9 + 4 + 5 + 6 + 5 + 6 + 1 + 4 + 4 + 0 + 1 + 1 + 0 + 0 + 1 + 0 + 0 + 0 = **54**; Not yet = 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 1 = **1**; total = 326 + 54 + 1 = **381**; 326 / 381 = **86%** (previous: 313 sub-processes, 255 / 56 / 2, 81% as of 2026-09-22; before that 279, 221 / 58 / 0, 79% as of 2026-06-09).
+Arithmetic (2026-12-02): Done = 24 + 25 + 32 + 24 + 13 + 15 + 34 + 12 + 20 + 22 + 14 + 13 + 20 + 21 + 13 + 12 + 16 + 4 + 6 = **340**; Partial = 7 + 9 + 4 + 5 + 6 + 5 + 6 + 1 + 4 + 4 + 0 + 1 + 1 + 0 + 0 + 1 + 0 + 0 + 0 = **54**; Not yet = **1** (General Ledger #2); total = 340 + 54 + 1 = **395**; 340 / 395 = **86%** (previous: 381 sub-processes, 326 / 54 / 1, 86% as of 2026-10-27; 313, 255 / 56 / 2, 81% as of 2026-09-22; 279, 221 / 58 / 0, 79% as of 2026-06-09).
 
 ## How status is judged
 
@@ -105,8 +107,11 @@ Source: `../carmen/docs/good-recive-note-managment/`
 | 24 | Committed GRN is header-only and frozen once an AP invoice takes a line (`GRN_VAL_024`, `GRN_COMMITTED_HEADER_ONLY`, `GRN_AP_LINKED_NOT_EDITABLE`) | ✅ | ✅ | ✅ | ✅ Done | [BR §2 GRN_VAL_024; cross-persona TS #11; FIN-AP-03](/en/inventory/good-receive-note/02-business-rules) |
 | 25 | FIFO receipt-order guard — receipt date not earlier than the latest receipt of the product at the location in the period (`GRN_VAL_020`) | ✅ | ✅ | ✅ | ✅ Done | [BR §2 GRN_VAL_020; cross-persona TS #10](/en/inventory/good-receive-note/02-business-rules) |
 | 26 | `commit_date` stamp on commit / approve (`updateGrnStatus`; 2026-10-16) — no TS scenario | ✅ | ✅ | ⬜ | 🟡 Partial | [data model](/en/inventory/good-receive-note/01-data-model) |
-| 27 | PO picker `can_use` — From-PO wizard offers only receivable POs (`po_status ∈ approved / sent_or_print / partial`) — no BR rule, no TS scenario | ⬜ | ✅ | ⬜ | 🟡 Partial | [UF — Receiver](/en/inventory/good-receive-note/03-user-flow-receiver) |
+| 27 | PO picker `can_use` — From-PO wizard offers only receivable POs (`po_status ∈ approved / sent_or_print / partial`); a location is `can_use` when recorded and not deleted — the receiver's `tb_location_user` grants are ignored (2026-12-02, `PO_AUTH_008`) | ✅ | ✅ | ✅ | ✅ Done | [PO BR §4 PO_AUTH_008; UF — Receiver §2; PO TS RCV-PERM-01b; GRN TS RCV-EDGE-08](/en/inventory/purchase-order/02-business-rules) |
 | 28 | GRN → AP invoice cross-link — AP invoice built from committed GRN lines (`grn-candidates`, `matched_qty`), GRN edit lock it causes | ✅ | ✅ | ✅ | ✅ Done | [ap-invoice-from-grn](/en/inventory/general-ledger/ap-invoice-from-grn) |
+| 29 | From-PO three-step wizard — Vendor → Select PO (header list, search by PO no.) → Receive Items (grouped by product, qty poured onto PO lines in delivery-date order, FOC / variance columns, add PO line, qty 0 / decimals); **Skip** opens an empty form with the vendor set; pages through all of a vendor's POs, 100 per page (before 2026-12-02: first 10 only) (FE #792, `b97d51e6`) | ✅ | ✅ | ✅ | ✅ Done | [BR §6 GRN_XMOD_002; UF — Receiver §2; TS RCV-HP-01, RCV-EDGE-04, RCV-EDGE-08](/en/inventory/good-receive-note/03-user-flow-receiver) |
+| 30 | AI delivery-note scan (OCR) — `POST …/good-received-notes/ocr-match`, licence `ai.grn_ocr`, JPG / PNG / PDF ≤ 10 MB / ≤ 10 pages / ≤ 300 PO lines, `file_token` bound to user + BU (24 h), scanned file attached as a GRN comment on create (`GRN_VAL_027`–`029`, 7 `GRN_OCR_*` errors) | ✅ | ✅ | ✅ | ✅ Done | [BR §2 GRN_VAL_027–029; UF — Receiver §2; TS RCV-HP-09, RCV-PERM-08, RCV-VAL-10–12, RCV-EDGE-07](/en/inventory/good-receive-note/02-business-rules) |
+| 31 | AP module period gate on GRN commit — the `grn_auto` AP invoice (and the void / re-issue on a committed-GRN edit) needs the GL period **and** the AP module period open, else `AP_PERIOD_NOT_OPEN` and the whole commit rolls back (`GRN_POST_014`) — no TS scenario | ✅ | ✅ | ⬜ | 🟡 Partial | [BR §5 GRN_POST_014; ap-invoice-from-grn §7](/en/inventory/general-ledger/ap-invoice-from-grn) |
 
 ### 2. Purchase Request
 Source: `../carmen/docs/purchase-request-management/`
@@ -470,10 +475,10 @@ Source: `../carmen/docs/settings/` , `../carmen/docs/prisma-schema/`
 | 2 | Business Unit | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/business-unit) |
 | 3 | Credit Note Reason | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/credit-note-reason) |
 | 4 | Credit Term | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/credit-term) |
-| 5 | Currency | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/currency) |
+| 5 | Currency (BU base currency is read-only: update / patch / delete → `CURRENCY_BASE_READ_ONLY`, 409; since 2026-11-30) | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/currency) |
 | 6 | Delivery Point | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/delivery-point) |
 | 7 | Department | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/department) |
-| 8 | Exchange Rate | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/exchange-rate) |
+| 8 | Exchange Rate (base-currency rate is always 1: create / update → `EXCHANGE_RATE_BASE_CURRENCY`, 409; bulk skips such rows) | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/exchange-rate) |
 | 9 | Extra Cost Type (allocation `by_qty` / `by_value` / `manual`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/extra-cost-type) |
 | 10 | Location | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/location) |
 | 11 | Tax Profile | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/tax-profile) |
@@ -486,6 +491,7 @@ Source: `../carmen/docs/settings/` , `../carmen/docs/prisma-schema/`
 | 18 | Chart of Account Mapping (list, override, batch, review, generate, resolve, status filters) | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/chart-of-account-mapping) |
 | 19 | Tax Profile WHT classification (`tax_type`, `wht_pnd_form`, `wht_income_type`, GL account) — API only, the dialog sends none of the fields | ✅ | 🟡 | 🟡 Partial | [link](/en/inventory/master-data/tar-profile) |
 | 20 | Location default cost center (`cost_center_id`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/location) |
+| 21 | Line-dimension account resolution — PR / PO / GRN lines resolve the account from the **AP** mapping (`movement grn`), SR / IA from **GL**; resolve response carries `mapping_type` (2026-12-01) | ✅ | ✅ | ✅ Done | [link](/en/inventory/master-data/chart-of-account-mapping) |
 
 ### 14. System Config
 Source: `../carmen/docs/settings/` , `../carmen/docs/app/system-administration/`
@@ -494,7 +500,7 @@ Source: `../carmen/docs/settings/` , `../carmen/docs/app/system-administration/`
 |---|---------------|--------------|-------------------|--------|------|
 | 1 | Application Config | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/application-config) |
 | 2 | Email Configuration | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/config-email) |
-| 3 | Dimension | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/dimension) |
+| 3 | Dimension (`/config/dimension` is live — `tb_dimension` / `tb_dimension_value`; page rewritten 2026-12-02, no longer "schema-only") | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/dimension) |
 | 4 | Document Management | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/document) |
 | 5 | Menu | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/menu) |
 | 6 | Inventory Period | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/period) |
@@ -511,6 +517,8 @@ Source: `../carmen/docs/settings/` , `../carmen/docs/app/system-administration/`
 | 17 | Workflow authoring surface (Insights tab, stage rail, duplicate, seeded notification templates, per-stage action switches) | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/workflow) |
 | 18 | Email profile sign-in methods (password / OAuth, Hotmail device-code connect, test) | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/config-email) |
 | 19 | Activity Log screen (`tb_activity` grid, 25 actions, multi-actor comma-separated filter, XLSX export, print) | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/activity-log) |
+| 20 | Accounting Period pointer (`/system-admin/accounting-period`, GL / AP / AR / Asset tabs) — a different calendar from Inventory Period (`tb_gl_period`, not `tb_period`); documented in General Ledger #6 | ✅ | ✅ | ✅ Done | [system-config](/en/inventory/system-config) |
+| 21 | Dimension value `description` (optional, `tb_dimension_value.description`, migration `20261201130000`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/system-config/dimension) |
 
 ### 15. Dashboard
 Source: `../carmen/docs/features/` , `../carmen/docs/pages/`
@@ -529,6 +537,7 @@ Source: `../carmen/docs/features/` , `../carmen/docs/pages/`
 | 10 | BU widget section on `/dashboard` and every module dashboard + platform deploy (`skip_customized` / `overwrite`) — BU widgets now have a UI | ✅ | ✅ | ✅ Done | [link](/en/inventory/reporting-audit/widget) |
 | 11 | Bilingual widget titles (`title_i18n`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/reporting-audit/widget) |
 | 12 | `inventory.slow-moving` table dataset with cell links | ✅ | ✅ | ✅ Done | [link](/en/inventory/reporting-audit/widget) |
+| 13 | Datasets added 2026-12-01 — SR awaiting issue, PC incomplete locations, inventory value / consumption by category, uncommitted docs by type, PO on-time / completeness, purchasing by vendor (fiscal YTD); `percent` unit (fixed 0–100 gauge), null scalar → "No data" card | ✅ | ✅ | ✅ Done | [widget-workspace §1.8](/en/inventory/dashboard/widget-workspace) |
 
 ### 16. Access Control
 Source: `../carmen/docs/security/` , `../carmen/docs/app/system-administration/permission-management/` , `../carmen/docs/app/system-administration/user-management/` , `../carmen/docs/prisma-schema/schema.prisma`
@@ -537,7 +546,7 @@ Source: `../carmen/docs/security/` , `../carmen/docs/app/system-administration/p
 |---|---------------|--------------|-------------------|--------|------|
 | 1 | User (`tb_user`, `tb_user_profile`, `tb_user_login_session`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/user) |
 | 2 | Application Role (`tb_application_role`, `tb_application_role_tb_permission`, `tb_user_tb_application_role`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/application-role) |
-| 3 | Permission (`tb_permission`) — incl. comment + approval-workflow App IDs for PR/PO/SR (`*Comment.*`, `storeRequisition.{approve,reject,review,save}`, `my-approve.findAll`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/permission) |
+| 3 | Permission (`tb_permission`) — incl. 2026-12-01 `accounting.config.{ap,ar,asset}.{close,reopen}` keys and comment + approval-workflow App IDs for PR/PO/SR (`*Comment.*`, `storeRequisition.{approve,reject,review,save}`, `my-approve.findAll`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/permission) |
 | 4 | Business Unit User (`tb_user_tb_business_unit`, `tb_temp_bu_user`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/business-unit-user) |
 | 5 | User Location (`tb_user_location`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/user-location) |
 | 6 | Department User (`tb_department_user` — user ↔ department pivot with `is_hod` HOD flag; exists in `schema.prisma` and referenced in `DD-permission-management.md` / `DD-user-management.md`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/department-user) |
@@ -546,6 +555,8 @@ Source: `../carmen/docs/security/` , `../carmen/docs/app/system-administration/p
 | 9 | Invitations flow | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/user) |
 | 10 | Role / permission controllers carry no `AppIdGuard` and no `@Permission` (KeycloakGuard only; RBAC decorators now on 88 routes elsewhere) — open code gap | ✅ | 🟡 | 🟡 Partial | [link](/en/inventory/access-control/permission) |
 | 11 | Google sign-in on the login and invitation pages (`/api/auth/google/*`, app-status codes) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/user) |
+| 12 | Licence override `ai.grn_ocr` — the GRN `ocr-match` route maps to its own licence, every other GRN path stays on `procurement.goods_received_note` (`LICENSE_ROUTE_OVERRIDES`) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/permission) |
+| 13 | Receiving against a PO ignores per-user location grants (PL, SR and PC still honour them; 2026-12-02 owner decision) | ✅ | ✅ | ✅ Done | [link](/en/inventory/access-control/user-location) |
 
 ### 17. Reporting & Audit
 Source: `../carmen/docs/reports/` , `../carmen/docs/app/system-administration/notification-preferences/` , `../carmen/docs/app/system-administration/monitoring/`
@@ -565,6 +576,9 @@ Source: `../carmen/docs/reports/` , `../carmen/docs/app/system-administration/no
 | 11 | Report template availability — `allow_run` / `allow_export` switches, `actionable=true` listing | ✅ | ✅ | ✅ Done | [link](/en/inventory/reporting-audit/report) |
 | 12 | Activity price masking — PR / PO price fields hidden in activity rows for callers who may not see prices | ✅ | ✅ | ✅ Done | [link](/en/inventory/reporting-audit/activity) |
 | 13 | Notification `/ws` socket authentication (`{ type: "auth", token }` within 5 s) | ✅ | ✅ | ✅ Done | [link](/en/inventory/reporting-audit/notification) |
+| 14 | New list reports 169–177 — Requisition Cost Summary (169), Recipe Card (170 → 176, Landscape / Portrait forms), Expired Items (172), Material Consumption on sale Stock Outs (173), Price List Comparison by Product (177) | ✅ | ✅ | ✅ Done | [report §5.5](/en/inventory/reporting-audit/report) |
+| 15 | Changed figures in existing reports — Inventory Balance (AVG) at period average (171), voided stock docs on the document's day (174), base-currency Receiving / PR / PO / CN Detail (175) | ✅ | ✅ | ✅ Done | [report §5.6](/en/inventory/reporting-audit/report) |
+| 16 | micro-report print path additions — QR on single-document prints, file named after the report, `Rev.` footer, empty reports keep headers, registry re-read every minute | ✅ | ✅ | ✅ Done | [report §1.2, §4](/en/inventory/reporting-audit/report) |
 
 ### 18. Templates
 Source: `../carmen/docs/app/vendor-management/pricelist-templates/` , `../carmen/docs/purchase-request-management/`
@@ -585,11 +599,13 @@ Source: `../carmen-turborepo-backend-v2/` GL module (backend + Bruno + cron only
 
 | # | Page / entity | Page exists? | Content complete? | Status | Link |
 |---|---------------|--------------|-------------------|--------|------|
-| 1 | GL posting from inventory (scoped: page proves none exists — nothing in inventory posts to the ledger as of backend `c9d788829`, 2026-10-27; the ledger is reached one step later by an AP invoice — rows 3–5) | ✅ | ✅ | ✅ Done | [gl-posting](/en/inventory/general-ledger/gl-posting) |
+| 1 | GL posting from inventory (scoped: page proves none exists — nothing in inventory posts to the ledger as of backend `0439c1646`, 2026-12-02; the ledger is reached one step later by an AP invoice — rows 3–5) | ✅ | ✅ | ✅ Done | [gl-posting](/en/inventory/general-ledger/gl-posting) |
 | 2 | GL master / budget / JV template / reports — out of scope by owner decision 2026-09-22 | ⬜ | ⬜ | ⬜ Not yet | [landing §1.1](/en/inventory/general-ledger) |
 | 3 | AP invoice from GRN (`grn-candidates`, `from-grn`, `matched_qty`; posts Dr inventory / Dr input VAT / Cr AP on approval; GRN edit lock) | ✅ | ✅ | ✅ Done | [ap-invoice-from-grn](/en/inventory/general-ledger/ap-invoice-from-grn) |
 | 4 | Subledger posting facade (reversal voucher on void, `GL_JV_IMMUTABLE`) | ✅ | ✅ | ✅ Done | [gl-posting](/en/inventory/general-ledger/gl-posting) |
 | 5 | External read export `api/ext/v1/ap-invoices` (GRN, CN) and `gl-journals` (SR, SI, SO) | ✅ | ✅ | ✅ Done | [ap-invoice-from-grn §6](/en/inventory/general-ledger/ap-invoice-from-grn) |
+| 6 | Accounting period and per-module close (summary only, by scope) — `tb_gl_period_module` (AP / AR / Asset), `POST …/gl-periods/:id/modules/:module/{close,reopen}`, close order, `/system-admin/accounting-period`, `/general-ledger/close-period`; AP module period gates AP invoice submit / post | ✅ | ✅ | ✅ Done | [general-ledger §1.2, §2](/en/inventory/general-ledger) |
+| 7 | GL budget revisions (summary only, by scope) — revision 0 + Rev 1–4 (max 5 per year), `POST …/gl-budgets/:id/copy`, line dimensions (`tb_gl_budget_detail_dimension`), closed-period amount lock; `/general-ledger/budget`. Row 2 stays ⬜: full budget / master / JV / reports coverage remains out of scope | ✅ | ✅ | ✅ Done | [general-ledger §1.2, §2](/en/inventory/general-ledger) |
 
 ## Maintenance notes
 
@@ -598,4 +614,19 @@ Source: `../carmen-turborepo-backend-v2/` GL module (backend + Bruno + cron only
 - 2026-06-09 backend/platform/micro-data docs sync: added System Config #11 Document Version (`doc_version` optimistic concurrency); enriched Access Control #3 Permission (comment + approval-workflow App IDs), Reporting & Audit #2/#5/#8 (attachment presigned-URL/DTO, micro-data↔micro-report split, widget CRUD in micro-data), System Config #10 Dashboard Dataset (micro-data backing). Process-module BR/UF/TS rows unchanged — these are reference/Table-B entities, all already ✅.
 - 2026-09-22 EN re-sync (backend-v2 `ef4d6f08f`, frontend `0713cbc9`, bruno `7f96637`, e2e `809d8e3`): statuses re-judged against code; rows added for verify dry-runs, stock-movement / ref views, My Approval, CN tabs, cost read endpoints, start-counting, vendor portal / RFQ, Shelf / Chart of Accounts / Cost Center, Email Profile / Template / Interface / Notification Template, access PATCH / role matrix / invitations, Activity sheet; new §19 General Ledger (seam only — out of scope by owner decision). Rows whose behaviour has no code path are marked Done with a "(documented as not implemented — no code path)" suffix — the wiki documents the absence. Details: `.specs/resync-inventory-2026-09-22-progress.md` and `.specs/carmen-docs-drift-2026-09-22.md`. TH deferred.
 - 2026-10-27 EN re-sync (backend `c9d788829`, frontend `391062b5`, bruno `5c98670`, e2e `d795a25`; baseline = the 2026-09-22 HEADs): +68 rows (313 → 381), 255 → 326 Done, 56 → 54 Partial, 2 → 1 Not yet. Physical Count and Spot Check re-judged row by row against the re-synced pages: all 14 PC rows and 13 of 14 SC rows are now ✅ — the rows were rewritten to the live mechanics (stale rule IDs, recount / approval / auditor / config rows now carry the "(documented as not implemented — no code path)" suffix); PC submit now posts to the ledger (Inventory #37 flipped to Done), SC submit still writes nothing. New pages: recipe/sales-consumption, recipe/import-pos, master-data/chart-of-account-mapping, system-config/ask-ai, system-config/interface (replaces the old "Not yet" row), general-ledger/ap-invoice-from-grn. **Rule applied to new rows:** ✅ Done only when BR, UF and TS all have a section; cross-cutting 2026-10 features that exist in BR / UF but have no scenario in `04-test-scenarios*` (PR / PO / SR stage-hidden prices and stage action switches, row visibility, comment attachment policy, `commit_date`, Inventory held-receipt / active-period rules, etc.) are 🟡 Partial with the reason in the row — closing them needs TS scenarios, not new pages. E2E-only items (PO `404-po-doc-flow`, period-close specs 910–924) were folded into existing rows (PO #24, Inventory #28), not added as rows. Not added: System Config `company-profile` page exists but has no row (pre-existing gap). Existing rows text-updated: GRN #5 (FOC-only, now Done), SR #18 / #22, ADJ #6, Costing #7, Recipe #1 / #2 / #13, VPL #16, MD #16 / #17 (Cost Center now Done), SysConfig #14 (Interface now Done), AC #10, RA #8, GL #1. Details: this entry plus the per-module sections above. TH deferred.
+### 2026-12-02 incremental update
+
+EN and TH were both brought up to date in this re-sync (8d TH catch-up mirrored every EN change; the 2026-10-27 TH deferral is closed). Sources: frontend `25536c175`, backend `0439c1646`, bruno `b64f43107`, e2e `2a098748a`; baseline = frontend `4a2416bf1`, backend `dea0b6e2c`, e2e `e7b8e9990`, bruno `3e471ea24`. +14 rows (381 → 395), 326 → 340 Done, 54 Partial (unchanged), 1 Not yet (unchanged). Change-map row IDs below refer to `## Inventory` in `.specs/resync-2026-12-02-progress.md`.
+
+- **Good Receive Note** (I1–I5, I7, I8, I28, I30): new rows #29 (From-PO three-step wizard, 100-per-page PO paging), #30 (AI delivery-note scan, `GRN_VAL_027`–`029`), #31 (AP module period gate, `AP_PERIOD_NOT_OPEN`; Partial — no TS scenario). #27 (PO picker `can_use`) is now Done: location grants are ignored (I4), covered by `PO_AUTH_008`, PO RCV-PERM-01b and GRN RCV-EDGE-08.
+- **General Ledger** (I8, I9, I11, I12): new rows #6 (accounting period and per-module close) and #7 (GL budget revisions), both summary-only by the 2026-09-22 scope decision. Row #2 stays Not yet (full budget / master / JV / reports remain out of scope).
+- **Master Data** (I7, I13, I14): #5 Currency and #8 Exchange Rate text updated for the base-currency guards; new #21 line-dimension AP / GL resolution.
+- **System Config** (I9, I12, I36): #3 Dimension text updated (live `/config/dimension`, no longer schema-only); new #20 (Accounting Period pointer) and #21 (dimension value `description`).
+- **Access Control** (I3, I4, I10, I27): #3 text updated for the 6 `accounting.config.*` keys; new #12 (`ai.grn_ocr` licence override) and #13 (PO receiving ignores location grants).
+- **Dashboard** (I15, I26): new #13 (datasets added 2026-12-01, `percent` unit, "No data" card).
+- **Reporting & Audit** (I17–I25): new #14 (reports 169–177), #15 (changed figures in existing reports), #16 (micro-report print-path additions).
+- **No row change** (text or section fixes only): Store Requisition (`DRAFT-NNNNNNNN` numbering, I30), Costing (method-change lock, spot-check), Product / Templates / Master Data adjustment-type (dimension column drop, Task 9 / 9b), Physical Count and Spot Check (spot-check fixes), PR / PO (I7 AP-side wording), Vendor Pricelist, Recipe (report links only), Inventory (draft-number wording). I6, I16, I29, I31–I35 had no wiki-visible change.
+- **Not added as rows:** GL budget activation (orphaned, no UI), module-period close Bruno samples (none exist), Price List Comparison cross-currency ranking and the other items logged under "Code findings" — they are documented on their pages as findings, not as processes.
+- **Screenshots:** Inventory screens recaptured (84 PNGs kept); new routes `/procurement/goods-receive-note/from-po`, `/system-admin/accounting-period`, `/general-ledger/close-period`, `/general-ledger/budget` have no e2e manifest entry, so no wiki image yet.
+
 - Re-run Task 19's count when any row status changes.

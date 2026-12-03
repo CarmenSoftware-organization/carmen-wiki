@@ -2,7 +2,7 @@
 title: Cost Center
 description: Cost-center groups, cost centers, and the per-center chart-of-accounts allow-list (tb_cost_center_group / tb_cost_center / tb_cost_center_account) — now with list screens, an optional group, a Carmen GL department import, and an in-use delete guard.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: master-data, cost-center, general-ledger, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -74,7 +74,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `description` | `String? @db.VarChar` | Yes | Free text. |
 | `color_tag` | `String? @db.VarChar` | Yes | Display colour hint. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
-| `note`, `info` | — | Yes | Standard metadata (no `dimension` on this table). |
+| `note`, `info` | — | Yes | Standard metadata (this table has no `dimension` column). |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
@@ -90,7 +90,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `description` | `String? @db.VarChar` | Yes | Free text. |
 | `cost_center_group_id` | `String? @db.Uuid` | Yes | FK → `tb_cost_center_group` (`onDelete: NoAction`); nullable since `20261016120000_cost_center_group_optional`. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

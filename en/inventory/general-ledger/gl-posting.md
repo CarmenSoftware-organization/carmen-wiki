@@ -2,7 +2,7 @@
 title: GL Posting and the Inventory Seam
 description: How a journal voucher reaches tb_gl_balance (post/void/reverse/year-end), the AP/AR subledger facade, JV lifecycle, the gl_run_due cron, and why no inventory transaction posts to the GL directly.
 published: true
-date: 2026-11-28T04:31:00.000Z
+date: 2026-12-02T14:59:03.000Z
 tags: general-ledger, inventory, costing, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -108,7 +108,7 @@ The inventory-relevant caller is the AP invoice: see [AP Invoice from GRN](/en/i
 
 ### 2.5 GRN commit posts its own AP invoice (new 2026-11, switch `ap_auto_from_grn`)
 
-The biggest change since 2026-10-27: receiving no longer has to wait for an AP invoice to be built by hand. `good-received-note.logic.ts` decides, **before** opening the commit transaction (`raisesAutoApInvoice` — only `post_type = ap` GRNs on a BU whose `gl_setting.ap_auto_from_grn` is on; a `cash`/`consignment` GRN never reads the switch), and then, after the status turns `committed` and stock has moved, calls `raiseAutoApInvoiceInTx` in the **same `runAtomic`** (`good-received-note.logic.ts:234` commit, `:405` approve). That lands in `ApInvoiceService.createAndPostFromGrnInTx` (`ap-invoice.service.ts:343`), which writes the invoice (`doc_source = grn_auto`, `source_grn_id = grn id`), enforces the vendor-invoice-number uniqueness, requires the AP total to equal the GRN items' total (skipped for partially-matched GRNs), and posts immediately through `ApInvoicePosting.postInTx` — **skipping the AP workflow**. Any AP error (`GL_PERIOD_NOT_OPEN`, `AP_INVOICE_LINE_INVALID` for a missing inventory account mapping, …) aborts the whole GRN commit, so stock, GRN status, invoice and voucher commit together or not at all.
+The biggest change since 2026-10-27: receiving no longer has to wait for an AP invoice to be built by hand. `good-received-note.logic.ts` decides, **before** opening the commit transaction (`raisesAutoApInvoice` — only `post_type = ap` GRNs on a BU whose `gl_setting.ap_auto_from_grn` is on; a `cash`/`consignment` GRN never reads the switch), and then, after the status turns `committed` and stock has moved, calls `raiseAutoApInvoiceInTx` in the **same `runAtomic`** (`good-received-note.logic.ts:234` commit, `:405` approve). That lands in `ApInvoiceService.createAndPostFromGrnInTx` (`ap-invoice.service.ts:343`), which writes the invoice (`doc_source = grn_auto`, `source_grn_id = grn id`), enforces the vendor-invoice-number uniqueness, requires the AP total to equal the GRN items' total (skipped for partially-matched GRNs), and posts immediately through `ApInvoicePosting.postInTx` — **skipping the AP workflow**. Any AP error (`GL_PERIOD_NOT_OPEN`; since 2026-12-01 `AP_PERIOD_NOT_OPEN` (409) when the GL period is open but its AP module period — `tb_gl_period_module`, `module = ap` — is closed; `AP_INVOICE_LINE_INVALID` for a missing inventory account mapping, …) aborts the whole GRN commit, so stock, GRN status, invoice and voucher commit together or not at all.
 
 The same transaction shape covers the rest of the invoice's life: editing a committed GRN's vendor-invoice facts (`invoice_no`, `invoice_date`, credit-term keys — `AP_REISSUE_HEADER_KEYS`, `good-received-note.ap-link.ts:19`) voids the auto invoice and re-raises it in the update transaction; `post_type` ap→other voids every auto invoice and raises none; other→ap raises one for the remaining quantity (`planGrnApReissue`). `POST api/:bu_code/good-received-notes/:grn_id/ap-invoice` does the same for a GRN committed before the switch (refused with `AP_AUTO_FROM_GRN_SETUP_INCOMPLETE` when it is off, `AP_GRN_OVER_MATCHED` when nothing is left). A `grn_auto` invoice is locked from the AP side (`AP_INVOICE_IMMUTABLE`) — only the GRN can change or void it. Details, the voucher shape and the edge cases: [AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn).
 
@@ -197,7 +197,7 @@ Migration `20260914030000_gl_core_jv_ledger:151-231` installs `gl_jv_posted_guar
 
 ## 4. JV status lifecycle
 
-`enum_jv_status` (schema `:136`; `in_review`, `scheduled`, `void` added by `20260914030000_gl_core_jv_ledger:23-25`). Reworked 2026-11-25 (BE PR #1116, FE PR #737): drafts hold a **`DRAFT-########` number** and only receive their real `<prefix>-<jv_no>` when they leave draft (submit into review, or post); `reject` now voids the whole voucher instead of returning it to draft; a new `review` action sends a voucher back to an earlier workflow stage; and a submit whose workflow has **no approval stage posts immediately** instead of getting stuck `in_review` on a terminal stage nobody can act on:
+`enum_jv_status` (schema `:136`; `in_review`, `scheduled`, `void` added by `20260914030000_gl_core_jv_ledger:23-25`). Reworked 2026-11-25 (BE PR #1116, FE PR #737): drafts hold a **`DRAFT-NNNNNNNN` number** and only receive their real `<prefix>-<jv_no>` when they leave draft (submit into review, or post); `reject` now voids the whole voucher instead of returning it to draft; a new `review` action sends a voucher back to an earlier workflow stage; and a submit whose workflow has **no approval stage posts immediately** instead of getting stuck `in_review` on a terminal stage nobody can act on:
 
 ```
                  submit (workflow with approval stages; DRAFT- no → real no)   final approve, post_at empty/past
@@ -317,9 +317,9 @@ Consequence for testers: closing the inventory period does **not** close, lock o
 | 16 | `generate-all-due` for period 13 or a `closed` period | Whole call fails `GL_PERIOD_NOT_OPEN` (not a 200 with everything in `failed`) | `gl-jv-template.service.ts:839` |
 | 17 | Two concurrent postings into the same fiscal year | Serialised by `pg_advisory_xact_lock('gl-balance:<bu>:<year>')` taken before any read | `lockFiscalYear :211`, `gl-balance.logic.ts` |
 | 18 | Void or reverse an AP-generated voucher from the GL screen / `gl-posting` route | `GL_JV_IMMUTABLE`; void the AP invoice (its void reverses the voucher through the facade) | `isSubledgerVoucher :79`, `voidJv :663`, `reverse :791` |
-| 19 | Approve an AP invoice while the GL period is closed | `GL_PERIOD_NOT_OPEN`; the approval itself rolls back | [AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn) § 3 |
+| 19 | Approve an AP invoice while the GL period, or only its AP module period, is closed | `GL_PERIOD_NOT_OPEN` / `AP_PERIOD_NOT_OPEN` (409); the approval itself rolls back | [AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn) § 3 |
 | 20 | Subledger voucher already written as `draft` when a later check fails | The caller must `abortWith(result)` or the draft is committed as an orphan | `tx-abort.ts`, facade doc comment |
-| 21 | GRN commit with `ap_auto_from_grn` on while the GL period of `grn_date` is closed | The whole GRN commit fails (`GL_PERIOD_NOT_OPEN` aborted through the AP raise) — stock, GRN status and voucher roll back together | `good-received-note.logic.ts:234`, `createAndPostFromGrnInTx` |
+| 21 | GRN commit with `ap_auto_from_grn` on while the GL period of `grn_date`, or only its AP module period, is closed | The whole GRN commit fails (`GL_PERIOD_NOT_OPEN` / `AP_PERIOD_NOT_OPEN` aborted through the AP raise) — stock, GRN status and voucher roll back together | `good-received-note.logic.ts:234`, `createAndPostFromGrnInTx` |
 | 22 | Two concurrent submits of the same draft | Serialised by the voucher numbering lock (`lockJvNumbering`); the loser re-reads and gets `GL_JV_IMMUTABLE` | `submit :687`, `ensureRealJvNo` (2026-11-25) |
 
 ## 10. Recommendations

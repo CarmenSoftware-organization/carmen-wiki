@@ -2,7 +2,7 @@
 title: Price List Template
 description: Reusable RFQ / pricelist scaffold defining currency, validity, vendor instructions, and a per-product MOQ list — the source template Request for Pricing rounds are issued from.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: templates, price-list, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![New price list template as StoreManager](/screenshots/price-list-template/new--StoreManager.png)
+![New price list template as StoreManager](/screenshots/price-list-template/new--storemanager.png)
 *StoreManager: the new-template form opens, but **Create** stays disabled.*
 
 > **Re-verified 2026-11-28:** no schema or API-shape change since 2026-10-27; backend `price-list-template.service.ts` untouched. The one feature change is frontend-only — **the template now has a Comments surface**: a `Comment` button next to `Activity` on the form opens the shared `EntityCommentSheet` against `pricelist-template-comments` (backend table `tb_pricelist_template_comment`, already there; commit `5312b833`, 2026-11-02; shown only for saved templates). Everything else since 10-27 is restyling (cards, data-grid chips, column hiding). **Earlier, 2026-10-27:** one behaviour change — the **name-uniqueness check moved out of the update Zod schema into the service** (`create()` and `update()` both do a case-insensitive `findFirst` among non-deleted templates and answer `409` with catalog code `PRICE_LIST_TEMPLATE_NAME_ALREADY_EXISTS`; the Zod duplicate check was dropped because it pre-empted the 409 with a generic 400, and `update()` only checks when the name changes). Frontend: the list shows a description line under the name and a product-count column (an empty template is flagged, since it cannot be sent for pricing), the product tree is only fetched in edit mode, and return-to-list restores filter / sort / page. Schema tables unchanged. **Earlier, 2026-09-22:** no backend feature commits touched this module since 2026-07-29; the one contract change is that the gateway now serialises entity references as objects (`@Serialize(PricelistTemplateDetailResponseSchema)` / `PricelistTemplateListItemResponseSchema`, `pricelist-templates.controller.ts:90,153`): `currency: { id, code }`, each product as `product: { id, name, … }` and each MOQ tier's unit as `unit: { id, name }` (FE `types/price-list-template.ts:17-20`, commit `bf9f2c3a`, 2026-09-17). The create / update **request** still sends flat `product_id` / `unit_id` (`types/price-list-template.ts:48-52`), and the RFP module still returns `moq[]` with flat `unit_id` / `unit_name`. Everything else in the callout below still holds.
@@ -62,7 +62,7 @@ Claims **not** backed by any code found in this pass, previously documented as i
 - **Currency change on an existing template** only matters going forward — `tb_request_for_pricing` denormalizes nothing from the template beyond the FK, so this page cannot confirm from the frontend alone whether an in-flight RFQ re-reads the template's current currency or not; treat as unconfirmed.
 - **`reminder_days` / `send_reminders` / `escalation_after_days` are dead weight through the UI.** They're real columns, accepted by `create()`/`update()` if posted directly (confirmed by reading `price-list-template.service.ts`), but the create/edit form has no field for any of them, and no background job reads them — a `../carmen-frontend-e2e/tests/160-pl-template.spec.ts` test's own step-by-step description (`TC-PT-030001`) still narrates "toggle send-reminders switch… select 14 and 7 day reminder checkboxes… enter escalation days," but the test body it's attached to only fills the Name field and saves — the annotation is stale/aspirational relative to the code it's supposed to describe.
 - **Clone is confirmed removed, not merely undocumented.** `160-pl-template.spec.ts`'s "Pricelist Template — Clone (removed)" suite explicitly asserts `cloneButton()`/`cloneMenuItem()` have zero matches in the list, the detail view, and edit mode, for every role tested.
-- **Delete is soft, unconditional, and immediate — but the detail-row soft-delete is incomplete.** `remove()` sets `status = inactive`, `deleted_at`, and `deleted_by_id` on the **header** row, but the detail-row `updateMany` (`price-list-template.service.ts:685-690` as of 2026-10-27) sets **only `deleted_by_id`** — `deleted_at` is never written on `tb_pricelist_template_detail`. A query filtering detail rows on `deleted_at IS NULL` would not detect a deleted template's lines at all; only the header's `deleted_at`/`status` reliably signal deletion. There is no distinct hard-delete action anywhere, and no check for whether an RFQ round (`tb_request_for_pricing.pricelist_template_id`) still points at this template.
+- **Delete is soft, unconditional, and immediate — but the detail-row soft-delete is incomplete.** `remove()` sets `status = inactive`, `deleted_at`, and `deleted_by_id` on the **header** row, but the detail-row `updateMany` (`price-list-template.service.ts:683-688` as of 2026-12-02) sets **only `deleted_by_id`** — `deleted_at` is never written on `tb_pricelist_template_detail`. A query filtering detail rows on `deleted_at IS NULL` would not detect a deleted template's lines at all; only the header's `deleted_at`/`status` reliably signal deletion. There is no distinct hard-delete action anywhere, and no check for whether an RFQ round (`tb_request_for_pricing.pricelist_template_id`) still points at this template.
 - **Status is a real 3-value enum** (`draft`/`active`/`inactive`, DB default `draft`) edited through an ordinary `<Select>` in the same form as every other field — no distinct workflow, no gate tied to product-list completeness.
 
 ---
@@ -98,7 +98,7 @@ graph LR
 | `send_reminders` | `Boolean?` | Yes | Master switch (default `true`). |
 | `reminder_days` | `Json? @db.JsonB` | Yes | Array of days-before-deadline (e.g. `[14, 7, 3, 1]`). |
 | `escalation_after_days` | `Int? @db.Integer` | Yes | Days after deadline to escalate (default `0`). |
-| `info`, `dimension`, `doc_version` | — | Mixed | Standard metadata. |
+| `info`, `doc_version` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** Primary key on `id`. `@@unique([name, deleted_at], map: "pricelist_template_name_deletedat_u")` — this is a real DB-level constraint, not application-only. FK on `currency_id` `onDelete: NoAction`. Reverse relations to `tb_pricelist_template_detail`, `tb_pricelist_template_comment`, and `tb_request_for_pricing`.
@@ -135,7 +135,7 @@ One row per product on the template; MOQ tiers for that product are packed into 
 | `inventory_unit_id`, `inventory_unit_name` | mixed | Yes | Product's inventory unit, enriched server-side. |
 | `order_unit_obj` | `Json? @db.JsonB` | Yes | The MOQ tier array as stored — `[{unit_id, unit_name, qty, note}, …]`; on the wire the gateway returns each tier's unit as `unit: { id, name }`. The form's "Add tier" button appends entries here; there's no separate tier table. |
 | `comment` | `String? @db.VarChar` | Yes | Free text. |
-| `info`, `dimension`, `doc_version` | mixed | Yes | Standard metadata. |
+| `info`, `doc_version` | mixed | Yes | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([pricelist_template_id, product_id, deleted_at])` — one detail row per product per template (all of a product's MOQ tiers live inside that single row's `order_unit_obj`, not as separate rows).
@@ -161,7 +161,7 @@ Comments on the template itself, following the canonical comment shape. Since 20
 
 ## 8. References
 
-- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `enum_pricelist_template_status` (line 4987), `tb_pricelist_template` (line 4993), `tb_pricelist_template_comment` (line 5035), `tb_pricelist_template_detail` (line 5070), `tb_request_for_pricing` (line 5165) as of 2026-10-27.
+- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `enum_pricelist_template_status` (line 5000), `tb_pricelist_template` (line 5006), `tb_pricelist_template_comment` (line 5047), `tb_pricelist_template_detail` (line 5082), `tb_request_for_pricing` (line 5176) as of 2026-12-02 (backend `0439c1646`; the JSON `dimension` column was dropped from both tables by `20261117150000_drop_dimension_json`).
 - **Backend service:** `../carmen-turborepo-backend/apps/micro-business/src/master/price-list-template/price-list-template.service.ts` (direct Prisma access — this is the real data layer; the `backend-gateway` `pricelist-templates.service.ts` is a thin RPC proxy in front of it — the inter-service transport has been HTTP, not TCP, since before this page's baseline; `AppIdGuard('pricelistTemplate.*')`, `@Serialize` response schemas, `@ExpandRefs` on create / update); DTOs and validation factories in `dto/price-list-template.dto.ts`.
 - **Frontend:** `../carmen-frontend/routes/vendor-management/price-list-template/` (`plt-form.tsx`, `plt-form-schema.ts`, `plt-form-products-section.tsx` for the MOQ UI).
 - **E2E:** `../carmen-frontend-e2e/tests/160-pl-template.spec.ts` — see the "Clone (removed)" suite and note `TC-PT-030001`'s step annotation describes UI controls (multi-MOQ switch, lead-time switch, max-items field, reminder checkboxes, escalation days) that the test body never interacts with and that don't exist in `plt-form.tsx`.

@@ -2,7 +2,7 @@
 title: Unit
 description: Units of measure and inter-unit conversions used by every transactional document and product record.
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, unit, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,8 +17,10 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **Seen as other test accounts** — see [test accounts](/en/inventory/test-accounts) for the logins.
 
-![Units of Measurement as Requestor](/screenshots/unit/index--Requestor.png)
+![Units of Measurement as Requestor](/screenshots/unit/index--requestor.png)
 *Requestor: the list loads, but **Add Unit** is disabled.*
+
+> **Dimensions:** the free-form JSON `dimension` column was dropped from `tb_unit` and `tb_unit_conversion` (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## 1. What & Who
 
@@ -73,7 +75,6 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `decimal_place` | `Int` | No | Render precision (default `2`). |
 | `note` | `String? @db.VarChar` | Yes | Internal note. |
 | `info` | `Json?` | Yes | Metadata (`{}` default). |
-| `dimension` | `Json?` | Yes | Dimension tag array. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
@@ -91,7 +92,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `decimal_place` | `Int` | No | Render precision for converted qty. |
 | `is_default` | `Boolean?` | Yes | Primary when multiple conversions exist for the same pair. |
 | `description` | `Json?` | Yes | Localised description. |
-| `is_active`, `note`, `info`, `dimension` | — | Mixed | Standard activation/metadata. |
+| `is_active`, `note`, `info` | — | Mixed | Standard activation/metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

@@ -2,7 +2,7 @@
 title: Purchase Request — Data Model
 description: Entities, fields, relationships, and enums for the purchase-request module.
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: purchase-request, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -314,7 +314,7 @@ The frontend types mirror this (`../carmen-frontend/types/purchase-request.ts` �
 
 ### 2.6 tb_purchase_request_detail_dimension
 
-Per-line analytical dimensions (2026-11). One row per (line, dimension); replaces the JSON `dimension` columns the header and detail carried until the `feature/inventory-line-dimension` epic dropped them (`chore/retire-dimension-json`, 2026-11-17 — the JSON columns were removed from 81 tables). Populated from the PR form's per-line dimension strip and validated at submit against the BU's GL account-mapping rules (see [02-business-rules](/en/inventory/purchase-request/02-business-rules) `PR_VAL_020`).
+Per-line analytical dimensions (2026-11). One row per (line, dimension); replaces the JSON `dimension` columns the header and detail carried until the `feature/inventory-line-dimension` epic dropped them (`chore/retire-dimension-json`, 2026-11-17 — the JSON columns were removed from 81 tables). Populated from the PR form's per-line dimension strip and validated at submit against the dimension rules of the account each line resolves from the **AP** side of the BU's account mapping (`mapping_type = AP`, `movement = grn`) (see [02-business-rules](/en/inventory/purchase-request/02-business-rules) `PR_VAL_020`).
 
 | Field | Prisma Type | Nullable | Description |
 | ----- | ----------- | -------- | ----------- |

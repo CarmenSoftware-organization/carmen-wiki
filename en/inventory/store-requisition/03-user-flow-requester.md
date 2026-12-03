@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Requester
 description: Requester's flow within the store-requisition module — identifies stock needs, raises and submits the SR.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, user-flow, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -69,7 +69,7 @@ The Requester holds full edit rights at `draft` and re-enters `in_progress` only
 **Primary flow (happy path, 10 steps):**
 
 1. **Identify the need.** Review the outlet's par levels, the upcoming production schedule (recipe demand, banquet event sheet), known stock-out points, and on-hand at the outlet. Decide the source location (typically the central store) and the destination (the requester's own outlet for `issue`, or another inventory store for `transfer`).
-2. **Open the SR module → New.** Nothing is written until **Save** (or **Submit**, which saves first). On save the system writes `tb_store_requisition` at `doc_status = draft` with the placeholder `sr_no = draft-<seq>`; `requestor_id` defaults to the logged-in user and `department_id` is required by the create DTO (the client sends the user's department).
+2. **Open the SR module → New.** Nothing is written until **Save** (or **Submit**, which saves first). On save the system writes `tb_store_requisition` at `doc_status = draft` with the placeholder `sr_no = DRAFT-NNNNNNNN`; `requestor_id` defaults to the logged-in user and `department_id` is required by the create DTO (the client sends the user's department).
 3. **Pick the source and destination locations.** Source is `from_location_id` (must be `inventory` or `consignment` — a `direct` source is rejected at save); destination is `to_location_id`, whose `location_type` decides `sr_type` (`direct` → `issue`, otherwise `transfer`). There is no movement-type picker and no compatibility error (`SR_VAL_003`).
 4. **Enter header detail.** `sr_date` (defaults to today — only a placeholder until submit), `expected_date` (required by the form, must be on or after `sr_date`), and `description`. The header carries no cost dimension — dimensions are entered per line (step 6).
 5. **Add line items.** Search the product catalog by name, code, or category; pick a product. The screen surfaces a UI-only enrichment block showing current on-hand at the source, on-order, last price, last vendor, and the product's category / barcode (these are **not** stored on the SR line — see [store-requisition/01-data-model](/en/inventory/store-requisition/01-data-model) § 5 item 5). Enter `requested_qty` (decimals allowed; the unit is shown after the quantity) — the line total is fetched from the costing endpoint (`sr-item-cost-sync.tsx`) for display only. Each line writes one row to `tb_store_requisition_detail`. Repeat for each product needed — one row per product (`SR_VAL_007`: a product already on the SR cannot be added twice).

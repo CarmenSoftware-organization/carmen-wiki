@@ -2,7 +2,7 @@
 title: สูตรอาหาร (Recipe) — Business Rules
 description: การตรวจสอบความถูกต้อง การคำนวณ การกำหนดสิทธิ์ การ posting และกฎข้ามโมดูลสำหรับโมดูลสูตรอาหาร
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: 2026-12-02T14:16:22.000Z
 tags: recipe, business-rules, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T16:00:00.000Z
@@ -77,7 +77,7 @@ Rule ID ตามรูปแบบ `REC_VAL_NNN` ตามการออกแ
 > - `cost_per_portion = (total_ingredient_cost + labor_cost + overhead_cost) / base_yield` (เป็น 0 เมื่อ yield ≤ 0) — ตรงกับ `REC_CALC_006`–`007`
 > - `suggested_price = total_ingredient_cost / (target/100)` เมื่อ `0 < target ≤ 100` และต้นทุนวัตถุดิบ > 0 — **ต่างจาก `REC_CALC_008`** (ราคาของทั้งสูตรที่ food cost ของ *วัตถุดิบ* ถึงเป้าหมาย; ไม่รวม labor/overhead; ฐานต่อ portion เปลี่ยนเป็นทั้งสูตร 2026-11-23 ซึ่งแก้จากสูตร margin เดิมใน `37c12897`) `min_price` ใช้สูตรเดียวกันกับ `max_food_cost_percentage` และเสนอเมื่อเพดานไม่ต่ำกว่าเป้าเท่านั้น; ต่ำกว่านั้นเป็นเพียงคำเตือน
 > - `actual_food_cost_percentage = total_ingredient_cost / selling_price × 100` — **ต่างจาก `REC_CALC_009`** (ซึ่งระบุ `cost_per_portion / selling_price`): ตัวเลขที่ implement ไม่รวม labor/overhead และตั้งแต่ 2026-11-23 หารต้นทุนวัตถุดิบทั้งสูตรด้วยราคา Net ทั้งสูตร (ไม่หาร yield)
-> - `gross_margin = selling_price − (วัตถุดิบ + labor + overhead)`; `gross_margin_percentage = gross_margin / selling_price × 100` — ฐานทั้งสูตร (ก่อน 2026-11-23 คือ `selling_price − cost_per_portion`); ส่วนราคายัง derive `markup = selling_price / ต้นทุนรวมทั้ง batch`
+> - `gross_margin = selling_price − (ingredient + labor + overhead)`; `gross_margin_percentage = gross_margin / selling_price × 100` — ฐานทั้งสูตร (ก่อน 2026-11-23 คือ `selling_price − cost_per_portion`); ส่วนราคายัง derive `markup = selling_price / total batch cost`
 > - `labor_cost_percentage = labor_cost / selling_price × 100`; `overhead_percentage = overhead_cost / selling_price × 100` — **ต่างจาก semantics ของ default ใน schema** (default 30%/20% แบบ "ส่วนแบ่งของต้นทุน"); hook เขียนทับค่าที่เก็บด้วย % แบบสัมพัทธ์กับราคา
 >
 > ราคาถูกกรอกเป็น **Net**; แท็บต้นทุนบวก Gross = Net + ค่าบริการ + VAT (อัตราจาก application config ของ BU, `use-recipe-price-rates.ts`) และคิดย้อน Net จาก Gross ที่พิมพ์ — ที่บันทึกมีแค่ Net ช่อง Net/Gross Cost (%) (`recipe-cost-pct.ts`) ตั้งราคาจาก % ได้ด้วย; % เหล่านั้นแสดงผลอย่างเดียว ไม่ถูก persist

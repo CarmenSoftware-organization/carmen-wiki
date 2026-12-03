@@ -2,7 +2,7 @@
 title: ปิดงวด (Period End)
 description: การปิดสิ้นงวด — เริ่มรอบการนับ, review เอกสารที่ค้างและ physical count แล้วปิดคลิกเดียว (one-click close) ที่ยกยอด lot balance ไปยังงวดถัดไป
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: inventory, period-end, costing, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -30,7 +30,7 @@ Period End คือ **พิธีการ run-the-close** ในสองข�
 > **Gate การเริ่มนับ** (`listStartCountingBlockers`, `period-end.validate.ts`) — ทุกเอกสารเคลื่อนไหวสต๊อกที่ลงวันที่ในงวดต้องจบแล้ว มิฉะนั้นการนับจะบันทึกตัวเลข on-hand ที่เก่าไปแล้ว:
 > - [ ] ไม่มี **GRN** ที่ `doc_status ∉ {committed, voided}` — GRN ที่เป็น `draft` **block** การเริ่ม
 > - [ ] ไม่มี **Stock In** / **Stock Out** ที่ `doc_status ∉ {completed, cancelled, voided}` — SI/SO ที่เป็น `draft` block
-> - [ ] ไม่มี **SR** ที่มีเลขที่ (`sr_no` ไม่ใช่ `draft-…`) ที่ยัง `draft` หรือ `in_progress`
+> - [ ] ไม่มี **SR** ที่มีเลขที่ (`sr_no` ไม่ใช่ `DRAFT-…`) ที่ยัง `draft` หรือ `in_progress`
 > - PR และ PO ไม่เคย block การเริ่ม — ทั้งคู่ไม่เขียนลง ledger
 >
 > **Gate การปิด** (`validatePeriodEnd`) — หกตัวนับ ต้องเป็นศูนย์ทั้งหมด:
@@ -40,7 +40,7 @@ Period End คือ **พิธีการ run-the-close** ในสองข�
 > - [ ] ไม่มี **Stock In** / **Stock Out** ที่ `in_progress` (SI/SO ไม่เคยไปถึง `in_progress` ผ่าน service ของตัวเอง — `create` เขียน `draft`, `commit` เขียน `completed` — ตัวนับนี้จึงเป็นศูนย์ในทางปฏิบัติ)
 > - [ ] ทุก location ที่กำหนด (`location_type ∈ {inventory, consignment}`, `physical_count_type = yes`, active) มี **physical count ที่ completed** สำหรับงวดนี้
 >
-> **PR และ PO ไม่เป็น gate การปิดอีกต่อไป** (เคยเป็นในโค้ดรอบ 2026-07; `validatePurchaseRequest` / `validatePurchaseOrder` ยังอยู่ใน `period-end.validate.ts` แต่ `validatePeriodEnd` ไม่เรียกแล้ว) ยังปรากฏเป็นการ์ด review เพื่อเป็นข้อมูล Spot check ไม่ใช่ gate ของขั้นใดทั้งสิ้น เอกสารถูกจับคู่ด้วย**วันที่เอกสาร** (`grn_date`, `si_date`, `so_date`, `sr_date`, `cn_date`) ภายใน**วันธุรกิจเต็มวัน**ของงวด — `periodDateRange` ไล่จาก 00:00 ของวันแรกถึง 23:59:59.999 ของวันสุดท้ายใน timezone ของ BU (เดิมเปรียบเทียบ `[start_at, end_at]` ดิบ ซึ่ง `end_at` คือเที่ยงคืนของวันสุดท้ายและตัดวันนั้นทิ้ง) และนับเฉพาะ PR/SR ที่**มีเลขที่** — เลขที่ placeholder `draft-…` ถูกข้าม (`NUMBERED_DOC`, 2026-09-18)
+> **PR และ PO ไม่เป็น gate การปิดอีกต่อไป** (เคยเป็นในโค้ดรอบ 2026-07; `validatePurchaseRequest` / `validatePurchaseOrder` ยังอยู่ใน `period-end.validate.ts` แต่ `validatePeriodEnd` ไม่เรียกแล้ว) ยังปรากฏเป็นการ์ด review เพื่อเป็นข้อมูล Spot check ไม่ใช่ gate ของขั้นใดทั้งสิ้น เอกสารถูกจับคู่ด้วย**วันที่เอกสาร** (`grn_date`, `si_date`, `so_date`, `sr_date`, `cn_date`) ภายใน**วันธุรกิจเต็มวัน**ของงวด — `periodDateRange` ไล่จาก 00:00 ของวันแรกถึง 23:59:59.999 ของวันสุดท้ายใน timezone ของ BU (เดิมเปรียบเทียบ `[start_at, end_at]` ดิบ ซึ่ง `end_at` คือเที่ยงคืนของวันสุดท้ายและตัดวันนั้นทิ้ง) และนับเฉพาะ PR/SR ที่**มีเลขที่** — เลขที่ placeholder `DRAFT-…` ถูกข้าม (`NUMBERED_DOC` = `sr_no`/`pr_no` ที่ไม่ขึ้นต้นด้วยคำนำหน้า `DRAFT_NO_PREFIX` = `DRAFT-` ซึ่งตรวจแบบตัวพิมพ์เล็ก-ใหญ่ตรงตัว, 2026-09-18)
 
 | งาน | ที่ใด | หมายเหตุ |
 |---|---|---|

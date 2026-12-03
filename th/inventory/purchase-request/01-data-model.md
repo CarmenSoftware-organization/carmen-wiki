@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Data Model
 description: เอนทิตี ฟิลด์ ความสัมพันธ์ และ enum ของโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-02T13:22:10.000Z'
 tags: purchase-request, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -314,7 +314,7 @@ Type ฝั่ง frontend สะท้อนแบบเดียวกัน (
 
 ### 2.6 tb_purchase_request_detail_dimension
 
-Dimension เชิงวิเคราะห์ระดับบรรทัด (2026-11) หนึ่งแถวต่อ (บรรทัด, dimension); มาแทนคอลัมน์ JSON `dimension` ที่ header และ detail มีมาก่อน จนถึง epic `feature/inventory-line-dimension` ถอดมันทิ้ง (`chore/retire-dimension-json`, 2026-11-17 — คอลัมน์ JSON ถูกถอดจาก 81 ตาราง) เติมค่าจากแถบ dimension รายบรรทัดของฟอร์ม PR และถูกตรวจตอน submit กับกฎ dimension ตามบัญชีของ BU (ดู [02-business-rules](/th/inventory/purchase-request/02-business-rules) `PR_VAL_020`)
+Dimension เชิงวิเคราะห์ระดับบรรทัด (2026-11) หนึ่งแถวต่อ (บรรทัด, dimension); มาแทนคอลัมน์ JSON `dimension` ที่ header และ detail มีมาก่อน จนถึง epic `feature/inventory-line-dimension` ถอดมันทิ้ง (`chore/retire-dimension-json`, 2026-11-17 — คอลัมน์ JSON ถูกถอดจาก 81 ตาราง) เติมค่าจากแถบ dimension รายบรรทัดของฟอร์ม PR และถูกตรวจตอน submit กับกฎ dimension ของบัญชีที่แต่ละบรรทัด resolve ได้จาก account mapping **ฝั่ง AP** ของ BU (`mapping_type = AP`, `movement = grn`) (ดู [02-business-rules](/th/inventory/purchase-request/02-business-rules) `PR_VAL_020`)
 
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | ----------- |

@@ -2,7 +2,7 @@
 title: ประเภทอาหาร (Cuisine Type)
 description: แคตตาล็อกประเภทอาหาร — label ตามภูมิภาค/สไตล์ที่ใช้กับสูตรอาหารสำหรับการแบ่งกลุ่มเมนู (ไทย อิตาเลียน ฝรั่งเศส ฟิวชัน ฯลฯ)
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: recipe, cuisine, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![Add Cuisine Type — Requestor](/screenshots/cuisine/new--Requestor.png)
+![Add Cuisine Type — Requestor](/screenshots/cuisine/new--requestor.png)
 *Requestor: เปิดฟอร์ม Add Cuisine Type ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 > **ตรวจสอบซ้ำ 2026-09-22** schema, enum และกฎของ service ด้านล่างไม่เปลี่ยน `GET /api/config/{bu}/recipe-cuisines` ตอนนี้ default เป็น `sort=name:asc` (`928f3b950`, 2026-09-13); คอลัมน์ Region ของ list เป็นข้อความธรรมดาแทน badge หกสี (`3174e9df`) E2E: `tests/111-cuisine.spec.ts` (17 test, 2026-09-20)
@@ -90,7 +90,7 @@ stateDiagram-v2
 | `popular_dishes` | `Json @db.JsonB` | No | เมนูคลาสสิกที่คัดสรร (default `[]`) |
 | `key_ingredients` | `Json @db.JsonB` | No | วัตถุดิบเอกลักษณ์ที่คัดสรร (default `[]`) |
 | `image_file_token` | `String? @db.VarChar` | Yes | รูปของ cuisine ตั้งค่าผ่าน flow multipart `recipe-cuisines.set-image` |
-| `info`, `dimension` | `Json?` | Yes | metadata มาตรฐาน |
+| `info` | `Json?` | Yes | metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

@@ -2,7 +2,7 @@
 title: Profile ภาษี (Tax Profile)
 description: นิยามอัตราภาษีแบบมีชื่อที่ถูกอ้างอิงโดยผู้ขาย สินค้า และทุกบรรทัดเอกสารที่มีราคา ตอนนี้จัดประเภท VAT หรือภาษีหัก ณ ที่จ่าย (WHT) พร้อมบัญชี GL และแบบ PND ที่ไม่บังคับ
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, tax-profile, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![Tax Profiles — Requestor](/screenshots/tax-profile/index--Requestor.png)
+![Tax Profiles — Requestor](/screenshots/tax-profile/index--requestor.png)
 *Requestor: รายการแสดงได้ แต่ปุ่ม **Add Tax Profile** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้
@@ -75,7 +75,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | `wht_pnd_form` | `enum_tax_profile_wht_pnd_form?` | Yes | `pnd_1`, `pnd_2`, `pnd_3`, `pnd_53`, `pnd_54`; มีความหมายเฉพาะ WHT |
 | `wht_income_type` | `String? @db.VarChar` | Yes | Free text; เฉพาะ WHT |
 | `description` | `String? @db.VarChar` | Yes | Free text |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

@@ -132,7 +132,7 @@ def main(argv: list[str]) -> int:
                 print(f"- {png.relative_to(ROOT)}  out-of-scope page {rel}")
                 skips += 1
                 continue
-            url = f"{URL_PREFIX[book]}/{module}/{png.name}"
+            url = f"{URL_PREFIX[book]}/{module}/{png.name.lower()}"  # Wiki.js lowercases uploaded file names
             for loc in LOCALES:
                 page = ROOT / loc / f"{rel}.md"
                 if not page.is_file():

@@ -94,7 +94,7 @@ def upload(png: Path) -> tuple[bool, str]:
     rel = png.resolve().relative_to(ROOT / "assets" / "screenshots")
     book, module = rel.parts[0], rel.parts[1]
     folder = ["screenshots", module] if book == "inventory" else ["screenshots", ASSET_FOLDER.get(book, book), module]
-    url = "/" + "/".join(folder + [png.name])
+    url = "/" + "/".join(folder + [png.name.lower()])  # Wiki.js lowercases uploaded file names
     up = post_upload(png, folder_for(folder))
     status, served = served_sha256(url)
     # A 200 alone also matches a stale asset Wiki.js kept instead of replacing.

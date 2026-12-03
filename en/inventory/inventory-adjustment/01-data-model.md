@@ -2,7 +2,7 @@
 title: Inventory Adjustment — Data Model
 description: Entities, fields, relationships, and enums for the inventory-adjustment module.
 published: true
-date: '2026-11-28T05:17:16.000Z'
+date: '2026-12-02T13:54:48.000Z'
 tags: inventory-adjustment, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:00:00.000Z
@@ -285,7 +285,7 @@ Notes:
 | # | carmen/docs framing | What the code actually does |
 |---|------|------|
 | 1 | Single `InventoryAdjustment` entity with a `type: 'IN' \| 'OUT'` discriminator. | Two independent tables, `tb_stock_in` and `tb_stock_out`, with no shared parent — confirmed accurate framing to keep, see § 3. |
-| 2 | `AdjustmentReason` interface with `type: 'IN' \| 'OUT' \| 'BOTH'`, `requiresDocument`, `requiresQualityCheck`, `glAccount` fields. | `tb_adjustment_type` has only `code`, `name`, `type` (`enum_adjustment_type`, no `BOTH` value), `description`, `is_active`, `note`. No `glAccount`/`requiresDocument`/`requiresQualityCheck` field exists, and no code anywhere in the frontend or backend reads or writes those key names inside `info`/`dimension` JSON — this is not a JSON-vs-column distinction, the concept itself is absent. |
+| 2 | `AdjustmentReason` interface with `type: 'IN' \| 'OUT' \| 'BOTH'`, `requiresDocument`, `requiresQualityCheck`, `glAccount` fields. | `tb_adjustment_type` has only `code`, `name`, `type` (`enum_adjustment_type`, no `BOTH` value), `description`, `is_active`, `note`. No `glAccount`/`requiresDocument`/`requiresQualityCheck` field exists, and no code anywhere in the frontend or backend reads or writes those key names inside the `info` JSON (the table's `dimension` JSON column was dropped in migration `20261117150000_drop_dimension_json`) — this is not a JSON-vs-column distinction, the concept itself is absent. |
 | 3 | Three-state `Draft → Posted → Void` lifecycle with threshold-based approval routing to Inventory Controller / Finance. | The three states are now real (`draft` → `completed` via commit → `voided` via void), but there is no approval routing at all: anyone with the module permission commits; a repo-wide search finds zero `threshold` hits in this module's backend code. See § 4. |
 | 4 | Embedded `journalEntries: JournalEntry[]`. | No GL/journal code exists anywhere in this module (or, per the module map's earlier passes, anywhere in the backend for GRN/PO/SR either). Adjustments are a pure quantity/value ledger movement. |
 | 5 | Reference number implied to be the record `id`. | The human-readable reference is `si_no` / `so_no`, generated via the running-code service; `id` is the UUID primary key. |

@@ -2,7 +2,7 @@
 title: คลังสินค้า (Inventory)
 description: ยอดคงเหลือสต๊อก ตำแหน่งจัดเก็บ และกระบวนการปิดงวด — แกนกลางของระบบ ERP ด้านคลังสินค้า
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T13:53:13.000Z'
 tags: inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T07:48:00.000Z
@@ -66,7 +66,7 @@ dateCreated: 2026-05-15T07:48:00.000Z
 - [master-data/location](/th/inventory/master-data/location) — คลังและตำแหน่งจัดเก็บที่ผูกกับทุกยอดสต๊อก
 - [master-data/business-unit](/th/inventory/master-data/business-unit) — ขอบเขต tenant/property ที่แยกยอดคงเหลือและ movement
 - [system-config/period](/th/inventory/system-config/period) — งวดบัญชี (`tb_inventory_period`, `/api/{bu}/inventory-periods`, `system_admin.inventory_period`) ที่ gate การ post และ lock snapshot
-- [system-config/dimension](/th/inventory/system-config/dimension) — มิติเชิงวิเคราะห์ที่เก็บใน JSON `dimension` บนธุรกรรมและ cost layer
+- [system-config/dimension](/th/inventory/system-config/dimension) — มิติทางบัญชีบนบรรทัด stock-in/stock-out (`tb_stock_in_detail_dimension`, `tb_stock_out_detail_dimension`) ตาราง ledger ไม่มีมิติ: JSON `dimension` ถูกลบออกจาก `tb_inventory_transaction`, `tb_inventory_transaction_detail` และ `tb_inventory_transaction_cost_layer` ใน migration `20261117150000_drop_dimension_json`
 - [access-control/user-location](/th/inventory/access-control/user-location) — จำกัดว่าผู้ใช้สามารถทำธุรกรรมกับตำแหน่งใดได้บ้าง
 - [reporting-audit/activity](/th/inventory/reporting-audit/activity) — log กิจกรรม movement และการเปลี่ยนยอดสำหรับ audit
 

@@ -2,7 +2,7 @@
 title: Chart of Accounts
 description: GL account codes (nature, type, category, account group, dimension rules) with file and Carmen GL import — renamed from Account Code on 2026-08-27; feeds the GL book, cost-center allow-lists and account mapping.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, chart-of-accounts, general-ledger, configuration, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -85,7 +85,7 @@ Source: tenant schema (`packages/prisma-shared-schema-tenant/prisma/schema.prism
 | `is_require_cost_center` | `Boolean` | No | Default `false`. When `true`, every JV line on this account must carry `cost_center_id`, and if the cost center has an allow-list the account must be in it (schema comment; enforcement is in the GL JV service). |
 | `account_group_id` | `String? @db.Uuid` | Yes | FK → `tb_gl_account_group` (`onDelete: NoAction`); one account : one group. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
-| `note`, `info`, `dimension` | — | Yes | Standard metadata. |
+| `note`, `info` | — | Yes | Standard metadata. |
 | `doc_version` | `Int` | No | Optimistic-lock version (default `0`). |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 

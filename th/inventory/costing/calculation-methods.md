@@ -2,7 +2,7 @@
 title: วิธีคำนวณต้นทุนสินค้าคงคลัง: FIFO vs. Weighted Average (Inventory Costing Methods)
 description: การวิเคราะห์วิธีคำนวณต้นทุนสินค้าคงคลัง FIFO vs. Weighted Average สำหรับแพลตฟอร์ม Carmen Blue
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: '2026-12-02T14:29:43.000Z'
 tags: inventory, costing, fifo, weighted-average, carmen-software
 editor: markdown
 dateCreated: 2026-02-16T11:19:18.975Z
@@ -11,7 +11,7 @@ dateCreated: 2026-02-16T11:19:18.975Z
 # วิธีคำนวณต้นทุนสินค้าคงคลัง: FIFO vs. Weighted Average
 
 > **At a Glance**
-> **กลุ่มผู้ใช้:** นักพัฒนา & QA ฝั่ง Inventory &nbsp;·&nbsp; **ขอบเขต:** FIFO vs. Weighted Average — แนวคิด สูตร ผลกระทบ COGS trade-off &nbsp;·&nbsp; วิธี costing ถูกตั้งค่าครั้งเดียวต่อ business unit ตอนตั้งค่า; การตรวจ code เมื่อ 2026-07-22 พบว่า **ไม่มี guard ป้องกันการเปลี่ยนภายหลัง** แม้มี on-hand ไม่เท่ากับศูนย์ — ดู [01-data-model](/th/inventory/costing/01-data-model) § 5 item 1 และ [02-business-rules](/th/inventory/costing/02-business-rules) § 2
+> **กลุ่มผู้ใช้:** นักพัฒนา & QA ฝั่ง Inventory &nbsp;·&nbsp; **ขอบเขต:** FIFO vs. Weighted Average — แนวคิด สูตร ผลกระทบ COGS trade-off &nbsp;·&nbsp; วิธี costing ถูกตั้งค่าครั้งเดียวต่อ business unit ตอนตั้งค่า; การเปลี่ยน**เข้าหรือออกจาก `average_per_location`** ถูกปฏิเสธด้วย 409 `BUSINESS_UNIT_CALCULATION_METHOD_LOCKED` เมื่องวดที่ยังไม่ปิดมีรายการเคลื่อนไหวแล้ว (backend `f59c905e1`, 2026-09-28; ปฏิเสธเช่นกันเมื่อตรวจไม่ได้) แต่การสลับระหว่าง `fifo` กับ `average` ยัง**ไม่มี guard** แม้มี on-hand ไม่เท่ากับศูนย์ — ดู [01-data-model](/th/inventory/costing/01-data-model) § 5 item 1 และ [02-business-rules](/th/inventory/costing/02-business-rules) § 2
 
 > **หมายเหตุเกี่ยวกับเนื้อหาหน้านี้:** หน้านี้เป็น **เอกสารอ้างอิงรูปแบบอุตสาหกรรมทั่วไป** (แนวคิด FIFO vs. Weighted Average, สูตร, และข้อพิจารณาการออกแบบแพลตฟอร์ม) ไม่ใช่คำอธิบาย schema ของ Carmen Blue เอง — หน้านี้มีมาก่อนส่วนที่เหลือของโมดูลนี้และใช้ชื่อ table/field ทั่วไป (`inventory_lot`, `warehouse_id`, `organization_settings`) แทนชื่อ Prisma model จริง ตรงจุดที่มันต่างจาก implementation จริง — โดยเฉพาะขอบเขตการตั้งค่าต่อสินค้า/หมวดใน § 6.1 ซึ่งไม่มีอยู่จริง costing เป็นค่าเดียวต่อ business unit — [01-data-model](/th/inventory/costing/01-data-model) § 5 เอกสารความต่างทุกจุดไว้แล้ว อ่าน section นั้นควบคู่ไปกับหน้านี้ แทนที่จะถือ pseudocode ของหน้านี้เป็น schema จริงของ Carmen Blue
 > **อัปเดต 2026-10-27:** หน้านี้วิเคราะห์สองวิธี แต่ตอนนี้ผลิตภัณฑ์มี **สาม** วิธี — `average_per_location` (ใหม่ 2026-09-28) คือ Weighted Average ที่เก็บต่อ `(product, location)` แทนต่อสินค้า ซึ่งใกล้เคียงกับค่าเฉลี่ยต่อ warehouse ที่ § 3 สมมติ (ข้อ (1) ด้านล่างใช้กับ `average` เท่านั้น) ลำดับการ consume ของ FIFO ตาม *transaction clock* (ลำดับ commit; lot ที่ยกมาก่อน) ไม่ใช่วันที่รับ และค่าเฉลี่ยที่ cache ไว้ถูก stamp เฉพาะ layer ของงวดที่ active ดู [01-data-model](/th/inventory/costing/01-data-model) § 2.4 และ [02-business-rules](/th/inventory/costing/02-business-rules) `COST_CALC_001`–`004`.

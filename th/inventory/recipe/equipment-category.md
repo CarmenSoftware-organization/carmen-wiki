@@ -2,7 +2,7 @@
 title: หมวดหมู่อุปกรณ์ (Equipment Category)
 description: การจัดกลุ่มตามฟังก์ชันสำหรับอุปกรณ์ครัว — preparation, cooking, holding, refrigeration, dispense, cleaning ฯลฯ
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: recipe, equipment, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -66,7 +66,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 | `name` | `String @db.VarChar` | No | ชื่อแสดงผล (เช่น `Cooking`, `Refrigeration`) |
 | `description`, `note` | `String? @db.VarChar` | Yes | ข้อความอิสระ / โน้ตภายใน |
 | `is_active` | `Boolean?` | Yes | flag active, default `true` |
-| `info`, `dimension` | `Json?` | Yes | metadata มาตรฐาน |
+| `info` | `Json?` | Yes | metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

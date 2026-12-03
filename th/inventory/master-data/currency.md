@@ -2,7 +2,7 @@
 title: สกุลเงิน (Currency)
 description: แคตตาล็อกสกุลเงินต่อ tenant, รายการอ้างอิง ISO และประวัติอัตราแลกเปลี่ยนแบบมีวันที่ — ขับเคลื่อนการแปลง FX ทั้งหมดบน PO, GRN, pricelist และ costing
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, currency, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -29,7 +29,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | ทับศัพท์สัญลักษณ์หรือชื่อ | Edit dialog | สำเนา tenant ใน `tb_currency.symbol` / `name` ทับ ISO row |
 | ตั้ง default currency ของ BU | รายละเอียดของ [master-data/business-unit](/th/inventory/master-data/business-unit) | ต้องอ้างอิงแถว `tb_currency` ที่ active |
 | บริหารจัดการอัตรา | ดู [master-data/exchange-rate](/th/inventory/master-data/exchange-rate) | ประวัติแบบมีวันที่อยู่ที่นั่น ไม่ใช่บนเอนทิตีนี้ |
-| ยกเลิกการใช้งานสกุลเงิน | Toggle `is_active` | ถูกบล็อกถ้าเป็น `default_currency_id` ของ BU ใดก็ตาม |
+| ยกเลิกการใช้งานสกุลเงิน | Toggle `is_active` | ถูกปฏิเสธสำหรับสกุลเงินหลักของ BU เอง (`tb_business_unit.default_currency_id`): toggle ทำผ่าน update ซึ่งตอบ `CURRENCY_BASE_READ_ONLY` (409) |
+| เปิดดูสกุลเงินหลัก | คลิกแถวหรือการ์ดของมัน | เปิดแบบ**ดูอย่างเดียว** — ทุกช่องปิด ไม่มีปุ่ม Save พร้อมข้อความ "สกุลเงินหลักของ BU แก้ไขหรือลบไม่ได้ อัตราเป็น 1 เสมอ"; เมนูแถวและการ์ดลบไม่ได้ (frontend `47dad94f`) |
 | Seed รหัส ISO ใหม่ | Backstage DB migration | tenant ไม่สามารถเขียน `tb_currency_iso` ได้ |
 
 List ของสกุลเงินใช้ filter สถานะและ text filter ก่อน render:
@@ -57,13 +58,14 @@ flowchart TD
 |---|---|---|
 | "Currency already exists" | `code` ซ้ำ (case-insensitive) ในแถว non-deleted | เลือก code อื่นหรือ reactivate แถวที่มี |
 | เอกสารแสดง warning "rate not in history" | ไม่มี `tb_exchange_rate` row ที่ / ก่อนวันที่ของเอกสาร | เพิ่ม backdated rate ใน [master-data/exchange-rate](/th/inventory/master-data/exchange-rate) |
-| **ยังไม่ยืนยัน** — ไม่พบ guard ข้าม-schema, ค่า หรือ BU-default | `CurrencyCreateSchema`/`CurrencyUpdateSchema` (`currency.dto.ts`) เช็คแค่ type ของ `code`/`exchange_rate`; `currency.service.ts`'s `create()`/`update()`/`delete()` ไม่เช็ค `tb_currency_iso` หารหัส ISO ที่ตรงกัน ไม่บังคับ `exchange_rate > 0` ไม่เช็คว่าสกุลเงินเป็น `default_currency_id` ของ BU ก่อน inactivate และไม่เช็คการอ้างอิงเอกสาร/pricelist ก่อน soft-delete | เดิมหน้านี้ระบุว่า "ISO code not found", "exchange rate must be > 0", "cannot inactivate — set as BU default" และ "cannot delete — referenced by documents/pricelists" เป็น error ที่บังคับใช้จริง — ไม่พบทั้งสี่ในรอบนี้; ให้ถือว่า**ยังไม่ถูกบังคับใช้**จนกว่าจะตรวจสอบซ้ำ |
+| `CURRENCY_BASE_READ_ONLY` (409) — "สกุลเงินหลักของ BU แก้ไขหรือลบไม่ได้" | `update()`, `patch()` หรือ `delete()` บนสกุลเงินที่เป็น `default_currency_id` ของ BU ที่เรียก (อ่านจาก `tb_business_unit` ฝั่ง backstage ผ่าน `get-base-currency-id.ts`; backend `6f57b3856`) — รวมถึงการปิดใช้งาน | ปล่อยสกุลเงินหลักไว้ตามเดิม — หน้าจอ Currency เปิดให้ดูอย่างเดียว |
+| **ยังไม่ยืนยัน** — ไม่พบ guard ข้าม-schema, ค่า หรือการอ้างอิง | `CurrencyCreateSchema`/`CurrencyUpdateSchema` (`currency.dto.ts`) เช็คแค่ type ของ `code`/`exchange_rate`; `currency.service.ts`'s `create()`/`update()`/`delete()` ไม่เช็ค `tb_currency_iso` หารหัส ISO ที่ตรงกัน ไม่บังคับ `exchange_rate > 0` และไม่เช็คการอ้างอิงเอกสาร/pricelist ก่อน soft-delete | เดิมหน้านี้ระบุว่า "ISO code not found", "exchange rate must be > 0" และ "cannot delete — referenced by documents/pricelists" เป็น error ที่บังคับใช้จริง — ไม่พบทั้งสามข้อ ให้ถือว่า**ยังไม่ถูกบังคับใช้**จนกว่าจะตรวจสอบซ้ำ ข้อที่สี่ ("cannot inactivate — set as BU default") บังคับใช้แล้ว ดูแถวด้านบน |
 
 ## 4. Edge Cases
 
 - **"Current" cache vs. history** `tb_currency.exchange_rate` เป็น *cache* ของ `tb_exchange_rate` ล่าสุด เอกสารใหม่ resolve ผ่านประวัติที่มีวันที่ก่อน; cache เป็น fallback (พร้อม warning)
 - **การ inactivate ไม่ลบประวัติ** — เอกสารย้อนหลังยังคง render ตามอัตรา snapshot
-- **BU default invariant — ยังไม่ยืนยัน** ไม่พบโค้ดที่บล็อกการ inactivate สกุลเงินที่เป็น `default_currency_id` ของ BU; ถือเป็น design intent ไม่ใช่ guard ที่ทำงานจริง
+- **สกุลเงินหลักถูกล็อก** ตั้งแต่ 2026-11-30 `default_currency_id` ของ BU ที่เรียกจะ update, patch (รวม toggle `is_active`) หรือ delete ไม่ได้ — `CURRENCY_BASE_READ_ONLY` (409)
 - **Default sort** `GET /currencies` ที่ไม่มี `?sort=` คืน `code:asc, name:asc, id:asc` (`currency.service.ts`, `withDefaultSort`, 2026-09-13)
 - **Override ระดับ tenant** — `tb_currency.name` / `symbol` ทับสำเนา ISO สำหรับการแสดงผล
 - **ไม่มีการเช็คข้าม ISO** `tb_currency.code` เป็น string ที่พิมพ์เองได้อย่างอิสระตอนสร้าง — ไม่มีอะไรบังคับให้ตรงกับแถว `tb_currency_iso.iso_code`
@@ -99,7 +101,7 @@ flowchart TD
 | `is_active` | `Boolean?` | Yes | Active flag |
 | `exchange_rate` | `Decimal? @db.Decimal(15, 5)` | Yes | Cache อัตราปัจจุบันเทียบ BU default (default `1`) |
 | `exchange_rate_at` | `DateTime? @db.Timestamptz(6)` | Yes | Cache timestamp |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
@@ -112,11 +114,11 @@ flowchart TD
 ## 6. กติกาทางธุรกิจ
 
 - **Uniqueness** `tb_currency.code` unique (case-insensitive) ในแถว non-deleted, เช็คระดับ app ใน `create()`/`update()`; `tb_currency_iso.iso_code` DB-unique หนึ่ง `tb_exchange_rate` ต่อ `(at_date, currency_id)`
-- **Deletion guards — ยังไม่ยืนยัน** ไม่พบการเช็ค FK ใน `delete()`; soft-delete สำเร็จโดยไม่มีเงื่อนไขแม้มีการอ้างอิงจากเอกสาร/pricelist
+- **Deletion guards** `delete()` ปฏิเสธสกุลเงินหลักของ BU (`CURRENCY_BASE_READ_ONLY`, 409) สกุลเงินอื่น soft-delete ได้โดยไม่เช็คการอ้างอิง แม้มีการอ้างอิงจากเอกสาร/pricelist (ยังไม่ยืนยันว่าเป็นการออกแบบโดยตั้งใจ)
 - **Validation — ยังไม่ยืนยัน** ไม่พบการเช็คค่าบวกบน `exchange_rate` และไม่พบการเช็คข้ามกับ `tb_currency_iso` ใน `currency.service.ts` หรือ Zod DTO ของมัน
 - **Lifecycle** สกุลเงิน inactive ซ่อนจาก picker ของเอกสารใหม่; เอกสารย้อนหลัง render จาก snapshot
 - **Rate resolution** Engine เลือก `at_date <= document_date` ที่ใหญ่ที่สุดสำหรับ `currency_id`; fall back ไปที่ cache `tb_currency.exchange_rate` และ flag เอกสาร
-- **BU default invariant — ยังไม่ยืนยัน** ไม่พบโค้ดที่บล็อกการ inactivate สกุลเงินที่เป็น `default_currency_id` ของ BU ใดก็ตาม
+- **BU default invariant — บังคับใช้กับสกุลเงินหลัก** `update()`, `patch()` และ `delete()` ตอบ `CURRENCY_BASE_READ_ONLY` (409) สำหรับ `default_currency_id` ของ BU ที่เรียก (`currency.service.ts`, `get-base-currency-id.ts`, backend `6f57b3856`); frontend เปิดแถวนั้นแบบดูอย่างเดียวและปิดปุ่ม Delete (`currency-dialog.tsx`, `use-currency-table.tsx`, `currency-card.tsx`)
 
 ## 7. การอ้างอิงข้ามโมดูล
 

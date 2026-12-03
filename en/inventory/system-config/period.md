@@ -2,7 +2,7 @@
 title: Inventory Period (formerly Period)
 description: Inventory periods and per-period cost snapshots (tb_inventory_period*, /system-admin/inventory-period, system_admin.inventory_period). Status changes only through period end, not the edit dialog.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: system-config, period, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **Owner:** Sysadmin / Finance Manager &nbsp;·&nbsp; **Table:** `tb_inventory_period` (+ `tb_inventory_period_snapshot`, `tb_inventory_period_comment`) — renamed from `tb_period*` on 2026-09-16 &nbsp;·&nbsp; **Route:** `/system-admin/inventory-period` (old `/system-admin/period` redirects) &nbsp;·&nbsp; **Endpoint:** `api/:bu_code/inventory-periods` (old `api/:bu_code/periods` kept as a hidden alias) &nbsp;·&nbsp; **Permission / licence key:** `system_admin.inventory_period` &nbsp;·&nbsp; **Used by:** GRN, stock-in, stock-out/SR issue, physical count, costing engine, footer status bar &nbsp;·&nbsp; **Admin screen is a plain list + create/edit dialog — no dedicated Close/Lock/Reopen actions or Snapshot tab exist.**
 
 ![Period screen](/screenshots/system-config/period.png)
+
+> **Not the Accounting Period.** Since 2026-12-01 the System Admin sidebar also has **Accounting Period** (`/system-admin/accounting-period`), directly above Inventory Period. That screen closes GL, AP, AR and Asset periods on the GL calendar (`tb_gl_period` + `tb_gl_period_module`, `api/config/:bu_code/gl-periods`); it shares no table with `tb_inventory_period`, and closing one has no effect on the other. See [general-ledger](/en/inventory/general-ledger) § 1.1. The old Config → GL Period page (`/config/gl-period`) now redirects there.
 
 ## Rename notice (2026-09-16)
 
@@ -107,7 +109,7 @@ Source: tenant schema (`schema.prisma:1223-1351`).
 | `start_at` / `end_at` | `DateTime @db.Timestamptz(6)` | No | Midnight UTC of the first / last day (day-granular, see §4). |
 | `status` | `enum_period_status` | No | `open` (default), `closed`, `locked`. Enum name unchanged by the rename. |
 | `doc_version` | `Int` | No | Default `0`. Optimistic-concurrency token — see [system-config/doc-version](/en/inventory/system-config/doc-version). |
-| `note` / `info` / `dimension` | — | Mixed | Standard metadata. |
+| `note` / `info` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([period, deleted_at])` (`period_period_u`) + `@@unique([fiscal_year, fiscal_month, deleted_at])` (`period_fiscal_year_month_u`). Indexes on `[fiscal_year, fiscal_month]` and `[period]` (index names kept from the old table). Reverse relations to `tb_inventory_period_snapshot`, `tb_inventory_transaction_cost_layer`, `tb_inventory_period_comment`, `tb_physical_count_period`. **`enum_period_status`:** `open`, `closed`, `locked`.
@@ -128,7 +130,7 @@ Source: tenant schema (`schema.prisma:1223-1351`).
 | `closing_qty` / `closing_cost_per_unit` / `closing_total_cost` | `Decimal?` | Yes | Position at `snapshot_at`. |
 | `diff_amount` | `Decimal?` | Yes | Rounding / true-up residual. |
 | `doc_version` | `Int` | No | Default `0`. |
-| `note` / `info` / `dimension` | — | Mixed | Standard metadata. |
+| `note` / `info` | — | Mixed | Standard metadata. |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
 
 **Constraints:** `@@unique([period_id, snapshot_at, deleted_at])` (`periodsnapshot_period_id_snapshot_at_u`). Index on `[period_id, snapshot_at]`. FK `onDelete: NoAction`.

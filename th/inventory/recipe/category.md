@@ -2,7 +2,7 @@
 title: หมวดหมู่สูตรอาหาร (Recipe Category)
 description: taxonomy หมวดหมู่เชิงลำดับชั้นสำหรับสูตรอาหาร — ขับเคลื่อน menu engineering, รายงาน cost-band และการนำทาง recipe library
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: recipe, category, taxonomy, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T15:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![Add Category — Requestor](/screenshots/category/new--Requestor.png)
+![Add Category — Requestor](/screenshots/category/new--requestor.png)
 *Requestor: เปิดฟอร์ม Add Category ได้ แต่ปุ่ม **Create** ถูกปิดใช้งาน*
 
 > **ตรวจสอบซ้ำ 2026-09-22** schema และกฎของ service ด้านล่างไม่เปลี่ยน การเปลี่ยนแปลงของสัญญา API: response ของ list/detail serialize ผ่าน `RecipeCategoryResponseSchema` (`config_recipe-categories/swagger/*`, 2026-09-17) — parent กลับมาเป็น `parent: { id, name } | null` และ**ไม่มี `parent_id` บนสาย**ตอนอ่าน (`types/recipe-category.ts`; grid/ฟอร์มอ่านจาก object ตั้งแต่ `768af593`); create/update/patch ยังส่ง `parent_id` การอ่านถูกเสริมด้วย object `audit` แทน `created_*`/`updated_*` ดิบ; มี `image_url` รวมอยู่ `GET /api/config/{bu}/recipe-categories` default เป็น `sort=code:asc` (`b375b078b`) E2E: `tests/110-op-category.spec.ts` (13 test, 2026-09-20)
@@ -93,7 +93,7 @@ stateDiagram-v2
 | `level` | `Int` | No | ความลึกจาก root, default `1` Materialised |
 | `default_cost_settings` | `Json @db.JsonB` | No | Key ที่ UI ใช้: `target_food_cost_percentage` (คัดลอกเป็นเป้าหมายของสูตร), `labor_cost_percentage`, `overhead_percentage` (แสดงเท่านั้น) |
 | `default_margins` | `Json @db.JsonB` | No | Key ที่ UI ใช้: `minimum_profit_margin`, `target_profit_margin` (แสดงเท่านั้น) |
-| `info`, `dimension` | `Json?` | Yes | metadata มาตรฐาน |
+| `info` | `Json?` | Yes | metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

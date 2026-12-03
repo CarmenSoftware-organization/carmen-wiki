@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow
 description: Document lifecycle and persona-specific flow files for store-requisition.
 published: true
-date: '2026-10-27T00:00:00.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-05-15T13:30:00.000Z
 > **Workflow lifecycle:** draft → in_progress (approval + issuance sub-stages) → completed, with voided as the one reachable cancellation (whole-document reject); `cancelled` is enum-defined but not reachable by any current code path
 > **Drill into per-persona views below for action-level detail**
 > **Re-synced 2026-09-22:** `sr_type` is derived from the two locations; `sr_date` / `sr_no` are finalised at submit; the issue date is resolved against the open period (date-pattern dialog); every workflow verb is `PATCH`; the quantity caps are not enforced; drafts are owner-deletable (single or batch); Duplicate and the Stock Movement tab exist.
-> **Re-synced 2026-10-27:** period rules use the **active** period; the issue stage is guarded (`issued ≤ approved`, nothing-issued, pre-write stock check) and posts atomically with the status change; per-stage action switches (`stage_actions`); draft number is `draft-<seq>`; row scope uses `store_operations.store_requisition.*`.
+> **Re-synced 2026-10-27:** period rules use the **active** period; the issue stage is guarded (`issued ≤ approved`, nothing-issued, pre-write stock check) and posts atomically with the status change; per-stage action switches (`stage_actions`); draft number is `DRAFT-NNNNNNNN`; row scope uses `store_operations.store_requisition.*`.
 
 ## 1. Overview
 
@@ -55,7 +55,7 @@ stateDiagram-v2
 
 | From state | Action | To state | Allowed for | Pre-conditions |
 | ---------- | ------ | -------- | ----------- | -------------- |
-| `(none)` | create | `draft` | Requester | Create DTO requires `workflow_id`, `department_id`, `from_location_id`, `to_location_id`, `sr_date`; `sr_type` is derived from the two locations (`deriveSrType()` — a `direct` source is rejected); `sr_no` is the placeholder `draft-<seq>`. Lines may be empty. `/new` is wrapped in `CreateWorkflowGate` — a user with no SR workflow that allows create sees `AccessDeniedBlock`. The **Submit** button is already enabled on the unsaved form: the client saves first, then submits. |
+| `(none)` | create | `draft` | Requester | Create DTO requires `workflow_id`, `department_id`, `from_location_id`, `to_location_id`, `sr_date`; `sr_type` is derived from the two locations (`deriveSrType()` — a `direct` source is rejected); `sr_no` is the placeholder `DRAFT-NNNNNNNN`. Lines may be empty. `/new` is wrapped in `CreateWorkflowGate` — a user with no SR workflow that allows create sees `AccessDeniedBlock`. The **Submit** button is already enabled on the unsaved form: the client saves first, then submits. |
 | `(none)` | auto-create from stock replenishment | `draft` | Requester via `POST /api/{bu}/stock-replenishment/sr` | Below-par rows become one SR draft per `(from_location, location_id)` pair through the ordinary `StoreRequisitionLogic.create()` (`SR_XMOD_011`). The previously listed recipe auto-create path has no code behind it (`SR_XMOD_006`, unconfirmed). |
 | `(none)` | duplicate | `draft` | Requester | **Duplicate** in the view-mode header opens `/store-operation/store-requisition/new?duplicate_id=<id>` with header and lines pre-filled (`buildSrDuplicateValues`); saving creates a new draft. |
 | `draft` | edit / save | `draft` | Requester (owner) | Header and line validation rules in [02-business-rules.md](./02-business-rules.md) Section 2 pass at save (warn-only for some) or block on submit; document remains editable. |

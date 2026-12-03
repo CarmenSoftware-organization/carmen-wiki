@@ -1,8 +1,8 @@
 ---
 title: Dimension
-description: Schema-provisioned custom-field system (tb_dimension, tb_dimension_display_in, and a dimension JSONB slot on ~65 tables) with no CRUD screen, no backend service, and no frontend consumer found anywhere in the codebase.
+description: Accounting dimensions (tb_dimension, tb_dimension_value) maintained at /config/dimension and stamped on PR, PO, GRN, SR and stock-in/out lines. The old schema-only custom-field system was dropped in 2026-11.
 published: true
-date: '2026-09-22T18:00:00.000Z'
+date: '2026-12-02T13:43:21.000Z'
 tags: system-config, dimension, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -11,116 +11,103 @@ dateCreated: 2026-05-16T08:00:00.000Z
 # Dimension
 
 > **At a Glance**
-> **Owner:** Nobody today — **no UI or API to create/edit a dimension exists** &nbsp;·&nbsp; **Table:** `tb_dimension` (+ `tb_dimension_display_in`) &nbsp;·&nbsp; **`dimension` JSONB column** provisioned on ~65 tenant tables (transactional + master) but never read or written by any found code path &nbsp;·&nbsp; Design-stage custom-field system — schema exists, nothing implements it.
+> **Owner:** Finance / Sysadmin &nbsp;·&nbsp; **Screen:** `/config/dimension` (Config sidebar "Dimensions", licence `configuration.dimension`) &nbsp;·&nbsp; **Tables:** `tb_dimension`, `tb_dimension_value`, per-account rules `tb_gl_account_dimension_rule` (+ `_value`), and one `*_detail_dimension` table per document line type &nbsp;·&nbsp; **Endpoints:** `api/config/:bu_code/dimensions`, `…/dimension-values`, `…/account-dimension-rules`, `…/line-dimension-rules` &nbsp;·&nbsp; **Used by:** PR, PO, GRN, SR, stock-in/stock-out (inventory adjustment) lines, plus JV, AP and AR lines.
 
-## Implementation status (verified 2026-07-16; re-verified 2026-09-22 — unchanged)
+## Status (re-verified 2026-12-02 against backend `0439c1646`, frontend `25536c17`)
 
-Re-checked at HEAD on 2026-09-22: `grep -rl "tb_dimension" apps/` in the backend still returns only `apps/micro-business/src/master/dimension-comment/dimension-comment.service.ts`; the gateway still has only `config/config_dimension-comments/`; no `dimension` route exists under `routes/system-admin/` or in `routes/router.tsx`. The one new fact since baseline is that a **permission resource `configuration.dimension`** is seeded in `tb_permission` (`seed.permission.data.ts`, added 2026-07-23 when BU-scoped endpoints were catalogued) — it maps to the comment routes (`config:dimension-comments`) and nothing else; there is no `dimension` entry in the frontend `PERMISSIONS` object.
+Earlier versions of this page (2026-07 to 2026-09) described a **schema-only custom-field system**: `tb_dimension` keyed by `key`/`type`, a `tb_dimension_display_in` place matrix, a `dimension` JSONB column on about 65 tables, and a `dimension-comment` feature. That system is **gone**:
 
-A repo-wide search (`carmen-frontend`, `carmen-turborepo-backend`) found **no route, component, controller, or service** that creates, edits, lists, or deletes a `tb_dimension` or `tb_dimension_display_in` row:
+| Change | Migration (tenant) | Date |
+|---|---|---|
+| Old `tb_dimension`, `tb_dimension_display_in`, `tb_dimension_comment` and `enum_dimension_display_in` dropped | `20261116100000_drop_legacy_dimension` | 2026-11-16 |
+| Legacy `dimension` JSON column reset to `[]`, then dropped from 81 tenant tables (7 unique indexes rebuilt without it) | `20261116110000_reset_dimension_json`, `20261117150000_drop_dimension_json` | 2026-11-16 / 17 |
+| Line-dimension tables added for procurement and inventory documents | `20261117090000_procurement_line_dimension`, `20261117120000_inventory_line_dimension` | 2026-11-17 |
+| GL dimension tables renamed `tb_gl_dimension` → `tb_dimension`, `tb_gl_dimension_value` → `tb_dimension_value` | `20261117160000_rename_gl_dimension` | 2026-11-17 |
+| Typed line values (`value_text`, `value_number`, `value_date`, `value_boolean`, exactly one non-null) | `20261117170000_dimension_typed_values` | 2026-11-17 |
+| Optional `tb_dimension_value.description` | `20261201130000_dimension_value_description` | 2026-12-01 |
 
-- **No frontend route.** `/system-admin` has no `dimension` path in `routes/router.tsx`, and no `dimension`-named directory exists under `routes/system-admin/`. The System Admin landing page (`landing-types.ts`) does not list a Dimensions module in any of its five chapters.
-- **No backend CRUD.** `tb_dimension` is referenced in exactly one non-schema file: `dimension-comment.service.ts` — and only as a `findFirst` existence check before creating a comment row. There is no `dimension.service.ts`, `dimension.controller.ts`, or Bruno `config/dimension/*` folder (only `config/dimension-comment/*`, a comment thread on rows that must already exist by some other means — direct DB insert or seed data, not observed anywhere).
-- **`tb_dimension_display_in` has zero non-schema references at all** — not even the comment feature touches it.
-- **The `dimension` JSONB column is real but inert.** 65 tenant tables carry a `dimension Json?` column (confirmed by grep count against the Prisma schema), including `tb_purchase_request`, `tb_workflow`, and most other transactional/master tables — but a search of the Purchase Request module (the module every other "cross-reference" below points at) found zero reads or writes of `.dimension` anywhere in its forms, hooks, or services. The column is schema-provisioned capacity, not a wired-up feature.
-- Every hit for the bare word `dimension` inside `carmen-frontend` (outside this dead code path) turns out to be an unrelated physical-dimension field — equipment/product/unit length-width-height — not this custom-field concept.
-
-The rest of this page describes the **design intent** as captured in the schema (kept because the tables and column are real and may be built out later), not a shipped feature. Treat every task/workflow claim below as **unconfirmed / not yet implemented** unless restated otherwise.
+So the name `tb_dimension` now means the **accounting dimension** master. The GL side (rules on JV, AP and AR lines) is summarised in [general-ledger](/en/inventory/general-ledger) § 1.1; this page covers the master screen and the parts that touch inventory documents.
 
 ## 1. What & Who
 
-Dimensions are a **planned user-extensible custom-field system**, provisioned in the schema but not built out. The intended design: a dimension defines a named tag (`cost_centre`, `project_code`, `gl_account_override`, `event_name`, …) with a typed value space, default value, and a list of *places it should appear* — header of PR, detail of GRN, the vendor master, etc. End-user values would be stored in the `dimension` JSONB column that most transactional/master tables carry — but no code populates or reads that column today.
+A dimension is an analysis tag (for example a project, an outlet or a job code) that a document line can carry in addition to its account and cost center. Each dimension has a **data type**: `string` ("Text", max 20 characters), `number` (max 20 digits), `date`, `boolean`, or `lookup` ("List" — the value is picked from `tb_dimension_value` rows). The type is stored in `tb_dimension.info.data_type` and defaults to `lookup`.
 
-The two-table split reflects the intended design. `tb_dimension` would be the *definition*. `tb_dimension_display_in` would be the *display matrix* — one row per place the dimension should appear (with per-place override defaults). This is the design for cost-centre tagging on PR headers and IA detail lines without hardcoded columns — **not yet realized in code**.
+Whether a line needs a dimension is decided **per account**: `tb_gl_account_dimension_rule` sets `mandatory`, `optional` or `prohibited` for each (account, dimension) pair, with optional default and allowed values for list dimensions. The rule is edited on the chart-of-accounts form ([chart-of-accounts](/en/inventory/master-data/chart-of-accounts)).
 
-**Maintained by** nobody currently — there is no admin surface. **Read by** nothing found — no form renders dimension fields; no report performs cost-allocation off this table.
+**Maintained by** Finance or Sysadmin on `/config/dimension`. **Read by** the line forms of the documents below and by the GL posting checks.
 
 ## 2. Common Tasks
 
-No task in this table can be performed today — there is no screen. Kept as the *design intent* implied by the schema shape; do not treat as verified behavior.
-
-| Task (design intent, unbuilt) | Where (does not exist) | Notes |
+| Task | Where | Notes |
 |---|---|---|
-| Define a dimension | ~~System Config → Dimensions → New~~ | No such screen exists |
-| Enable a dimension on a place | ~~Dimension edit → display-in matrix~~ | No such screen exists |
-| Curate `lookup` allowed values | ~~Dimension edit → `value` editor~~ | No such screen exists |
-| Override default per place | ~~Display-in row → `default_value`~~ | No such screen exists |
-| Retire a dimension | ~~Set `is_active = false`~~ | Would require a row to exist first — no create path found |
-| Audit dimension changes | ~~[reporting-audit/activity](/en/inventory/reporting-audit/activity) log~~ | No service writes dimension changes; nothing to audit |
+| Create a dimension | Config → Dimensions → **New** | `code` ≤ 20 chars, unique among live rows; pick the data type |
+| Add list values | Dimension dialog → values table | `code` ≤ 30 chars, `name`, optional `description` (2026-12-01), optional `effective_from` / `effective_to`, `is_active` |
+| Change a dimension's data type | Dimension dialog | Refused once any document line stores a value for it (`GL_DIMENSION_TYPE_IN_USE`); refused for a non-list type while an account rule configures defaults or allowed values (`GL_DIMENSION_CONFIG_NOT_LOOKUP`) |
+| Deactivate a dimension | `is_active` off | Refused while documents use it (`GL_DIMENSION_IN_USE`) |
+| Require or forbid a dimension on an account | Chart-of-accounts form → dimension rules | `mandatory` / `optional` / `prohibited`; see [chart-of-accounts](/en/inventory/master-data/chart-of-accounts) |
+| Turn line dimensions on for inventory documents | BU config keys | `dimension.start-from` (`none` \| `pr` \| `po` \| `grn` — the first procurement document whose lines carry dimensions), `dimension.sr.enabled`, `dimension.ia.enabled`; see [purchase-request](/en/inventory/purchase-request), [purchase-order](/en/inventory/purchase-order), [store-requisition](/en/inventory/store-requisition) |
 
 ## 3. Validation & Errors
 
-Unconfirmed — no service layer exists to enforce any of these. Kept as design intent only.
+From `packages/error-catalog/reference/error-codes.md`. The codes keep their `GL_` prefix after the table rename.
 
-| Symptom (hypothetical) | Cause | Action |
-|---|---|---|
-| "Key already exists" | Duplicate among non-deleted | Not implemented — no create endpoint |
-| "Value not in catalogue" | `lookup` value not in `value` JSON | Not implemented |
-| Cannot hard-delete dimension | Documents have non-empty values for the key | Not implemented — no document ever writes a value |
-| Field missing from new form | `display_in` row missing or removed | Not applicable — no form renders dimension fields |
-| Type mismatch on save | Document value violates `type` | Not implemented |
+| Code (HTTP) | Cause |
+|---|---|
+| `GL_DIMENSION_DUPLICATE_CODE` (409) | Dimension `code` already exists |
+| `GL_DIMENSION_IN_USE` (409) | Deactivating or deleting a dimension that documents use |
+| `GL_DIMENSION_TYPE_IN_USE` (422) | Changing the data type after values were stored |
+| `GL_DIMENSION_VALUE_TYPE_MISMATCH` (422) | A line value doesn't match the dimension's data type |
+| `GL_DIMENSION_REQUIRED` / `GL_DIMENSION_PROHIBITED` (422) | A line breaks the account's `mandatory` / `prohibited` rule |
+| `GL_DIMENSION_VALUE_INVALID` (422) | The list value is inactive, out of its effective dates, or belongs to another dimension |
+| `GL_DIMENSION_VALUE_NOT_ALLOWED` (422) | The account allows only some values of this dimension |
+| `GL_DIMENSION_VALUE_IN_CONFIG` (409) | Deleting a value that is an account's default or allowed value |
 
 ## 4. Edge Cases
 
-- **Nothing to snapshot.** No document has ever been observed to write a `dimension` JSON value, so the "snapshot semantics" question (do later catalogue edits retro-edit historical documents?) is moot until a writer exists.
-- **Comment feature is the one live code path.** `dimension-comment` lets a caller attach a freeform comment to an *existing* `tb_dimension.id` — but nothing in the codebase creates that row, so in practice this endpoint has no reachable target from any UI.
-- **Master-record tagging** (vendor / location / currency inheriting dimension defaults) is design language only — no cascade code was found.
+- **Old data is not migrated.** Anything stored in the dropped `dimension` JSON columns was reset to `[]` and then removed. Line dimensions start from the new `*_detail_dimension` tables only.
+- **Codes are snapshots.** Line dimension rows keep `dimension_code` and `value_code` as text next to the ids, so a later rename of a dimension or value doesn't change what an old line shows.
+- **The permission key is reused.** `configuration.dimension` (`create` / `update` / `delete` on the gateway controllers) used to guard only the dropped comment routes; it now guards the dimension master.
 
 ---
 
 ## 5. Data Model (Dev)
 
-Source: tenant schema.
+Tenant schema at backend `0439c1646`. Field-level detail of the GL-side tables is in [general-ledger](/en/inventory/general-ledger) § 2.
 
-### 5.1 `tb_dimension`
-
-| Field | Prisma Type | Nullable | Description |
-| --- | --- | --- | --- |
-| `id` | `String @db.Uuid` | No | Primary key. |
-| `key` | `String @db.VarChar` | No | Programmatic key (e.g. `cost_centre`). Stored verbatim in document `dimension` arrays. |
-| `type` | `enum_dimension_type` | No | `string`, `number`, `boolean`, `date`, `datetime`, `json`, `dataset`, `lookup`, `lookup_dataset`. |
-| `value` | `Json? @db.JsonB` | Yes | Catalogue / allowed-values list. |
-| `description` / `note` | `String?` | Yes | Free text. |
-| `default_value` | `Json? @db.JsonB` | Yes | Top-level default. |
-| `is_active` | `Boolean?` | Yes | Default `true`. |
-| `info` | `Json? @db.JsonB` | Yes | Free-form metadata. |
-| `doc_version` | `Int` | No | Optimistic-concurrency token. |
-| Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
-
-**Constraints:** `@@unique([key, deleted_at])`. Index on `[key]`.
-
-### 5.2 `tb_dimension_display_in`
-
-| Field | Prisma Type | Nullable | Description |
-| --- | --- | --- | --- |
-| `id` | `String @db.Uuid` | No | Primary key. |
-| `dimension_id` | `String @db.Uuid` | No | FK to `tb_dimension.id`. |
-| `display_in` | `enum_dimension_display_in` | No | Where the dimension shows up. |
-| `default_value` | `Json? @db.JsonB` | Yes | Per-place override. |
-| `note` / `info` / `doc_version` | — | Mixed | Standard metadata. |
-| Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*`. |
-
-**Constraints:** `@@unique([dimension_id, display_in, deleted_at])`. Index on `[dimension_id, display_in]`. FK `onDelete: NoAction`.
-
-**`enum_dimension_display_in`:** `currency`, `exchange_rate`, `delivery_point`, `department`, `product_category`, `product_sub_category`, `product_item_group`, `product`, `location`, `vendor`, `pricelist`, `unit`, `purchase_request_header`, `purchase_request_detail`, `purchase_order_header`, `purchase_order_detail`, `goods_received_note_header`, `goods_received_note_detail`, `transfer_header`, `transfer_detail`, `stock_in_header`, `stock_in_detail`, `stock_out_header`, `stock_out_detail`.
+```
+tb_dimension        (id, code ≤20, name, name_local?, description?, is_active,
+                     info { data_type }, doc_version, audit columns)
+                     unique (code, deleted_at)
+tb_dimension_value  (id, dimension_id → tb_dimension, code ≤30, name, name_local?,
+                     description?, effective_from?, effective_to?, is_active,
+                     doc_version, audit columns)
+<doc>_detail_dimension  — one row per (document line, dimension):
+                     dimension_id, dimension_value_id?  (list type)
+                     value_text? | value_number? | value_date? | value_boolean?
+                     exactly one of the five value columns is non-null
+                     dimension_code, value_code (snapshots)
+  <doc> ∈ purchase_request, purchase_order, good_received_note,
+          store_requisition, stock_in, stock_out,
+          gl_jv, gl_budget, ap_invoice, ar_invoice
+```
 
 ## 6. Business Rules
 
-None of the rules below are enforced by any code found — they describe the constraint shape implied by the schema (uniqueness indexes, FK, nullable flags), not verified application behavior.
-
-- **Uniqueness (schema-level only).** `key` unique among non-deleted; each `(dimension_id, display_in)` unique — enforced by the DB index, not by any application-layer check (no service exists to trigger one).
-- **Type validation, default cascade, deletion guards, place removal, snapshot semantics** — all design intent carried over from the original spec; **no code implements any of them.**
+- **Per-account rules decide.** A line's required dimensions come from the account it posts to (`master/dimension/line-dimension/`), not from the document type.
+- **BU switches decide where lines start carrying dimensions** (`dimension.start-from`, `dimension.sr.enabled`, `dimension.ia.enabled` in `tb_business_unit.config`).
+- **List values have effective dates.** A value outside `effective_from` / `effective_to` or inactive is refused on new lines.
 
 ## 7. Cross-References
 
-The modules below do **not** currently reference dimensions in any way that was found in code — cross-links are kept only because the schema's `dimension` JSONB column is present on their tables. Treat every line as "column exists, unused," not "integration confirmed."
-
-- [purchase-request](/en/inventory/purchase-request), [purchase-order](/en/inventory/purchase-order) — `dimension` column present on header/detail tables; zero reads/writes found.
-- [good-receive-note](/en/inventory/good-receive-note), [store-requisition](/en/inventory/store-requisition), [inventory-adjustment](/en/inventory/inventory-adjustment), [inventory](/en/inventory/inventory) — same: column present, unused.
-- [master-data/vendor](/en/inventory/master-data/vendor), [master-data/location](/en/inventory/master-data/location), [master-data/currency](/en/inventory/master-data/currency), [product](/en/inventory/product) — no dimension-tagging UI or cascade code found on any master record.
+- [general-ledger](/en/inventory/general-ledger) § 1.1 — dimension tables, routes and the JV-side enforcement.
+- [master-data](/en/inventory/master-data) — the Config → Dimension screen in the master-data screen list.
+- [chart-of-accounts](/en/inventory/master-data/chart-of-accounts) — per-account dimension rules.
+- [purchase-request](/en/inventory/purchase-request), [purchase-order](/en/inventory/purchase-order), [store-requisition](/en/inventory/store-requisition) — line dimensions on inventory documents.
 
 ## 8. References
 
-- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_dimension` (lines ~4981-5006), `tb_dimension_display_in` (lines ~5045-5065), `enum_dimension_display_in` (line ~164).
-- **Backend:** `../carmen-turborepo-backend/apps/micro-business/src/master/dimension-comment/dimension-comment.service.ts` — the only non-schema code that touches `tb_dimension` (as a `findFirst` existence check before writing a comment). No `dimension.service.ts` / `dimension.controller.ts` exists.
-- **Frontend:** none found. No `dimension` path exists in `../carmen-frontend/routes/router.tsx`, and no `dimension`-named route directory exists under `../carmen-frontend/routes/system-admin/`.
+- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `model tb_dimension`, `model tb_dimension_value`, `enum enum_dimension_type`; migrations listed in the Status table.
+- **Backend:** `apps/micro-business/src/master/dimension/` (`dimension.service.ts`, `dimension-value.service.ts`, `account-dimension-rule.service.ts`, `line-dimension/`); gateway `apps/backend-gateway/src/config/config_{dimensions,dimension-values,account-dimension-rules,line-dimension-rules}/`.
+- **Bruno:** `collections/carmen-inventory/config/{dimensions,dimension-values,account-dimension-rules,line-dimension-rules}/`.
+- **Frontend:** `../carmen-frontend/routes/config/dimension/` (`dimension-page.tsx`, `dimension-dialog.tsx`, `dimension-values-table.tsx`, `dimension-data-types.ts`); menu entry in `constant/module-list.ts`.
+- **E2E:** none found under `../carmen-frontend-e2e/tests/` for the dimension screen.

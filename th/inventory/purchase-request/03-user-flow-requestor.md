@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Requestor
 description: เส้นทางการใช้งานของ Requestor ในโมดูล purchase-request
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: purchase-request, user-flow, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 # ใบขอซื้อ (Purchase Request) — User Flow — Requestor
 
 > **At a Glance**
-> **Persona:** Requestor (พนักงานโรงแรม / แผนก) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Stage ของ workflow:** draft → submit → in_progress (+ การกลับเข้าจาก send-back ที่ stage `create`, การลบจาก draft) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.purchase_request.view` (+ `view_department` / `view_all` สำหรับ scope ของ list), สร้าง / แก้ / ลบ draft ของตัวเอง, submit, resubmit หลัง send-back &nbsp;·&nbsp; **ตรวจสอบซ้ำ 2026-11-28** (การเปลี่ยนแปลง 2026-11: เลข placeholder `DRAFT-########`, แถบ dimension รายบรรทัดใต้ Comment ของบรรทัดแต่ละบรรทัด; 2026-10: toolbar ของ header, badge send-back) กับ `routes/procurement/purchase-request/` และ `purchase-request.validate.ts` — หน้านี้เขียนครั้งล่าสุดจาก concept docs เมื่อ 2026-05-20 และมีหน้าจอหลายอย่างที่ไม่มีอยู่จริง (ประเภท PR, แท็บ Review, budget validation, `Alt+N`, auto-save); ถูกตัดออกด้านล่างแล้ว
+> **Persona:** Requestor (พนักงานโรงแรม / แผนก) &nbsp;·&nbsp; **โมดูล:** [purchase-request](/th/inventory/purchase-request) &nbsp;·&nbsp; **Stage ของ workflow:** draft → submit → in_progress (+ การกลับเข้าจาก send-back ที่ stage `create`, การลบจาก draft) &nbsp;·&nbsp; **สิทธิ์สำคัญ:** `procurement.purchase_request.view` (+ `view_department` / `view_all` สำหรับ scope ของ list), สร้าง / แก้ / ลบ draft ของตัวเอง, submit, resubmit หลัง send-back &nbsp;·&nbsp; **ตรวจสอบซ้ำ 2026-11-28** (การเปลี่ยนแปลง 2026-11: เลข placeholder `DRAFT-NNNNNNNN`, แถบ dimension รายบรรทัดใต้ Comment ของบรรทัดแต่ละบรรทัด; 2026-10: toolbar ของ header, badge send-back) กับ `routes/procurement/purchase-request/` และ `purchase-request.validate.ts` — หน้านี้เขียนครั้งล่าสุดจาก concept docs เมื่อ 2026-05-20 และมีหน้าจอหลายอย่างที่ไม่มีอยู่จริง (ประเภท PR, แท็บ Review, budget validation, `Alt+N`, auto-save); ถูกตัดออกด้านล่างแล้ว
 > **persona นี้ทำอะไร:** ตั้ง PR — กรอก header และ list บรรทัด, แนบเอกสารประกอบ, submit ขออนุมัติ และแก้ไขเมื่อถูก send back
 >
 > **เข้าสู่ระบบด้วย:** Requestor — `carmensoftware.dev+requestor@gmail.com` · [บัญชีทดสอบทั้งหมด](/th/inventory/test-accounts)
@@ -57,7 +57,7 @@ Requestor เป็น **เจ้าของ** PR ขณะที่อยู�
 
 **Flow หลัก (happy path):**
 
-1. เปิดฟอร์ม PR ใหม่ ยังไม่มีอะไรถูกเขียน — row ถูกสร้างตอน **Save** ครั้งแรก (`POST /:bu_code/purchase-requests`, `stage_role = create`) ซึ่งให้ draft ได้ `pr_no` แบบ placeholder รูป `DRAFT-########` (`DRAFT-` ตามด้วยตัวนับ 8 หลักต่อผู้เช่า; เลข PR จริงออกตอน **Submit** ครั้งแรก), ประทับ `pr_date` (default วันนี้) และ snapshot requestor จากผู้ใช้ที่ล็อกอิน
+1. เปิดฟอร์ม PR ใหม่ ยังไม่มีอะไรถูกเขียน — row ถูกสร้างตอน **Save** ครั้งแรก (`POST /:bu_code/purchase-requests`, `stage_role = create`) ซึ่งให้ draft ได้ `pr_no` แบบ placeholder รูป `DRAFT-NNNNNNNN` (`DRAFT-` ตามด้วยตัวนับ 8 หลักต่อผู้เช่า; เลข PR จริงออกตอน **Submit** ครั้งแรก), ประทับ `pr_date` (default วันนี้) และ snapshot requestor จากผู้ใช้ที่ล็อกอิน
 2. กรอก header: เลือก **workflow** (บังคับ — ฟอร์มบล็อกการสร้างเมื่อไม่มี workflow ที่ผู้ใช้สร้างได้ "noCreatableWorkflow"), ยืนยัน **แผนก**, ใส่ **คำอธิบาย** สกุลเงินและอัตราแลกเปลี่ยนอยู่บนแต่ละบรรทัด ไม่ใช่บน header
 3. ใน grid รายการคลิก **Add Item** และต่อบรรทัด เลือก **สินค้า** (row แบบ hover / ขยายแสดง on-hand **ปัจจุบัน**, on-order และข้อมูลการรับของล่าสุดแบบ live จาก [inventory](/th/inventory/inventory)), **location**, **delivery point**, **วันส่งของ** (บังคับ), **จำนวนที่ขอ + หน่วย**, **จำนวน FOC + หน่วย** แบบ optional และ **สกุลเงิน** บรรทัดบันทึกได้ด้วยจำนวน `0` — ฟอร์ม draft บังคับเฉพาะการอ้างอิงที่ required (`pr-form-schema.ts`) เมื่อขอบเขต line-dimension ของ BU รวม PR บรรทัดแต่ละบรรทัดจะแสดง **แถบ dimension ใต้แถว Comment** (`pr-item-dimensions.tsx`) — Requestor กรอก dimension ที่บัญชีของบรรทัดต้องการที่นี่ และ stage นี้เป็น stage เดียวที่แถบแก้ไขได้
 4. คลิก **Save** เมื่อสะดวก; draft ที่ไม่ครบบันทึกได้ (commit `a848865f`) ทุกการ save echo `doc_version`; version ที่ stale ได้ `409` ([system-config/doc-version](/th/inventory/system-config/doc-version))

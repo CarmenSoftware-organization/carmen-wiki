@@ -2,7 +2,7 @@
 title: อุปกรณ์ (Equipment)
 description: ข้อมูลหลักของอุปกรณ์ครัว — อ้างอิงจากขั้นตอนการเตรียมในสูตรอาหารที่ต้องใช้เครื่องมือเฉพาะ (อ่าง sous-vide, deep fryer, smoker ฯลฯ)
 published: true
-date: '2026-11-28T04:45:10.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: recipe, equipment, master-data, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -101,7 +101,7 @@ flowchart TD
 | `available_qty`, `total_qty`, `usage_count` | `Int?` | Yes | ตัวนับ |
 | `average_usage_time` | `Decimal? @db.Decimal(20, 5)` | Yes | นาทีเฉลี่ยต่อการใช้ |
 | `attachments`, `manuals_urls` | `Json? @db.JsonB` | Yes | ลิงก์ไฟล์ |
-| `note`, `info`, `dimension` | — | Yes | metadata มาตรฐาน |
+| `note`, `info` | — | Yes | metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 

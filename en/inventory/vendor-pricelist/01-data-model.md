@@ -2,7 +2,7 @@
 title: Vendor Pricelist — Data Model
 description: Entities, fields, relationships, and enums for the vendor-pricelist module.
 published: true
-date: 2026-10-27T00:00:00.000Z
+date: 2026-12-02T14:36:34.000Z
 tags: vendor-pricelist, data-model, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -23,6 +23,8 @@ dateCreated: 2026-05-15T15:00:00.000Z
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma`
 >
 > The platform schema contains no vendor-pricelist models; all entities live in the tenant schema. The `generated/client/schema.prisma` files are auto-generated copies and not authoritative.
+
+> **Dimensions:** the free-form JSON `dimension` column was dropped from `tb_pricelist_template`, `tb_pricelist_template_detail`, `tb_request_for_pricing`, `tb_request_for_pricing_detail`, `tb_pricelist` and `tb_pricelist_detail` (migration `20261117150000_drop_dimension_json`, 2026-11-17). Dimension values now live on document lines in `tb_<doc>_detail_dimension` tables; see [system-config/dimension](/en/inventory/system-config/dimension).
 
 ## 1. Overview
 
@@ -55,7 +57,6 @@ Reusable definition of "what to ask vendors for". Carries the product list (via 
 | `reminder_days` | `Json @db.JsonB` | Yes | Array of days-before-deadline triggers, e.g., `[14, 7, 3, 1]`; default `[]`. |
 | `escalation_after_days` | `Int` | Yes | Days after deadline before escalation; default `0`. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag for tenant-specific template attributes; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension / classification array; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version counter; default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp; defaults to `now()`. |
 | `created_by_id` | `String @db.Uuid` | Yes | User id who created the row. |
@@ -86,7 +87,6 @@ Per-product row inside a template. Carries the product reference, the inventory 
 | `inventory_unit_name` | `String @db.VarChar` | Yes | Snapshot of the inventory unit name. |
 | `order_unit_obj` | `Json @db.JsonB` | Yes | Default order unit + MOQ tier definitions; structure `{ default_order: { unit_id, unit_name }, moq: [ { unit_id, unit_name, note, qty }, ... ] }`; default `{}`. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Per-row cost dimensions; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version; default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
@@ -114,7 +114,6 @@ The "campaign" object in carmen/docs language. Pins one template to a vendor coh
 | `custom_message` | `String @db.Text` | Yes | Free-text message rendered in the email body and on the portal. |
 | `email_template_id` | `String @db.VarChar` | Yes | Reference to a tenant email-template name or id. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension / classification array; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version; default `0`. |
 | `created_at` | `DateTime @db.Timestamptz(6)` | Yes | Creation timestamp. |
 | `created_by_id` | `String @db.Uuid` | Yes | Creator id. |
@@ -145,7 +144,6 @@ The per-vendor invitation row. Carries the invited vendor reference, the contact
 | `pricelist_no` | `String @db.VarChar` | Yes | Snapshot of the pricelist reference number. |
 | `pricelist_url_token` | `String @db.VarChar` | Yes | Cryptographic per-invitation token authorising portal entry. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag; default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version; default `0`. |
 | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` | (standard audit) | Yes | Standard audit columns. |
 
@@ -177,7 +175,6 @@ The vendor's submitted pricelist header. Carries the pricelist reference number,
 | `voided_at` | `DateTime @db.Timestamptz(6)` | Yes | When the list was voided (for converted lists: the old `deleted_at`). Kept after restore. |
 | `voided_by_id` | `String @db.Uuid` | Yes | Who voided it (for converted lists: the old `deleted_by_id`, else `updated_by_id`). The React banner shows time + reason only, never the voider's name. |
 | `info` | `Json @db.JsonB` | Yes | Schemaless extension bag; default `{}`. No current service reads or writes it — the quality-score / validation-results shape once documented here is design-target only (§ 5 item 7). |
-| `dimension` | `Json @db.JsonB` | Yes | Cost-dimension array; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version; default `0`. |
 | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` | (standard audit) | Yes | Standard audit columns. |
 
@@ -216,7 +213,6 @@ The product row on a submitted pricelist. Carries product reference, unit, MOQ q
 | `note` | `String @db.VarChar` | Yes | Free-text note. |
 | `comment` | `String @db.VarChar` | Yes | Per-row comment. |
 | `info` | `Json @db.JsonB` | Yes | Extension bag (per-row validation result, quality flag); default `{}`. |
-| `dimension` | `Json @db.JsonB` | Yes | Per-row cost dimensions; default `[]`. |
 | `doc_version` | `Int @db.Integer` | No | Optimistic-concurrency version; default `0`. |
 | `created_at`, `created_by_id`, `updated_at`, `updated_by_id`, `deleted_at`, `deleted_by_id` | (standard audit) | Yes | Standard audit columns. |
 
@@ -236,7 +232,7 @@ The product row on a submitted pricelist. Carries product reference, unit, MOQ q
 | `tb_vendor.default_currency_id` / `default_currency_code` | `String @db.Uuid` / `VarChar(3)` | Yes | Default currency for AP invoices raised for this vendor. API-only (no form input). On write the code is re-read from `tb_currency` (`CURRENCY_NOT_FOUND` if the id is unknown); `null` clears both. |
 | `tb_vendor.credit_term_id` / `credit_term_name` / `credit_term_days` | `String @db.Uuid` / `VarChar` / `Int` | Yes | Default credit term used to compute an AP invoice due date. API-only; on write name and days (`tb_credit_term.value`) are snapshotted from the id (`CREDIT_TERM_NOT_FOUND`); `null` clears all three. The vendor list shows name and days. |
 | `tb_vendor.ap_chart_of_accounts_id` | `String @db.Uuid` | Yes | GL account AP invoices for this vendor post to. Form field (account lookup). Must be an active, non-deleted account that is not `header`/`summary` type, else `GL_ACCOUNT_NOT_POSTABLE`. |
-| `tb_certificate` | model | — | Renamed from `tb_vendor_master_certificate` (migration `20260904133000_rename_eco_label_and_certificate`; indexes `certificate_code_u`, `certificate_name_u`). Columns: `code`, `name`, `description`, `note`, `is_active`, `attachments` JSON, `info`, `dimension`, audit. Gateway `config_vendor-master-certificates` (`GET/POST/PATCH/DELETE /api/config/{bu}/vendor-master-certificates`, app-ids `vendorMasterCertificate.*`) — the URL and app-id keep the old name. |
+| `tb_certificate` | model | — | Renamed from `tb_vendor_master_certificate` (migration `20260904133000_rename_eco_label_and_certificate`; indexes `certificate_code_u`, `certificate_name_u`). Columns: `code`, `name`, `description`, `note`, `is_active`, `attachments` JSON, `info`, audit. Gateway `config_vendor-master-certificates` (`GET/POST/PATCH/DELETE /api/config/{bu}/vendor-master-certificates`, app-ids `vendorMasterCertificate.*`) — the URL and app-id keep the old name. |
 | `tb_vendor_certificate` | model | — | Unchanged shape: `vendor_id`, `master_certificate_id → tb_certificate`, `certificate_no`, `issued_date`, `expiry_date`, `attachments`, `is_active`, `description`, `note`. Gateway `config_vendor-certificates` (`GET …/vendor-certificates/vendor/:vendor_id`, `POST …/vendor/:vendor_id`, `PATCH/DELETE …/:id`). Managed from the vendor form's Certificates section (`vendor-certificate-section.tsx`, DataGrid since 2026-08-27). |
 
 ## 3. Relationships

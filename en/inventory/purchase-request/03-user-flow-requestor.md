@@ -2,7 +2,7 @@
 title: Purchase Request — User Flow — Requestor
 description: Requestor's flow within the purchase-request module.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: 2026-12-02T14:59:03.000Z
 tags: purchase-request, user-flow, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 # Purchase Request — User Flow — Requestor
 
 > **At a Glance**
-> **Persona:** Requestor (hotel / department staff) &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Workflow stages:** draft → submit → in_progress (+ send-back re-entry at the `create` stage, delete from draft) &nbsp;·&nbsp; **Key permissions:** `procurement.purchase_request.view` (+ `view_department` / `view_all` for list scope), create / edit / delete own draft, submit, resubmit after send-back &nbsp;·&nbsp; **Re-verified 2026-11-28** (2026-11 changes: `DRAFT-########` placeholder numbers, per-line dimension strip under each line's Comment; 2026-10: header toolbar, send-back badge) against `routes/procurement/purchase-request/` and `purchase-request.validate.ts` — this page was last written from the concept docs on 2026-05-20 and carried several screens that do not exist (PR type, Review tab, budget validation, `Alt+N`, auto-save); they are removed below
+> **Persona:** Requestor (hotel / department staff) &nbsp;·&nbsp; **Module:** [purchase-request](/en/inventory/purchase-request) &nbsp;·&nbsp; **Workflow stages:** draft → submit → in_progress (+ send-back re-entry at the `create` stage, delete from draft) &nbsp;·&nbsp; **Key permissions:** `procurement.purchase_request.view` (+ `view_department` / `view_all` for list scope), create / edit / delete own draft, submit, resubmit after send-back &nbsp;·&nbsp; **Re-verified 2026-11-28** (2026-11 changes: `DRAFT-NNNNNNNN` placeholder numbers, per-line dimension strip under each line's Comment; 2026-10: header toolbar, send-back badge) against `routes/procurement/purchase-request/` and `purchase-request.validate.ts` — this page was last written from the concept docs on 2026-05-20 and carried several screens that do not exist (PR type, Review tab, budget validation, `Alt+N`, auto-save); they are removed below
 > **What this persona does:** Originates the PR — fills header and line list, attaches supporting docs, submits for approval, and revises on send-back.
 >
 > **Login as:** Requestor — `carmensoftware.dev+requestor@gmail.com` · [all test accounts](/en/inventory/test-accounts)
@@ -57,7 +57,7 @@ The Requestor is **the owner** of a PR while it is in `draft` (`created_by_id` o
 
 **Primary flow (happy path):**
 
-1. Open the new-PR form. Nothing is written yet — the row is created on the first **Save** (`POST /:bu_code/purchase-requests`, `stage_role = create`), which gives the draft a placeholder `pr_no` of the form `DRAFT-########` (`DRAFT-` plus an 8-digit per-tenant counter; the real PR number is issued on the first **Submit**), stamps `pr_date` (today by default) and snapshots the requestor from the signed-in user.
+1. Open the new-PR form. Nothing is written yet — the row is created on the first **Save** (`POST /:bu_code/purchase-requests`, `stage_role = create`), which gives the draft a placeholder `pr_no` of the form `DRAFT-NNNNNNNN` (`DRAFT-` plus an 8-digit per-tenant counter; the real PR number is issued on the first **Submit**), stamps `pr_date` (today by default) and snapshots the requestor from the signed-in user.
 2. Fill the header: pick the **workflow** (required — the form blocks creation when no workflow is creatable for the user, "noCreatableWorkflow"), confirm the **department**, enter a **description**. Currency and exchange rate live on each line, not on the header.
 3. In the item grid click **Add Item** and, per line, pick the **product** (a hover / expand row shows **current** on-hand, on-order and last receiving info live from [inventory](/en/inventory/inventory)), **location**, **delivery point**, **delivery date** (required), **requested qty + unit**, optional **FOC qty + unit**, and **currency**. A line may be saved with quantity `0` — the draft form only enforces required references (`pr-form-schema.ts`). When the BU's line-dimension scope includes PR, each line also shows a **dimension strip under its Comment row** (`pr-item-dimensions.tsx`) — the Requestor fills the dimensions the line's account requires here; this is the only stage where the strip is editable.
 4. Click **Save** whenever convenient; an incomplete draft saves (commit `a848865f`). Every save echoes `doc_version`; a stale version gets `409` ([system-config/doc-version](/en/inventory/system-config/doc-version)).

@@ -2,7 +2,7 @@
 title: การเติมสต๊อก (Stock Replenishment)
 description: รายการที่ต่ำกว่า par ขับโดย threshold par / max บน tb_product_location พร้อม wizard สร้าง draft PR หรือ SR — เป็น API จริงตั้งแต่ 2026-08; ไม่มี scheduled sweep
 published: true
-date: '2026-10-27T15:00:00.000Z'
+date: 2026-12-02T13:58:59.000Z
 tags: store-requisition, replenishment, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -174,7 +174,7 @@ POST …/sr (user action):
              every product is allowed by workflow.data.products (when that list is non-empty)
 2. header = { requestor = caller, department = caller's first tb_department_user, workflow }
 3. group lines by (from_location, location_id) → one StoreRequisitionLogic.create() per group
-   (sr_type derived from the two locations; sr_no = draft-<seq>)
+   (sr_type derived from the two locations; sr_no = DRAFT-NNNNNNNN)
 4. return the created ids → the SRs continue as ordinary drafts
 ```
 

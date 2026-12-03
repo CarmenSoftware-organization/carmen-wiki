@@ -2,7 +2,7 @@
 title: ผู้ขาย (Vendor)
 description: ผู้ขายและที่อยู่ ผู้ติดต่อ และ taxonomy ของประเภทธุรกิจ — counterparty ของทุกเอกสารจัดซื้อ
 published: true
-date: '2026-12-02T10:30:00.000Z'
+date: 2026-12-03T03:21:58.000Z
 tags: master-data, vendor, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -19,7 +19,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 **มุมมองของบัญชีทดสอบอื่น** — ดูอีเมลที่ใช้ login ได้ที่ [บัญชีทดสอบ](/th/inventory/test-accounts)
 
-![New vendor — StoreManager](/screenshots/vendor/new--StoreManager.png)
+![New vendor — StoreManager](/screenshots/vendor/new--storemanager.png)
 *StoreManager: เปิดฟอร์มสร้าง vendor ได้ แต่ช่อง **Payment Type**, **WHT Form** และ **WHT Service Type** แสดงสถานะ error และปุ่ม **Create** ถูกปิดใช้งาน*
 
 ## 1. คืออะไร / ใครใช้
@@ -104,7 +104,7 @@ flowchart TD
 | `default_currency_id`, `default_currency_code` | `UUID?`, `VarChar(3)?` | Yes | สกุลเงินเริ่มต้นและ snapshot ของรหัส (API เท่านั้น) |
 | `credit_term_id`, `credit_term_name`, `credit_term_days` | `UUID?`, `VarChar?`, `Int?` | Yes | credit term เริ่มต้นและ snapshot ชื่อ / จำนวนวัน (API เท่านั้น) |
 | `ap_chart_of_accounts_id` | `UUID?` | Yes | บัญชี AP posting; ไม่มี FK, validate ว่า postable ตอนเขียน |
-| `info`, `dimension` | `Json?` | Yes | Metadata มาตรฐาน |
+| `info` | `Json?` | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
@@ -126,7 +126,7 @@ flowchart TD
 | `postal_code` | `String? @db.VarChar` | Yes | ZIP / postcode |
 | `country` | `String? @db.VarChar` | Yes | ประเทศ |
 | `is_active` | `Boolean?` | Yes | Active flag |
-| `description`, `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `description`, `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([vendor_id, address_type, deleted_at])` — มากที่สุดหนึ่งของแต่ละ address type ต่อผู้ขาย Index บน `(vendor_id, address_type)` และ `vendor_id`
@@ -144,7 +144,7 @@ flowchart TD
 | `phone` | `String? @db.VarChar` | Yes | Phone |
 | `is_primary` | `Boolean?` | Yes | ผู้ติดต่อหลัก (default `false`) |
 | `is_active` | `Boolean?` | Yes | Active flag |
-| `description`, `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `description`, `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
 **Constraints:** `@@unique([vendor_id, name, deleted_at])` Index บน `(vendor_id, name)` และ `vendor_id`
@@ -159,8 +159,8 @@ Flat lookup — `id`, `name`, `description`, `note`, `is_active`, metadata ม�
 
 | Table | วัตถุประสงค์ | ฟิลด์หลัก |
 | --- | --- | --- |
-| `tb_certificate` | แคตตาล็อกประเภทใบรับรองระดับ BU (ISO 9001, HACCP, …) | `code`, `name` (แต่ละตัว `@@unique` ร่วมกับ `deleted_at`), `description`, `note`, `is_active`, `attachments` JSON (`[]`), `info`, `dimension`, `doc_version`, audit |
-| `tb_vendor_certificate` | ใบรับรองหนึ่งใบที่ผู้ขายหนึ่งรายถือ | `vendor_id`, `master_certificate_id` → `tb_certificate`, `certificate_no`, `issued_date`, `expiry_date`, `attachments` JSON ของ `{originalName, fileToken, contentType}`, `is_active`, `description`, `note`, `info`, `dimension`, `doc_version`, audit |
+| `tb_certificate` | แคตตาล็อกประเภทใบรับรองระดับ BU (ISO 9001, HACCP, …) | `code`, `name` (แต่ละตัว `@@unique` ร่วมกับ `deleted_at`), `description`, `note`, `is_active`, `attachments` JSON (`[]`), `info`, `doc_version`, audit |
+| `tb_vendor_certificate` | ใบรับรองหนึ่งใบที่ผู้ขายหนึ่งรายถือ | `vendor_id`, `master_certificate_id` → `tb_certificate`, `certificate_no`, `issued_date`, `expiry_date`, `attachments` JSON ของ `{originalName, fileToken, contentType}`, `is_active`, `description`, `note`, `info`, `doc_version`, audit |
 
 การเรียงลำดับ list เริ่มต้นของ master คือ `name:asc` (`vendor-master-certificate.service.ts`); ของแถวต่อผู้ขายคือ `created_at:desc` เป็นภาพสะท้อนของคู่ eco-label ฝั่งสินค้า (`tb_eco_label` / `tb_product_eco_label`, [product/01-data-model](/th/inventory/product/01-data-model) § 2.10)
 

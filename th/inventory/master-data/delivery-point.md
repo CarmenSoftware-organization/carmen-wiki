@@ -2,7 +2,7 @@
 title: จุดส่งของ (Delivery Point)
 description: จุดส่งของทางกายภาพสำหรับการจัดส่งของผู้ขาย — ถูกอ้างอิงโดย PO และ GRN และเชื่อมโยงกับ inventory location
 published: true
-date: '2026-09-28T12:00:00.000Z'
+date: 2026-12-02T14:32:47.000Z
 tags: master-data, delivery-point, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -109,7 +109,7 @@ flowchart TD
 | `id` | `String @db.Uuid` | No | Primary key |
 | `name` | `String @db.VarChar` | No | ชื่อแสดงผล (เช่น `Main Dock`) |
 | `is_active` | `Boolean?` | Yes | Active flag, default `true` |
-| `note`, `info`, `dimension` | — | Yes | Metadata มาตรฐาน |
+| `note`, `info` | — | Yes | Metadata มาตรฐาน |
 | `doc_version` | `Int` | No | เวอร์ชัน optimistic-lock (default `0`) |
 | Audit columns | — | Yes | `created_*`, `updated_*`, `deleted_*` |
 
