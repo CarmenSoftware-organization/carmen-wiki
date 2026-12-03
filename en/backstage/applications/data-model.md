@@ -2,7 +2,7 @@
 title: Applications — Data Model
 description: The tb_application, tb_application_api and tb_application_bypass_user tables (incl. service-status and app-secret columns), asymmetric read/write shapes, PUT replace semantics, the generated api-catalog, and the schema-only tb_application_role family.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:30:00.000Z
 tags: book/backstage, applications, data-model
 editor: markdown
 dateCreated: 2026-06-10T12:30:00.000Z
@@ -47,6 +47,7 @@ The registered API client. Schema line 65.
 | `status_until` | `DateTime? @db.Timestamptz(6)` | Yes | Announced "expected back" time; display-only — nothing switches the status back automatically. The service rejects a non-ISO value |
 | `status_changed_at` / `status_changed_by_id` | `DateTime?` / `String? @db.Uuid` | Yes | Who last changed the status and when (FK to `tb_user`; the API returns `status_changed_by_name`) |
 | `require_secret` | `Boolean` | No | Default `false`; when true the gateway rejects requests lacking a valid `x-app-secret` (`401 APP_SECRET_INVALID`). CHECK in the migration: only allowed when `secret_ciphertext` is set |
+| `system_user_id` | `String? @db.Uuid` | Yes | Added 2026-10-29 (migration `20261029140000_add_license_intake`, backend `130e8bd97`). The system user (`tb_user` with `is_system_account: true`) a machine caller acts as; FK to `tb_user`, `onDelete: SetNull`. The gateway allowlist exposes it as `getMachineActor(appId)`, which the license-intake guard requires. Written only by the seed: set on create, and on update only while it is still NULL, never overwritten. No SPA surface |
 | `secret_ciphertext` | `String?` | Yes | `enc:v1:<iv>:<tag>:<ct>` — AES-256-GCM via `@repo/secret-crypto` with `SECRET_ENCRYPTION_KEY`; decrypted only in micro-cluster. Never sent to the SPA |
 | `secret_last4` | `String? @db.VarChar(4)` | Yes | Last four characters of the plaintext, set together with the ciphertext; drives the masked stub and `has_secret` |
 | `secret_rotated_at` / `secret_rotated_by_id` | `DateTime?` / `String? @db.Uuid` | Yes | Last generate/rotate (the API returns `secret_rotated_by_name`) |
@@ -113,6 +114,7 @@ One explicit API grant: this application may call endpoints guarded by this `api
 tb_application  1 ─── M  tb_application_api          (Prisma FK, NoAction/NoAction)
 tb_application  1 ─── M  tb_application_bypass_user   (Prisma FK, onDelete Cascade)
 tb_application_bypass_user.user_id  ──>  tb_user.id
+tb_application.system_user_id  ──>  tb_user.id   (Prisma FK, onDelete SetNull; the machine caller's identity)
 tb_application.created_by_id / updated_by_id / status_changed_by_id / secret_rotated_by_id  ──>  tb_user.id   (Prisma FK)
 tb_application_api.created_by_id / updated_by_id  ──>  tb_user.id  (audit actors, Prisma FK)
 ```
@@ -174,7 +176,7 @@ Backend commit/PR references above are all in `../carmen-turborepo-backend` or `
 **Primary (source of truth):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_application` (line 65), `tb_application_bypass_user` (line 112), `tb_application_api` (line 126); schema-only family at lines 19, 44, 805. Re-read 2026-10-27 at origin/main: the status columns, secret columns and the bypass table are new since the 2026-09-05 read.
 - `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` — the catalog generator (`AppIdGuard` scan, grouping rule, output path).
-- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — the generated catalog: 1,140 `api_name` keys across 181 module groups as counted 2026-10-27 (was 900/148 on 2026-09-05).
+- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — the generated catalog: 1,239 `api_name` keys across 194 module groups as counted 2026-12-02 (1,140/181 on 2026-10-27, 900/148 on 2026-09-05).
 
 **Secondary (consumer shape):**
 - `../carmen-backstage/src/types/index.ts` — `Application` (incl. `doc_version?: number`), `ApplicationWritePayload`, `ApiCatalogGroup`, `ApplicationSummaryData`, `DeviceCount`.

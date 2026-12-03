@@ -2,7 +2,7 @@
 title: แคตตาล็อกไลเซนส์ — หน้าจอ UI (UI Screens)
 description: กลไกแท็บของ shell LicenseCatalog แบบละเอียด, FeatureCatalogPanel (Features), GroupCatalogPanel (Bundles), LicenseFeatureGroupEdit, และส่วนประกอบตัวเลือก feature/แถบสัดส่วนที่ใช้ร่วมกัน
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:14:10.000Z
 tags: book/backstage, license-catalog, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -13,7 +13,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 > **At a Glance**
 > **Shell:** `LicenseCatalog` (`/license-features`, `/license-modules`) — component เดียว, prop `tab`, แท็บคือ route ไม่ใช่ state &nbsp;·&nbsp; **แท็บ Features:** `FeatureCatalogPanel` — เน้นอ่าน มีแค่สวิตช์ `state` ต่อแถว ไม่มี create/delete &nbsp;·&nbsp; **แท็บ Modules** (ในโค้ด: `tab="bundles"`)**:** `GroupCatalogPanel` — รายการ CRUD เต็มรูปแบบของ `tb_license_feature_group`; คำที่ SPA ใช้บนหน้าจอเรียก feature group ว่า **Module** ตั้งแต่ 2026-10-27 (commit `e848573c`: "License Modules", "New module", "Features in this module"; "Module" ที่เป็นราก tree เดิมตอนนี้คือ "Feature area") ส่วนหน้านี้ยังใช้ "bundle"/"group" กับชื่อระดับโค้ด &nbsp;·&nbsp; **ตัวแก้ไข:** `LicenseFeatureGroupEdit` (`/license-modules/{new,:id/edit}`) — component เดียว สองโหมด &nbsp;·&nbsp; **ตัวเลือก feature ที่ใช้ร่วมกัน:** `FeatureSelectionCard` — ตอนนี้มีผู้เรียกใช้**เฉพาะ**ตัวแก้ไขนี้เท่านั้น ไม่ใช่หน้าจอขายใด ๆ &nbsp;·&nbsp; **ไม่มี View History / Activity Trail** — grep `src/pages/licenseCatalog/`, `src/pages/licenseFeatures/`, `LicenseCatalog.tsx`, และ `LicenseFeatureGroupEdit.tsx` หา `activity_log.read`/`ActivityTrail`/`PLATFORM_SCOPED_RECORD` ไม่พบเลย (token `PLATFORM_SCOPED_RECORD` ตอนนี้สะกดในรูป `BACKSTAGE_*` — grep ซ้ำหากจะตรวจ) &nbsp;·&nbsp; **e2e: smoke เท่านั้น** (`license-features-smoke.spec.ts`, `license-modules-smoke.spec.ts`) — ทุกคำกล่าวอ้างด้านล่างมาจาก implementation ไม่ใช่จาก test spec
 
-![แคตตาล็อกไลเซนส์ — หน้าจอ UI (UI Screens) screen](/screenshots/platform/license-catalog/ui-screens.png)
+![แคตตาล็อกไลเซนส์ — หน้าจอ UI (UI Screens) screen](/screenshots/backstage/license-catalog/ui-screens.png)
 
 ## 1. ภาพรวม
 
@@ -45,7 +45,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **แถบสรุปสถานะ (`CatalogStateBar`) นับหลังคำค้นแต่ก่อนตัวกรองสถานะ** — พฤติกรรมมาตรฐานของ facet count: ถ้านับหลังตัวกรองสถานะด้วย ทุกช่องที่ไม่ได้เลือกจะขึ้น `0` ทันทีที่มีการกรอง ทำให้แถบทั้งแถบไร้ความหมายพอดีตอนที่กำลังถูกใช้งาน ช่องที่นับได้ `0` ไม่เคย disable — "ยังไม่มีตัวไหนถูกซ่อนเลย" เป็นคำตอบที่มีความหมายและกดเข้าไปยืนยันได้
 
-**`ModuleShelf` จัดกลุ่มแถวตาม module ราก** หนึ่งการ์ดต่อหนึ่ง module แทนที่รายการแบน 76-ถึง-112-แถวเดิมที่พิมพ์คอลัมน์ "Module" ซ้ำทุกแถว หัวชั้นสรุปจาก**ลูกทั้งโมดูลเสมอ ไม่ใช่เฉพาะที่ผ่านตัวกรอง** — ตัวเลขที่หดตามตัวกรองจะบอกขนาดโมดูลผิด ระหว่างกรองอยู่หัวชั้นจึงเปลี่ยนไปพูด "แสดง *N* จาก *ทั้งหมด*" แทน ซึ่งพูดถึงมุมมองปัจจุบันตรง ๆ โดยไม่แตะข้อเท็จจริงของโมดูล ลูก (และหลาน เยื้องลึกกว่า — ดู [Data Model](/th/backstage/license-catalog/data-model) §3 ว่าทำไมต้นไม้จึงลึกได้ถึงสามชั้นแล้ว) เรียงแบบ depth-first ไม่ใช่ตาม `sort_order` ดิบ หลานจึงอยู่ใต้พ่อของมันเองเสมอ ไม่ไปกองอยู่ในแถบตัวเลขที่ generator กำหนดให้
+**`ModuleShelf` จัดกลุ่มแถวตาม module ราก** หนึ่งการ์ดต่อหนึ่ง module แทนที่รายการแบน 76-ถึง-112-แถวเดิมที่พิมพ์คอลัมน์ "Module" ซ้ำทุกแถว หัวชั้นสรุปจาก**ลูกทั้งโมดูลเสมอ ไม่ใช่เฉพาะที่ผ่านตัวกรอง** — ตัวเลขที่หดตามตัวกรองจะบอกขนาดโมดูลผิด ระหว่างกรองอยู่หัวชั้นจึงเปลี่ยนไปพูด "แสดง *N* จาก *ทั้งหมด*" แทน ซึ่งพูดถึงมุมมองปัจจุบันตรง ๆ โดยไม่แตะข้อเท็จจริงของโมดูล ลูก (และหลาน เยื้องลึกกว่า — ดู [Data Model](/th/backstage/license-catalog/data-model) §3 ว่าทำไมต้นไม้จึงลึกได้ถึงสามชั้นแล้ว) เรียงแบบ depth-first ไม่ใช่ตาม `sort_order` ดิบ หลานจึงอยู่ใต้พ่อของมันเองเสมอ ไม่ไปกองอยู่ในแถบตัวเลขที่ generator กำหนดให้ ป้ายและ key ของ feature จะ**ขึ้นบรรทัดใหม่**แทนการตัดท้าย (`overflow-wrap:anywhere`, 2026-11): การตัดท้ายแบบเดิมซ่อนท้าย key ไป 82 จาก 112 แถว ทั้งที่ key คือสิ่งที่ผู้ทดสอบต้องอ่าน
 
 คำอธิบายต่อแถวแสดง**เฉพาะเมื่อมันพูดสิ่งที่ label ยังไม่ได้พูด** — คำอธิบายส่วนใหญ่ที่ generator เขียนคือ `"View " + label` ตรงตัว ซึ่งถ้าแสดงทุกครั้งจะพูดซ้ำชื่อของแถวเองใน 112 แถวโดยไม่มีข้อมูลใหม่เพิ่มเลย
 

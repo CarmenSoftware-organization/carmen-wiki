@@ -2,7 +2,7 @@
 title: Scheduled Jobs — UI Screens
 description: CronJobManagement's list, filters, and summary stats; CronJobEdit's basics/schedule/execution/type-config cards; and CronScheduleField's six-mode schedule builder.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T11:32:30.000Z
 tags: book/backstage, cronjobs, ui
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -10,9 +10,9 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 # Scheduled Jobs — UI Screens
 
-> **Screens:** `CronJobManagement` (list, `/cronjobs`) &nbsp;·&nbsp; `CronJobEdit` — one component for both create (`/cronjobs/new`) and edit (`/cronjobs/:id/edit`) &nbsp;·&nbsp; **No tabs, no wizard** — four stacked cards on the edit form &nbsp;·&nbsp; **Sub-component:** `CronScheduleField`, a six-mode cron builder, plus six per-job-type config field components (`jobConfig/`) &nbsp;·&nbsp; **Dialogs:** Delete-job confirm (ownership-aware message) &nbsp;·&nbsp; **Persisted UI state:** one `localStorage` key (`perpage_cronjob`) &nbsp;·&nbsp; **Concurrency:** `doc_version` optimistic lock, sent only when the GET that loaded the form returned one &nbsp;·&nbsp; **Screenshots:** `assets/screenshots/platform/cronjobs/` (`index.png`, `ui-screens.png`)
+> **Screens:** `CronJobManagement` (list, `/cronjobs`) &nbsp;·&nbsp; `CronJobEdit` — one component for both create (`/cronjobs/new`) and edit (`/cronjobs/:id/edit`) &nbsp;·&nbsp; **No tabs, no wizard** — four stacked cards on the edit form &nbsp;·&nbsp; **Sub-component:** `CronScheduleField`, a six-mode cron builder, plus six per-job-type config field components (`jobConfig/`) &nbsp;·&nbsp; **Dialogs:** Delete-job confirm (ownership-aware message) &nbsp;·&nbsp; **Persisted UI state:** one `localStorage` key (`perpage_cronjob`) &nbsp;·&nbsp; **Concurrency:** `doc_version` optimistic lock, sent only when the GET that loaded the form returned one &nbsp;·&nbsp; **Screenshots:** `assets/screenshots/backstage/cronjobs/` (`index.png`, `ui-screens.png`)
 
-![Scheduled Jobs — UI Screens screen](/screenshots/platform/cronjobs/ui-screens.png)
+![Scheduled Jobs — UI Screens screen](/screenshots/backstage/cronjobs/ui-screens.png)
 
 ## 1. Overview
 
@@ -96,12 +96,12 @@ Two number inputs: **Max Retries** (default 0) and **Timeout (seconds)** (defaul
 
 ### 3.4 Type Config
 
-Renders one of six components (`jobConfig/`) selected by `job_type` (the console has none for `gl_run_due` or `pos_simphony_pull`; see [landing page](/en/backstage/cronjobs) §3.1), each backing the fields in [Data Model](/en/backstage/cronjobs/data-model) §3:
+Renders one of six components (`jobConfig/`) selected by `job_type` (the console has none for `gl_run_due`, `pos_simphony_pull`, `storage_measure` or `ai_credit_expire`; see [landing page](/en/backstage/cronjobs) §3.1), each backing the fields in [Data Model](/en/backstage/cronjobs/data-model) §3:
 
 | `job_type` | Component | Notable UI behavior |
 |---|---|---|
-| `report` | `ReportConfigFields` | Loads report templates and users live for two pickers (template dropdown, a searchable multi-select of recipient users by name/email — not a free-text field). Both lists are now fetched with `fetchAllPages` (page size 100, at most 10 pages; users sorted `username:asc`) instead of a single `perpage: 200` request that silently dropped everything past the 200th row — beyond 1,000 rows the loader stops and logs a dev warning; a **Delivery Type** select (`file`/`viewer_url`); **no field for `viewer_url`'s endpoint at all**, by deliberate design (see [Data Model](/en/backstage/cronjobs/data-model) §3.1's SSRF note) |
-| `notification` | `NotificationConfigFields` | Same searchable multi-select pattern for `user_ids` (same `fetchAllPages` user loader); a hint states the field is required, correcting an earlier hint copied from `dashboard_refresh` that wrongly implied empty meant "everyone" |
+| `report` | `ReportConfigFields` | **Changed 2026-11** (carmen-backstage `6ea0724e`, `f7c3ca90`): nothing is preloaded any more. The template is picked with `ReportTemplatePicker`, which searches templates on the server (name, description, report group; 20 per page, sorted by name, more loaded on scroll) and loads the name of an already-saved `template_id` on its own. Recipients use `UserIdsField` → `UserMultiSelect`, which searches users on the server by username or email (20 per page) and loads the names of already-saved user IDs; an ID that cannot be found stays visible as a chip that can be removed or retried, and is never dropped silently. The earlier `fetchAllPages` loaders (and their 1,000-row stop) are gone; a **Delivery Type** select (`file`/`viewer_url`); **no field for `viewer_url`'s endpoint at all**, by deliberate design (see [Data Model](/en/backstage/cronjobs/data-model) §3.1's SSRF note) |
+| `notification` | `NotificationConfigFields` | The same `UserIdsField` server-searched multi-select for `user_ids`; a hint states the field is required, correcting an earlier hint copied from `dashboard_refresh` that wrongly implied empty meant "everyone" |
 | `cleanup` | `CleanupConfigFields` | Three free-text inputs (`action`, `type`, `older_than`) with no validation — matching the backend, which also validates nothing here |
 | `dashboard_refresh` | `DashboardRefreshConfigFields` | A business-unit multi-select (empty genuinely means "every active BU" — the one type where that hint is accurate) and a Tier select (`operational`/`breakdown`/`matrix`/"All") |
 | `activity_rollup` | `ActivityRollupConfigFields` | One number input, `days_back` (default 2) |
@@ -156,4 +156,5 @@ One `localStorage` key: `perpage_cronjob`, the list page's rows-per-page choice,
 - `../carmen-backstage/src/components/Can.tsx` — permission-gated render helper referenced throughout.
 - [Data Model](/en/backstage/cronjobs/data-model) — the field table and scheduler mechanics this page's screen tour points back to throughout.
 - [Scheduled Jobs landing page](/en/backstage/cronjobs) §4 — the permission gates behind every button referenced here.
-- Verified against `carmen-backstage` HEAD `157a65e` (2026-09-04).
+- Verified against `carmen-backstage` HEAD `157a65e` (2026-09-04); §3.4 pickers re-checked against `d0ee59d1` (2026-12-02): `src/pages/cronjobs/jobConfig/{ReportConfigFields,NotificationConfigFields,UserIdsField}.tsx`, `src/components/{ReportTemplatePicker,UserMultiSelect}.tsx`, `src/hooks/{useReportTemplateSearch,useUserSearch}.ts`.
+- e2e: `../carmen-backstage-e2e/tests/cronjobs/{cronjobs-smoke,cronjob-create,cronjob-edit}.spec.ts` — smoke plus no-save create/edit form tests (see the [landing page](/en/backstage/cronjobs) §6).

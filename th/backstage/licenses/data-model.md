@@ -2,7 +2,7 @@
 title: ไลเซนส์ — โมเดลข้อมูล (Data Model)
 description: บัญชี BU-quota, ที่นั่ง, interface (INF) และ subscription พร้อม view และกติกาการนับ, enum kind ของกลุ่ม, และเกณฑ์ใกล้หมดอายุที่ตั้งค่าได้สี่ค่า
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T11:11:27.000Z
 tags: book/backstage, licenses, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # ไลเซนส์ — โมเดลข้อมูล (Data Model)
 
 > **At a Glance**
-> **บัญชีซื้อ:** `tb_cluster_license` (BU quota, ระดับ cluster, ยกเลิกได้) &nbsp;·&nbsp; `tb_business_unit_license` (seats, ระดับ BU, ยกเลิกไม่ได้) &nbsp;·&nbsp; `tb_business_unit_interface_license` (interface/INF, ระดับ BU, feature group `kind = 'interface'` หนึ่งกลุ่มต่อแถว, ยกเลิกไม่ได้ — ตั้งแต่ migration `20260910010000`) &nbsp;·&nbsp; **สัญญา:** `tb_subscription` (หนึ่งแถวต่อคู่ cluster+BU) → `tb_subscription_bu` → `tb_subscription_bu_group` (feature-group entitlement แทนที่ทั้งชุดทุกครั้งที่บันทึก) &nbsp;·&nbsp; **View:** `v_cluster_bu_cap` (หนึ่งแถวต่อ **cluster** — เพดานของใบที่ชนะ) กับ `v_cluster_bu_quota` (หนึ่งแถวต่อ **business unit** — อันดับ + เพดานที่ยืมมาจาก view แรก) เป็นสอง grain ที่ตอบคนละคำถาม อย่าเอามาปนกัน &nbsp;·&nbsp; `v_business_unit_seat` (หนึ่งแถวต่อ BU — ผลรวม ไม่ใช่ใบชนะใบเดียว) &nbsp;·&nbsp; **ไม่มี view สำหรับ INF licence** — `state`/`in_force`/`contract_state` ของมันคำนวณต่อ request โดย service ไม่เคยเก็บและไม่เคยให้ client derive &nbsp;·&nbsp; **Kind ของกลุ่ม:** `tb_license_feature_group.kind` (`standard` | `interface`) ตั้งได้ตอนสร้างเท่านั้น; กลุ่ม `interface` ผูกกับ INF licence เท่านั้น กลุ่ม `standard` ผูกกับ subscription เท่านั้น (400 ไม่ว่าทางไหน) &nbsp;·&nbsp; **Concurrency:** `doc_version Int @default(0)` บนทั้งสี่ตารางบัญชี/สัญญา ล็อกแบบ optimistic ทุกการเขียน &nbsp;·&nbsp; **เกณฑ์ใกล้หมดอายุ:** จำนวนวันตั้งค่าได้อิสระสี่ค่า (`subscription_days`, `bu_quota_days`, `seat_days`, `interface_days`) ค่าเริ่มต้น 30 ทั้งหมด แก้ได้จาก Backstage Config อ่านได้โดยไม่ต้องมีสิทธิ์
+> **บัญชีซื้อ:** `tb_cluster_license` (BU quota, ระดับ cluster, ยกเลิกได้) &nbsp;·&nbsp; `tb_business_unit_license` (seats, ระดับ BU, ยกเลิกไม่ได้) &nbsp;·&nbsp; `tb_business_unit_interface_license` (interface/INF, ระดับ BU, feature group `kind = 'interface'` หนึ่งกลุ่มต่อแถว, ยกเลิกไม่ได้ — ตั้งแต่ migration `20260910010000`) &nbsp;·&nbsp; `tb_business_unit_storage_license` (storage quota/STQ, ระดับ BU, ไม่มีวันที่, มีผลได้ใบเดียว, ถูกแทนที่แทนการยกเลิก — ตั้งแต่ migration `20261105090000`, §2.6) &nbsp;·&nbsp; **สัญญา:** `tb_subscription` (หนึ่งแถวต่อคู่ cluster+BU) → `tb_subscription_bu` → `tb_subscription_bu_group` (feature-group entitlement แทนที่ทั้งชุดทุกครั้งที่บันทึก) &nbsp;·&nbsp; **View:** `v_cluster_bu_cap` (หนึ่งแถวต่อ **cluster** — เพดานของใบที่ชนะ) กับ `v_cluster_bu_quota` (หนึ่งแถวต่อ **business unit** — อันดับ + เพดานที่ยืมมาจาก view แรก) เป็นสอง grain ที่ตอบคนละคำถาม อย่าเอามาปนกัน &nbsp;·&nbsp; `v_business_unit_seat` (หนึ่งแถวต่อ BU — ผลรวม ไม่ใช่ใบชนะใบเดียว) &nbsp;·&nbsp; **ไม่มี view สำหรับ INF licence** — `state`/`in_force`/`contract_state` ของมันคำนวณต่อ request โดย service ไม่เคยเก็บและไม่เคยให้ client derive &nbsp;·&nbsp; **Kind ของกลุ่ม:** `tb_license_feature_group.kind` (`standard` | `interface`) ตั้งได้ตอนสร้างเท่านั้น; กลุ่ม `interface` ผูกกับ INF licence เท่านั้น กลุ่ม `standard` ผูกกับ subscription เท่านั้น (400 ไม่ว่าทางไหน) &nbsp;·&nbsp; **Concurrency:** `doc_version Int @default(0)` บนทั้งสี่ตารางบัญชี/สัญญา ล็อกแบบ optimistic ทุกการเขียน &nbsp;·&nbsp; **เกณฑ์ใกล้หมดอายุ:** จำนวนวันตั้งค่าได้อิสระสี่ค่า (`subscription_days`, `bu_quota_days`, `seat_days`, `interface_days`) ค่าเริ่มต้น 30 ทั้งหมด แก้ได้จาก Backstage Config อ่านได้โดยไม่ต้องมีสิทธิ์
 
 > **แหล่งความจริง:** Prisma schema ฝั่ง backend platform และ migration SQL ที่เขียนด้วยมือ อ่านไฟล์เหล่านี้ก่อนเสมอเมื่อจะเขียนหรืออัปเดตหน้านี้:
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
@@ -29,7 +29,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ### 2.1 `tb_cluster_license` — บัญชีซื้อโควตา BU
 
-ใบที่ซื้อไว้หนึ่งใบ ให้สิทธิ์ cluster สร้าง business unit ได้สูงสุด `licensed_bus` หน่วยในช่วง `[start_date, end_date)` schema บรรทัด 1463
+ใบที่ซื้อไว้หนึ่งใบ ให้สิทธิ์ cluster สร้าง business unit ได้สูงสุด `licensed_bus` หน่วยตั้งแต่ `start_date` จนจบทั้งวันของ `end_date` (นับรวมวันสุดท้ายตั้งแต่ migration `20261029091000_cluster_bu_quota_end_date_inclusive`; ก่อนหน้านั้นเป็น `[start_date, end_date)`) schema บรรทัด 1463
 
 | ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
 | ----- | ----------- | -------- | ----------- |
@@ -74,7 +74,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ### 2.3 `tb_subscription` และ join ของ feature-group
 
-`tb_subscription` (schema บรรทัด 558) คือหัวสัญญา: `cluster_id`, `subscription_number` (ระบบออกให้เป็น `SUB-YYMM-####`), `start_date`/`end_date`, `status` (`enum_subscription_status`, บรรทัด 939: `active` / `inactive` / `expired`), `doc_version`, audit trio, soft delete `@@unique([cluster_id, subscription_number, deleted_at])`
+`tb_subscription` (schema บรรทัด 558) คือหัวสัญญา: `cluster_id`, `subscription_number` (ระบบออกให้เป็น `SUB-YYMM-####`), `start_date`/`end_date`, `status` (`enum_subscription_status`, บรรทัด 939: `active` / `inactive` / `expired`), `doc_version`, audit trio, soft delete `@@unique([cluster_id, subscription_number, deleted_at])` มีสองคอลัมน์ที่เพิ่มมาใหม่: **`ai_credits_per_month`** (`Int @default(0)`; request รับค่า 0–1,000,000; โควตา AI credit รายเดือนของ BU รีเซ็ตทุกวันที่ 1 ตามเวลากรุงเทพฯ, 0 = ไม่มีโควตารายเดือน) และ **`license_intake_id`** (`String? @db.Uuid`, FK → `tb_license_intake`, `NoAction`; ตั้งค่าเมื่อสัญญาถูกออกจาก [License Intake](/th/backstage/license-intakes)) `tb_business_unit_license` และ `tb_business_unit_storage_license` ก็มีลิงก์ `license_intake_id` แบบเดียวกัน `end_date` เป็นวันตามปฏิทินที่**นับรวม**วันนั้น (§5)
 
 นับตั้งแต่ migration `20260821130000_subscription_one_bu` สัญญาหนึ่งผูกกับ business unit **เพียงหน่วยเดียว** ผ่าน `tb_subscription_bu` (schema บรรทัด 1583: `subscription_id`, `business_unit_id`, `doc_version`, audit trio, soft delete; `@@unique([subscription_id, business_unit_id, deleted_at])`) — แก้ BU หลังสร้างไม่ได้ (ฟิลด์ `business_unit_id` ของ `SubscriptionForm` แก้ไขได้เฉพาะตอนฟอร์มสร้างเท่านั้น) ลูกของแถว join นั้น คือ `tb_subscription_bu_group` (schema บรรทัด 1336: `subscription_bu_id`, `group_id → tb_license_feature_group.id`, doc_version, audit trio, soft delete; `@@unique([subscription_bu_id, group_id, deleted_at])`) คือที่ที่ feature-group entitlement จริง ๆ อยู่ — นี่คือสิ่งที่ `PUT /subscriptions/:id/groups` แทนที่ทั้งชุดทุกครั้งที่บันทึก schema generation รุ่นก่อนหน้าเคยผูก subscription เข้ากับ feature รายตัวโดยตรงแทน (ถูกถอดโดย `20260901000000_drop_subscription_bu_feature`) ตารางนั้นไม่มีอยู่แล้ว และ UI ของโมดูลนี้ก็ไม่มีตัวเลือกรายฟีเจอร์แบบนั้นอีกต่อไป (§3.2 ของ [หน้าลงจอด](/th/backstage/licenses))
 
@@ -118,13 +118,42 @@ in_force       = state === 'active' && contract_state === 'active'
 | ----- | ----------- | -------- | ----------- |
 | `id` | `String @db.Uuid` | No | Primary key |
 | `license_number` | `String @db.VarChar` | No | เลขที่ถูกปลดระวาง |
-| `kind` | `String @db.VarChar` | No | `'SUB'` \| `'SEAT'` \| `'BUQ'` \| `'INF'` (string ไม่ใช่ enum) |
+| `kind` | `String @db.VarChar` | No | `'SUB'` \| `'SEAT'` \| `'BUQ'` \| `'INF'` \| `'STQ'` (string ไม่ใช่ enum) |
 | `original_id` | `String @db.Uuid` | No | id ของแถวที่ถูกลบ (ไม่มี FK — แถวหายไปแล้ว) |
 | `business_unit_id` / `cluster_id` | `String? @db.Uuid` | Yes | เจ้าของ ณ เวลาที่ลบ |
 | `snapshot` | `Json` | No | สำเนาของแถวก่อนลบ |
 | `deleted_by_id` / `deleted_at` | `String? @db.Uuid` / `DateTime?` | Yes | ใครและเมื่อไร |
 
 **Constraint:** `@@unique([license_number, original_id])` — เป็นคู่ ไม่ใช่เลขอย่างเดียว เพราะข้อมูลเก่าอาจมีเลขซ้ำ และเลขที่พิมพ์เอง เช่น `SUB-2608-0002-EXTRA` อาจซ้ำข้ามแถวได้ **Index:** `(license_number)` ไม่มี `doc_version` ไม่มี soft delete
+
+### 2.6 `tb_business_unit_storage_license` — บัญชีใบโควตาพื้นที่เก็บข้อมูล (STQ)
+
+เพิ่มโดย migration `20261105090000_add_bu_storage_license` หนึ่งแถวกำหนดโควตาฐานข้อมูลและโควตาไฟล์แนบของ business unit หนึ่ง ใบนี้**ไม่มีวันที่และไม่มีวันหมดอายุ** และแต่ละ BU มีใบที่มีผลได้ครั้งละใบเดียว
+
+| Field | Prisma Type | Nullable | Description |
+| ----- | ----------- | -------- | ----------- |
+| `id` | `String @db.Uuid` | No | Primary key |
+| `license_number` | `String @db.VarChar` | No | `STQ-YYMM-####` ออกโดย `nextLicenseNumber('STQ')`; ไม่ซ้ำในแถวที่ยังไม่ถูกลบ; แก้ไม่ได้ |
+| `business_unit_id` | `String @db.Uuid` | No | BU เจ้าของ (FK, `NoAction`) |
+| `db_quota_bytes` / `file_quota_bytes` | `BigInt?` | Yes | โควตา ค่า `NULL` หมายถึง "ใช้ค่า default `storage_quota` ปัจจุบัน" จาก [Backstage Config](/th/backstage/backstage-config) ตัวเลขที่เป็น NULL จึงเปลี่ยนตามเมื่อ default เปลี่ยน ค่า default ในโค้ดของไฟล์แนบคือ 5 GB (`default_file_bytes: 5_368_709_120`) |
+| `reference_no`, `note` | `String?` | Yes | ข้อความอิสระ แถวที่แปลงมาจากโควตาที่ตั้งมือแบบเดิมมี note `Migrated from manual quota` |
+| `license_intake_id` | `String? @db.Uuid` | Yes | ตั้งค่าเมื่อออกจาก [License Intake](/th/backstage/license-intakes) |
+| `superseded_at` / `superseded_by_id` | `DateTime?` / `String?` | Yes | ตั้งค่าเมื่อมีใบใหม่กว่ามาแทนที่ใบนี้ |
+| `doc_version`, audit trio, `deleted_at`/`deleted_by_id` | | | optimistic lock และ soft delete เหมือนบัญชีอื่น |
+
+**Index:** partial unique `bu_storage_license_number_u` (`license_number` ที่ยังไม่ถูกลบ) และ `bu_storage_license_in_force_u` (`business_unit_id` ที่ยังไม่ถูกลบ**และ**ยังไม่ถูกแทนที่ — กติกามีผลได้ใบเดียว) บวก `(business_unit_id, deleted_at)` และ `(license_intake_id)`
+
+กติกาที่ผู้ทดสอบตรวจได้:
+
+```
+โควตาที่มีผลต่อชนิด    = ตัวเลขในใบถ้าไม่เป็น NULL ไม่งั้นใช้ default ของ storage_quota
+ออกใบใหม่             → ใบที่มีผลอยู่ของ BU ถูกแทนที่ทันทีและเก็บไว้เป็นประวัติ
+แก้ไข                 → ได้เฉพาะใบที่มีผลอยู่; ใบที่ถูกแทนที่ตอบ 409 STORAGE_LICENSE_NOT_IN_FORCE
+ลบใบที่มีผลอยู่         → BU กลับไปใช้ default; ใบก่อนหน้า*ไม่*ถูกปลุกกลับมา
+ลบใบที่ถูกแทนที่แล้ว     → ลบแค่ประวัติ; โควตาของ BU ไม่เปลี่ยน
+```
+
+migration แปลงโควตาที่ตั้งมือไว้เดิมทุกรายการเป็นแถว STQ (BU ที่มีใบอยู่แล้วถูกข้าม จึงรันซ้ำได้) ตัวเลขฐานข้อมูลมีผลเฉพาะเมื่อ feature flag `license_storage_quota` เป็น `active` (ดู [Feature Flags](/th/backstage/feature-flags))
 
 ## 3. View — สอง view ของความจุ และทำไมถึงมีสองตัว
 
@@ -145,7 +174,7 @@ LEFT JOIN LATERAL (
     AND l.deleted_at IS NULL
     AND l.cancelled_at IS NULL
     AND l.start_date <= now()
-    AND l.end_date > now()
+    AND l.end_date + interval '1 day' > now()   -- inclusive end day since 20261029091000
   ORDER BY l.start_date DESC, l.created_at DESC, l.id DESC
   LIMIT 1
 ) w ON true
@@ -183,7 +212,7 @@ SELECT bu.id         AS business_unit_id,
        coalesce(sum(l.licensed_users) FILTER (
          WHERE l.deleted_at IS NULL
            AND now() >= l.start_date
-           AND now() <= l.end_date
+           AND now() < l.end_date + interval '1 day'   -- since 20261029090000
        ), 0)::int AS licensed_users
   FROM "tb_business_unit" bu
   LEFT JOIN "tb_business_unit_license" l ON l.business_unit_id = bu.id
@@ -192,7 +221,7 @@ SELECT bu.id         AS business_unit_id,
  GROUP BY bu.id, bu.cluster_id;
 ```
 
-ต่างจาก view ของ cluster ทั้งสองตัวข้างบน view นี้ **บวกรวม** ทุกแถวที่ active อยู่ตอนนี้แทนที่จะเลือกผู้ชนะ — ตรงกับ `sumActiveLicenses()` ของ SPA (§3.1 ของ [หน้าลงจอด](/th/backstage/licenses)) มีสองจุดที่ผู้ทดสอบควรสังเกต: การตรวจความคุ้มครองคือ `now() BETWEEN start_date AND end_date` แบบรวมทั้งสองขอบ (ไม่ใช่กติกา exclusive-end ที่คิวรีใบที่ชนะของ `tb_cluster_license` ใช้) และ view นี้กรอง `bu.is_active = true` — business unit ที่ถูกปิดใช้งานจะหายไปจาก view นี้ทั้งหมด แม้ใบของมันจะยังไม่หมดอายุก็ตาม `now()` ที่นี่หมายถึง `transaction_timestamp()` โดยตั้งใจ เพื่อให้ pool/used/already-invited ของคำขอเดียวมาจาก snapshot เดียวกันเสมอ
+ต่างจาก view ของ cluster ทั้งสองตัวข้างบน view นี้ **บวกรวม** ทุกแถวที่ active อยู่ตอนนี้แทนที่จะเลือกผู้ชนะ — ตรงกับ `sumActiveLicenses()` ของ SPA (§3.1 ของ [หน้าลงจอด](/th/backstage/licenses)) มีสองจุดที่ผู้ทดสอบควรสังเกต: การตรวจความคุ้มครองนับรวมทั้งวันของ `end_date` (`now() < end_date + 1 day`, migration `20261029090000_seat_end_date_inclusive`; ก่อนหน้านั้น view หยุดนับที่ 00:00Z ของ `end_date` ใบต่ออายุปกติที่หมด 31 ธ.ค. และเริ่ม 1 ม.ค. จึงทิ้งช่องว่างหนึ่งวันใน seat pool ของ cluster) ตอนนี้ subscription, BU quota และ INF licence ใช้กติกานับรวมวันสุดท้ายแบบเดียวกัน ข้อสอง view นี้กรอง `bu.is_active = true` — business unit ที่ถูกปิดใช้งานจะหายไปจาก view นี้ทั้งหมด แม้ใบของมันจะยังไม่หมดอายุก็ตาม `now()` ที่นี่หมายถึง `transaction_timestamp()` โดยตั้งใจ เพื่อให้ pool/used/already-invited ของคำขอเดียวมาจาก snapshot เดียวกันเสมอ
 
 ## 4. ความสัมพันธ์
 
@@ -220,8 +249,12 @@ tb_subscription_bu_group.group_id         ──>  tb_license_feature_group.id
 ```
 status inactive  → state = 'inactive'   (ตายตัว)
 status expired   → state = 'expired'    (ตายตัว)
-status active    → state = 'expired' ถ้า end_date < now, ไม่งั้น 'active'
+status active    → state = 'expired'   ถ้า now >= end_date + 1 วัน   (นับรวมวันสุดท้าย)
+                   state = 'scheduled' ถ้า start_date > now          (เริ่มในอนาคต ยังไม่ให้สิทธิ์ใด)
+                   state = 'active'    กรณีอื่น
 ```
+
+`scheduled` เป็นค่าใหม่ (backend `9df268c54`; enum ใน Swagger คือ `['active', 'scheduled', 'expired', 'inactive']`) สัญญาที่ scheduled ไม่ให้สิทธิ์อะไรจนกว่าจะถึงวันเริ่ม ตัวกรอง state ของ subscription ใน SPA มีตัวเลือก `active`, `scheduled`, `inactive`, `expired` และแผ่นสัญญาที่ออกแล้วไม่แสดงบรรทัดจำนวนวันคงเหลือสำหรับสัญญาที่ scheduled
 
 SPA ถูกกำชับไม่ให้คำนวณสิ่งนี้เองอีก (doc-comment ของ `src/utils/subscriptionState.ts` เองอ้างโน้ตใน Swagger: "the frontend must not recompute this — use this field directly") มันคำนวณเองแค่ธง "expiring soon" ที่แยกออกไป (ไม่ใช่ enum) จาก `state` บวกเกณฑ์ (§6) เท่านั้น `tb_cluster_license` และ `tb_business_unit_license` ไม่มีคอลัมน์ status เลย สถานะของมัน (`active`/`scheduled`/`expired`/`superseded`/`cancelled`) คำนวณทั้งหมดฝั่ง client จากวันที่ และสำหรับ BU quota จาก `cancelled_at` กับการเทียบใบที่ชนะ (`licenseStatus()`/`statusMap()` ใน `utils/clusterLicense.ts` และ `utils/buLicense.ts`) `tb_business_unit_interface_license` เป็นกรณีตรงข้าม: `state`/`in_force`/`contract_state` ของมันคำนวณ**ฝั่ง server เท่านั้น** (§2.4) และ SPA ถูกห้ามไม่ให้ derive ซ้ำจากวันที่ ตั้งแต่ PR #290 endpoint รายการ fleet ของบัญชีซื้อทั้งสามยังรับ `sort=status:asc|desc` (`takeSortKey(q.sort, ['status'])` ในแต่ละ licence service ของ `micro-cluster`) หัวคอลัมน์ Status จึงเรียงฝั่ง server ได้ทั้งที่ไม่ใช่คอลัมน์จริง
 
@@ -283,6 +316,9 @@ REST surface ที่ service ของโมดูลนี้ใช้:
 | `PUT /api-system/backstage/subscriptions/:id/groups` | แทนที่ชุด feature-group ของสัญญา | ต้องมี `subscription.manage`; ส่งชุดที่ต้องการทั้งหมด ไม่ใช่ diff |
 | `GET /api-system/backstage/subscriptions/summary` | ยอดรวม subscription ทั้ง fleet แบบไม่กรอง | ต้องมี `subscription.read`; เป็นอิสระจาก filter ของ list ปัจจุบัน |
 | `GET /api-system/backstage/license-features` | catalog ของ feature (อ่านอย่างเดียว สำหรับการกางแสดงผลของ SPA) | เป็นของ [License Catalog](/th/backstage/license-catalog) |
+| `GET /api-system/business-units/:buId/storage-licenses` | รายการ storage licence ของ BU หนึ่ง | ไม่มี `@RequireBackstagePermission`; ตรวจขอบเขตใน `micro-cluster` |
+| `POST/PATCH/DELETE /api-system/business-units/:buId/storage-licenses[/:id]` | ออก / แก้ (เฉพาะใบที่มีผลอยู่) / ลบ storage licence | ทั้งสามต้องมี `subscription.manage`; แก้ใบที่ถูกแทนที่แล้วจะได้ `409 STORAGE_LICENSE_NOT_IN_FORCE` |
+| `GET /api-system/backstage/storage-licenses[/summary,/:id]` | รายการ storage licence ทั้ง fleet, ยอดสรุป (`in_force`, `replaced`, `bus_without_license`) และใบเดียวตาม id | ไม่มี `@RequireBackstagePermission`; ขอบเขตอ่านจาก `readableClusterScope()` |
 | `GET /api-system/backstage/expiry-thresholds` | จำนวนวันตั้งค่าได้สี่ค่า (§6) | ไม่ต้องมีสิทธิ์ |
 | `GET /api/license` (inventory gateway ไม่ใช่ `/api-system`) | ผู้บริโภคของทั้งหมดข้างบน: `state`, `end_date`, `features[]`, `hidden_features[]`, `expired_features[]` ของ BU — กลุ่ม INF ถูก union เข้า `features[]` เฉพาะเมื่อสัญญาหลัก `active` (§2.4) | Bearer + `x-app-id`; ไม่มี RBAC ตั้งแต่ `feat(user)!` (2026-09) ข้อมูล licence **ไม่อยู่บน `GET /api/user/profile` อีกต่อไป** — ดูเล่ม Inventory |
 

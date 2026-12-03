@@ -2,7 +2,7 @@
 title: Tenant Seed — UI Screens
 description: The Tenant Seed page piece by piece - fleet summary card, business-unit table with per-row Check and Seed actions, the set-picker confirmation dialog, batch progress line and CSV export.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:55:00.000Z
 tags: book/backstage, tenant-seed, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -33,12 +33,11 @@ A card with three zones. **Left:** big counter "`seeded / checkable`" (a dash in
 
 ### 2.3 Table
 
-Client-side `DataTable`, 25 rows per page, default sort by Code ascending, global filter from the search box (focus it with the global search shortcut). Columns:
+Client-side `DataTable`, 25 rows per page, default sort by Name ascending, global filter from the search box (focus it with the global search shortcut). Columns:
 
 | Column | Content |
 |---|---|
-| Code | Link to the BU's edit page |
-| Name | |
+| Name | The BU name, linked to the BU's edit page, with the code beneath it in muted monospace. Since 2026-11 (carmen-backstage `b2511499`) this replaces the separate Code and Name columns; the search box still matches the code |
 | Status | Badge: Seeded (green), "N missing" (amber), No DB (grey, tooltip "This business unit has no database pool or schema configured."), Error (red), Not checked (outline). While seeding, a live line `Seeding done/total - <set key>`; an Error row also prints its message. |
 | Missing sets | Chips `key present/defined` (the set's label as tooltip) for each set with something missing; a dash otherwise |
 | Last Checked | Local `HH:MM:SS` of the last check on this row |
@@ -50,7 +49,7 @@ States: `TableSkeleton` while BUs load; an inline red alert if the BU list fails
 
 ### 2.4 Batch progress strip
 
-While Seed-all runs, a monospace status line appears above the table: `BU i/n - CODE`, followed by the current set and `done/total` of that BU's stream.
+While Seed-all runs, a monospace status line appears above the table: `BU i/n - NAME` (the BU name, or its code when the name is empty), followed by the current set and `done/total` of that BU's stream.
 
 ### 2.5 `SeedSetPickerDialog`
 
@@ -61,7 +60,7 @@ One component, two uses.
 | Title | "Seed default data?" | "Seed all missing tenants?" |
 | Description | names the BU; "Rows that already exist are skipped." | "...across N business units, one at a time ... Leaving this page stops before the next business unit." |
 | Options | that BU's sets that have missing rows | union over all Missing BUs; badge "N missing in M BU" |
-| Expand arrow | lists the missing row keys | lists `BU code - n` lines |
+| Expand arrow | lists the missing row keys | lists `BU name · n` lines (code when the name is empty) |
 
 Every set starts ticked each time the dialog opens; "Select all / Clear" toggles all. The confirm button is disabled at zero selected rows and reads "Seed N rows". Confirming closes the dialog immediately; progress then shows on the page, because awaiting a long stream inside a modal would block the UI.
 

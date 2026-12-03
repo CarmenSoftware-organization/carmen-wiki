@@ -2,7 +2,7 @@
 title: News — สิทธิ์ (Permissions)
 description: เมทริกซ์ gate ของ news.* สำหรับผู้เขียน (รวม bulk action), กฎการมองเห็นฝั่งผู้อ่านบน public endpoint แบบ anonymous และเมทริกซ์กรณีพิเศษสำหรับผู้ทดสอบ
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:54:49.000Z
 tags: book/backstage, news, permissions
 editor: markdown
 dateCreated: 2026-06-10T15:45:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-06-10T15:45:00.000Z
 # News — สิทธิ์ (Permissions)
 
 > **At a Glance**
-> **Gate:** route ถือ `news.read` / `.create` / `.update` บน `PrivateRoute`; รายการ sidebar บน `.read` &nbsp;·&nbsp; **Gate `<Can>`/in-component ภายในหน้า:** Add News (header **และ** CTA ของ empty-state, `.create`), Edit ของ row (`.update`), Delete ของ row (`.delete` — ไม่มี route ของ SPA ต้องการมัน), toggle Edit (`.update`), bulk Publish/Archive Selected (`.update`), bulk Delete Selected (`.delete`), **View History** ของ row/header หน้า edit (`activity_log.read`, `PLATFORM_SCOPED_RECORD` — ไม่ได้อยู่ใน actions slot ของ `NewsMasthead`) &nbsp;·&nbsp; **ฝั่ง server (API):** `POST`/`PUT`/`DELETE` ตรวจสอบ permission `news.*` ของผู้เรียกเอง (`BackstagePermissionGuard` เพิ่มเมื่อ 2026-08-20); route `GET` ทั้งสี่ตรวจสอบเฉพาะ `x-app-id` — ไม่บังคับใช้บนแกน permission ของผู้ใช้โดยตั้งใจ เพื่อให้ผู้ใช้ระดับ tenant ของแอปมือถือยังอ่านข่าวได้ &nbsp;·&nbsp; **ฝั่งผู้อ่าน:** `/api/public/news` เป็น **anonymous** — การมองเห็นถูกตัดสินโดย `status = published` + `published_at <= now()` + การกำหนดเป้าหมาย ไม่ใช่โดย permission key ใด ๆ
+> **Gate:** route ถือ `news.read` / `.create` / `.update` บน `PrivateRoute`; รายการ sidebar บน `.read` &nbsp;·&nbsp; **Gate `<Can>`/in-component ภายในหน้า:** Add News (header **และ** CTA ของ empty-state, `.create`), Edit ของ row (`.update`), Delete ของ row (`.delete` — ไม่มี route ของ SPA ต้องการมัน), toggle Edit (`.update`), bulk Publish/Archive Selected (`.update`), bulk Delete Selected (`.delete`), **View History** ของ row/header หน้า edit (`activity_log.read`, `BACKSTAGE_SCOPED_RECORD` — ไม่ได้อยู่ใน actions slot ของ `NewsMasthead`) &nbsp;·&nbsp; **ฝั่ง server (API):** `POST`/`PUT`/`DELETE` ตรวจสอบ permission `news.*` ของผู้เรียกเอง (`BackstagePermissionGuard` เพิ่มเมื่อ 2026-08-20); route `GET` ทั้งสี่ตรวจสอบเฉพาะ `x-app-id` — ไม่บังคับใช้บนแกน permission ของผู้ใช้โดยตั้งใจ เพื่อให้ผู้ใช้ระดับ tenant ของแอปมือถือยังอ่านข่าวได้ &nbsp;·&nbsp; **ฝั่งผู้อ่าน:** `/api/public/news` เป็น **anonymous** — การมองเห็นถูกตัดสินโดย `status = published` + `published_at <= now()` + การกำหนดเป้าหมาย ไม่ใช่โดย permission key ใด ๆ
 
 ## 1. ภาพรวม
 
@@ -27,10 +27,10 @@ gate ทั้งหมดของ SPA resolve ผ่าน permission resolver
 
 | Surface | กลไก | Key | แหล่งที่มา |
 |---|---|---|---|
-| `/news` | `PrivateRoute requiredPermission` | `news.read` | `src/App.tsx` |
-| `/news/new` | `PrivateRoute requiredPermission` | `news.create` | `src/App.tsx` |
-| `/news/:id/edit` | `PrivateRoute requiredPermission` | `news.update` | `src/App.tsx` |
-| sidebar "News" (กลุ่ม Content, ไอคอน Newspaper) | nav filter | `news.read` | `src/components/nav/backstageNav.ts` (บรรทัด 32 — ไม่ใช่ `Layout.tsx` ซึ่งไม่ได้กำหนดรายการ nav ใด ๆ) |
+| `/news` | `PrivateRoute requiredPermission` + `feature` | `news.read` + `feature="news"` | `src/App.tsx` |
+| `/news/new` | `PrivateRoute requiredPermission` + `feature` | `news.create` + `feature="news"` | `src/App.tsx` |
+| `/news/:id/edit` | `PrivateRoute requiredPermission` + `feature` | `news.update` + `feature="news"` | `src/App.tsx` |
+| sidebar "News" (กลุ่ม Content, ไอคอน Newspaper) | nav filter | `news.read` | `src/components/nav/backstageNav.ts` (บรรทัด 36 — ไม่ใช่ `Layout.tsx` ซึ่งไม่ได้กำหนดรายการ nav ใด ๆ) |
 | Add News (header ของหน้า list) | `<Can>` | `news.create` | `NewsManagement.tsx` |
 | Add News (CTA ของ empty-state) | `<Can>` | `news.create` | `NewsManagement.tsx` |
 | Edit ของ row (dropdown action) | `<Can>` | `news.update` | `NewsManagement.tsx` |
@@ -39,8 +39,8 @@ gate ทั้งหมดของ SPA resolve ผ่าน permission resolver
 | Bulk Publish Selected / Archive Selected | in-component (`canUpdate`) | `news.update` | `NewsManagement.tsx` |
 | Bulk Delete Selected | in-component (`canDelete`) | `news.delete` | `NewsManagement.tsx` |
 | toggle Edit (masthead ของหน้า edit) | `<Can>` | `news.update` | `NewsEdit.tsx` |
-| **View History** ของ row (dropdown action) | `<Can>` | `activity_log.read`, `clusterId={PLATFORM_SCOPED_RECORD}` | `NewsManagement.tsx` — ฟีเจอร์ Activity Trail ข้ามโมดูล |
-| **View History** หน้า edit (แถว header บนสุดข้าง back link — เฉพาะเรคคอร์ดที่มีอยู่แล้ว; ไม่ได้อยู่ใน masthead) | `<Can>` | `activity_log.read`, `clusterId={PLATFORM_SCOPED_RECORD}` | `NewsEdit.tsx` |
+| **View History** ของ row (dropdown action) | `<Can>` | `activity_log.read`, `clusterId={BACKSTAGE_SCOPED_RECORD}` | `NewsManagement.tsx` — ฟีเจอร์ Activity Trail ข้ามโมดูล |
+| **View History** หน้า edit (แถว header บนสุดข้าง back link — เฉพาะเรคคอร์ดที่มีอยู่แล้ว; ไม่ได้อยู่ใน masthead) | `<Can>` | `activity_log.read`, `clusterId={BACKSTAGE_SCOPED_RECORD}` | `NewsEdit.tsx` |
 | `GET /api/news/tags` | `AppIdGuard` เท่านั้น | `news.findAll` (key เดียวกับ list) | `news.controller.ts` |
 | `GET /api/news/summary` | `AppIdGuard` เท่านั้น | `news.findAll` (ใช้ซ้ำ ไม่ใช่ key แยก) | `news.controller.ts` |
 | `POST /api/news` | `AppIdGuard` **+ `BackstagePermissionGuard`** (ฝั่ง server, เพิ่มเมื่อ 2026-08-20) | `news.create` (ทั้งสองแกน) | `news.controller.ts` |
@@ -52,7 +52,7 @@ gate ทั้งหมดของ SPA resolve ผ่าน permission resolver
 
 - **`.delete` ไม่มี route ของ SPA แต่มีการตรวจสอบฝั่ง server** ไม่มี route ใดต้องการมันและหน้า edit ไม่มี action ลบ — surface ฝั่ง *client* ของ key คือรายการใน dropdown ของ row ในหน้า list บวกปุ่ม Delete Selected แบบ bulk session ที่มีเฉพาะ `.read` เห็น list พร้อม dropdown action ที่ว่างเปล่าและไม่มี checkbox การเลือกเลย (`canSelect` ต้องการ `.update` หรือ `.delete`) นี่เป็นข้อเท็จจริงเรื่อง client-routing เท่านั้น: ตั้งแต่ 2026-08-20 endpoint `DELETE` เองก็ปฏิเสธ caller ที่ไม่มี `news.delete` ด้วยเช่นกัน โดยไม่ขึ้นกับสิ่งที่ SPA แสดง
 - **Save ไม่ถูก gate แยกต่างหาก** เฉพาะ *toggle* Edit เท่านั้นที่ถูกห่อด้วย `<Can>`; แถว Save/Cancel render เฉพาะในโหมดแก้ไข ซึ่งไปถึงไม่ได้หากไม่มี toggle (โหมด create อยู่หลัง `.create` ของ route) การบังคับใช้ฝั่ง backend บน `PUT` — ทั้งข้อกำหนด `doc_version` **และ** ตั้งแต่ 2026-08-20 การตรวจสอบ permission `news.update` — คือขอบเขตจริง
-- **CTA ของ empty-state ถูก gate เหมือนกับปุ่ม Add ใน header** affordance "Add News" ของ `ListEmptyState` ถูกห่อด้วย `<Can permission="news.create">` ตัวเดียวกับปุ่มใน header (`NewsManagement.tsx:642`) — session ที่ไม่มี `.create` ไม่เห็นทั้งสองอย่าง
+- **CTA ของ empty-state ถูก gate เหมือนกับปุ่ม Add ใน header** affordance "Add News" ของ `ListEmptyState` ถูกห่อด้วย `<Can permission="news.create">` ตัวเดียวกับปุ่มใน header (`NewsManagement.tsx:648`) — session ที่ไม่มี `.create` ไม่เห็นทั้งสองอย่าง
 - **Export ไม่ถูก gate** session ใดก็ตามที่เข้าถึง list ได้ (`.read`) สามารถส่งออก CSV ของหน้าที่โหลดอยู่ได้ — ปุ่ม Export ไม่มีการห่อ `<Can>` เลย
 - **route ที่อ่านไม่มีการบังคับใช้บนแกน permission ของผู้ใช้เลย โดยตั้งใจถาวร** `news.read` gate เฉพาะ route/sidebar ของ SPA; `GET /api/news`, `/:id`, `/tags` และ `/summary` ยอมรับ caller ที่ authenticated จาก application ที่ app-id ผ่านทุกคน โดยไม่มีการตรวจสอบ `news.read` ฝั่ง server — เพราะ route เดียวกันนี้ให้บริการผู้ใช้ระดับ tenant ของแอปมือถือซึ่งไม่มี role ระดับแพลตฟอร์มเลย อย่าคาดหวัง 403 จาก route ทั้งสี่นี้เพราะขาด key `news.*` — คาดหวังได้เฉพาะจาก `x-app-id` ที่ขาดหรือไม่ได้รับอนุญาต
 - **Bulk action ใช้ key เดียวกับ single-row** — Publish/Archive Selected gate ด้วย `.update` (key เดียวกับ Edit ของ row และ toggle Edit), Delete Selected ด้วย `.delete` ไม่มี permission "bulk" แยกต่างหาก; session ที่แก้ไขหรือลบได้หนึ่ง row ก็ bulk-edit หรือ bulk-delete ได้หลาย row เช่นกัน โดยยังอยู่ภายใต้การตรวจสอบ `doc_version` ฝั่ง server ต่อ row และ (ตั้งแต่ 2026-08-20) การตรวจสอบ permission ฝั่ง server ต่อ row เช่นกัน
@@ -118,5 +118,5 @@ visible(article, bu_id?):
 - **ทดสอบ View History แยกจาก key `news.*`** — `activity_log.read` เป็น grant แยกต่างหาก; session อาจถืออย่างใดอย่างหนึ่ง ทั้งคู่ หรือไม่มีเลย
 - **ปฏิบัติกับ sort ของ list ที่ถูกเพิกเฉยเป็น issue ที่ทราบกัน** — ตรวจสอบว่าพฤติกรรมตรงกับ [Data Model](/th/backstage/news/data-model) §5 แทนที่จะยื่น defect ซ้ำซ้อน; เป็นช่องว่างของ affordance/UX โดยการบังคับใช้ฝั่ง server (การ override เป็น `updated_at DESC`) ยังสมบูรณ์ CTA ของ empty-state **ไม่ใช่** issue ที่ทราบกันอีกต่อไป — มันถูก gate ด้วย `<Can>` เหมือนกับปุ่มใน header
 
-**แหล่งข้อมูลอ้างอิง:** `../carmen-backstage/src/App.tsx` (route guard ทั้งสาม) · `src/components/nav/backstageNav.ts` (รายการ sidebar, บรรทัด 32 — ไม่ใช่ `Layout.tsx` ซึ่งไม่ได้กำหนดรายการ nav ใด ๆ) · `src/pages/NewsManagement.tsx` / `NewsEdit.tsx` (gate `<Can>`, bulk toolbar, View History) · `src/utils/permissions.ts` (`PLATFORM_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (View History; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/apps/backend-gateway/src/application/news/news.controller.ts` (KeycloakGuard บนทุก route; `AppIdGuard` ราย route รวมถึง `GET tags`/`summary`; `BackstagePermissionGuard` + `RequireBackstagePermission` เพิ่มบน route เขียนสามตัวเท่านั้น commit `9b474a3fc1c4478ef18d5e5caf9b62d9098f1344`, 2026-08-20) · `public-news.controller.ts` (ไม่มี guard) · `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/news/news.service.ts` (การตรวจสอบ BU, การ normalize tag, lock ของ `doc_version`, filter soft-delete, filter ของ `findPublicAll`/`findPublicOne`) · `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` (key ทั้งสี่) · `seed.backstage-role-permission.data.ts` (Backstage Admin ถือทั้งสี่; Support Manager ถือ read/create/update ไม่มี delete; Support Staff ถือ read เท่านั้น; Security Officer ไม่มีเลย)
+**แหล่งข้อมูลอ้างอิง:** `../carmen-backstage/src/App.tsx` (route guard ทั้งสาม) · `src/components/nav/backstageNav.ts` (รายการ sidebar, บรรทัด 36 — ไม่ใช่ `Layout.tsx` ซึ่งไม่ได้กำหนดรายการ nav ใด ๆ) · `src/pages/NewsManagement.tsx` / `NewsEdit.tsx` (gate `<Can>`, bulk toolbar, View History) · `src/utils/permissions.ts` (`BACKSTAGE_SCOPED_RECORD`) · `src/components/activityTrail/{ActivityTrailSheet,useRowActivityTrail,constants}.tsx` (View History; `AUDIT_RECORDING_STARTED_ON_PHASE_2` = 2026-08-31) · `../carmen-turborepo-backend/apps/backend-gateway/src/application/news/news.controller.ts` (KeycloakGuard บนทุก route; `AppIdGuard` ราย route รวมถึง `GET tags`/`summary`; `BackstagePermissionGuard` + `RequireBackstagePermission` เพิ่มบน route เขียนสามตัวเท่านั้น commit `9b474a3fc1c4478ef18d5e5caf9b62d9098f1344`, 2026-08-20) · `public-news.controller.ts` (ไม่มี guard) · `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/news/news.service.ts` (การตรวจสอบ BU, การ normalize tag, lock ของ `doc_version`, filter soft-delete, filter ของ `findPublicAll`/`findPublicOne`) · `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` (key ทั้งสี่) · `seed.backstage-role-permission.data.ts` (Backstage Admin ถือทั้งสี่; Support Manager ถือ read/create/update ไม่มี delete; Support Staff ถือ read เท่านั้น; Security Officer ไม่มีเลย)
 **Cross-link:** [หน้า landing ของ News](/th/backstage/news) &nbsp;·&nbsp; [Data Model](/th/backstage/news/data-model) &nbsp;·&nbsp; [UI Screens](/th/backstage/news/ui-screens) &nbsp;·&nbsp; [Backstage Roles — Permissions](/th/backstage/rbac/permissions) &nbsp;·&nbsp; [Applications](/th/backstage/applications)

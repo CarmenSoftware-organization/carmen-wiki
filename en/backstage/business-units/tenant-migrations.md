@@ -2,7 +2,7 @@
 title: Business Units — Tenant Migrations
 description: The fleet-wide /tenant-migrations screen now has its own top-level module — this page covers only what remains specific to Business Units, the embedded per-BU TenantMigrationCard on the edit page's Technical tab.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T15:08:23.000Z
 tags: book/backstage, business-units, tenant-migrations
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -12,7 +12,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 
 > **Moved:** the fleet-wide `/tenant-migrations` screen (`TenantMigrationManagement`, its own route, nav entry, and `tenant_migrations` feature key) is documented in full at **[Tenant Migrations](/en/backstage/tenant-migrations)** and its [Data Model](/en/backstage/tenant-migrations/data-model) sub-page. This page now covers only the one piece of that screen that is genuinely Business-Units-specific: the embedded per-BU `TenantMigrationCard`.
 
-![Business Units — Tenant Migrations screen](/screenshots/platform/business-units/tenant-migrations.png)
+![Business Units — Tenant Migrations screen](/screenshots/backstage/business-units/tenant-migrations.png)
 
 ## 1. The per-BU card
 

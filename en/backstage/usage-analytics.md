@@ -2,7 +2,7 @@
 title: Usage Analytics
 description: The UI-telemetry dashboard at /analytics (module slug usage-analytics) — every StatCard, the daily chart, and both Top Lists defined against tb_activity_event, plus the activity_event.read/activity_event.detail permission seam that gates its drill-down.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:05:00.000Z
 tags: book/backstage, usage-analytics
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -12,14 +12,14 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **Usage Analytics** is one screen, `UsageAnalytics`, reached at the route **`/analytics`** — note that the route and this wiki module's own slug (`usage-analytics`) differ, so a reader searching either term should land here. It is a read-only aggregate dashboard over UI telemetry (page views and clicks the frontend itself logs), built from a single backend call, `GET /api-system/backstage/analytics/overview`. It has a narrower sibling, [Activity Events](/en/backstage/activity-events) at `/activity-events`, which shows the same telemetry as individual rows rather than aggregates — the two screens are gated by two different permission keys, detailed in §4.
 
-![Usage Analytics screen](/screenshots/platform/usage-analytics/index.png)
+![Usage Analytics screen](/screenshots/backstage/usage-analytics/index.png)
 
 ## 1. Overview
 
 The page (`UsageAnalytics.tsx`, 251 lines, read in full) renders, top to bottom:
 
 1. A page header with an **Export CSV** button (disabled while loading).
-2. A filter bar: a date-range control (preset 7/30/90 days, or a custom range), a Business Unit dropdown, an Application dropdown, and an Event type dropdown (`click` / `page_view`).
+2. A filter bar: a date-range control (preset 7/30/90 days, or a custom range), a Business Unit picker (server search), an Application dropdown, and an Event type dropdown (`click` / `page_view`).
 3. An error banner, shown only when the fetch itself failed.
 4. Five **StatCards** (`events`, `clicks`, `page_views`, `sessions`, `users`).
 5. Below that, one of two mutually exclusive views: an **empty-state card** when the window has zero events, or a **daily area chart** plus two **Top List** cards (Top Pages, Top Elements).
@@ -39,7 +39,7 @@ No prior conceptual documentation exists for this module. A search of `../carmen
 - The backend requires `from`/`to` as ISO 8601 UTC and treats the window as **half-open**: `server_ts >= from AND server_ts < to` (`activity-event.query.ts`'s `buildWhere()`). The cutoff column is `server_ts` — the timestamp the platform database recorded on write — not `client_ts`, the timestamp the browser reported for when the event actually happened.
 - The window is capped at **90 days** (`MAX_RANGE_DAYS`, `analytics-range.ts`), enforced by `parseRange()` with a `400 Bad Request` past that span (`analytics-range.ts:17-33`). The frontend mirrors the same constant (`utils/analyticsRange.ts:14`, comment: "ต้องตรงกับ MAX_RANGE_DAYS ฝั่ง backend" / "must match the backend's MAX_RANGE_DAYS") purely to reject an over-wide custom range client-side before firing a request the server would 400 anyway.
 - The default on load is the **last 7 days**, computed by `presetRange(7)` (`UsageAnalytics.tsx:30`). Preset boundaries are cut at **Thailand midnight**, not UTC midnight (`presetRange()`/`tzMidnightToUtc()`, `analyticsRange.ts:72-93`) — the file's own header comment states why (`analyticsRange.ts:1-7`): cutting at UTC midnight would show the first and last day in the chart as partial days, because daily bucketing on the backend also groups by Thailand date (§3.3).
-- Three further filters narrow — never widen — the same window: **Business Unit**, **Application**, and **Event type** (`click`/`page_view`). The BU and Application dropdowns load once on mount from `businessUnitService`/`applicationService`, each capped at `perpage: 100` (`useAnalyticsFilterOptions.ts:32-33`) — a fleet with more than 100 business units or 100 applications will not show every option in these two dropdowns; this is a structural cap in the hook, not a runtime failure, and was not checked against any live deployment's actual counts.
+- Three further filters narrow — never widen — the same window: **Business Unit**, **Application**, and **Event type** (`click`/`page_view`). Since 2026-11 (carmen-backstage `ddc1881b`) the old 100-row cap is gone. The Business Unit filter is a `BusinessUnitCodePicker` that searches every BU on the server as you type and stores the BU **code** as the filter value. The Application dropdown still loads once on mount, but `useAnalyticsFilterOptions` now pages through `applicationService.getAll` (`fetchAllPages`, 100 per page, at most 10 pages), so up to 1,000 applications are listed.
 - On the wire, the BU filter is sent as `filter_bu_code`, not `bu_code` — deliberately. `analyticsService.ts`'s own comment explains: `KeycloakGuard` (which wraps the whole controller) branches on the mere *presence* of a query parameter literally named `bu_code` and then requires the caller to be a member of that BU or a super-admin, throwing `401` otherwise — which would 401 every `support_manager` call that filters by BU, and 401 everyone (even a super-admin) whose typed code doesn't match a real BU. The backend controller repeats the same warning verbatim above its own parameter (`backstage-analytics.controller.ts`, comment above `filter_bu_code` on both routes): "อย่า 'จัดระเบียบ' กลับ" — "do not 'tidy this up' back to `bu_code`."
 
 ### 3.2 The five StatCards (`summary`)
@@ -173,7 +173,7 @@ A source comment above Backstage Admin's grant states the reasoning for Support 
 - [Activity Events](/en/backstage/activity-events) — the raw per-event explorer this page's Top Pages drill-down opens, gated by `activity_event.detail` (§4.1–§4.2). It shares this page's `analyticsService.ts` and reads from the same `tb_activity_event` table.
 - [Feature Flags](/en/backstage/feature-flags) — owns the `usage_analytics` feature key that gates this page after the permission check (§4.1).
 - [Backstage Roles](/en/backstage/rbac) — the permission catalog and role-bundle definitions referenced in §4.
-- [Business Units](/en/backstage/business-units) and [Applications](/en/backstage/applications) — supply the two filter dropdowns (§3.1); this page does not own either list.
+- [Business Units](/en/backstage/business-units) and [Applications](/en/backstage/applications) — supply the BU picker and the Application dropdown (§3.1); this page does not own either list.
 
 ## 6. Reference Sources
 
@@ -185,7 +185,7 @@ All paths below are `../carmen-backstage` (the Backstage admin SPA, HEAD `840578
 - `../carmen-backstage/src/types/index.ts:1495-1531` — `AnalyticsSummary`, `AnalyticsDaily`, `AnalyticsTopPage`, `AnalyticsTopElement`, `AnalyticsOverview`, under the file's own `tb_activity_event` section header.
 - `../carmen-backstage/src/utils/analyticsRange.ts` (full) — `ANALYTICS_TZ`, `MAX_RANGE_DAYS`, `TZ_OFFSET_MS` and its lockstep-with-backend comment, `presetRange`/`customRange`/`rangeSpanDays`.
 - `../carmen-backstage/src/components/analytics/DateRangeFilter.tsx` — preset/custom UI, client-side range-cap validation.
-- `../carmen-backstage/src/hooks/useAnalyticsFilterOptions.ts` — BU/Application dropdown load, the 100-row cap, `Promise.allSettled` reasoning.
+- `../carmen-backstage/src/hooks/useAnalyticsFilterOptions.ts` — the Application option load (all pages, since `ddc1881b`); `src/components/BusinessUnitCodePicker.tsx` — the server-search BU filter.
 - `../carmen-backstage/src/utils/csvExport.ts:1-13` — `neutraliseFormulaPrefix()` and `isValidNegativeNumber()`, read directly (§3.3's hyphen finding); `generateCSV`, `downloadCSV`.
 - `../carmen-backstage/src/components/Can.tsx`, `src/components/PrivateRoute.tsx` (both full) — permission-then-feature-flag gate order; `Forbidden`/`ComingSoon`/`NotFound` outcomes.
 - `../carmen-backstage/src/context/AuthContext.tsx:354-358`, `src/utils/permissions.ts` (full) — `hasPermission`'s bootstrap escape hatch and `checkPermission`'s with/without-`clusterId` semantics (§4.2).

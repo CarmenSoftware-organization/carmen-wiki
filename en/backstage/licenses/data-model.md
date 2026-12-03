@@ -2,7 +2,7 @@
 title: Licenses — Data Model
 description: The BU-quota, seat, interface (INF) and subscription ledgers, their views and counting rules, the group kind enum, and the four configurable expiry thresholds.
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T11:11:27.000Z
 tags: book/backstage, licenses, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # Licenses — Data Model
 
 > **At a Glance**
-> **Purchase ledgers:** `tb_cluster_license` (BU quota, per cluster, cancellable) &nbsp;·&nbsp; `tb_business_unit_license` (seats, per BU, not cancellable) &nbsp;·&nbsp; `tb_business_unit_interface_license` (interface/INF, per BU, one `kind = 'interface'` feature group per row, not cancellable — since migration `20260910010000`) &nbsp;·&nbsp; **Contract:** `tb_subscription` (one row per cluster+BU pair) → `tb_subscription_bu` → `tb_subscription_bu_group` (feature-group entitlements, replace-on-save) &nbsp;·&nbsp; **Views:** `v_cluster_bu_cap` (one row per **cluster** — the winning licence's cap) and `v_cluster_bu_quota` (one row per **business unit** — rank + the cap borrowed from the first view) are two different grains answering two different questions — do not conflate them &nbsp;·&nbsp; `v_business_unit_seat` (one row per BU — summed, not winner-take-all) &nbsp;·&nbsp; **No view for INF licences** — their `state`/`in_force`/`contract_state` are computed per request by the service, never stored and never client-derived &nbsp;·&nbsp; **Group kind:** `tb_license_feature_group.kind` (`standard` | `interface`), set at create only; `interface` groups attach only to INF licences, `standard` groups only to subscriptions (400 either way) &nbsp;·&nbsp; **Concurrency:** `doc_version Int @default(0)` on all four purchase/contract tables, optimistic lock on every write &nbsp;·&nbsp; **Expiry thresholds:** four independent day-counts (`subscription_days`, `bu_quota_days`, `seat_days`, `interface_days`), default 30 each, editable from Backstage Config, read with no permission required
+> **Purchase ledgers:** `tb_cluster_license` (BU quota, per cluster, cancellable) &nbsp;·&nbsp; `tb_business_unit_license` (seats, per BU, not cancellable) &nbsp;·&nbsp; `tb_business_unit_interface_license` (interface/INF, per BU, one `kind = 'interface'` feature group per row, not cancellable — since migration `20260910010000`) &nbsp;·&nbsp; `tb_business_unit_storage_license` (storage quota/STQ, per BU, no dates, at most one in force, replaced rather than cancelled — since migration `20261105090000`, §2.6) &nbsp;·&nbsp; **Contract:** `tb_subscription` (one row per cluster+BU pair) → `tb_subscription_bu` → `tb_subscription_bu_group` (feature-group entitlements, replace-on-save) &nbsp;·&nbsp; **Views:** `v_cluster_bu_cap` (one row per **cluster** — the winning licence's cap) and `v_cluster_bu_quota` (one row per **business unit** — rank + the cap borrowed from the first view) are two different grains answering two different questions — do not conflate them &nbsp;·&nbsp; `v_business_unit_seat` (one row per BU — summed, not winner-take-all) &nbsp;·&nbsp; **No view for INF licences** — their `state`/`in_force`/`contract_state` are computed per request by the service, never stored and never client-derived &nbsp;·&nbsp; **Group kind:** `tb_license_feature_group.kind` (`standard` | `interface`), set at create only; `interface` groups attach only to INF licences, `standard` groups only to subscriptions (400 either way) &nbsp;·&nbsp; **Concurrency:** `doc_version Int @default(0)` on all four purchase/contract tables, optimistic lock on every write &nbsp;·&nbsp; **Expiry thresholds:** four independent day-counts (`subscription_days`, `bu_quota_days`, `seat_days`, `interface_days`), default 30 each, editable from Backstage Config, read with no permission required
 
 > **Source of truth:** Backend Prisma platform schema and its hand-written migration SQL. Always read these first when writing or updating this page:
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
@@ -29,7 +29,7 @@ All four purchase/contract tables carry the platform-standard audit trio, soft d
 
 ### 2.1 `tb_cluster_license` — BU-quota purchase ledger
 
-One purchased licence granting a cluster the right to create up to `licensed_bus` business units for `[start_date, end_date)`. Schema line 1463.
+One purchased licence granting a cluster the right to create up to `licensed_bus` business units from `start_date` through the whole calendar day of `end_date` (inclusive since migration `20261029091000_cluster_bu_quota_end_date_inclusive`; it was `[start_date, end_date)` before). Schema line 1463.
 
 | Field | Prisma Type | Nullable | Description |
 | ----- | ----------- | -------- | ----------- |
@@ -74,7 +74,7 @@ Same shape, one level down. Schema line 1395.
 
 ### 2.3 `tb_subscription` and its feature-group joins
 
-`tb_subscription` (schema line 558) is the contract header: `cluster_id`, `subscription_number` (server-issued `SUB-YYMM-####`), `start_date`/`end_date`, `status` (`enum_subscription_status`, line 939: `active` / `inactive` / `expired`), `doc_version`, audit trio, soft delete. `@@unique([cluster_id, subscription_number, deleted_at])`.
+`tb_subscription` (schema line 558) is the contract header: `cluster_id`, `subscription_number` (server-issued `SUB-YYMM-####`), `start_date`/`end_date`, `status` (`enum_subscription_status`, line 939: `active` / `inactive` / `expired`), `doc_version`, audit trio, soft delete. `@@unique([cluster_id, subscription_number, deleted_at])`. Two newer columns: **`ai_credits_per_month`** (`Int @default(0)`; the request accepts 0–1,000,000; the monthly AI-credit quota for the BU, reset on the 1st Bangkok time, 0 = no monthly quota) and **`license_intake_id`** (`String? @db.Uuid`, FK → `tb_license_intake`, `NoAction`; set when the contract was issued from a [License Intake](/en/backstage/license-intakes)). `tb_business_unit_license` and `tb_business_unit_storage_license` carry the same `license_intake_id` link. The `end_date` is an **inclusive** calendar day (§5).
 
 Since migration `20260821130000_subscription_one_bu`, a subscription binds to **exactly one** business unit via `tb_subscription_bu` (schema line 1583: `subscription_id`, `business_unit_id`, `doc_version`, audit trio, soft delete; `@@unique([subscription_id, business_unit_id, deleted_at])`) — the BU cannot be changed after creation (`SubscriptionForm`'s `business_unit_id` field is only ever writable on the create form). That join row's own child, `tb_subscription_bu_group` (schema line 1336: `subscription_bu_id`, `group_id → tb_license_feature_group.id`, doc_version, audit trio, soft delete; `@@unique([subscription_bu_id, group_id, deleted_at])`), is where the actual feature-group entitlements live — this is what `PUT /subscriptions/:id/groups` replaces wholesale on every save. A prior schema generation instead joined subscriptions directly to individual features (dropped by `20260901000000_drop_subscription_bu_feature`); that table no longer exists, and this module's UI has no equivalent per-feature picker any more (§3.2 of the [landing page](/en/backstage/licenses)).
 
@@ -118,13 +118,42 @@ Added by `20261018130000_license_number_retired` (schema line 1513). When a supe
 | ----- | ----------- | -------- | ----------- |
 | `id` | `String @db.Uuid` | No | Primary key |
 | `license_number` | `String @db.VarChar` | No | The retired number |
-| `kind` | `String @db.VarChar` | No | `'SUB'` \| `'SEAT'` \| `'BUQ'` \| `'INF'` (a string, not an enum) |
+| `kind` | `String @db.VarChar` | No | `'SUB'` \| `'SEAT'` \| `'BUQ'` \| `'INF'` \| `'STQ'` (a string, not an enum) |
 | `original_id` | `String @db.Uuid` | No | The deleted row's id (no FK — the row is gone) |
 | `business_unit_id` / `cluster_id` | `String? @db.Uuid` | Yes | Owner at deletion time |
 | `snapshot` | `Json` | No | Copy of the row before deletion |
 | `deleted_by_id` / `deleted_at` | `String? @db.Uuid` / `DateTime?` | Yes | Who and when |
 
 **Constraints:** `@@unique([license_number, original_id])` — a pair, not the number alone, because legacy data may hold duplicate numbers and hand-typed numbers such as `SUB-2608-0002-EXTRA` can repeat across rows. **Indexes:** `(license_number)`. No `doc_version`, no soft delete.
+
+### 2.6 `tb_business_unit_storage_license` — storage-quota (STQ) licence ledger
+
+Added by migration `20261105090000_add_bu_storage_license`. One row sets a business unit's database and attachment quota. It has **no dates and never expires**, and at most one row per BU is in force at a time.
+
+| Field | Prisma Type | Nullable | Description |
+| ----- | ----------- | -------- | ----------- |
+| `id` | `String @db.Uuid` | No | Primary key |
+| `license_number` | `String @db.VarChar` | No | `STQ-YYMM-####`, issued by `nextLicenseNumber('STQ')`; unique among non-deleted rows; not editable |
+| `business_unit_id` | `String @db.Uuid` | No | Owner BU (FK, `NoAction`) |
+| `db_quota_bytes` / `file_quota_bytes` | `BigInt?` | Yes | The quota. `NULL` means "follow the live `storage_quota` default" from [Backstage Config](/en/backstage/backstage-config), so a NULL figure moves when the default changes. Code default for attachments is 5 GB (`default_file_bytes: 5_368_709_120`) |
+| `reference_no`, `note` | `String?` | Yes | Free text. Rows converted from the old hand-set quota carry the note `Migrated from manual quota` |
+| `license_intake_id` | `String? @db.Uuid` | Yes | Set when issued from a [License Intake](/en/backstage/license-intakes) |
+| `superseded_at` / `superseded_by_id` | `DateTime?` / `String?` | Yes | Set when a newer licence replaces this one |
+| `doc_version`, audit trio, `deleted_at`/`deleted_by_id` | | | Optimistic lock and soft delete, as on the other ledgers |
+
+**Indexes:** partial unique `bu_storage_license_number_u` (`license_number` where not deleted) and `bu_storage_license_in_force_u` (`business_unit_id` where not deleted **and** not superseded — the one-in-force rule), plus `(business_unit_id, deleted_at)` and `(license_intake_id)`.
+
+Rules a tester can check:
+
+```
+effective quota per kind = licence figure if not NULL, else the storage_quota default
+issue a new licence      → the BU's in-force row is superseded at once and kept as history
+edit                     → only the in-force row; a superseded row answers 409 STORAGE_LICENSE_NOT_IN_FORCE
+delete the in-force row  → the BU falls back to the default; the previous row is NOT revived
+delete a superseded row  → removes history only; the BU's quota does not change
+```
+
+The migration converted every existing hand-set quota override into an STQ row (BUs that already had one were skipped, so it can be re-run). The database figure only takes effect while the `license_storage_quota` feature flag is `active` (see [Feature Flags](/en/backstage/feature-flags)).
 
 ## 3. Views — the two capacity views, and why there are two
 
@@ -145,7 +174,7 @@ LEFT JOIN LATERAL (
     AND l.deleted_at IS NULL
     AND l.cancelled_at IS NULL
     AND l.start_date <= now()
-    AND l.end_date > now()
+    AND l.end_date + interval '1 day' > now()   -- inclusive end day since 20261029091000
   ORDER BY l.start_date DESC, l.created_at DESC, l.id DESC
   LIMIT 1
 ) w ON true
@@ -183,7 +212,7 @@ SELECT bu.id         AS business_unit_id,
        coalesce(sum(l.licensed_users) FILTER (
          WHERE l.deleted_at IS NULL
            AND now() >= l.start_date
-           AND now() <= l.end_date
+           AND now() < l.end_date + interval '1 day'   -- since 20261029090000
        ), 0)::int AS licensed_users
   FROM "tb_business_unit" bu
   LEFT JOIN "tb_business_unit_license" l ON l.business_unit_id = bu.id
@@ -192,7 +221,7 @@ SELECT bu.id         AS business_unit_id,
  GROUP BY bu.id, bu.cluster_id;
 ```
 
-Unlike either cluster view above, this one **sums** every currently-active row rather than picking a winner — matching the SPA's `sumActiveLicenses()` (§3.1 of the [landing page](/en/backstage/licenses)). Two nuances worth a tester's attention: the coverage test is `now() BETWEEN start_date AND end_date` inclusive on both ends (not the exclusive-end convention `tb_cluster_license`'s winning-row query uses), and the view filters `bu.is_active = true` — a deactivated business unit's seat total disappears from this view entirely, even if its licence rows are still live and unexpired. `now()` here means `transaction_timestamp()`, deliberately, so a single request's seat pool/used/already-invited numbers all come from one consistent snapshot.
+Unlike either cluster view above, this one **sums** every currently-active row rather than picking a winner — matching the SPA's `sumActiveLicenses()` (§3.1 of the [landing page](/en/backstage/licenses)). Two nuances worth a tester's attention: the coverage test counts the whole `end_date` day (`now() < end_date + 1 day`, migration `20261029090000_seat_end_date_inclusive`; before it the view stopped at 00:00Z of `end_date`, so a normal renewal ending 31 Dec and starting 1 Jan left a one-day hole in the cluster's seat pool). Subscriptions, BU quota and INF licences now use the same inclusive-end rule. Second, the view filters `bu.is_active = true` — a deactivated business unit's seat total disappears from this view entirely, even if its licence rows are still live and unexpired. `now()` here means `transaction_timestamp()`, deliberately, so a single request's seat pool/used/already-invited numbers all come from one consistent snapshot.
 
 ## 4. Relationships
 
@@ -220,8 +249,12 @@ tb_subscription_bu_group.group_id         ──>  tb_license_feature_group.id
 ```
 inactive status  → state = 'inactive'   (unconditional)
 expired  status  → state = 'expired'    (unconditional)
-active   status  → state = 'expired' if end_date < now, else 'active'
+active   status  → state = 'expired'   if now >= end_date + 1 day   (end day is inclusive)
+                   state = 'scheduled' if start_date > now          (future start; grants nothing yet)
+                   state = 'active'    otherwise
 ```
+
+`scheduled` is new (backend `9df268c54`; Swagger enum `['active', 'scheduled', 'expired', 'inactive']`). A scheduled contract grants nothing until its start date. The SPA's subscription state filter offers `active`, `scheduled`, `inactive`, `expired`, and the issued-contract plate shows no days-left line for a scheduled contract.
 
 The SPA is explicitly told never to recompute this itself (`src/utils/subscriptionState.ts`'s own doc-comment cites the Swagger note: "the frontend must not recompute this — use this field directly") — it only derives the separate, non-enum "expiring soon" flag from `state` plus a threshold (§6). `tb_cluster_license` and `tb_business_unit_license` have no status column at all; their status (`active`/`scheduled`/`expired`/`superseded`/`cancelled`) is computed entirely client-side from dates and, for BU quota, from `cancelled_at` and the winning-row comparison (`licenseStatus()`/`statusMap()` in `utils/clusterLicense.ts` and `utils/buLicense.ts`). `tb_business_unit_interface_license` is the opposite case: its `state`/`in_force`/`contract_state` are computed **server-side only** (§2.4) and the SPA is forbidden from re-deriving them from dates. Since PR #290 the fleet list endpoints of all three purchase ledgers also accept `sort=status:asc|desc` (`takeSortKey(q.sort, ['status'])` in each `micro-cluster` licence service) so the Status column's header sorts server-side despite not being a column.
 
@@ -283,6 +316,9 @@ REST surface consumed by this module's services:
 | `PUT /api-system/backstage/subscriptions/:id/groups` | Replace a subscription's feature-group set | Requires `subscription.manage`; full desired set, not a delta |
 | `GET /api-system/backstage/subscriptions/summary` | Unfiltered fleet-wide subscription counts | Requires `subscription.read`; independent of the current list filter |
 | `GET /api-system/backstage/license-features` | Feature catalog (read-only, for the SPA's group-expansion display) | Owned by [License Catalog](/en/backstage/license-catalog) |
+| `GET /api-system/business-units/:buId/storage-licenses` | List one BU's storage licences | No `@RequireBackstagePermission`; scope-authorized inside `micro-cluster` |
+| `POST/PATCH/DELETE /api-system/business-units/:buId/storage-licenses[/:id]` | Issue / edit (in-force row only) / delete a storage licence | All three require `subscription.manage`; editing a replaced row answers `409 STORAGE_LICENSE_NOT_IN_FORCE` |
+| `GET /api-system/backstage/storage-licenses[/summary,/:id]` | Fleet-wide storage licence list, summary counts (`in_force`, `replaced`, `bus_without_license`) and one by bare id | No `@RequireBackstagePermission`; read scope from `readableClusterScope()` |
 | `GET /api-system/backstage/expiry-thresholds` | The four configurable day-counts (§6) | No permission required |
 | `GET /api/license` (inventory gateway, not `/api-system`) | The consumer of all of the above: a BU's `state`, `end_date`, `features[]`, `hidden_features[]`, `expired_features[]` — INF groups unioned into `features[]` only while the main contract is `active` (§2.4) | Bearer + `x-app-id`; no RBAC. Since `feat(user)!` (2026-09) licence data is **no longer on `GET /api/user/profile`** — see the Inventory book |
 

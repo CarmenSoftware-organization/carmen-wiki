@@ -1,8 +1,8 @@
 ---
 title: Backstage Config — Data Model
-description: tb_backstage_config, a namespace-per-row key/value table; the full twelve-key BACKSTAGE_CONFIG_REGISTRY (ten shown on this module's own screen, two owned by other modules); and the multi-process reader map behind each key's real-world effect.
+description: tb_backstage_config, a namespace-per-row key/value table; the full fourteen-key BACKSTAGE_CONFIG_REGISTRY (twelve shown on this module's own screen, two owned by other modules); and the multi-process reader map behind each key's real-world effect.
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T11:04:36.000Z
 tags: book/backstage, backstage-config, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,7 +11,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # Backstage Config — Data Model
 
 > **At a Glance**
-> **`tb_backstage_config`** — one row per config *namespace* (a JSON object), never a single scalar value &nbsp;·&nbsp; **`BACKSTAGE_CONFIG_REGISTRY`** (micro-cluster) — the single source of truth for which keys exist, their Zod read/write schemas, and their defaults; twelve keys total, ten rendered by this module's own screen (§3) &nbsp;·&nbsp; **Validated twice, independently:** the gateway controller checks the `:config_key` path segment against a regex before it reaches any service; micro-cluster's `BackstageConfigService` separately checks registry membership and the value against the key's own Zod schema &nbsp;·&nbsp; **Concurrency:** `doc_version` exists as a column but is **not** enforced as an optimistic lock by any write path today &nbsp;·&nbsp; **No cache on the admin screen itself** — `GET /api-system/backstage/configs` always reads live; the 60-second caches documented on the [landing page](/en/backstage/backstage-config) §3.2 belong to three specific *downstream enforcement readers*, not to this table's own read/write service
+> **`tb_backstage_config`** — one row per config *namespace* (a JSON object), never a single scalar value &nbsp;·&nbsp; **`BACKSTAGE_CONFIG_REGISTRY`** (micro-cluster) — the single source of truth for which keys exist, their Zod read/write schemas, and their defaults; fourteen keys total, twelve rendered by this module's own screen (§3) &nbsp;·&nbsp; **Validated twice, independently:** the gateway controller checks the `:config_key` path segment against a regex before it reaches any service; micro-cluster's `BackstageConfigService` separately checks registry membership and the value against the key's own Zod schema &nbsp;·&nbsp; **Concurrency:** `doc_version` exists as a column but is **not** enforced as an optimistic lock by any write path today &nbsp;·&nbsp; **No cache on the admin screen itself** — `GET /api-system/backstage/configs` always reads live; the 60-second caches documented on the [landing page](/en/backstage/backstage-config) §3.2 belong to three specific *downstream enforcement readers*, not to this table's own read/write service
 
 > **Source of truth:** the backend Prisma platform schema and the micro-cluster registry that defines every key. Always read these first when writing or updating this page:
 > - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma`
@@ -22,7 +22,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 1. Overview
 
-`tb_backstage_config` is one table doing duty for at least twelve unrelated settings, distinguished only by a `key` string and a `value` JSONB blob. There is no per-key table, no per-key column set — every field of every setting lives inside that one JSON object, and the only thing that says which fields are valid, what type they must be, and what to return when the row does not exist yet is a single in-code registry, `BACKSTAGE_CONFIG_REGISTRY` (§3), that lives in the **micro-cluster** service, not in the gateway controller this module's UI talks to directly. The gateway (`backstage_configs.controller.ts`) is a thin proxy: it enforces the two RBAC gates documented on the [landing page](/en/backstage/backstage-config) §4, then forwards to micro-cluster over RPC, which is where every value actually gets validated, defaulted, and written.
+`tb_backstage_config` is one table doing duty for at least fourteen unrelated settings, distinguished only by a `key` string and a `value` JSONB blob. There is no per-key table, no per-key column set — every field of every setting lives inside that one JSON object, and the only thing that says which fields are valid, what type they must be, and what to return when the row does not exist yet is a single in-code registry, `BACKSTAGE_CONFIG_REGISTRY` (§3), that lives in the **micro-cluster** service, not in the gateway controller this module's UI talks to directly. The gateway (`backstage_configs.controller.ts`) is a thin proxy: it enforces the two RBAC gates documented on the [landing page](/en/backstage/backstage-config) §4, then forwards to micro-cluster over RPC, which is where every value actually gets validated, defaulted, and written.
 
 ## 2. Entity: `tb_backstage_config`
 
@@ -31,7 +31,7 @@ Schema line 1793 (`../carmen-turborepo-backend/packages/prisma-shared-schema-bac
 | Field | Prisma Type | Nullable | Description |
 | ----- | ----------- | -------- | ----------- |
 | `id` | `String @db.Uuid` | No | Primary key, `gen_random_uuid()` |
-| `key` | `String @db.VarChar` | No | The config namespace, e.g. `invitation`, `license` — one of the twelve `BACKSTAGE_CONFIG_KEYS` (§3); anything else is rejected before it reaches this table |
+| `key` | `String @db.VarChar` | No | The config namespace, e.g. `invitation`, `license` — one of the fourteen `BACKSTAGE_CONFIG_KEYS` (§3); anything else is rejected before it reaches this table |
 | `value` | `Json @default("{}") @db.JsonB` | No | The entire namespace's settings, as one JSON object — never a scalar |
 | `doc_version` | `Int @default(0) @db.Integer` | No | Present on the table; **not read or incremented by any write path found** (§5) |
 | audit trio + soft delete | — | Yes | Standard `created_at`/`created_by_id`/`updated_at`/`updated_by_id`/`deleted_at`/`deleted_by_id` |
@@ -42,7 +42,7 @@ Schema line 1793 (`../carmen-turborepo-backend/packages/prisma-shared-schema-bac
 
 ## 3. `BACKSTAGE_CONFIG_REGISTRY` — every key, in full
 
-Defined once, `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backstage-config/backstage-config.schema.ts:297-427`. Twelve keys total; the last two are never rendered by this module's own screen (see the landing page §3.5 for why, and which module owns each instead).
+Defined once, `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backstage-config/backstage-config.schema.ts` (`BACKSTAGE_CONFIG_REGISTRY`). Fourteen keys total since 2026-11 (`storage_quota` and `ai_credit` were added; re-checked against backend `0439c1646`, 2026-12-02); the last two are never rendered by this module's own screen (see the landing page §3.5 for why, and which module owns each instead).
 
 | Key | Fields — type (bounds), default | Shown on this screen? |
 | --- | --- | --- |
@@ -56,6 +56,8 @@ Defined once, `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backst
 | `backstage_migration` | `api_enabled: boolean` = `false` | Yes |
 | `google_sign_in` | `backstage: boolean` = `false`; `app: boolean` = `false` | Yes — Google Sign-in card (landing §3.2) |
 | `external_api` | `base_url: string` (http/https URL without `/api/ext`, or the empty string) = `''` | Yes — External API card (landing §3.2) |
+| `storage_quota` | `default_db_bytes: int (positive)` = `5368709120` (5 GB); `default_file_bytes: int (positive)` = `5368709120`; `team_emails: string[] (email)` = `[]`; `enforce: boolean` = `false`; `grace_days: int (0–365)` = `7` | Yes — Storage quota policy card, new 2026-11 (landing §3.2). The DB default field is shown only while the `license_storage_quota` flag is `active` |
+| `ai_credit` | `low_threshold: int (0–1,000,000)` = `100` | Only while the `license_ai_credit` flag is `active` (default `hide`) — AI credit alerts card, new 2026-11 |
 | `email_routing` | `default: string (uuid)`; `register`, `verify_email`, `invitation`, `forgot_password`, `notification`: `string (uuid)`, all optional | **No** — edited from the Email Settings module (landing §3.5) |
 | `feature_flags` | `Record<string, 'active' \| 'inactive' \| 'hide'>` (free-form key set), default `{}` | **No** — reachable only through its own dedicated `/api-system/backstage/feature-flags` pair (landing §3.5) |
 
@@ -75,6 +77,8 @@ No key in this table is read only by the screen that edits it. This table lists 
 | `backstage_migration` | `BackstageMigrationGuard` (backend-gateway) | 60s | Fails **closed**: no row, or an unreadable one, reads as `false` (API disabled) — the opposite fail-direction from `license`, because what this switch guards (`prisma migrate deploy` against the shared platform database) must never be left open by a database hiccup, whereas `license`'s failure-mode priority is "never wrongly block a paying customer" |
 | `google_sign_in` | `GoogleSignInFlagService` (backend-gateway, `auth/google-sign-in-flag.service.ts`) via the micro-cluster `findOne` RPC; gates the Google authorize/callback flow per target (`backstage` / `app`) | None — `isEnabledFor()` reads the row on every call | Fails closed: no row, a malformed value, an RPC failure or an unknown key all read as off (`=== true`, not truthy; `google-sign-in-flag.service.ts:36-60`) |
 | `external_api` | `ExternalApiBaseUrlService` (backend-gateway, `external-api/external-api-base-url.service.ts`) via the micro-cluster `findOne` RPC; surfaced as the BU API key's `base_url` (`config_bu-api-key.service.ts`) | 60 s, with a shorter TTL after a failed lookup (`external-api-base-url.service.ts:9-11`) | An RPC failure logs a warning and returns `null`; empty also means unset: the BU API key answers `base_url: null`, with no environment-variable fallback |
+| `storage_quota` | backend-gateway `StorageQuotaService` (`storage-quota/storage-quota.service.ts`), via the micro-cluster `findOne` RPC; it layers `db_quota_enabled` on top from `feature_flags.license_storage_quota`. The gateway config controller also calls `refreshAllQuotas()` after every successful write of this key | 60 s (`configCache`, `CACHE_TTL_MS = 60_000`); `refreshAllQuotas()` reads fresh | A failed read of the feature-flag row logs a warning and counts the DB quota as off |
+| `ai_credit` | micro-cluster `AiCreditService` (`cluster/ai-credit/ai-credit.service.ts`), when it computes a BU balance's `low` flag | Not verified here | Not verified here |
 | `email_routing` | `platform-email.service.ts` (micro-notification, `PlatformEmailService.resolveSmtpConfig()` and the routing lookup) and the Email Settings module's `useEmailRouting.ts:45` (frontend, via `backstageConfigService.getByKey('email_routing')` — the identical generic client this module uses) | Not verified here — out of this module's scope | Not verified here |
 | `feature_flags` | Every SPA page, through the dedicated `/api-system/backstage/feature-flags` pair, not this table's generic surface | Not verified here | Not verified here |
 
@@ -84,10 +88,10 @@ No key in this table is read only by the screen that edits it. This table lists 
 
 Every write — `PUT` or `PATCH`, either one — is validated and persisted by the same code (`BackstageConfigService.upsert()`/`.patch()`, both ending in a shared `writeValue()`, `backstage-config.service.ts:200-236,261-377`), reached through the gateway's proxy (`BackstageConfigsService`, backend-gateway) over RPC. The two entry points differ only in how the value they validate is assembled:
 
-- **`PUT` (`upsert`)** — the caller's payload is validated *as-is* against the write schema (defaults stripped, §3). Every field the schema knows about must be present, or `safeParse` fails and the whole call returns `COMMON_VALIDATION_FAILED`. No card in this module's UI calls this path (landing page §3.4).
+- **`PUT` (`upsert`)** — the caller's payload is validated *as-is* against the write schema (defaults stripped, §3). Every field the schema knows about must be present, or `safeParse` fails and the whole call returns `COMMON_VALIDATION_FAILED`. Two cards call this path, both added 2026-11: Storage quota policy (`storage_quota`) and AI credit alerts (`ai_credit`); every other card uses `PATCH` (landing page §3.4).
 - **`PATCH` (`patch`)** — the caller's payload is checked field-by-field against the key's known field list first (`rejectBadPatchShape()`, lines 324-337): an empty object is rejected outright (it would otherwise silently create a full-default row for a key nobody had touched), and any field name the schema does not recognize is rejected by name, never dropped silently. The existing stored value is then read and run through `parseStored()` — not used as raw JSON — specifically so a row saved before a field existed is filled in with that field's default *before* the caller's partial payload is merged on top; only the merged, complete object is validated against the write schema and persisted.
 
-Both paths perform their **own** independent unknown-key check (`isBackstageConfigKey()`, micro-cluster) in addition to the gateway's `KEY_REGEX` (`^[a-zA-Z0-9_.-]+$`) path-segment check (`backstage_configs.controller.ts:47`) — a key that passes the regex but is not one of the ten registry entries (e.g. a typo, or a key retired from the registry) is still rejected, with the full list of supported keys echoed back in the error.
+Both paths perform their **own** independent unknown-key check (`isBackstageConfigKey()`, micro-cluster) in addition to the gateway's `KEY_REGEX` (`^[a-zA-Z0-9_.-]+$`) path-segment check (`backstage_configs.controller.ts:47`) — a key that passes the regex but is not one of the fourteen registry entries (e.g. a typo, or a key retired from the registry) is still rejected, with the full list of supported keys echoed back in the error.
 
 `user_id` is required on every write (`upsert`/`patch` both reject a missing one with `COMMON_VALIDATION_FAILED`) — every saved row's `created_by_id`/`updated_by_id` is always attributable.
 

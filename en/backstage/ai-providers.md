@@ -2,7 +2,7 @@
 title: AI Providers
 description: Platform-wide catalog of "Ask AI" providers (Claude, ChatGPT, Gemini, ...) with the default prompt and link template that the Purchase Request page uses, editable from one dialog-driven list screen.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T12:40:00.000Z
 tags: book/backstage, ai-providers
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 The **AI Providers** module is the platform-owned catalog behind the "Ask AI" button on the Purchase Request page. Each row is one external assistant (Claude, ChatGPT, Gemini, DeepSeek, Grok, Google Search): its display name, icon, the URL the button opens, and the **default prompt** that gets sent or copied. The catalog used to be hard-coded in the inventory frontend; migration `20261027120000_add_ai_provider` moved it into `tb_ai_provider` and seeded the six defaults. Platform staff edit it here once and the change applies to every business unit, while each BU can still opt providers in/out and override the prompt on its own side.
 
 > **At a Glance**
-> **Screen:** `AiProviderManagement` (+ `AiProviderEditDialog`) &nbsp;·&nbsp; **Route:** `/purchase-request-ai-providers` (old `/ai-providers` redirects to it, `App.tsx:400`) &nbsp;·&nbsp; **Nav:** group `navGroup.ai`, `permission: 'ai_provider.read'`, `feature: 'ai_providers'` (`backstageNav.ts:57`) &nbsp;·&nbsp; **Permission keys:** `ai_provider.read` / `.create` / `.update` / `.delete` &nbsp;·&nbsp; **API:** `/api-system/ai-providers` &nbsp;·&nbsp; **Table:** `tb_ai_provider` &nbsp;·&nbsp; **Sub-pages:** 2 &nbsp;·&nbsp; **e2e suite:** none (`../carmen-backstage-e2e` has no ai-provider spec)
+> **Screen:** `AiProviderManagement` (+ `AiProviderEditDialog`) &nbsp;·&nbsp; **Route:** `/purchase-request-ai-providers` (old `/ai-providers` redirects to it, `App.tsx:400`) &nbsp;·&nbsp; **Nav:** group `navGroup.ai`, `permission: 'ai_provider.read'`, `feature: 'ai_providers'` (`backstageNav.ts:57`) &nbsp;·&nbsp; **Permission keys:** `ai_provider.read` / `.create` / `.update` / `.delete` &nbsp;·&nbsp; **API:** `/api-system/ai-providers` &nbsp;·&nbsp; **Table:** `tb_ai_provider` &nbsp;·&nbsp; **Sub-pages:** 2 &nbsp;·&nbsp; **e2e suite:** read-only smoke only (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §7); no add, edit or delete coverage
 
 ## 1. Overview
 
@@ -98,3 +98,4 @@ All SPA checks pass `BACKSTAGE_SCOPED_RECORD` because the record belongs to no c
 - Micro-service: `apps/micro-cluster/src/cluster/ai-provider/{ai-provider.service.ts,ai-provider.validation.ts}`.
 - Schema: `packages/prisma-shared-schema-backstage/prisma/schema.prisma` (`model tb_ai_provider`) and migration `20261027120000_add_ai_provider`.
 - Related: [Business Units](/en/backstage/business-units), [Feature Flags](/en/backstage/feature-flags).
+- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (added in carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — read-only smoke cover, three cases (TC-AIP-010001–TC-AIP-010003): the page renders its "Purchase Request AI Providers" heading, the sidebar links to `/purchase-request-ai-providers`, and every provider label from `GET /api-system/ai-providers` (first 10) is listed. A read-only guard aborts any write, so no operational button is ever clicked.

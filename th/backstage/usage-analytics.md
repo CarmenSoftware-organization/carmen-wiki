@@ -2,7 +2,7 @@
 title: การวิเคราะห์การใช้งาน (Usage Analytics)
 description: แดชบอร์ด UI telemetry ที่ /analytics (slug usage-analytics) — StatCard, กราฟรายวัน และ Top List ทั้งสองชุด นิยามจาก tb_activity_event พร้อมช่องว่างสิทธิ์ activity_event.read/detail ที่คุม drill-down
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T12:05:00.000Z
 tags: book/backstage, usage-analytics
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -12,14 +12,14 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 **Usage Analytics** คือหน้าเดียว `UsageAnalytics` ที่เข้าถึงได้ที่ route **`/analytics`** — สังเกตว่า route กับ slug ของโมดูลในวิกินี้เอง (`usage-analytics`) ไม่ตรงกัน ผู้อ่านที่ค้นหาคำใดคำหนึ่งจึงควรมาเจอหน้านี้ทั้งคู่ มันคือแดชบอร์ดสรุปแบบอ่านอย่างเดียวของ UI telemetry (การเปิดหน้าและการคลิกที่ตัว frontend เองบันทึกไว้) สร้างจากการเรียก backend ครั้งเดียว คือ `GET /api-system/backstage/analytics/overview` มันมีโมดูลพี่น้องที่แคบกว่า คือ [Activity Events](/th/backstage/activity-events) ที่ `/activity-events` ซึ่งแสดง telemetry ชุดเดียวกันแบบเป็นแถวรายบุคคลแทนที่จะเป็นตัวเลขสรุป — ทั้งสองหน้าถูก gate ด้วยสิทธิ์คนละคีย์ ดูรายละเอียดที่ §4
 
-![การวิเคราะห์การใช้งาน (Usage Analytics) screen](/screenshots/platform/usage-analytics/index.png)
+![การวิเคราะห์การใช้งาน (Usage Analytics) screen](/screenshots/backstage/usage-analytics/index.png)
 
 ## 1. ภาพรวม
 
 หน้านี้ (`UsageAnalytics.tsx` 251 บรรทัด อ่านแบบเต็ม) render จากบนลงล่างดังนี้:
 
 1. page header พร้อมปุ่ม **Export CSV** (ปิดใช้งานระหว่างโหลด)
-2. แถบตัวกรอง: ตัวเลือกช่วงวัน (preset 7/30/90 วัน หรือกำหนดเอง), dropdown Business Unit, dropdown Application, และ dropdown Event type (`click` / `page_view`)
+2. แถบตัวกรอง: ตัวเลือกช่วงวัน (preset 7/30/90 วัน หรือกำหนดเอง), ตัวเลือก Business Unit (ค้นหาฝั่ง server), dropdown Application, และ dropdown Event type (`click` / `page_view`)
 3. banner error ที่แสดงเฉพาะตอน fetch ล้มเหลวเท่านั้น
 4. การ์ดสถิติ **StatCards** ห้าใบ (`events`, `clicks`, `page_views`, `sessions`, `users`)
 5. ด้านล่างนั้น เลือกแสดงอย่างใดอย่างหนึ่งจากสองแบบ: การ์ด **empty-state** เมื่อช่วงที่เลือกไม่มี event เลย หรือ **กราฟพื้นที่รายวัน** พร้อมการ์ด **Top List** สองใบ (Top Pages, Top Elements)
@@ -39,7 +39,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 - backend บังคับให้ต้องมี `from`/`to` เป็น ISO 8601 UTC และถือว่าช่วงเป็นแบบ **half-open**: `server_ts >= from AND server_ts < to` (`buildWhere()` ใน `activity-event.query.ts`) คอลัมน์ที่ใช้ตัดคือ `server_ts` — เวลาที่ platform database บันทึกตอนเขียนแถว — ไม่ใช่ `client_ts` ซึ่งเป็นเวลาที่เบราว์เซอร์รายงานว่า event เกิดขึ้นจริง
 - ช่วงถูกจำกัดไว้ที่ **90 วัน** (`MAX_RANGE_DAYS`, `analytics-range.ts`) บังคับโดย `parseRange()` ซึ่งตอบ `400 Bad Request` ถ้ากว้างเกินนั้น (`analytics-range.ts:17-33`) ฝั่ง frontend มีค่าคงที่เดียวกันสะท้อนไว้ (`utils/analyticsRange.ts:14` คอมเมนต์ "ต้องตรงกับ MAX_RANGE_DAYS ฝั่ง backend") เพื่อปฏิเสธช่วงกำหนดเองที่กว้างเกินตั้งแต่ฝั่ง client ก่อนที่จะยิง request ที่ server จะตอบ 400 อยู่แล้ว
 - ค่าเริ่มต้นตอนโหลดคือ **7 วันล่าสุด** คำนวณจาก `presetRange(7)` (`UsageAnalytics.tsx:30`) ขอบของ preset ถูกตัดที่ **เที่ยงคืนเวลาไทย** ไม่ใช่เที่ยงคืน UTC (`presetRange()`/`tzMidnightToUtc()`, `analyticsRange.ts:72-93`) — คอมเมนต์หัวไฟล์ของมันเองระบุเหตุผล (`analyticsRange.ts:1-7`): ถ้าตัดที่เที่ยงคืน UTC วันแรกและวันสุดท้ายในกราฟจะโผล่มาเป็นวันที่ไม่เต็ม เพราะการจัดกลุ่มรายวันฝั่ง backend ก็กลุ่มตามวันเวลาไทยเช่นกัน (§3.3)
-- มีตัวกรองอีกสามตัวที่ทำให้ช่วงเดียวกัน **แคบลงเท่านั้น ไม่ขยาย**: **Business Unit**, **Application**, และ **Event type** (`click`/`page_view`) dropdown ของ BU และ Application โหลดครั้งเดียวตอน mount จาก `businessUnitService`/`applicationService` จำกัดไว้ที่ `perpage: 100` ทั้งคู่ (`useAnalyticsFilterOptions.ts:32-33`) — fleet ที่มี business unit หรือ application เกิน 100 รายการจะไม่เห็นตัวเลือกครบใน dropdown ทั้งสองนี้ นี่คือขีดจำกัดเชิงโครงสร้างในตัว hook ไม่ใช่ความล้มเหลวขณะทำงาน และไม่ได้ตรวจสอบกับจำนวนจริงของ deployment ใด ๆ
+- มีตัวกรองอีกสามตัวที่ทำให้ช่วงเดียวกัน **แคบลงเท่านั้น ไม่ขยาย**: **Business Unit**, **Application**, และ **Event type** (`click`/`page_view`) ตั้งแต่ 2026-11 (carmen-backstage `ddc1881b`) เพดาน 100 แถวเดิมถูกเอาออก ตัวกรอง Business Unit เป็น `BusinessUnitCodePicker` ที่ค้นหา BU ทั้งหมดฝั่ง server ขณะพิมพ์ และเก็บ **code** ของ BU เป็นค่าตัวกรอง ส่วน dropdown Application ยังโหลดครั้งเดียวตอน mount แต่ `useAnalyticsFilterOptions` ตอนนี้ดึงทุกหน้าของ `applicationService.getAll` (`fetchAllPages` หน้าละ 100 ไม่เกิน 10 หน้า) จึงแสดง application ได้ถึง 1,000 รายการ
 - บน wire ตัวกรอง BU ถูกส่งเป็น `filter_bu_code` ไม่ใช่ `bu_code` — ตั้งใจ คอมเมนต์ของ `analyticsService.ts` เองอธิบายว่า `KeycloakGuard` (ที่ครอบทั้ง controller) จะสาขาตาม *การมีอยู่* ของ query parameter ที่ชื่อ `bu_code` เป๊ะ ๆ แล้วบังคับว่าผู้เรียกต้องเป็นสมาชิกของ BU นั้นหรือเป็น super-admin ไม่งั้นโยน `401` — ซึ่งจะทำให้ทุกการเรียกของ `support_manager` ที่กรองตาม BU โดน 401 และทำให้ทุกคน (แม้แต่ super-admin) ที่พิมพ์รหัสไม่ตรง BU จริงโดน 401 ด้วย ฝั่ง backend controller ก็เขียนคำเตือนเดียวกันซ้ำเหนือพารามิเตอร์ของตัวเอง (`backstage-analytics.controller.ts` คอมเมนต์เหนือ `filter_bu_code` ทั้งสอง route): "อย่า 'จัดระเบียบ' กลับ" เป็น `bu_code`
 
 ### 3.2 การ์ดสถิติทั้งห้าใบ (`summary`)
@@ -173,7 +173,7 @@ permission catalog seed action ของ resource `activity_event` ไว้แ�
 - [Activity Events](/th/backstage/activity-events) — หน้า explorer แสดง event ดิบรายบุคคลที่การ drill-down จาก Top Pages ของหน้านี้พาไป ถูก gate ด้วย `activity_event.detail` (§4.1–§4.2) ใช้ `analyticsService.ts` ร่วมกันและอ่านจากตาราง `tb_activity_event` เดียวกัน
 - [Feature Flags](/th/backstage/feature-flags) — เจ้าของ feature key `usage_analytics` ที่ gate หน้านี้หลังผ่านการตรวจสิทธิ์แล้ว (§4.1)
 - [Backstage Roles](/th/backstage/rbac) — permission catalog และนิยาม role bundle ที่อ้างถึงใน §4
-- [Business Units](/th/backstage/business-units) และ [Applications](/th/backstage/applications) — เป็นแหล่งข้อมูลของ dropdown ตัวกรองสองตัว (§3.1) หน้านี้ไม่ได้เป็นเจ้าของ list ทั้งสอง
+- [Business Units](/th/backstage/business-units) และ [Applications](/th/backstage/applications) — เป็นแหล่งข้อมูลของตัวเลือก BU และ dropdown Application (§3.1) หน้านี้ไม่ได้เป็นเจ้าของ list ทั้งสอง
 
 ## 6. แหล่งอ้างอิง
 
@@ -185,7 +185,7 @@ path ทั้งหมดด้านล่างเป็น `../carmen-backst
 - `../carmen-backstage/src/types/index.ts:1495-1531` — `AnalyticsSummary`, `AnalyticsDaily`, `AnalyticsTopPage`, `AnalyticsTopElement`, `AnalyticsOverview` อยู่ใต้หัวข้อ `tb_activity_event` ของไฟล์เอง
 - `../carmen-backstage/src/utils/analyticsRange.ts` (เต็ม) — `ANALYTICS_TZ`, `MAX_RANGE_DAYS`, `TZ_OFFSET_MS` และคอมเมนต์เรื่อง lockstep กับ backend, `presetRange`/`customRange`/`rangeSpanDays`
 - `../carmen-backstage/src/components/analytics/DateRangeFilter.tsx` — UI preset/กำหนดเอง, การตรวจเพดานช่วงฝั่ง client
-- `../carmen-backstage/src/hooks/useAnalyticsFilterOptions.ts` — การโหลด dropdown BU/Application, เพดาน 100 แถว, เหตุผลของ `Promise.allSettled`
+- `../carmen-backstage/src/hooks/useAnalyticsFilterOptions.ts` — การโหลดตัวเลือก Application (ทุกหน้า ตั้งแต่ `ddc1881b`); `src/components/BusinessUnitCodePicker.tsx` — ตัวกรอง BU แบบค้นหาฝั่ง server
 - `../carmen-backstage/src/utils/csvExport.ts:1-13` — `neutraliseFormulaPrefix()` และ `isValidNegativeNumber()` อ่านจากตัวฟังก์ชันตรง ๆ (ข้อค้นพบเรื่องเครื่องหมายลบใน §3.3); `generateCSV`, `downloadCSV`
 - `../carmen-backstage/src/components/Can.tsx`, `src/components/PrivateRoute.tsx` (ทั้งคู่แบบเต็ม) — ลำดับการ gate สิทธิ์ก่อน feature flag; ผลลัพธ์ `Forbidden`/`ComingSoon`/`NotFound`
 - `../carmen-backstage/src/context/AuthContext.tsx:354-358`, `src/utils/permissions.ts` (เต็ม) — bootstrap escape hatch ของ `hasPermission` และความหมายของ `checkPermission` แบบมี/ไม่มี `clusterId` (§4.2)

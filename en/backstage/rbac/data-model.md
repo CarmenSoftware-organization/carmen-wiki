@@ -2,7 +2,7 @@
 title: Backstage Roles — Data Model
 description: The five RBAC tables — permission catalog, roles, role-permission join, scoped user assignments, super-admin flag — their 2026-07-16 doc_version rollout, and divergences from the SPA shapes.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-02T10:57:17.000Z
 tags: book/backstage, rbac, data-model
 editor: markdown
 dateCreated: 2026-06-10T12:00:00.000Z
@@ -51,6 +51,31 @@ The permission catalog. One row per grantable action; the SPA derives the key st
 - `@@unique([resource, action, deleted_at])` — map `"backstage_permission_resource_action_deleted_at_u"` — one live row per key; a soft-deleted key can be re-introduced
 
 **Indexes:** none beyond the unique map.
+
+**Keys added since 2026-10-27** (`seed.backstage-permission.data.ts`, backend `0439c1646`). The seed's header comment no longer gives a resource count ("23 active resources" was dropped). Nine rows were added:
+
+| Key | Seed description | Used by |
+|---|---|---|
+| `subscription.approve` | Confirm or reject pending license intakes (bind a pushed sale to a BU and issue its licences) | [License Intakes](/en/backstage/license-intakes) confirm/reject |
+| `storage_quota.read` | View per-BU storage usage and quotas | [Storage Usage](/en/backstage/storage-usage), BU Edit storage card (backstage-wide only) |
+| `storage_quota.manage` | Edit per-BU storage quotas, set the exempt flag and trigger a measurement | Storage Usage measure, BU storage card reclaim |
+| `db_object.read` | View the central registry of tenant views, functions and procedures and compare every business unit against it | [DB Objects](/en/backstage/db-objects) list |
+| `db_object.manage` | Create, edit, import and remove definitions in the central registry | DB Objects authoring |
+| `db_object.approve` | Approve a definition in the central registry so it can be applied to business units for real | DB Objects approval |
+| `tenant_reset.apply` | Empty an allow-listed test business unit schema and re-apply its base seeds (irreversible) | `POST api-system/tenant/resets/:bu_id` (no SPA screen) |
+| `customer.read` | View customers (AR numbers) and the business units they pay for | [Customers](/en/backstage/customers) |
+| `customer.manage` | Create, edit and delete customers and link business units to them | Customers writes, BU-to-customer link |
+
+**Seeded role grants for the new keys** (`seed.backstage-role-permission.data.ts`):
+
+| Role | Gains |
+|---|---|
+| Backstage Admin | `db_object.*`, `storage_quota.*`, `customer.*`, and `subscription.approve` through its existing `subscription.*` wildcard |
+| Support Manager | `subscription.approve` (by name; owner decision 2026-10-29), `storage_quota.read`, `customer.read`, `customer.manage` |
+| Support Staff | `customer.read` |
+| Security Officer | none |
+
+`tenant_reset.apply` is granted to **no** role on purpose. The seed comment says only the deploy token or a super admin may wipe a BU.
 
 ### 2.2 `tb_backstage_role`
 
@@ -225,6 +250,7 @@ REST surface consumed by the SPA services (`roleService.ts`, `permissionService.
 
 **Primary (source of truth):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` (backend origin/main `c9d788829`, 2026-10-27) — models `tb_backstage_permission` (line 1288), `tb_backstage_role` (line 1307), `tb_backstage_role_tb_permission` (line 1327), `tb_user_tb_backstage_role` (line 1348), `tb_backstage_super_admin` (line 1371). Line numbers re-read 2026-10-27; they shift whenever other modules add tables earlier in the file.
+- `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/seed.backstage-permission.data.ts` and `seed.backstage-role-permission.data.ts` (backend `0439c1646`, 2026-12-02) — the key catalogue rows and role grants added since 2026-10-27 (§2.1).
 
 **Secondary (consumer shape):**
 - `../carmen-backstage/src/types/index.ts` — `Role`, `PermissionCatalogItem`, `UserRoleAssignment`, `Scope`, `EffectivePermissions`, `RolesSummaryData`.

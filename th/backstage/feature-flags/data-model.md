@@ -1,8 +1,8 @@
 ---
 title: แฟล็กฟีเจอร์ — โมเดลข้อมูล (Data Model)
-description: FEATURE_CATALOG ฝั่ง frontend (28 รายการที่ gate ได้), แถว feature_flags ใน tb_backstage_config ที่ใช้ร่วมกัน และคู่ REST เฉพาะทาง (PUT เท่านั้น ไม่มี PATCH) ที่อ่านและเขียนมัน
+description: FEATURE_CATALOG ฝั่ง frontend (35 รายการที่ gate ได้), แถว feature_flags ใน tb_backstage_config ที่ใช้ร่วมกัน และคู่ REST เฉพาะทาง (PUT เท่านั้น ไม่มี PATCH) ที่อ่านและเขียนมัน
 published: true
-date: 2026-10-29T05:00:00.000Z
+date: 2026-12-02T11:02:29.000Z
 tags: book/backstage, feature-flags, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -11,14 +11,14 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 # แฟล็กฟีเจอร์ — โมเดลข้อมูล (Data Model)
 
 > **At a Glance**
-> **ที่เก็บข้อมูล:** หนึ่งแถวของตาราง `tb_backstage_config` ที่ใช้ร่วมกัน `key = 'feature_flags'` — ตัว entity เองบันทึกไว้แบบเต็มที่[Backstage Config](/th/backstage/backstage-config/data-model) §2 หน้านี้ครอบคลุมเฉพาะส่วนที่เจาะจงกับคีย์นี้ &nbsp;·&nbsp; **รูปร่าง:** `Record<string, 'active' | 'inactive' | 'hide'>` แบบฟรีฟอร์ม (`FeatureFlagsConfigSchema` เป็น Zod `record` ไม่ใช่ object) — คีย์เดียวใน registry ที่ไม่มีรายชื่อฟิลด์ตายตัว และนั่นคือเหตุผลว่าทำไมมันเป็นคีย์เดียวที่ `PATCH` ไม่ได้เลย (§4) &nbsp;·&nbsp; **แหล่งความจริงว่า *มีอะไรบ้าง*:** `FEATURE_CATALOG` ฝั่ง frontend (`src/constants/featureFlags.ts`) 28 รายการ — backend เก็บแค่สถานะ ไม่เคยตรวจชื่อคีย์กับแค็ตตาล็อกใดเลย &nbsp;·&nbsp; **เข้าถึงได้ผ่านคู่ของตัวเองเท่านั้น:** `GET`/`PUT /api-system/backstage/feature-flags` ไม่ใช่ผ่าน `/api-system/backstage/configs` ทั่วไป (§4)
+> **ที่เก็บข้อมูล:** หนึ่งแถวของตาราง `tb_backstage_config` ที่ใช้ร่วมกัน `key = 'feature_flags'` — ตัว entity เองบันทึกไว้แบบเต็มที่[Backstage Config](/th/backstage/backstage-config/data-model) §2 หน้านี้ครอบคลุมเฉพาะส่วนที่เจาะจงกับคีย์นี้ &nbsp;·&nbsp; **รูปร่าง:** `Record<string, 'active' | 'inactive' | 'hide'>` แบบฟรีฟอร์ม (`FeatureFlagsConfigSchema` เป็น Zod `record` ไม่ใช่ object) — คีย์เดียวใน registry ที่ไม่มีรายชื่อฟิลด์ตายตัว และนั่นคือเหตุผลว่าทำไมมันเป็นคีย์เดียวที่ `PATCH` ไม่ได้เลย (§4) &nbsp;·&nbsp; **แหล่งความจริงว่า *มีอะไรบ้าง*:** `FEATURE_CATALOG` ฝั่ง frontend (`src/constants/featureFlags.ts`) 35 รายการ — backend เก็บแค่สถานะ ไม่เคยตรวจชื่อคีย์กับแค็ตตาล็อกใดเลย &nbsp;·&nbsp; **เข้าถึงได้ผ่านคู่ของตัวเองเท่านั้น:** `GET`/`PUT /api-system/backstage/feature-flags` ไม่ใช่ผ่าน `/api-system/backstage/configs` ทั่วไป (§4)
 
 > **Source of truth:** แค็ตตาล็อกฝั่ง frontend ที่นิยามว่ามีอะไร gate ได้บ้าง และ schema/controller ฝั่ง backend ที่เก็บและให้บริการมัน อ่านสิ่งเหล่านี้ก่อนเสมอเมื่อเขียนหรืออัปเดตหน้านี้:
 > - `../carmen-backstage/src/constants/featureFlags.ts`
 > - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/backstage-config/backstage-config.schema.ts`
 > - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/feature_flags/feature_flags.controller.ts`
 >
-> ยืนยันกับ `carmen-turborepo-backend` HEAD `937cf5ac4` (2026-09-06) และ `carmen-backstage` HEAD `157a65e` (2026-09-04)
+> ยืนยันกับ `carmen-turborepo-backend` HEAD `937cf5ac4` (2026-09-06) และ `carmen-backstage` HEAD `157a65e` (2026-09-04) แค็ตตาล็อก (§3) และค่าเริ่มต้นตอน fallback (§5, §6) ตรวจซ้ำกับ `carmen-backstage` `d0ee59d1` และ `carmen-turborepo-backend` `0439c1646` (2026-12-02)
 
 ## 1. ภาพรวม
 
@@ -35,42 +35,49 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 3. `FEATURE_CATALOG` — ทุกคีย์ แบบเต็ม
 
-นิยามไว้ที่เดียว `../carmen-backstage/src/constants/featureFlags.ts:47-88` มี 28 รายการ — ยืนยันโดยนับจากอาร์เรย์จริง และตรวจไขว้กับ union ของทุกค่า `feature:` ที่ใช้ทั้งใน `backstageNav.ts` (24 คีย์) และ `clusterAdminNav.ts` (4 คีย์): ทั้งสองชุดตรงกันเป๊ะ จึงไม่มีอะไรในไฟล์ nav ทั้งสองที่อ้างคีย์ที่แค็ตตาล็อกไม่นิยาม และแค็ตตาล็อกก็ไม่มีคีย์ที่ไม่มีแถวเมนูจริงใช้เลย ทั้ง 28 คีย์ default เป็น `active` — คอมเมนต์ของไฟล์เองระบุว่านี่เป็นความตั้งใจ: "a deploy must never hide anything on its own" (บรรทัด 36-37)
+นิยามไว้ที่เดียว `../carmen-backstage/src/constants/featureFlags.ts` (`FEATURE_CATALOG`) มี 35 รายการ ณ `carmen-backstage` `d0ee59d1` (2026-12-02) นับจากอาร์เรย์จริงและตรวจไขว้กับทุกค่า `feature:` ใน `backstageNav.ts` (29 คีย์ไม่ซ้ำ; `sql_workbench` ใช้สองแถวคือ SQL Workbench และ DB Objects) และ `clusterAdminNav.ts` (4 คีย์) ไม่มีไฟล์ nav ไหนอ้างคีย์ที่แค็ตตาล็อกไม่นิยาม แต่ด้านกลับไม่จริงแล้ว: **`license_ai_credit` และ `license_storage_quota` ไม่ได้คุมแถวเมนูใดเลย** หน้าต่าง ๆ อ่านค่าผ่าน `useFeature()` เพื่อซ่อนการ์ด แท็บ คอลัมน์ และฟิลด์ มีคีย์เพิ่มเจ็ดตัวจากที่นับไว้ 28 ตัวเมื่อ 2026-10-27: `tenant_seeds`, `dashboard_templates` และ `ai_providers` (มีในโค้ดแล้วตอนนั้นแต่หน้านี้ตกไป) บวก `customers`, `license_intakes`, `license_ai_credit` และ `license_storage_quota` คอมเมนต์ของไฟล์ยังระบุว่าทุกคีย์ default เป็น `active` โดยเจตนา ("a deploy must never hide anything on its own") โดยมีข้อยกเว้นที่ระบุชื่อสองตัว: `license_ai_credit` และ `license_storage_quota` default เป็น **`hide`** ตามที่เจ้าของสั่งเมื่อ 2026-11-19 AI credit ซ่อนไว้จนกว่าจะมีฟีเจอร์ OCR ที่ใช้เครดิตจริง ส่วนโควตา DB ซ่อนไว้จนกว่าจะพร้อมขาย ระหว่างที่ `license_storage_quota` ไม่ใช่ `active` gateway ก็ถือว่าโควตา DB ไม่จำกัดด้วย (หน้า landing §4.3)
 
-| # | คีย์ | ป้ายชื่อเมนู | Console | `groupKey` |
-| - | --- | --- | --- | --- |
-| 1 | `clusters` | Clusters | Platform | `navGroup.organization` |
-| 2 | `business_units` | Business Units | Platform | `navGroup.organization` |
-| 3 | `tenant_migrations` | Tenant Migrations | Platform | `navGroup.organization` |
-| 4 | `tenant_imports` | Data Import | Platform | `navGroup.organization` |
-| 5 | `users` | Users | Platform | `navGroup.organization` |
-| 6 | `licenses` | Licenses | Platform | `navGroup.licenseManagement` |
-| 7 | `license_feature_groups` | License Feature Groups | Platform | `navGroup.licenseManagement` |
-| 8 | `license_features` | License Features | Platform | `navGroup.licenseManagement` |
-| 9 | `report_templates` | Report Templates | Platform | `navGroup.content` |
-| 10 | `report_form_groups` | Form Groups | Platform | `navGroup.content` |
-| 11 | `news` | News | Platform | `navGroup.content` |
-| 12 | `broadcasts` | Broadcasts | Platform | `navGroup.content` |
-| 13 | `usage_analytics` | Usage Analytics | Platform | `navGroup.analytics` |
-| 14 | `activity_events` | Activity Events | Platform | `navGroup.analytics` |
-| 15 | `cronjobs` | Scheduled Jobs | Platform | `navGroup.scheduling` |
-| 16 | `applications` | Applications | Platform | `navGroup.backstage` |
-| 17 | `email_settings` | Email Settings | Platform | `navGroup.backstage` |
-| 18 | `backstage_config` | Backstage Config | Platform | `navGroup.backstage` |
-| 19 | `backstage_roles` | Platform Roles | Platform | `navGroup.backstage` |
-| 20 | `super_admins` | Super Admins | Platform | `navGroup.backstage` |
-| 21 | `user_backstage` | Platform Users | Platform | `navGroup.backstage` |
-| 22 | `backstage_migrations` | Backstage Migrations | Platform | `navGroup.database` |
-| 23 | `sql_workbench` | SQL Workbench | Platform | `navGroup.database` |
-| 24 | `database_pools` | Database Pools | Platform | `navGroup.database` |
-| 25 | `cluster_admin_cluster` | Cluster | Cluster admin | `navGroup.clusterAdmin` |
-| 26 | `cluster_admin_business_units` | Business Units | Cluster admin | `navGroup.clusterAdmin` |
-| 27 | `cluster_admin_licenses` | Licenses | Cluster admin | `navGroup.clusterAdmin` |
-| 28 | `cluster_admin_users` | Users | Cluster admin | `navGroup.clusterAdmin` |
+| # | คีย์ | ป้ายชื่อเมนู | Console | `groupKey` | ค่าเริ่มต้น |
+| - | --- | --- | --- | --- | --- |
+| 1 | `clusters` | Clusters | Backstage | `navGroup.organization` | `active` |
+| 2 | `business_units` | Business Units | Backstage | `navGroup.organization` | `active` |
+| 3 | `tenant_migrations` | Tenant Migrations | Backstage | `navGroup.organization` | `active` |
+| 4 | `tenant_seeds` | Tenant Seed Data | Backstage | `navGroup.organization` | `active` |
+| 5 | `tenant_imports` | Data Import | Backstage | `navGroup.organization` | `active` |
+| 6 | `users` | Users | Backstage | `navGroup.organization` | `active` |
+| 7 | `customers` | Customers | Backstage | `navGroup.organization` | `active` |
+| 8 | `licenses` | Licenses | Backstage | `navGroup.licenseManagement` | `active` |
+| 9 | `license_feature_groups` | License Modules | Backstage | `navGroup.licenseManagement` | `active` |
+| 10 | `license_features` | License Features | Backstage | `navGroup.licenseManagement` | `active` |
+| 11 | `license_intakes` | License Intakes | Backstage | `navGroup.licenseManagement` | `active` |
+| 12 | `license_ai_credit` | License AI Credit (ไม่มีแถวเมนู) | Backstage | `navGroup.licenseManagement` | **`hide`** |
+| 13 | `license_storage_quota` | License DB Quota (ไม่มีแถวเมนู) | Backstage | `navGroup.licenseManagement` | **`hide`** |
+| 14 | `report_templates` | Report Templates | Backstage | `navGroup.content` | `active` |
+| 15 | `report_form_groups` | Form Groups | Backstage | `navGroup.content` | `active` |
+| 16 | `dashboard_templates` | Dashboard Templates | Backstage | `navGroup.content` | `active` |
+| 17 | `news` | News | Backstage | `navGroup.content` | `active` |
+| 18 | `broadcasts` | Broadcasts | Backstage | `navGroup.content` | `active` |
+| 19 | `ai_providers` | Purchase Request AI Providers | Backstage | `navGroup.ai` | `active` |
+| 20 | `usage_analytics` | Usage Analytics | Backstage | `navGroup.analytics` | `active` |
+| 21 | `activity_events` | Activity Events | Backstage | `navGroup.analytics` | `active` |
+| 22 | `cronjobs` | Scheduled Jobs | Backstage | `navGroup.scheduling` | `active` |
+| 23 | `applications` | Applications | Backstage | `navGroup.backstage` | `active` |
+| 24 | `email_settings` | Email Settings | Backstage | `navGroup.backstage` | `active` |
+| 25 | `backstage_config` | Backstage Config | Backstage | `navGroup.backstage` | `active` |
+| 26 | `backstage_roles` | Backstage Roles | Backstage | `navGroup.backstage` | `active` |
+| 27 | `super_admins` | Super Admins | Backstage | `navGroup.backstage` | `active` |
+| 28 | `user_backstage` | Backstage Users | Backstage | `navGroup.backstage` | `active` |
+| 29 | `backstage_migrations` | Backstage Migrations | Backstage | `navGroup.database` | `active` |
+| 30 | `sql_workbench` | SQL Workbench | Backstage | `navGroup.database` | `active` |
+| 31 | `database_pools` | Database Pools | Backstage | `navGroup.database` | `active` |
+| 32 | `cluster_admin_cluster` | Cluster | Cluster admin | `navGroup.clusterAdmin` | `active` |
+| 33 | `cluster_admin_business_units` | Business Units | Cluster admin | `navGroup.clusterAdmin` | `active` |
+| 34 | `cluster_admin_licenses` | Licenses | Cluster admin | `navGroup.clusterAdmin` | `active` |
+| 35 | `cluster_admin_users` | Users | Cluster admin | `navGroup.clusterAdmin` | `active` |
 
-แถว 25-28 เป็น **namespace คีย์แยกต่างหากจากฝั่ง platform console** ถึงแม้สามในสี่จะมีป้ายชื่อเมนูตรงกันเป๊ะกับแถวฝั่ง platform (`business_units`/`Business Units`, `licenses`/`Licenses`, `users`/`Users`) — คอมเมนต์ของ `clusterAdminNav.ts` เองระบุตรง ๆ ว่า "คีย์ของฝั่งนี้แยกจากของ platform ที่ชื่อเมนูซ้ำกัน" (บรรทัด 12) การตั้ง `business_units` เป็น `hide` ลบแค่แถว **Business Units** ของ platform console เท่านั้น แถว **Business Units** ของ cluster-admin console ยังคง render อยู่จนกว่า `cluster_admin_business_units` จะถูกตั้งแยกต่างหาก ไม่มีคีย์ไหนคุมทั้งสองพร้อมกัน
+แถว 32-35 เป็น **namespace คีย์แยกต่างหากจากฝั่ง platform console** ถึงแม้สามในสี่จะมีป้ายชื่อเมนูตรงกันเป๊ะกับแถวฝั่ง platform (`business_units`/`Business Units`, `licenses`/`Licenses`, `users`/`Users`) — คอมเมนต์ของ `clusterAdminNav.ts` เองระบุตรง ๆ ว่า "คีย์ของฝั่งนี้แยกจากของ platform ที่ชื่อเมนูซ้ำกัน" (บรรทัด 12) การตั้ง `business_units` เป็น `hide` ลบแค่แถว **Business Units** ของ platform console เท่านั้น แถว **Business Units** ของ cluster-admin console ยังคง render อยู่จนกว่า `cluster_admin_business_units` จะถูกตั้งแยกต่างหาก ไม่มีคีย์ไหนคุมทั้งสองพร้อมกัน
 
-**ไม่มีในรายการนี้:** มีแค่ **Feature Flags** เท่านั้นที่ไม่มี feature key เลย จึงเป็นแถวเมนูเดียวที่ไม่มีบรรทัดในตารางนี้ (`/backstage/features` gate ด้วย permission เท่านั้น §4 ของหน้า landing) **Super Admins** ไม่ใช่ข้อยกเว้นตัวที่สอง — มันมี feature key ของตัวเอง `feature: 'super_admins'` (แถวที่ 20) และ gate ผ่าน `hide`/`inactive` เหมือนทุกแถวอื่นในตารางนี้เป๊ะ สิ่งที่ทำให้แถวนี้พิเศษคือมันมีด่าน**ที่สองแยกต่างหาก**ซ้อนทับอยู่บนนั้น: `superAdminOnly` ซึ่งตรวจที่ระดับ nav และไม่เกี่ยวกับ feature flag เลย สองกลไกนี้ซ้อนกัน ไม่ใช่แทนที่กัน — session ที่ไม่มีสถานะ super-admin จะไม่เห็นแถวนี้เลยไม่ว่า `super_admins` จะถูกตั้งเป็นอะไร และสำหรับ session ที่มีสถานะ super-admin `super_admins` ก็ยังสั่ง `hide` แถวนี้หรือทำให้เป็น `comingSoon` ได้เหมือนคีย์อื่นทุกตัว
+**ไม่มีในรายการนี้:** แถวเมนูที่ gate ด้วย permission สองแถวไม่มี feature key จึงไม่มีบรรทัดในตารางนี้ คือ **Feature Flags** (`/backstage/features` โดยเจตนา §2 ของหน้า landing) และตั้งแต่ 2026-11 คือ **Storage Usage** (`/storage-usage`, `storage_quota.read` พร้อม `widePermission`; ไม่มีคอมเมนต์ในซอร์สอธิบายเหตุผล) **Super Admins** ไม่ใช่ข้อยกเว้น — มันมี feature key ของตัวเอง `feature: 'super_admins'` (แถวที่ 27) และ gate ผ่าน `hide`/`inactive` เหมือนทุกแถวอื่นในตารางนี้เป๊ะ สิ่งที่ทำให้แถวนี้พิเศษคือมันมีด่าน**ที่สองแยกต่างหาก**ซ้อนทับอยู่บนนั้น: `superAdminOnly` ซึ่งตรวจที่ระดับ nav และไม่เกี่ยวกับ feature flag เลย สองกลไกนี้ซ้อนกัน ไม่ใช่แทนที่กัน — session ที่ไม่มีสถานะ super-admin จะไม่เห็นแถวนี้เลยไม่ว่า `super_admins` จะถูกตั้งเป็นอะไร และสำหรับ session ที่มีสถานะ super-admin `super_admins` ก็ยังสั่ง `hide` แถวนี้หรือทำให้เป็น `comingSoon` ได้เหมือนคีย์อื่นทุกตัว
 
 ## 4. กลไกฝั่งเขียน — ตรวจสองครั้งอิสระต่อกัน และ PUT เท่านั้น
 
@@ -89,7 +96,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 | Consumer | โปรเซส | ทำอะไรกับ `hide` / `inactive` / `active` |
 | --- | --- | --- |
-| `FeatureFlagProvider` (`FeatureFlagContext.tsx`) | Frontend ทั้งแอป | ดึงแมปทั้งใบแค่ **สองครั้ง** ต่อ session ของ browser — ครั้งแรกตอน mount ถ้ามี token อยู่ใน `localStorage` แล้ว (บรรทัด 49-62) และอีกครั้งตอน `login()` — ไม่เคย poll ไม่เคยถูก consumer ตัวไหนด้านล่างดึงซ้ำเอง ทุกตัวอ่านจาก object `states` เดียวกันในหน่วยความจำ การดึงที่ล้มเหลวจะถูกจับแล้วแทนที่ด้วย `DEFAULT_FEATURE_STATES` (ทุกคีย์ในแค็ตตาล็อกเป็น `active`) แบบเงียบ ๆ ไม่มี toast ตั้งใจ: "an ordinary user can do nothing about it... and the app still works" (บรรทัด 23-27) `flagOf(key)` กับคีย์ที่ไม่รู้จักคืน `'active'` (บรรทัด 65) — คีย์ที่พิมพ์ผิดจะไม่มีทางซ่อนแถวเมนูได้ |
+| `FeatureFlagProvider` (`FeatureFlagContext.tsx`) | Frontend ทั้งแอป | ดึงแมปทั้งใบแค่ **สองครั้ง** ต่อ session ของ browser — ครั้งแรกตอน mount ถ้ามี token อยู่ใน `localStorage` แล้ว (บรรทัด 49-62) และอีกครั้งตอน `login()` — ไม่เคย poll ไม่เคยถูก consumer ตัวไหนด้านล่างดึงซ้ำเอง ทุกตัวอ่านจาก object `states` เดียวกันในหน่วยความจำ การดึงที่ล้มเหลวจะถูกจับแล้วแทนที่ด้วย `DEFAULT_FEATURE_STATES` (ทุกคีย์ในแค็ตตาล็อกเป็น `defaultState` ของตัวเอง: `active` ยกเว้น `license_ai_credit` และ `license_storage_quota` ที่เป็น `hide`) แบบเงียบ ๆ ไม่มี toast ตั้งใจ: "an ordinary user can do nothing about it... and the app still works" (บรรทัด 23-27) `flagOf(key)` กับคีย์ที่ไม่รู้จักคืน `'active'` (บรรทัด 65) — คีย์ที่พิมพ์ผิดจะไม่มีทางซ่อนแถวเมนูได้ |
 | `buildBackstageNav()` (`backstageNav.ts:85-103`) | Frontend, sidebar ฝั่ง platform | กรอง `ALL_BACKSTAGE_NAV_ITEMS`: แถวที่ `feature` resolve เป็น `hide` จะถูกตัดออกจากอาร์เรย์ทั้งหมด (บรรทัด 98); แถวที่ resolve เป็น `inactive` ยังอยู่ตำแหน่งเดิมในอาร์เรย์ แต่ได้ `comingSoon: true` เพิ่มมา (บรรทัด 100-102) แถวที่ไม่มี `feature` key เลย — เช่นแถวของ Feature Flags เอง — ผ่านทั้งสองเงื่อนไขเสมอโดยไม่มีเงื่อนไข |
 | `buildClusterAdminNav()` (`clusterAdminNav.ts:22-26`) | Frontend, sidebar ฝั่ง cluster-admin | ตรรกะ hide-แล้ว-map-เป็น-comingSoon **เหมือนกันเป๊ะ** แต่ implement แยกต่างหาก ไม่ได้ใช้ helper ร่วมกับ `buildBackstageNav()` — ยืนยันโดยอ่านทั้งสองฟังก์ชันเต็ม เป็นบล็อกโค้ด 4-6 บรรทัดสองบล็อกที่แยกกัน ไม่ใช่ utility ตัวเดียวที่ใช้ร่วมกัน การเปลี่ยนพฤติกรรมของ filter หนึ่งในอนาคต (เช่นเพิ่มสถานะที่สี่) ต้องไปแก้ทั้งสองด้วยมือ |
 | `navGroups` ของ `Sidebar.tsx` (บรรทัด 105-114) | Frontend, ทั้งสอง sidebar | จัดกลุ่มอาร์เรย์ **ที่ผ่านการกรองแล้ว** (หลังตัด `hide` ออก) เป็นหัวข้อตามแถวที่ `groupKey` ซ้ำกันติด ๆ ด้วยลูปแบบ "คีย์เดียวกับ item ก่อนหน้า → กลุ่มเดียวกัน ไม่งั้นเริ่มกลุ่มใหม่" เหมือนกันเป๊ะกับที่ `groups` useMemo ของ `FeatureFlagManagement.tsx` เอง (consumer ของ `featureFlags.ts`, บรรทัด 58-66) ทำสำหรับ layout การ์ดของหน้าตั้งค่าเอง — เป็นการ implement อัลกอริทึมเดียวกันสองครั้งอิสระต่อกัน ยืนยันโดยอ่านทั้งสองไฟล์ แถวที่เป็น `comingSoon` จะ render เป็น `<div>` ที่ไม่ใช่ `<Link>` และมี `aria-disabled="true"` — คอมเมนต์ของ component เองระบุว่านี่ตั้งใจ: `<Link>` ที่ปิด `pointer-events` ยังโฟกัสด้วยแป้นพิมพ์และกด Enter ได้อยู่ ซึ่งการ disable ด้วย CSS เฉย ๆ จะกันไม่ได้ (`Sidebar.tsx`, คอมเมนต์เหนือ branch `comingSoon`) |
@@ -101,7 +108,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 | --- | --- |
 | admin สองคนเปิดหน้า Feature Flags พร้อมกัน แต่ละคนแก้คนละคีย์ แล้วทั้งคู่กด Save | `PUT` ที่มาถึงทีหลังชนะเด็ดขาด — มันส่งร่างของตัวเองทั้งใบ (ตั้งต้นจากแมปตอนที่หน้าของ admin คนนั้นโหลด) เขียนทับการเปลี่ยนแปลงที่ admin คนแรก save ไปแล้วอย่างเงียบ ๆ สำหรับคีย์ที่คนที่สองไม่ได้แตะเลย ไม่มีการ merge ไม่มีการตรวจ conflict และไม่มีการตรวจ version (§4) — นี่คือพฤติกรรม last-write-wins-on-the-whole-map ปกติที่ทุกคีย์ของ `tb_backstage_config` มี (บันทึกไว้แบบทั่วไปที่[Backstage Config — Data Model](/th/backstage/backstage-config/data-model) §6) เห็นผลชัดกว่าที่นี่เพราะ *ทั้งแมป* คือค่าของคีย์เดียว ไม่ใช่หนึ่งใน namespace หลายตัว |
 | คีย์หนึ่งถูกเอาออกจาก `FEATURE_CATALOG` ใน frontend release รุ่นถัดไป แต่สถานะของมันเคยถูก save ไว้ก่อนหน้า | `isFeatureKey()` คืน `false` ให้มัน การคำนวณ `orphans` ของหน้า Feature Flags เอง (`FeatureFlagManagement.tsx:44-47`) จะแสดงมันในการ์ด "Unknown keys" แยกต่างหาก พร้อมปุ่ม Remove การลบแค่แก้ `draft` ในหน่วยความจำ (`setDraft`, บรรทัด 163-168) — แถวจริงยังไม่ถูกลบจาก backend จนกว่าจะ Save ครั้งถัดไป เพราะ `PUT` แทนที่แมปทั้งใบเสมอ (§4) ก่อนหน้านั้น การ refresh หน้าโดยไม่ save จะทำให้คีย์กำพร้ากลับมาทันที |
-| request `GET /api-system/backstage/feature-flags` ล้มเหลว (network error, backend ล่ม) | ทุก consumer ใน §5 fallback ไปที่ `DEFAULT_FEATURE_STATES` — ทุกคีย์ในแค็ตตาล็อกเป็น `active` — แบบเงียบ ๆ โดย `isReady` ยังคงเปลี่ยนเป็น `true` เพื่อไม่ให้หน้าไหนค้างที่ loader รอ request ที่ล้มเหลวไปแล้ว (`FeatureFlagContext.tsx:41-46`) ผลจริงคือความล้มเหลวในการเข้าถึง endpoint นี้ทำให้ **ทั้งผลิตภัณฑ์ดูเหมือนเปิดใช้งานเต็มที่** ไม่ใช่ซ่อนบางส่วน |
+| request `GET /api-system/backstage/feature-flags` ล้มเหลว (network error, backend ล่ม) | ทุก consumer ใน §5 fallback ไปที่ `DEFAULT_FEATURE_STATES` — ทุกคีย์เป็นค่าเริ่มต้นของตัวเอง คือ `active` ยกเว้นคีย์ licence สองตัวที่เป็น `hide` — แบบเงียบ ๆ โดย `isReady` ยังคงเปลี่ยนเป็น `true` เพื่อไม่ให้หน้าไหนค้างที่ loader รอ request ที่ล้มเหลวไปแล้ว (`FeatureFlagContext.tsx:41-46`) ผลจริงคือความล้มเหลวในการเข้าถึง endpoint นี้ทำให้ทุกแถวเมนูดูเหมือนเปิดใช้งาน ไม่ใช่ซ่อนบางส่วน ส่วน UI ของ AI credit และโควตา DB ยังซ่อนอยู่เพราะค่าเริ่มต้นเป็น `hide` เมื่อดึงสำเร็จ ค่าจาก backend จะทับค่าเริ่มต้นทีละคีย์ (`{ ...DEFAULT_FEATURE_STATES, ...remote }`) ดังนั้นแมปที่บันทึกไว้แต่ยังไม่มีสองคีย์ใหม่ก็ยังซ่อนสองส่วนนั้นอยู่ |
 | `PUT` สองตัวแข่งกันบนคีย์ที่ยังไม่เคยบันทึก (ยังไม่มีแถวสำหรับ `feature_flags`) | รูปแบบ `findFirst`-แล้ว-`create`/`update` ของ `BackstageConfigService.upsert()` (บันทึกไว้สำหรับตารางที่ใช้ร่วมกันที่[Backstage Config — Data Model](/th/backstage/backstage-config/data-model) §2) ใช้เหมือนกันที่นี่: ทั้งคู่อาจเห็นว่ายังไม่มีแถวแล้วทั้งคู่ `create()` เหลือแถวที่ยังไม่ถูกลบสองแถวสำหรับ `key = 'feature_flags'` ตัวอ่านทุกตัว (`findOne` และ handler `GET` ของคีย์นี้เอง) จะเอาแถวที่อัปเดตล่าสุด อาการที่เห็นจริงคือแถวที่เก่ากว่าจากสองแถวหายไปเงียบ ๆ ไม่ใช่ error — ไม่ใช่สิ่งที่โค้ดของคีย์นี้เองป้องกันเป็นพิเศษ |
 | ค่าที่ไม่ใช่ `'active'`/`'inactive'`/`'hide'` ไปถึงการเรียก `flagOf()` (เช่นแถวที่แก้ในฐานข้อมูลตรง ๆ) | การตรวจของ `PUT` ฝั่ง gateway (§4) กันไม่ให้สิ่งนี้ถูก *save* ผ่าน UI ของผลิตภัณฑ์เองได้ แต่ไม่ได้ย้อนแก้แถวที่ถูกแก้ในฐานข้อมูลตรง ๆ `flagOf()` ไม่มีการตรวจสอบตอน runtime เลยนอกจาก type ของ TypeScript สตริงที่ไม่คาดคิดจะไม่ถูกมองว่าเป็น `'hide'` หรือ `'inactive'` โดยทุกการเปรียบเทียบ `!== 'hide'` / `=== 'inactive'` ใน §5 ซึ่งหมายความว่ามันจะทำงานเหมือน `'active'` ทุกที่โดยไม่เคยถูกตรวจว่าเป็นเช่นนั้นจริง — ไม่ได้ยืนยันกับฐานข้อมูลจริง เป็นการให้เหตุผลจาก operator เปรียบเทียบเท่านั้น |
 

@@ -2,7 +2,7 @@
 title: งานตามกำหนดเวลา — โมเดลข้อมูล (Data Model)
 description: ตารางฟิลด์เต็มของ "CRONJOBS"."Cronjob" (เป็นของ migration SQL ของ micro-cronjobs เอง ไม่ใช่ Prisma) รูปแบบ config ของแต่ละประเภทงาน กลไกของ scheduler และจุดที่จะเห็นว่า run ไหนล้มเหลว
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-02T11:32:30.000Z
 tags: book/backstage, cronjobs, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -12,8 +12,8 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 > **แหล่งความจริง:** อ่านสิ่งเหล่านี้ก่อนแก้ไขหน้านี้
 > - `../micro-cronjobs/internal/model/cronjob.go` — struct ของ Go และการ map คอลัมน์แบบ GORM (อ่านแบบเต็ม)
-> - `../micro-cronjobs/migrations/*.up.sql` — ทุกการเปลี่ยน DDL ของ `"CRONJOBS"."Cronjob"` ตามลำดับ (อ่านครบทั้งเก้าไฟล์)
-> - `../micro-cronjobs/internal/executor/{executor.go,report.go,notification.go,cleanup.go,dashboard.go,activity_rollup.go,activity_retention.go,gl_run_due.go,pos_simphony_pull.go}` — เป้าหมาย dispatch ทั้งแปด (สองตัวสุดท้ายสร้างจากคอนโซลไม่ได้, §3.7)
+> - `../micro-cronjobs/migrations/*.up.sql` — ทุกการเปลี่ยน DDL ของ `"CRONJOBS"."Cronjob"` ตามลำดับ (อ่านครบทั้งสิบเอ็ดไฟล์)
+> - `../micro-cronjobs/internal/executor/{executor.go,report.go,notification.go,cleanup.go,dashboard.go,activity_rollup.go,activity_retention.go,gl_run_due.go,pos_simphony_pull.go,storage_measure.go,ai_credit_expire.go}` — เป้าหมาย dispatch ทั้งสิบ (สี่ตัวสุดท้ายสร้างจากคอนโซลไม่ได้, §3.7)
 > - `../micro-cronjobs/internal/model/skipped.go` — `SkippedError` ที่ทำให้ run ของรายงานที่ถูกปฏิเสธไม่ถูก retry (§4.3)
 > - `../micro-cronjobs/internal/scheduler/scheduler.go`, `cmd/server/main.go` — polling, retry, timezone (อ่านแบบเต็ม)
 > - `../micro-cronjobs/internal/handler/cronjob_handler.go`, `internal/repository/cronjob_repo.go` — REST surface และเส้นทางเขียนระดับแถว (อ่านแบบเต็ม)
@@ -65,10 +65,12 @@ skeleton ที่ seed ไว้ของหน้านี้ชี้ไป�
 6. `20260824100000_add_notify_at_column.up.sql` — เพิ่ม `"notifyAt"` ย้ายค่าเดิม (ถ้ามี) ออกจาก `jobData->schedule_config->notify_time` (backfill เฉพาะที่ตรงรูปแบบ `HH:mm` อยู่แล้ว) แล้วลบ key นั้นออกจาก `jobData`
 7. `20260902104533_add_doc_version.up.sql` — เพิ่ม `"docVersion"` (default 1) สำหรับ optimistic locking บนการแก้ไขของมนุษย์
 8. `20260903100000_add_notify_day_offset.up.sql` — เพิ่ม `"notifyDayOffset"` (default 0, `CHECK 0..7`) ซึ่ง comment ของ migration เองระบุตรง ๆ ว่าเป็นข้อเท็จจริงของตารางเวลา ไม่ใช่ค่าที่เดาเอาตอนรัน — ดู §6
+9. `20261103100000_seed_storage_measure_job.up.sql` — seed "Storage measure (nightly)" (`storage_measure`, `0 2 * * *`, `timeoutSeconds` 14400, `jobData` `{}`) เฉพาะเมื่อยังไม่มีแถว live ของประเภทนี้; ไม่มีการเปลี่ยนสคีมา
+10. `20261119100000_seed_ai_credit_expire_job.up.sql` — seed "AI credit expire reservations" (`ai_credit_expire`, `*/5 * * * *`, `timeoutSeconds` 300, `jobData` `{}`) ด้วยเงื่อนไขเดียวกัน; ไม่มีการเปลี่ยนสคีมา
 
 ## 3. ประเภทงานและ Config ของแต่ละแบบ
 
-`job_config` คือ JSON blob ที่แยกตาม `job_type` โดยไม่มีรูปร่างร่วมกันเลยระหว่างประเภทต่าง ๆ (union `CronJobConfig` ฝั่ง frontend เองแทบไม่มีชื่อฟิลด์ซ้ำกัน — `../carmen-backstage/src/types/index.ts:1946-1953`; มันจำลองหกจากแปดประเภท, §3.7) ทุกฟิลด์ด้านล่างเป็น optional ในระดับ struct ของ Go; executor ต่างหากที่บังคับว่าฟิลด์ไหนจำเป็นจริง ๆ ตอนรัน
+`job_config` คือ JSON blob ที่แยกตาม `job_type` โดยไม่มีรูปร่างร่วมกันเลยระหว่างประเภทต่าง ๆ (union `CronJobConfig` ฝั่ง frontend เองแทบไม่มีชื่อฟิลด์ซ้ำกัน — `../carmen-backstage/src/types/index.ts:2337-2346`; มันจำลองหกจากสิบประเภท, §3.7) ทุกฟิลด์ด้านล่างเป็น optional ในระดับ struct ของ Go; executor ต่างหากที่บังคับว่าฟิลด์ไหนจำเป็นจริง ๆ ตอนรัน
 
 ### 3.1 `report`
 
@@ -127,7 +129,11 @@ HTTP client ของ executor มี timeout 5 นาทีของตัว�
 
 เส้นทางการเขียนเต็มและจุดบังคับใช้บันทึกไว้ที่ [Activity Events — Data Model](/th/backstage/activity-events/data-model) §4.1; หน้านี้เห็นตรงกับข้อมูลนั้น (หน้า landing §3.2)
 
-### 3.7 `gl_run_due` และ `pos_simphony_pull` (เฉพาะ worker)
+### 3.7 ประเภทเฉพาะ worker: `gl_run_due`, `pos_simphony_pull`, `storage_measure`, `ai_credit_expire`
+
+คอนโซลรู้จักหกประเภท ส่วน worker รันสิบประเภท ส่วนนี้ครอบคลุมสี่ประเภทที่คอนโซลไม่รู้จัก
+
+#### `gl_run_due` และ `pos_simphony_pull`
 
 | ฟิลด์ | จำเป็นตอนรันหรือไม่ | หมายเหตุ |
 |---|---|---|
@@ -135,6 +141,17 @@ HTTP client ของ executor มี timeout 5 นาทีของตัว�
 | `user_id` | **ใช่** — ทั้งสองคืน error ที่ระบุ key ที่ขาดถ้าว่าง | `gl_run_due`: actor ที่ประทับบน voucher ที่ post อัตโนมัติ `pos_simphony_pull`: actor ที่บันทึกบน POS import ที่สร้างและเป็นผู้รับการแจ้งเตือนความล้มเหลว; ต้องเป็นสมาชิกของ **ทุก** BU ที่ระบุ |
 
 ทั้งสองเรียกกลับเข้า gateway (`GATEWAY_URL`) ด้วย header `x-internal-token` (`INTERNAL_JOB_TOKEN`); ถ้าไม่มี URL หรือ token ถือเป็น error หนัก ความล้มเหลวถูกรวบรวมรายBUแล้วคืนพร้อมกัน (`errors.Join`) ดังนั้น BU ที่ล้มเหลวหนึ่งแห่งไม่เคยหยุดแห่งอื่น แต่ `last_error` ของงานจะมีทั้งหมด `gl_run_due` ให้ 120 วินาทีต่อ BU และ `pos_simphony_pull` 60 วินาที ภายใน `timeout_seconds` ของแถวเอง (default 300) ดังนั้นให้กำหนด `timeout_seconds` ให้เหมาะกับ `len(bu_codes) × งบต่อ BU` สำหรับ `pos_simphony_pull` เฉพาะผลลัพธ์ `failed` เท่านั้นที่ทำให้ BU ล้มเหลว; `unlicensed`, `not_configured` และ "ยังไม่ถึงรอบ" เป็นเรื่องปกติ และ response 2xx ที่ไม่มี `outcome` แค่ log เป็น warning แหล่งที่มา: `internal/executor/{gl_run_due.go,pos_simphony_pull.go}`, `internal/model/cronjob.go` (`GlRunDueJobConfig`, `PosSimphonyPullJobConfig`), ตาราง job-config ใน `README.md` union `CronJobType` ของ SPA และ enum ของ create DTO ใน gateway ระบุแค่หกประเภทแรก ดังนั้นสองประเภทนี้สร้างหรือแก้ไขด้วยฟอร์มที่เหมาะสมจากคอนโซลนี้ไม่ได้
+
+#### `storage_measure` และ `ai_credit_expire`
+
+ทั้งสองไม่มี config (`jobData` เป็น `{}`) ทั้งสองถูก seed จาก migration (§2.1 ข้อ 9 และ 10) และเหมือนสองตัวข้างบน คือต้องมี `GATEWAY_URL` และ `INTERNAL_JOB_TOKEN` (ถ้าขาดถือเป็น error หนัก)
+
+| ประเภท | หนึ่งรอบทำอะไร | งบเวลา | เมื่อล้มเหลว |
+|---|---|---|---|
+| `storage_measure` (`storage_measure.go`, เพิ่มใน `5e64b71`) | `GET /api/internal/storage/bu-codes` (30 วินาที) เพื่อดึง BU ที่ active แล้ว `POST /api/internal/storage/measure` พร้อม `{ "bu_code": ... }` ทีละ BU ตามลำดับ ไม่มี BU = log แล้วคืนสำเร็จ | 5 นาทีต่อ BU; `timeout_seconds` ของแถวที่ seed คือ 14400 (4 ชม.) เพื่อให้ครอบคลุมหลาย BU | BU ที่ล้มถูก log แล้วทำ BU ถัดไป จบรอบจึงล้มด้วย "storage_measure failed for N of M business units" พร้อม error ของทุก BU ผลลัพธ์ไปอยู่ในตาราง storage-usage ที่หน้า [Storage Usage](/th/backstage/storage-usage) อ่าน |
+| `ai_credit_expire` (`ai_credit_expire.go`, เพิ่มใน `95b5c24`) | `POST /api/internal/ai-credit/expire-reservations` ครั้งเดียว gateway ปล่อยการจอง AI credit ที่ยัง `pending` และเลยเวลาหมดอายุ แล้วตอบ `{ data: { released: n } }` ซึ่งถูก log ไว้ | 2 นาทีต่อครั้ง; `timeout_seconds` ของแถว 300 | response ที่ไม่ใช่ 2xx หรือ body ที่อ่านไม่ได้ทำให้รอบนั้นล้ม (ดู [AI Credits](/th/backstage/ai-credits)) |
+
+ทั้งสองไม่อยู่ใน `CronJobType` หรือ enum ของ DTO ใน gateway แถวที่ seed ไว้จึงแสดงในคอนโซลด้วย label ประเภทแบบดิบและไม่มีฟอร์ม config ช่องว่างระหว่างคอนโซลกับ worker (หกประเภทต่อสิบประเภท) ถูกบันทึกเป็น code finding ใน progress log ของการ re-sync
 
 ## 4. พฤติกรรมของ Scheduler
 
@@ -197,7 +214,7 @@ executor ของ `dashboard_refresh` ถือว่า HTTP call ไป `micr
 | งาน `cleanup` ถูกตั้งเวลาและรัน | log config ของตัวเอง รายงานว่าสำเร็จ ไม่ลบอะไรเลย — executor ไม่มีการ implement | `cleanup.go` (เต็ม, `// TODO`) |
 | `dashboard_refresh` ล้มเหลวบางส่วน (บาง materialized view error) | งานยังรายงานว่าสำเร็จ; `last_error` ยังเป็น `NULL`; error รายตัวถูก log เท่านั้น ไม่ถูกส่งขึ้นคอนโซล | `dashboard.go` (§5.4) |
 | ผู้ปฏิบัติงานต้องการเปลี่ยนวันที่ผู้รับงาน `report` ถูกแจ้งเทียบกับวันที่รัน ให้เป็นคนละวันกับวันรัน | ทำไม่ได้ — ฟอร์มสร้าง/แก้ไขไม่มีช่องให้ตั้ง `notify_day_offset`; ทุกงานที่สร้างผ่านคอนโซลนี้คงค่า default ของคอลัมน์ไว้ (0, แจ้งวันเดียวกับที่รัน) แม้ backend และ executor จะรองรับ 0–7 เต็มที่ | `types/index.ts:1990-2010` (ไม่มีฟิลด์ใน `CronJobWriteInput`), `CronJobEdit.tsx` (ไม่มีช่องกรอกให้) |
-| session ที่มีแค่ `cronjob.read` เปิด `/cronjobs/new` | เห็นและกรอกทุกฟิลด์ของฟอร์มสร้างได้; submit ไม่ได้ — Save ไม่ถูก render และ `handleSave()` return ก่อนเรียก API | `CronJobEdit.tsx:171`, `App.tsx:577-600` |
+| session ที่มีแค่ `cronjob.read` เปิด `/cronjobs/new` | เห็นและกรอกทุกฟิลด์ของฟอร์มสร้างได้; submit ไม่ได้ — Save ไม่ถูก render และ `handleSave()` return ก่อนเรียก API | `CronJobEdit.tsx:171`, `App.tsx:659-682` |
 | gateway ตอบ `409 FOREIGN_OWNED_JOB` | frontend ยังมี branch รองรับ code นี้อยู่ แต่ `update()`/`delete()` ของ gateway ปัจจุบันไม่มีการตรวจความเป็นเจ้าของแล้ว จึงสร้าง code นี้ไม่ได้ — เป็นโค้ดตาย เก็บไว้เพื่อรองรับ gateway รุ่นเก่า | `CronJobEdit.tsx` (comment), `backstage_cronjobs.service.ts` ("No ownership check") |
 | ผู้ปฏิบัติงานต้องการดูทุกงานที่กำลังล้มเหลวทั้งตาราง ไม่ใช่แค่หน้าที่โหลดอยู่ | ไม่มี filter ฝั่ง server สำหรับ "มี `last_error`"; สถิติ "With Errors" และคอลัมน์ที่เรียงได้ไม่มีคอลัมน์นี้เลย | `CronJobManagement.tsx` (§5.2), `backstage_cronjobs.service.ts` (`SORTABLE` ไม่มีคอลัมน์ error) |
 | ตารางเวลาถูกแก้และบันทึก | ถูกนำไปใช้กับ scheduler ใน memory ตอน `ForceSync()` ถัดไป (มักเกือบทันที) หรือถ้าไม่สำเร็จก็รอบ poll ถัดไป (นานสุดประมาณ 1 นาที) — ไม่มีการยืนยันทั้งสองแบบส่งกลับมาที่เบราว์เซอร์ | `scheduler.go` (`ForceSync`, `syncJobs`) |
@@ -214,13 +231,13 @@ executor ของ `dashboard_refresh` ถือว่า HTTP call ไป `micr
 ## 8. อ้างอิง
 
 - `../micro-cronjobs/internal/model/cronjob.go` (159 บรรทัด) — struct ของ Go ชื่อตาราง และ config struct ของทุกประเภทงาน
-- `../micro-cronjobs/internal/executor/executor.go` (93 บรรทัด), `report.go` (433 บรรทัด), `notification.go` (102 บรรทัด), `cleanup.go` (40 บรรทัด), `dashboard.go` (98 บรรทัด), `activity_rollup.go` (80 บรรทัด), `activity_retention.go` (64 บรรทัด) — อ่านแบบเต็มทั้งหมด
+- `../micro-cronjobs/internal/executor/executor.go` (101 บรรทัด), `storage_measure.go` (152 บรรทัด), `ai_credit_expire.go` (83 บรรทัด), `report.go` (433 บรรทัด), `notification.go` (102 บรรทัด), `cleanup.go` (40 บรรทัด), `dashboard.go` (98 บรรทัด), `activity_rollup.go` (80 บรรทัด), `activity_retention.go` (64 บรรทัด) — อ่านแบบเต็มทั้งหมด
 - `../micro-cronjobs/internal/scheduler/scheduler.go` (357 บรรทัด) — polling, reconciliation, retry, `ForceSync`, `ExecuteNow`
 - `../micro-cronjobs/internal/handler/cronjob_handler.go` (451 บรรทัด) — REST surface (`list`, `status`, `getByID`, `create`, `update`, `delete`, `start`, `stop`, `execute`, `getBySource`, `updateBySource`, `deleteBySource`)
 - `../micro-cronjobs/internal/repository/cronjob_repo.go` (207 บรรทัด) — `UpdateLastRun`, `Update` แบบ optimistic-lock, `FindActive`/`FindBySource`
 - `../micro-cronjobs/cmd/server/main.go` (174 บรรทัด) — การประกอบระบบ การ resolve timezone
-- `../micro-cronjobs/migrations/{20260405120000,20260406010000,20260406135707,20260610120000,20260730092930,20260730093731,20260824100000,20260902104533,20260903100000}_*.up.sql` — migration ทั้งเก้าไฟล์ อ่านแบบเต็ม
+- `../micro-cronjobs/migrations/{20260405120000,20260406010000,20260406135707,20260610120000,20260730092930,20260730093731,20260824100000,20260902104533,20260903100000,20261103100000,20261119100000}_*.up.sql` — migration ทั้งสิบเอ็ดไฟล์ อ่านแบบเต็ม
 - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_cronjobs/backstage_cronjobs.service.ts` — comment เรื่องการถอดการตรวจความเป็นเจ้าของ (§6, กรณีขอบ)
-- `../carmen-backstage/src/types/index.ts:1915-2010` — รูปร่างชนิดข้อมูลฝั่ง frontend เทียบกับ struct ของ Go ทีละฟิลด์
+- `../carmen-backstage/src/types/index.ts:2308-2392` — รูปร่างชนิดข้อมูลฝั่ง frontend เทียบกับ struct ของ Go ทีละฟิลด์
 - [Activity Events — Data Model](/th/backstage/activity-events/data-model) §4 — ข้อมูล `activity_rollup`/`activity_retention` ที่หน้านี้เห็นตรงกัน
 - [Database Pools — Data Model](/th/backstage/database-pools/data-model) §2 — การบังคับความไม่ซ้ำของชื่อของโมดูลพี่น้อง เทียบกับที่ §2 ด้านบน
