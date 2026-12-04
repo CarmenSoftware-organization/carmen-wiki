@@ -2,7 +2,7 @@
 title: Applications
 description: Application module overview — registered API clients of the platform, their x-app-id identity, and allow-all vs explicit api_name access grants.
 published: true
-date: 2026-12-02T12:30:00.000Z
+date: 2026-12-04T02:30:00.000Z
 tags: backstage/applications, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T12:30:00.000Z
@@ -110,7 +110,7 @@ All source paths below are `../carmen-backstage` (the Backstage SPA) unless pref
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_application` (line 65), `tb_application_bypass_user` (line 112), `tb_application_api` (line 126); re-read 2026-10-27 at origin/main. `tb_application` gained the status and secret columns (and the bypass table was added) since the 2026-09-05 read.
 - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/applications.controller.ts` — the status, bypass-users and secret routes (`PATCH :id/status`, `PUT :id/bypass-users`, `POST :id/secret/rotate`, `GET :id/secret`, `PATCH :id/secret/enforcement`); `apps/micro-cluster/src/cluster/application/application.secret.ts` — secret generation (`cas_` + 40 base62 characters), `APP_SECRET_GRACE_MS` = 24 h.
 - `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` — the catalog generator.
-- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — the generated catalog itself (1,239 keys / 194 modules as counted 2026-12-02).
+- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — the generated catalog itself (1,241 keys / 194 modules as counted 2026-12-04; the two newest are `workflow.findAllAssetRegister` and `workflow.findAllAssetDisposal`).
 - `../carmen-turborepo-backend/apps/backend-gateway/src/common/guard/` — `app-id.guard.ts` (header validation, `x-app-secret` check, status modes, bypass users, allowlist check), `app-allowlist.store.ts` (in-memory snapshot), `app-allowlist.refresher.ts` (boot load + interval refresh).
 
 ## 7. Pages in This Module

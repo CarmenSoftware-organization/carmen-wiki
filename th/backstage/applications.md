@@ -2,7 +2,7 @@
 title: แอปพลิเคชัน (Applications)
 description: ภาพรวมโมดูล Applications — API client ที่ลงทะเบียนของแพลตฟอร์ม, identity แบบ x-app-id และการมอบสิทธิ์เข้าถึงแบบ allow-all เทียบกับรายการ api_name แบบระบุชัด
 published: true
-date: 2026-12-02T12:30:00.000Z
+date: 2026-12-04T02:30:00.000Z
 tags: backstage/applications, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T15:15:00.000Z
@@ -110,7 +110,7 @@ path ทั้งหมดด้านล่างคือ `../carmen-backstage
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_application` (บรรทัด 65), `tb_application_bypass_user` (บรรทัด 112), `tb_application_api` (บรรทัด 126); อ่านซ้ำ 2026-10-27 ที่ origin/main `tb_application` ได้คอลัมน์สถานะและ secret เพิ่ม (และเพิ่มตาราง bypass) ตั้งแต่การอ่านเมื่อ 2026-09-05
 - `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/applications.controller.ts` — route สถานะ, bypass-users และ secret (`PATCH :id/status`, `PUT :id/bypass-users`, `POST :id/secret/rotate`, `GET :id/secret`, `PATCH :id/secret/enforcement`); `apps/micro-cluster/src/cluster/application/application.secret.ts` — การสร้าง secret (`cas_` + base62 40 ตัวอักษร), `APP_SECRET_GRACE_MS` = 24 ชม.
 - `../carmen-turborepo-backend/scripts/generate-app-api-catalog/run.ts` — generator ของ catalog
-- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — catalog ที่ generate จริง (1,239 key / 194 โมดูล ตามที่นับเมื่อ 2026-12-02)
+- `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/applications/app-api-catalog.generated.ts` — catalog ที่ generate จริง (1,241 key / 194 โมดูล ตามที่นับเมื่อ 2026-12-04 สองตัวล่าสุดคือ `workflow.findAllAssetRegister` และ `workflow.findAllAssetDisposal`)
 - `../carmen-turborepo-backend/apps/backend-gateway/src/common/guard/` — `app-id.guard.ts` (validate header, ตรวจ `x-app-secret`, โหมดสถานะ, bypass user, ตรวจ allowlist), `app-allowlist.store.ts` (snapshot ใน memory), `app-allowlist.refresher.ts` (โหลดตอน boot + refresh ตาม interval)
 
 ## 7. หน้าในโมดูลนี้
