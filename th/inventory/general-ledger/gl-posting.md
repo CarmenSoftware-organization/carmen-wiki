@@ -2,7 +2,7 @@
 title: GL Posting และรอยต่อกับ Inventory
 description: journal voucher ไปถึง tb_gl_balance ได้อย่างไร (post/void/reverse/year-end), AP/AR subledger facade, lifecycle JV, cron gl_run_due และเหตุที่ไม่มีธุรกรรม inventory ใด post เข้า GL โดยตรง
 published: true
-date: 2026-12-02T14:59:03.000Z
+date: 2026-12-04T01:46:02.000Z
 tags: general-ledger, inventory, costing, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -235,7 +235,7 @@ Migration `20260914030000_gl_core_jv_ledger:151-231` ติดตั้ง `gl_j
 
 ## 5. workflow `gl_jv`
 
-- `enum_workflow_type` += `gl_jv` (`20260914030000_gl_core_jv_ledger:26`; schema `:249` ตามด้วย `ap_invoice`, `ap_payment`, `ar_invoice` และ ตั้งแต่ 2026-11-24 `ar_receipt`) `workflows.service.ts` map มันไป `tb_gl_jv_header` และเพิ่มมันใน lookup เอกสารที่รอ (ด้วย `department = null` เพราะ JV ไม่มีแผนก)
+- `enum_workflow_type` += `gl_jv` (`20260914030000_gl_core_jv_ledger:26`; schema `:249` ตามด้วย `ap_invoice`, `ap_payment`, `ar_invoice` และ ตั้งแต่ 2026-11-24 `ar_receipt`; ตั้งแต่ 2026-12-03 มี `asset_register`, `asset_disposal` ด้วย) `workflows.service.ts` map มันไป `tb_gl_jv_header` และเพิ่มมันใน lookup เอกสารที่รอ (ด้วย `department = null` เพราะ JV ไม่มีแผนก)
 - **ขอบเขตแบบลำดับชั้น (2026-11-25, BE PR #1116):** `data.jv_scope` ของ workflow `gl_jv` ระบุ `prefix_ids` และ `sources` (ว่าง = ทุกค่า) ใบสำคัญถูก route ด้วย key `(prefix_id, source)` — ใบ `reversal` ใช้ prefix ของใบต้นทางที่มันกลับ — และ **ขอบเขตที่แคบกว่าชนะ** (tier 1 = prefix + source, 2 = prefix อย่างเดียว, 3 = source อย่างเดียว, 4 = ตัวกลาง; เสมอ: เก่าสุด) ขอบเขต tier เดียวกันที่ทับกันชนกันตอนบันทึก workflow source จากระบบ (`ap`, `ar`, `inventory`, `asset`, `interface`) ไม่ผ่าน workflow เลย (`JV_WORKFLOW_SOURCES`, `workflow/gl-jv-workflow-scope.ts`) จึงมีเฉพาะใบ manual และใบจาก template เท่านั้นที่ถูก route
 - Stage role: `workflow-stage-role.helper.ts:44` — `gl_jv: [create, approve]` seed ไม่มี workflow `gl_jv` ให้ (header ของไฟล์ `:12-15` ยังระบุเช่นนั้น) แต่ tenant ตั้งค่าเองได้ — TEST BU ของ e2e รัน `Create Request -> Accounting Approval -> Completed` ครอบคลุม source แบบ manual (`810-journal-voucher.spec.ts`) workflow ที่ **ไม่มีขั้นอนุมัติ** จะ post ตอน submit (§ 4)
 - Routing: `gl-jv/workflow/gl-jv-workflow.mapper.ts` สร้าง `WorkflowDocument` ด้วย `requestor_id = created_by_id`, `department = null`, `navigation_request_data.total_amount = total_debit` (routing ของ stage ตามจำนวนเงินใช้ได้; ตามแผนกไม่ใช้) การอนุมัติใช้ helper กลางเรื่อง maker-checker และ response พก `allowed_actions`; BU ตั้งให้ผู้สร้างอนุมัติ JV ของตัวเองได้ผ่าน switch default-setting (FE PR #737)

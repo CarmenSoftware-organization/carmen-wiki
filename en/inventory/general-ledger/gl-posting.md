@@ -2,7 +2,7 @@
 title: GL Posting and the Inventory Seam
 description: How a journal voucher reaches tb_gl_balance (post/void/reverse/year-end), the AP/AR subledger facade, JV lifecycle, the gl_run_due cron, and why no inventory transaction posts to the GL directly.
 published: true
-date: 2026-12-02T14:59:03.000Z
+date: 2026-12-04T01:46:02.000Z
 tags: general-ledger, inventory, costing, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -235,7 +235,7 @@ Migration `20260914030000_gl_core_jv_ledger:151-231` installs `gl_jv_posted_guar
 
 ## 5. The `gl_jv` workflow
 
-- `enum_workflow_type` += `gl_jv` (`20260914030000_gl_core_jv_ledger:26`; schema `:249`, followed by `ap_invoice`, `ap_payment`, `ar_invoice` and, since 2026-11-24, `ar_receipt`). `workflows.service.ts` maps it to `tb_gl_jv_header` and adds it to the pending-document lookups (with `department = null`, since a JV has no department).
+- `enum_workflow_type` += `gl_jv` (`20260914030000_gl_core_jv_ledger:26`; schema `:249`, followed by `ap_invoice`, `ap_payment`, `ar_invoice` and, since 2026-11-24, `ar_receipt`; since 2026-12-03 also `asset_register`, `asset_disposal`). `workflows.service.ts` maps it to `tb_gl_jv_header` and adds it to the pending-document lookups (with `department = null`, since a JV has no department).
 - **Scope, hierarchical (2026-11-25, BE PR #1116):** a `gl_jv` workflow's `data.jv_scope` names `prefix_ids` and `sources` (empty = any). A voucher is routed by its `(prefix_id, source)` key — a `reversal` uses the prefix of the voucher it reverses — and the **narrowest scope wins** (tier 1 = prefix + source, 2 = prefix only, 3 = source only, 4 = catch-all; ties: oldest). Two same-tier overlapping scopes conflict at workflow save. System sources (`ap`, `ar`, `inventory`, `asset`, `interface`) never go through a workflow at all (`JV_WORKFLOW_SOURCES`, `workflow/gl-jv-workflow-scope.ts`), so only manual and template-run vouchers are routed.
 - Stage roles: `workflow-stage-role.helper.ts:44` — `gl_jv: [create, approve]`. The seeds ship no `gl_jv` workflow (the helper's header `:12-15` still says so), but a tenant can configure one — the e2e TEST BU runs `Create Request -> Accounting Approval -> Completed` covering manual sources (`810-journal-voucher.spec.ts`). A workflow with **no approval stage** posts on submit (§ 4).
 - Routing: `gl-jv/workflow/gl-jv-workflow.mapper.ts` builds the `WorkflowDocument` with `requestor_id = created_by_id`, `department = null`, `navigation_request_data.total_amount = total_debit` (amount-based stage routing works; department-based does not apply). Approvals use a shared maker-checker helper and the response carries `allowed_actions`; a BU can let the creator approve their own JV via a default-setting switch (FE PR #737).

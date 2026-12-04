@@ -2,7 +2,7 @@
 title: ระบบและการตั้งค่า (System Configuration)
 description: การตั้งค่าการไหลของเอกสารและช่วงงวดสินค้าคงคลัง — workflow, inventory period, running code, email, interface, Ask AI และ dimension เป็นหน้าจอจริง; menu เป็น schema เท่านั้น
 published: true
-date: '2026-12-02T13:54:12.000Z'
+date: 2026-12-04T01:46:02.000Z
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -51,7 +51,7 @@ Sysadmin การนิยามเวิร์กโฟลว์อาจม�
 
 ## 4. การพึ่งพาข้ามโมดูล
 
-**การผูก workflow แคบกว่าที่เวอร์ชันก่อนหน้าของรายการนี้เคยระบุไว้** `enum_workflow_type` มีเจ็ดค่าที่ HEAD — `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv` (เพิ่มเมื่อ 2026-09-09 พร้อมโมดูล GL journal-voucher) และประเภทบัญชี `ap_invoice`, `ap_payment`, `ar_invoice` (`schema.prisma:271-279`; GL เป็นโมดูลบัญชีที่อยู่นอกเล่มนี้และหน้าจอเวิร์กโฟลว์ของ inventory ไม่มีหน้าสำหรับมัน) GRN, inventory-adjustment, physical-count, spot-check และ vendor-pricelist ยังคง **ไม่มี enum member `workflow_type`** และไม่สามารถผูก row `tb_workflow` ได้ ภาษา "การอนุมัติแบบไม่บังคับ" สำหรับโมดูลเหล่านั้นด้านล่างถูกแก้ไขแล้ว เช่นเดียวกัน การติด tag มิติไม่ได้เป็นคอลัมน์ JSON บนตารางเหล่านี้แล้ว: คอลัมน์ JSONB `dimension` เดิมถูกลบใน migration `20261117150000_drop_dimension_json` และมิติทางบัญชีอยู่บนบรรทัดเอกสารในตาราง `*_detail_dimension` (ดู [system-config/dimension](/th/inventory/system-config/dimension))
+**การผูก workflow แคบกว่าที่เวอร์ชันก่อนหน้าของรายการนี้เคยระบุไว้** `enum_workflow_type` มีสิบค่าที่ HEAD — `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv` (เพิ่มเมื่อ 2026-09-09 พร้อมโมดูล GL journal-voucher), ประเภทบัญชี `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt` และประเภทสินทรัพย์ `asset_register`, `asset_disposal` (เพิ่ม 2026-12-03 ยังไม่มีเอกสาร) (`schema.prisma:245-256`) หน้าจอเวิร์กโฟลว์มีหน้าตั้งค่าของทุกประเภท แต่มีเพียง PR / PO / SR ที่เป็นเอกสาร inventory GRN, inventory-adjustment, physical-count, spot-check และ vendor-pricelist ยังคง **ไม่มี enum member `workflow_type`** และไม่สามารถผูก row `tb_workflow` ได้ ภาษา "การอนุมัติแบบไม่บังคับ" สำหรับโมดูลเหล่านั้นด้านล่างถูกแก้ไขแล้ว เช่นเดียวกัน การติด tag มิติไม่ได้เป็นคอลัมน์ JSON บนตารางเหล่านี้แล้ว: คอลัมน์ JSONB `dimension` เดิมถูกลบใน migration `20261117150000_drop_dimension_json` และมิติทางบัญชีอยู่บนบรรทัดเอกสารในตาราง `*_detail_dimension` (ดู [system-config/dimension](/th/inventory/system-config/dimension))
 
 - [purchase-request](/th/inventory/purchase-request) ต้องการ [system-config/workflow](/th/inventory/system-config/workflow) (เส้นทางอนุมัติ PR — จริง, `workflow_type = purchase_request`), [system-config/running-code](/th/inventory/system-config/running-code) (เลขที่ PR), [system-config/dimension](/th/inventory/system-config/dimension) (มิติระดับบรรทัดเมื่อ `dimension.start-from` = `pr`)
 - [purchase-order](/th/inventory/purchase-order) ต้องการ [system-config/workflow](/th/inventory/system-config/workflow) (เส้นทางอนุมัติ PO — จริง, `workflow_type = purchase_order` แม้ `tb_purchase_order.workflow_id` จะเป็นฟิลด์ UUID อิสระ ไม่ใช่ relation ของ Prisma ที่ประกาศไว้), [system-config/running-code](/th/inventory/system-config/running-code) (เลขที่ PO), [system-config/dimension](/th/inventory/system-config/dimension) (มิติระดับบรรทัดเมื่อ `dimension.start-from` เป็น `pr` หรือ `po`)
@@ -104,5 +104,7 @@ Sysadmin การนิยามเวิร์กโฟลว์อาจม�
 | `system_admin.query_dataset` ถูกลบออกจากแคตตาล็อก permission และ licence — SQL Workbench เป็นของ Platform เท่านั้น | 2026-09-21 | BE `7bebddaa7`; FE `02bfff7a` | [query-dataset](/th/inventory/system-config/query-dataset) |
 | ghost permission key ของ frontend (`system_configuration.*`) ถูกแทนด้วย resource `tb_permission` จริง (`system_admin.business_unit`, `system_admin.activity_log`, `system_admin.user_activity`, `system_admin.document`, …) | 2026-09-21 | FE `b9e2de5f`, `91b2b274` (`constant/permissions.ts`, `constant/module-list.ts`) | [activity-log](/th/inventory/system-config/activity-log), [company-profile](/th/inventory/system-config/company-profile) |
 | `enum_workflow_type` += `gl_jv` | 2026-09-09 | BE `0d119b990` | [workflow](/th/inventory/system-config/workflow) |
+| `enum_workflow_type` += `asset_register`, `asset_disposal`: หน้าเวิร์กโฟลว์, routing ของ Disposal ตามมูลค่าตามบัญชี / รายได้จากการจำหน่าย / ราคาทุนเดิม, เปิดใช้ได้เส้นเดียวต่อ BU | 2026-12-03 | BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b` | [workflow](/th/inventory/system-config/workflow) |
+| แก้ผู้ใช้: checkbox ที่หัวคอลัมน์ติ๊กทุก location ที่แสดงอยู่ | 2026-12-03 | FE `c1566eb5` | [user-location](/th/inventory/access-control/user-location) |
 
 ไม่ครอบคลุมโดยหน้าใดในโมดูลนี้ (นอกขอบเขตของเล่ม Inventory บันทึกไว้เพื่อความครบถ้วน): registry cron-job ฝั่ง Platform (`platform/cronjobs/*` ใน Bruno, job ของ `micro-cronjobs` `activity_rollup`, `activity_retention`, `gl_run_due`, คอลัมน์ `notifyAt` + `notifyDayOffset`, `docVersion` + audit, middleware internal-token — 2026-07-30 → 2026-09-21).

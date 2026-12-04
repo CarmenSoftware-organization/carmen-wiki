@@ -2,7 +2,7 @@
 title: บัญชีแยกประเภททั่วไป (General Ledger)
 description: ระบบย่อย GL และ AP subledger บันทึกเฉพาะส่วนที่แตะ inventory Inventory ไม่ post เข้า ledger โดยตรง voucher เดียวที่ inventory ป้อนคือ AP invoice ที่สร้างจาก GRN ที่ commit แล้ว
 published: true
-date: 2026-12-02T14:59:03.000Z
+date: 2026-12-04T01:46:02.000Z
 tags: general-ledger, inventory, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -73,7 +73,7 @@ Licence feature: `accounting.gl` (parent `accounting`), `accounting.gl.budget` �
 | `tb_dimension` (7033), `tb_dimension_value` (7072), `tb_gl_account_dimension_rule` (7116) + `_value` (7140), `tb_gl_jv_detail_dimension` (7154) — เลขบรรทัดที่ backend `0439c1646` | มิติทางบัญชี (เปลี่ยนชื่อจาก `tb_gl_dimension` / `tb_gl_dimension_value` เมื่อ 2026-11-17; ค่าเป็นแบบพิมพ์; `tb_dimension_value.description` แบบไม่บังคับตั้งแต่ 2026-12-01) กฎ `mandatory`/`optional`/`prohibited` ต่อบัญชีที่ตรวจบนบรรทัด JV และกฎชุดเดียวกันที่ resolve ตามบัญชีสำหรับบรรทัดเอกสาร inventory/procurement |
 | `tb_ap_invoice` (7173), `_detail` (7260), `_detail_source` (7352), `_reference` (7372), `_tax` (7392) | AP invoice / debit note / credit note / deposit; `doc_source` เป็น `grn` (คนสร้างจาก GRN) หรือ `grn_auto` (ระบบสร้างและ post ตอน commit GRN แก้ได้ผ่าน GRN เท่านั้น) และ `source_grn_id` ("GRN ที่สร้างใบนี้เอง คงอยู่หลัง void"); `_detail_source` เชื่อมบรรทัดกับรายการ GRN (`matched_qty`) - ดู [AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn) `tb_ap_payment*` (7419+) และ `tb_ar_*` (7656+) อยู่นอกขอบเขต |
 
-Enum: `enum_jv_status` (schema 136) `draft, in_review, scheduled, posted, void` · `enum_workflow_type` (245) `purchase_request, store_requisition, purchase_order, gl_jv, ap_invoice, ap_payment, ar_invoice, ar_receipt` · `enum_gl_period_status` (3009) · `enum_accounting_module` `ap, ar, asset` · `enum_gl_period_module_status` `open, closed` · `enum_gl_budget_status` · `enum_gl_jv_template_type` · `enum_gl_amortize_type` · `enum_gl_side` · `enum_ap_invoice_doc_type` `invoice, debit_note, credit_note, deposit` · `enum_ap_invoice_status` `draft, in_review, posted, void` · `enum_ap_invoice_source` (292) `manual, grn, grn_auto, copy, excel, ai, interface` · `enum_gl_jv_source` (4863) `manual, recurring, allocation, amortize, reversal, closing, ap, ar, inventory, asset, interface`
+Enum: `enum_jv_status` (schema 136) `draft, in_review, scheduled, posted, void` · `enum_workflow_type` (245) `purchase_request, store_requisition, purchase_order, gl_jv, ap_invoice, ap_payment, ar_invoice, ar_receipt, asset_register, asset_disposal` · `enum_gl_period_status` (3009) · `enum_accounting_module` `ap, ar, asset` · `enum_gl_period_module_status` `open, closed` · `enum_gl_budget_status` · `enum_gl_jv_template_type` · `enum_gl_amortize_type` · `enum_gl_side` · `enum_ap_invoice_doc_type` `invoice, debit_note, credit_note, deposit` · `enum_ap_invoice_status` `draft, in_review, posted, void` · `enum_ap_invoice_source` (292) `manual, grn, grn_auto, copy, excel, ai, interface` · `enum_gl_jv_source` (4863) `manual, recurring, allocation, amortize, reversal, closing, ap, ar, inventory, asset, interface`
 
 ## 3. จุดที่ inventory พบกับ ledger
 

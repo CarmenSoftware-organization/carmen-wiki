@@ -2,7 +2,7 @@
 title: location ของผู้ใช้ (User Location, tb_location_user)
 description: Scope ของ location ต่อผู้ใช้ภายใน tenant — จำกัด user ให้เห็นเฉพาะบาง location สต๊อก ตาราง tb_location_user (เดิม tb_user_location) แก้ไขผ่าน PATCH /api/config/:bu_code/users/:user_id
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-04T01:46:02.000Z
 tags: access-control, user-location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -18,6 +18,15 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ## ประกาศการเปลี่ยนชื่อ (2026-09-04)
 
 Tenant migration `20260904131500_rename_shelf_and_user_location` (BE `d49a81b34`) เปลี่ยนชื่อ `tb_user_location` → `tb_location_user` (และ `tb_shelf` → `tb_location_shelf`) เพื่อให้ชื่อตารางอ่านว่า "ผู้ใช้ของ location" เหมือนตารางพี่น้อง `tb_location_shelf`, `tb_location_product` migration เป็น metadata อย่างเดียว (`ALTER TABLE … RENAME`, constraint `tb_user_location_pkey` → `tb_location_user_pkey`, FK `…_location_id_fkey` ถูกเปลี่ยนชื่อ, index `user_location_*` → `location_user_*`) Prisma model คือ `tb_location_user` (`schema.prisma`, `@@unique([user_id, location_id, deleted_at]) map "location_user_user_id_location_id_u"`) path ของ gateway **ไม่** เปลี่ยน: `api/config/:bu_code/locations-users` (api name `locationUser.*`) ยังมีอยู่ **แก้ไข 2026-10-27:** `api/config/:bu_code/user-locations` ที่เป็นพี่น้อง (`userLocation.getUsersByLocationId` / `managerUserLocation`) ซึ่งหน้านี้เคยระบุว่า "ยังมีอยู่" เป็น gateway module ที่ **ไม่เคยถูก register** ในแอปและถูกลบทิ้งเป็น dead code แล้ว (BE `d5829efd3`, 2026-10-05; Bruno `config/user-location/` ถูก archive ไว้ที่ `_archived/2026-10-07`) — สองการเรียกนั้นไม่เคยไปถึง handler scope ของผู้เรียกเองคือ `GET api/:bu_code/user-locations` (`application/user-locations/`) ซึ่งไม่ได้รับผลกระทบ slug ของหน้า wiki นี้ (`user-location`) คงไว้
+
+## สถานะการ implement (ตรวจสอบซ้ำ 2026-12-04)
+
+- **ติ๊กเลือก location ทุกแถวที่แสดงอยู่** (FE `c1566eb5`, 2026-12-03) ในโหมด edit หัวคอลัมน์ติ๊กกลายเป็น checkbox ซึ่งทำงานกับแถวที่แสดงอยู่เท่านั้น คือหลังกรองประเภทและค้นหาแล้ว แถวที่ถูกซ่อนไม่ถูกแตะเลย
+  - checkbox แสดงติ๊กเต็มเมื่อทุกแถวที่แสดงถูกติ๊ก แสดงติ๊กบางส่วน (`indeterminate`) เมื่อติ๊กบางแถว และว่างเมื่อไม่มีแถวใดถูกติ๊ก ถ้าไม่มีแถวแสดงอยู่ checkbox จะกดไม่ได้
+  - กดตอนที่แถวที่แสดงยังติ๊กไม่ครบ จะเพิ่มทุกแถวที่แสดงเข้า `location_ids` (ไม่ซ้ำ) กดตอนที่ติ๊กครบแล้ว จะเอาออกเฉพาะแถวที่แสดง
+  - location ที่ Inactive แต่แสดงอยู่ก็ถูกเลือกด้วย
+  - `aria-label` คือ "Select all shown locations" payload ที่บันทึกไม่เปลี่ยน `buildUserPatch` ยังส่ง `{ location_id: { add, remove } }`
+  - ตัวเลขจำนวนบนหัว section ตอนนี้ขยับตามที่ติ๊ก เพราะอ่าน `location_ids` ด้วย `useWatch` แทน `form.watch` ภายใต้ React Compiler `form.watch` ค้างค่าตอนเปิดหน้า
 
 ## สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)
 
@@ -39,7 +48,7 @@ Tenant migration `20260904131500_rename_shelf_and_user_location` (BE `d49a81b34`
 
 | งาน | ที่ไหน | หมายเหตุ |
 |---|---|---|
-| มอบหมาย user ให้ location | หน้าจอ User Assign (`/system-admin/user/:id`) → **Edit** → ส่วน **Locations** (`user-assigned-locations.tsx`) → ติ๊ก location → Save | ตั้งแต่ 2026-08-27 (`96e569ad`) ส่วนนี้เป็น `DataGrid` ที่มี checkbox ต่อ row, ค้นหา, sort และ filter ตามประเภท (Inventory / Direct / Consignment) ไม่ใช่ Transfer control แบบสองแผงที่หน้านี้เคยอธิบาย; ฟอร์ม diff ชุดที่ติ๊กและส่งแค่ `{ location_id: { add, remove } }` (`buildUserPatch`, `user-assigned-form-schema.ts:63-77`) |
+| มอบหมาย user ให้ location | หน้าจอ User Assign (`/system-admin/user/:id`) → **Edit** → ส่วน **Locations** (`user-assigned-locations.tsx`) → ติ๊ก location (checkbox ที่หัวคอลัมน์ติ๊กทุกแถวที่แสดงอยู่) → Save | ตั้งแต่ 2026-08-27 (`96e569ad`) ส่วนนี้เป็น `DataGrid` ที่มี checkbox ต่อ row, ค้นหา, sort และ filter ตามประเภท (Inventory / Direct / Consignment) ไม่ใช่ Transfer control แบบสองแผงที่หน้านี้เคยอธิบาย; ฟอร์ม diff ชุดที่ติ๊กและส่งแค่ `{ location_id: { add, remove } }` (`buildUserPatch`, `user-assigned-form-schema.ts:63-77`) |
 | Reassign storekeeper | เอาติ๊ก A ออก ติ๊ก B → Save | `PATCH` เดียว; เอกสารที่เปิดยังทำงาน (FK target `tb_location`) |
 | ดู effective scope ของ user | หน้าจอเดียวกัน โหมดดู | `GET /api/config/:bu_code/users/:user_id` → `locations[{ id, location_id, location_code, location_name, location_type, is_active }]` |
 | แทนที่ location ทั้ง list ของผู้ใช้หนึ่งคน | `PUT /api/config/:bu_code/locations-users/:userId` (`locationUser.managerLocationUser`) | Bruno `config/locations-user/`; ไม่มีหน้าจอเฉพาะ **ไม่มี** variant ที่ keyed ด้วย location (route `…/user-locations/:locationId` ที่เคยระบุไว้ที่นี่ไม่เคยถูก register และถูกลบแล้ว) |

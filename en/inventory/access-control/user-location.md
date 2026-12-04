@@ -2,7 +2,7 @@
 title: User Location (tb_location_user)
 description: Per-user location scoping inside a tenant — restricts a user to a subset of inventory locations. Table renamed tb_user_location → tb_location_user on 2026-09-04; edited via PATCH /api/config/:bu_code/users/:user_id.
 published: true
-date: '2026-12-02T13:22:10.000Z'
+date: 2026-12-04T01:46:02.000Z
 tags: access-control, user-location, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -18,6 +18,15 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ## Rename notice (2026-09-04)
 
 Tenant migration `20260904131500_rename_shelf_and_user_location` (BE `d49a81b34`) renamed `tb_user_location` → `tb_location_user` (and `tb_shelf` → `tb_location_shelf`) so the table name reads "location's users" like its sibling `tb_location_shelf`, `tb_location_product`. The migration is metadata-only (`ALTER TABLE … RENAME`, constraint `tb_user_location_pkey` → `tb_location_user_pkey`, FK `…_location_id_fkey` renamed, indexes `user_location_*` → `location_user_*`). The Prisma model is `tb_location_user` (`schema.prisma`, `@@unique([user_id, location_id, deleted_at]) map "location_user_user_id_location_id_u"`). Gateway paths did **not** change: `api/config/:bu_code/locations-users` (`locationUser.*` api names) still exists. **Correction 2026-10-27:** the sibling `api/config/:bu_code/user-locations` (`userLocation.getUsersByLocationId` / `managerUserLocation`) that this page listed as "still existing" was a gateway module that was **never registered** in the app and has been deleted as dead code (BE `d5829efd3`, 2026-10-05; Bruno `config/user-location/` archived under `_archived/2026-10-07`) — those two calls never reached a handler. The caller's own scope is `GET api/:bu_code/user-locations` (`application/user-locations/`), which is unaffected. This wiki slug (`user-location`) is kept.
+
+## Implementation status (re-verified 2026-12-04)
+
+- **Select all shown locations** (FE `c1566eb5`, 2026-12-03). In edit mode, the header of the tick column is now a checkbox. It acts only on the rows currently shown, after the type filter and search are applied. Hidden rows are never changed.
+  - The checkbox shows ticked when every shown row is ticked, part-ticked (`indeterminate`) when some are, and empty when none are. It is disabled when no row is shown.
+  - Clicking it when not every shown row is ticked adds all shown rows to `location_ids` (no duplicates). Clicking it when all are ticked removes only the shown rows.
+  - Inactive locations that are shown are included.
+  - Its `aria-label` is "Select all shown locations". The saved payload is unchanged: `buildUserPatch` still sends `{ location_id: { add, remove } }`.
+  - The count in the section header now updates as you tick, because it reads `location_ids` with `useWatch` instead of `form.watch`. Under the React Compiler, `form.watch` kept the value from page load.
 
 ## Implementation status (re-verified 2026-10-27)
 
@@ -39,7 +48,7 @@ One consumer is now explicit in code: `GET api/config/:bu_code/workflows/:workfl
 
 | Task | Where | Notes |
 |---|---|---|
-| Assign user to locations | User Assign screen (`/system-admin/user/:id`) → **Edit** → **Locations** section (`user-assigned-locations.tsx`) → tick locations → Save | Since 2026-08-27 (`96e569ad`) the section is a `DataGrid` with a checkbox per row, search, sort and a type filter (Inventory / Direct / Consignment), not the two-panel Transfer control this page used to describe; the form diffs the ticked set and sends only `{ location_id: { add, remove } }` (`buildUserPatch`, `user-assigned-form-schema.ts:63-77`) |
+| Assign user to locations | User Assign screen (`/system-admin/user/:id`) → **Edit** → **Locations** section (`user-assigned-locations.tsx`) → tick locations (the header checkbox ticks every shown row) → Save | Since 2026-08-27 (`96e569ad`) the section is a `DataGrid` with a checkbox per row, search, sort and a type filter (Inventory / Direct / Consignment), not the two-panel Transfer control this page used to describe; the form diffs the ticked set and sends only `{ location_id: { add, remove } }` (`buildUserPatch`, `user-assigned-form-schema.ts:63-77`) |
 | Reassign storekeeper | Untick A, tick B → Save | One `PATCH`; open documents continue to work (FKs target `tb_location`) |
 | View user's effective scope | Same screen, view mode | `GET /api/config/:bu_code/users/:user_id` → `locations[{ id, location_id, location_code, location_name, location_type, is_active }]` |
 | Replace one user's whole location list | `PUT /api/config/:bu_code/locations-users/:userId` (`locationUser.managerLocationUser`) | Bruno `config/locations-user/`; no dedicated screen. There is **no** location-keyed variant (the `…/user-locations/:locationId` route listed here before was never registered and is deleted) |
