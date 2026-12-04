@@ -1,8 +1,8 @@
 ---
 title: เวิร์กโฟลว์ (Workflow)
-description: เวิร์กโฟลว์การอนุมัติหลายขั้นสำหรับ PR / PO / SR: stage, action, ผู้รับ, SLA, การมองเห็นฟิลด์, routing rule, ขอบเขตสินค้า; หน้า detail แบบ stage rail; ประเภทล็อกหลังสร้าง
+description: เวิร์กโฟลว์การอนุมัติหลายขั้นสำหรับ PR / PO / SR และประเภท JV, AP, AR, Asset: stage, action, ผู้รับ, SLA, routing rule, ขอบเขตสินค้า; AP/AR/Asset เปิดใช้ได้เส้นเดียวต่อ BU; ประเภทล็อกหลังสร้าง
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-04T01:46:02.000Z
 tags: system-config, workflow, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -11,11 +11,34 @@ dateCreated: 2026-05-16T08:00:00.000Z
 # เวิร์กโฟลว์ (Workflow)
 
 > **At a Glance**
-> **เจ้าของ:** Sysadmin / Workflow Administrator &nbsp;·&nbsp; **ตาราง:** `tb_workflow` &nbsp;·&nbsp; **Routes:** `/system-admin/workflow/purchase-request`, `/purchase-order`, `/store-requisition` (+ `/workflow/new`, `/workflow/:id`); `/system-admin/workflow` redirect ไปหน้า PR — **ไม่มีรายการรวมตั้งแต่ 2026-09-16** &nbsp;·&nbsp; **Endpoints:** `GET api/config/:bu_code/workflows/{purchase-request|purchase-order|store-requisition}` ต่อ type บวก `edit-availability`, `assignees/:user_id` (+ `/handover`), `:id/products/:product_id/locations` &nbsp;·&nbsp; **Permission / licence:** `system_admin.workflow` + ต่อ type `system_admin.workflow.{purchase_request,purchase_order,store_requisition}` &nbsp;·&nbsp; **ใช้โดย:** PR / SR / PO (โมดูลที่มีการอนุมัติ); `gl_jv` มีอยู่ใน enum สำหรับโมดูล GL แต่ไม่มีหน้าที่นี่ &nbsp;·&nbsp; นิยามสาย stage — action, ผู้รับ, SLA, ฟิลด์ที่ซ่อน, ผู้ได้รับมอบหมาย, stage role, routing rule, ขอบเขตสินค้า
+> **เจ้าของ:** Sysadmin / Workflow Administrator &nbsp;·&nbsp; **ตาราง:** `tb_workflow` &nbsp;·&nbsp; **Routes:** `/system-admin/workflow/purchase-request`, `/purchase-order`, `/store-requisition`, `/journal-voucher`, `/ap-invoice`, `/ap-payment`, `/ar-invoice`, `/ar-receipt`, `/asset-register`, `/asset-disposal` (+ `/workflow/new`, `/workflow/:id`); `/system-admin/workflow` redirect ไปหน้า PR — **ไม่มีรายการรวมตั้งแต่ 2026-09-16** &nbsp;·&nbsp; **Endpoints:** `GET api/config/:bu_code/workflows/<type-slug>` ต่อ type (สิบ slug) บวก `edit-availability`, `assignees/:user_id` (+ `/handover`), `:id/products/:product_id/locations` &nbsp;·&nbsp; **Permission / licence:** `system_admin.workflow` + ต่อ type `system_admin.workflow.{purchase_request,purchase_order,store_requisition}` &nbsp;·&nbsp; **ใช้โดย:** PR / SR / PO (โมดูลที่มีการอนุมัติ); เวิร์กโฟลว์ JV / AP / AR / Asset ของโมดูลบัญชีตั้งค่าที่นี่ (ยังไม่มีเอกสาร Asset) &nbsp;·&nbsp; นิยามสาย stage — action, ผู้รับ, SLA, ฟิลด์ที่ซ่อน, ผู้ได้รับมอบหมาย, stage role, routing rule, ขอบเขตสินค้า
 
 ![เวิร์กโฟลว์ (Workflow) screen](/screenshots/system-config/workflow.png)
 
 ![เวิร์กโฟลว์ (Workflow) detail screen](/screenshots/system-config/workflow-detail.png)
+
+## สถานะการทำงานจริง (ตรวจสอบซ้ำ 2026-12-04)
+
+- **เวิร์กโฟลว์มีสิบประเภท ตั้งค่าได้ทุกประเภทที่หน้านี้** `enum_workflow_type` = `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal` (`schema.prisma:245-256`) enum `WORKFLOW_TYPE` ฝั่ง FE มีครบทั้งสิบ (`types/workflows.ts`) และกลุ่ม Workflows ในแถบเมนูมีหน้าละหนึ่งประเภท ได้แก่ Purchase Request, Purchase Order, Store Requisition, Journal Voucher, AP Invoice, AP Payment, AR Invoice, AR Receipt, Asset Register, Asset Disposal (`module-list.ts:896-982`) หน้า PR / PO / SR ตรวจ permission ของประเภทตัวเอง อีกเจ็ดหน้าตรวจ `system_admin.workflow.view` และทั้งสิบหน้าต้องมี licence `system_admin.workflow` ข้อนี้แทนข้อความ "FE มีเฉพาะ PR/PO/SR" ในบล็อก 2026-10-27 ด้านล่าง
+- **เพิ่ม Asset Register และ Asset Disposal เมื่อ 2026-12-03** (BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b`) ตอนนี้มีแค่การตั้งค่าเวิร์กโฟลว์ ยังไม่มีตารางเอกสารสินทรัพย์ ดังนั้น
+  - ยังส่งเอกสารเข้าเวิร์กโฟลว์สองประเภทนี้ไม่ได้
+  - จำนวนเอกสารที่กำลังดำเนินอยู่เป็น 0 เสมอ โครงจึงไม่ถูกล็อก
+  - ข้อความแจ้งการล็อกไม่มีลิงก์ไปหน้ารายการเอกสาร (`DOCUMENT_LIST` ไม่มี entry ของสองประเภทนี้; `TODO(asset-doc)` ใน `workflows.service.ts`)
+
+  endpoint ใหม่ `GET …/workflows/asset-register` และ `…/asset-disposal` (`workflow.findAllAssetRegister` / `workflow.findAllAssetDisposal`) ต้องอยู่ใน application allowlist ของทุก environment เพราะหน้า landing เรียก endpoint ของทุกประเภท
+- **ประเภท AP, AR และ Asset เปิดใช้งานได้เส้นเดียวต่อ BU** `SINGLE_ACTIVE_WORKFLOW_TYPES` = `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal` (`workflows.service.ts:122-129`) การสร้างหรือเปิดใช้งานเส้นที่สองได้ **422 `WORKFLOW_SINGLE_ACTIVE_EXISTS`** ("มี workflow ประเภทนี้ที่เปิดใช้งานอยู่แล้ว: {workflow}") การตรวจและการเขียนอยู่ใน transaction เดียวภายใต้ advisory lock รายประเภท ฟอร์มสร้างจะกันไว้ก่อนด้วยข้อความเตือน เช่น "This business unit already has an active Asset Register workflow. Only one can be active at a time…" (`wf-new-form.tsx`) ส่วน PR, PO, SR และ JV เปิดใช้งานได้หลายเส้น
+- **stage ของทุกประเภทที่ไม่ใช่ inventory ใช้ได้เฉพาะ role `create` / `approve`** (`ROLES_BY_WORKFLOW_TYPE` ใน `wf-role-colors.ts`; `workflow-stage-role.helper.ts`)
+- **ฟิลด์เงื่อนไขของ routing ขึ้นกับประเภท** `WORKFLOW_CAPS.routingFields` (`constant/workflow.ts`) มาแทน flag `totalOnlyRouting` เดิม
+
+  | ประเภท | ฟิลด์เงื่อนไข |
+  |---|---|
+  | PR / PO / SR | `total_amount`, `department`, `category` |
+  | JV / AP / AR | `total_amount` |
+  | Asset Register | `total_amount` แสดงชื่อเป็น **Acquisition cost** (ราคาทุนที่ได้มา) |
+  | Asset Disposal | `net_book_value` (มูลค่าตามบัญชี), `proceeds_amount` (รายได้จากการจำหน่าย), `cost_amount` (ราคาทุนเดิม) |
+
+  ฟิลด์ยอดเงินทั้งสี่ใช้ operator ตัวเลขได้ทั้งหมด รวม `between` (`isAmountConditionField`, `wf-routing-constants.ts`) ตัวประเมินฝั่ง backend อ่าน `requestData[field]` และรับชื่อฟิลด์ใดก็ได้ เอกสารสินทรัพย์ในอนาคตจึงต้องส่งทุกฟิลด์ที่ rule ใช้ได้ ถ้าขาดฟิลด์ เงื่อนไขจะเป็นเท็จโดยไม่มีอะไรเตือน rule ที่บันทึกไว้แล้วแต่ฟิลด์ไม่อยู่ในรายการของประเภทนั้น จะแสดงชื่อคีย์ดิบและไม่ถูกลบ
+- **ค่าตั้ง "ผู้สร้างอนุมัติเองได้" ของสินทรัพย์** Company Profile → Default Setting มี section `asset` ใหม่ ที่มี `asset.register.allow-creator-approve` และ `asset.disposal.allow-creator-approve` (boolean ค่าเริ่มต้น `false`; `company-profile-config-registry.ts`) อยู่คู่กับคีย์ `ap.*`, `ar.*` และ `gl.jv.allow-creator-approve` ที่มีอยู่แล้ว (`accounting-doc-workflow.ts`) ยังไม่มีโค้ดใดอ่านคีย์ของสินทรัพย์
 
 ## สถานะการทำงานจริง (ตรวจสอบซ้ำ 2026-10-27)
 
@@ -30,7 +53,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 - **tab Products** (FE `b6e3818a`): แสดงที่เลือก / ทั้งหมด และแถบ coverage พร้อมสวิตช์ให้ list เฉพาะสินค้าที่เลือก **Stage Notifications** เป็นหนึ่งแถวและหนึ่งสวิตช์ต่อผู้รับ และเตือนเมื่อผู้รับเปิดอยู่แต่ไม่มี template; **Assigned Users** มี checkbox ทั้งแถว, select-all แบบ tri-state และ HoD เป็นสวิตช์
 - **สวิตช์ action ต่อ stage ถูกบังคับใช้** (`workflow-orchestrator.service.ts:560-604`, `checkStageActionAllowed`): เมื่อ stage ปัจจุบันของเอกสารมี role `approve`, `purchase` หรือ `issue` และ `available_actions.<verb>.is_active === false` สำหรับ `approve`, `reject` หรือ `sendback` action จะถูกปฏิเสธด้วย **422 `WORKFLOW_STAGE_ACTION_DISABLED`** (`Action "{action}" is turned off for stage {stage} in this workflow`, `error-catalog/src/catalog.ts:3219`) stage ที่มี role อื่น (`create`, `view_only`) ไม่ถูกตรวจ และเอกสาร AP ข้ามการตรวจโดยตั้งใจ response รายละเอียดของ PR / PO / SR พก flag ที่ derive เป็น `stage_actions: { approve, reject, sendback }` (boolean; gateway `purchase-request.serializer.ts`, `purchase-order.serializer.ts`, `store-requisition.serializer.ts`; BE `aeafc119d`) และ FE ซ่อนปุ่มที่ตรงกันจากมัน (`getStageActionFlags` ใน `pr-form.tsx` / `po-form.tsx` / `sr-form.tsx`) การซ่อนราคาคือ `hide_fields.price_per_unit` / `hide_fields.total_price` ของ stage (tab General ของ stage, ส่วน "Visibility"; §5.2)
 - **badge ราคาที่ซ่อน** (FE `a2734e55`, `88252a4a`): รายการและ My Approvals แสดง badge เมื่อ stage ปัจจุบันซ่อนราคา; PR ที่ซ่อนเฉพาะราคาต่อหน่วยยังแสดงยอดรวมจาก backend
-- **enum ฝั่ง backend ขยาย**: `enum_workflow_type` ตอนนี้มีเจ็ดค่า — `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice` (`schema.prisma:271-279`); ทั้งสามประเภท AP/AR อนุญาต role `create`/`approve` และถูกจัดการใน `getEditAvailability` และโค้ด handover (`workflow-stage-role.helper.ts:45-47`, `workflows.service.ts`) เป็นของโมดูลบัญชีและไม่มีหน้าใน FE นี้ (`WORKFLOW_TYPE` มีเฉพาะ PR/PO/SR)
+- **enum ฝั่ง backend ขยาย**: `enum_workflow_type` ตอนนี้มีเจ็ดค่า — `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice` (`schema.prisma:271-279`); ทั้งสามประเภท AP/AR อนุญาต role `create`/`approve` และถูกจัดการใน `getEditAvailability` และโค้ด handover (`workflow-stage-role.helper.ts:45-47`, `workflows.service.ts`) เป็นของโมดูลบัญชี *(ล้าสมัยแล้ว: ตั้งแต่ 2026-11-24 FE มีหน้าของแต่ละประเภทนี้ — ดูบล็อก 2026-12-04)*
 - **code ของ validator ฝั่ง client ที่ HEAD** (`wf-validate.ts`): `empty_name`, `duplicate_name`, `no_users_assigned`, `no_actions_enabled`, `no_sla`, `missing_create_role`, `missing_completed_stage`, `role_not_allowed` `submit_only_on_first` ยังประกาศในชนิด `IssueCode` แต่ไม่มีอะไร emit
 
 ### สถานะก่อนหน้า (2026-09-22) — การแยกต่อ type, handover และ skeleton lock ด้านล่างยังเป็นปัจจุบัน
@@ -96,7 +119,7 @@ Record ของเวิร์กโฟลว์คือ *นิยามก�
 | --- | --- | --- | --- |
 | `id` | `String @db.Uuid` | No | Primary key (`gen_random_uuid()`) |
 | `name` | `String @db.VarChar` | No | ชื่อสำหรับแสดง |
-| `workflow_type` | `enum_workflow_type` | No | `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv` (เพิ่มเมื่อ 2026-09-09, `0d119b990`; โมดูล GL เท่านั้น), `ap_invoice`, `ap_payment`, `ar_invoice` (บัญชี เพิ่มหลัง 2026-09-22; ไม่มีหน้าที่นี่) ล็อกตอนสร้าง — update DTO ไม่มี `workflow_type` |
+| `workflow_type` | `enum_workflow_type` | No | `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv` (เพิ่มเมื่อ 2026-09-09, `0d119b990`; โมดูล GL เท่านั้น), `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt` (บัญชี), `asset_register`, `asset_disposal` (สินทรัพย์ เพิ่ม 2026-12-03; ยังไม่มีเอกสาร) ล็อกตอนสร้าง — update DTO ไม่มี `workflow_type` |
 | `data` | `Json? @db.JsonB` | Yes | นิยาม stage เต็ม Default `{}` |
 | `is_active` | `Boolean?` | Yes | Default `true` |
 | `doc_version` | `Int` | No | Default `0` Optimistic-concurrency token — `PUT` ส่งกลับมา |
@@ -138,9 +161,9 @@ Key ต่อ stage: `name`, `description`; `sla` + `sla_unit` (`hours`/`days`);
 |---|---|---|---|
 | `inherit_signature_from_pr` | `data` | `boolean?` | เวิร์กโฟลว์ PO เท่านั้น — พิมพ์ลายเซ็นของ PR ต้นทางก่อนของ PO เอง ประกาศใน schema ของ FE เพื่อให้ `PUT` แบบ `data` เต็มจากหน้ารายการไม่ทำให้มันหายเงียบ ๆ |
 | `products` | `data` | `string[]` (id สินค้า) | ขอบเขตสินค้า; contract ของ backend `products: string[]` (`workflow-products.helper.ts`); ป้อน `GET …/products/:product_id/locations` |
-| `routing_rules` | `data` | `[{ name, description, trigger_stage, condition{ field: total_amount\|department\|category, operator: eq\|lt\|gt\|lte\|gte\|between, value[], min_value?, max_value? }, action{ type: SKIP_STAGE\|NEXT_STAGE, parameters{ target_stage } } }]` | ประเมินโดย `workflows.navagation.service.ts:340-348`; การเปลี่ยนขณะเอกสารกำลังดำเนินอยู่เป็น `WORKFLOW_STAGE_CHANGE_BLOCKED` |
+| `routing_rules` | `data` | `[{ name, description, trigger_stage, condition{ field: total_amount\|department\|category\|net_book_value\|proceeds_amount\|cost_amount, operator: eq\|lt\|gt\|lte\|gte\|between, value[], min_value?, max_value? }, action{ type: SKIP_STAGE\|NEXT_STAGE, parameters{ target_stage } } }]` | ประเมินโดย `workflows.navagation.service.ts:340-348`; การเปลี่ยนขณะเอกสารกำลังดำเนินอยู่เป็น `WORKFLOW_STAGE_CHANGE_BLOCKED` |
 | `notifications`, `notification_templates` | `data` | `[]` | มีอยู่ใน payload; array ว่างที่ HEAD |
-| `available_stage_role` | `data` (server ประทับ) | `enum_stage_role[]` | `withAvailableStageRole()` ประทับ role ที่ถูกต้องสำหรับ type: PR `create/approve/purchase`, PO `create/approve`, SR `create/approve/issue` และ `create/approve` สำหรับ `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice` (`workflow-stage-role.helper.ts:32-48`); `enum_stage_role` ยังมี `view_only` ซึ่งไม่ถูกเสนอโดยตั้งใจ |
+| `available_stage_role` | `data` (server ประทับ) | `enum_stage_role[]` | `withAvailableStageRole()` ประทับ role ที่ถูกต้องสำหรับ type: PR `create/approve/purchase`, PO `create/approve`, SR `create/approve/issue` และ `create/approve` สำหรับ `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal` (`workflow-stage-role.helper.ts`); `enum_stage_role` ยังมี `view_only` ซึ่งไม่ถูกเสนอโดยตั้งใจ |
 | `role` | stage | `enum_stage_role?` | role ของ stage; validator ฝั่ง client ต้องการ role `create` อยู่ที่ไหนสักแห่ง (`missing_create_role`) |
 | `creator_access` | stage | `string?` | ผู้สร้างเอกสารทำ action ที่ stage นี้ได้หรือไม่ (`wf-stage-general.tsx:119`); การเปลี่ยนขณะเอกสารกำลังดำเนินอยู่ถือเป็นการเปลี่ยนโครง (`workflow-edit-scope.helper.ts:104`) |
 | `is_show_signature` | stage | `boolean?` | พิมพ์ลายเซ็นผู้อนุมัติของ stage นี้; สูงสุด 5 ต่อเวิร์กโฟลว์ |
@@ -155,6 +178,8 @@ config_workflows.controller.ts  (api/config/:bu_code/workflows)          AppIdGu
   GET    assignees/:target_user_id                                        workflow.findAssigneeImpact
   POST   assignees/:target_user_id/handover                               workflow.handoverAssignee
   GET    purchase-request | purchase-order | store-requisition            workflow.findAllPurchaseRequest | …PurchaseOrder | …StoreRequisition
+  GET    journal-voucher | ap-invoice | ap-payment | ar-invoice | ar-receipt | asset-register | asset-disposal
+                                                                          workflow.findAllJournalVoucher | …ApInvoice | …ApPayment | …ArInvoice | …ArReceipt | …AssetRegister | …AssetDisposal
   GET    :workflow_id/products/:product_id/locations                      workflow.findProductLocations
   GET    :workflow_id/edit-availability                                   workflow.getEditAvailability
   GET    :workflow_id · GET (all) · POST · PUT :workflow_id · DELETE      workflow.findOne / findAll / create / update / delete
@@ -171,6 +196,7 @@ Licence: ทุก route `config:workflows` resolve ไป `system_admin.workflo
 - **Type binding** ประเภทเอกสาร X แนบกับเวิร์กโฟลว์ที่ `workflow_type = X` เท่านั้น; runtime reject mismatch
 - **At-least-one submit stage** Stage แรกต้องเปิด `submit`; stage ถัดไปต้องเปิดอย่างน้อยหนึ่งใน `approve` / `reject` / `sendback`
 - **การ์ดการลบ** เวิร์กโฟลว์ที่มีเอกสาร `in_progress` ใด ๆ ไม่สามารถ delete (`WORKFLOW_HAS_IN_PROGRESS_DOCUMENTS`); clone + inactivate คือเส้นทาง migration
+- **เปิดใช้งานได้เส้นเดียวต่อ BU** สำหรับ `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal`; เส้นที่สองที่เปิดใช้งานถูกปฏิเสธด้วย `WORKFLOW_SINGLE_ACTIVE_EXISTS` (422)
 - **การล็อกโครง** ขณะมีเอกสาร `in_progress` การเปลี่ยนรายการ stage, ลำดับ stage, `creator_access` หรือ `routing_rules` ถูกปฏิเสธด้วย `WORKFLOW_STAGE_CHANGE_BLOCKED`; ฟิลด์อื่นบันทึกตามปกติ
 - **Versioning** การแก้ live ไม่ retroactively เปลี่ยนเอกสารที่กำลังดำเนินอยู่
 - **Stage role ผูกกับ type** เฉพาะ role ใน `available_stage_role` ของ type ของเวิร์กโฟลว์เท่านั้นที่ใช้ได้กับ stage ของมัน
@@ -182,13 +208,13 @@ Licence: ทุก route `config:workflows` resolve ไป `system_admin.workflo
 - [purchase-request](/th/inventory/purchase-request) — consumer หลัก (`purchase_request`)
 - [store-requisition](/th/inventory/store-requisition) — ผู้ใช้หลายขั้นแบบมาตรฐาน (`store_requisition`)
 - [purchase-order](/th/inventory/purchase-order) — การอนุมัติมูลค่าสูง (`purchase_order`)
-- **สามโมดูลนี้คือโมดูล inventory เดียวที่ผูกเวิร์กโฟลว์ได้** `enum_workflow_type` มี member เจ็ดค่าที่ HEAD (`schema.prisma:271-279`): สามค่าข้างต้นบวก `gl_jv` (GL journal voucher) และ `ap_invoice` / `ap_payment` / `ar_invoice` — โมดูลบัญชี ไม่มีหน้า inventory ไม่มี endpoint ต่อ type ที่นี่ [good-receive-note](/th/inventory/good-receive-note), [inventory-adjustment](/th/inventory/inventory-adjustment), [vendor-pricelist](/th/inventory/vendor-pricelist), [physical-count](/th/inventory/physical-count) และ [spot-check](/th/inventory/spot-check) ไม่มี enum member และ **ไม่สามารถ** ผูก row `tb_workflow` ได้ (เวอร์ชันก่อนหน้าของรายการนี้ระบุ "การ gate ด้วยเวิร์กโฟลว์แบบ optional" สำหรับโมดูลเหล่านั้นไว้ผิด)
+- **สามโมดูลนี้คือโมดูล inventory เดียวที่ผูกเวิร์กโฟลว์ได้** `enum_workflow_type` มี member สิบค่าที่ HEAD (`schema.prisma:245-256`): สามค่าข้างต้นบวก `gl_jv` (GL journal voucher), `ap_invoice` / `ap_payment` / `ar_invoice` / `ar_receipt` (บัญชี) และ `asset_register` / `asset_disposal` (สินทรัพย์) เจ็ดค่านี้ไม่ใช่เอกสาร inventory แม้เวิร์กโฟลว์ของมันจะตั้งค่าที่หน้านี้ [good-receive-note](/th/inventory/good-receive-note), [inventory-adjustment](/th/inventory/inventory-adjustment), [vendor-pricelist](/th/inventory/vendor-pricelist), [physical-count](/th/inventory/physical-count) และ [spot-check](/th/inventory/spot-check) ไม่มี enum member และ **ไม่สามารถ** ผูก row `tb_workflow` ได้ (เวอร์ชันก่อนหน้าของรายการนี้ระบุ "การ gate ด้วยเวิร์กโฟลว์แบบ optional" สำหรับโมดูลเหล่านั้นไว้ผิด)
 - [access-control/application-role](/th/inventory/access-control/application-role) — Role descriptor ใน `assigned_users`
 - [master-data/department](/th/inventory/master-data/department) — HoD resolution
 
 ## 8. แหล่งข้อมูลอ้างอิง
 
-- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_workflow`, `enum_workflow_type` (lines 271-279), `enum_stage_role`
+- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_workflow`, `enum_workflow_type` (lines 245-256), `enum_stage_role`
 - **Seed:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/seed-data-a01/tb_workflow.json`
 - **Backend gateway:** `../carmen-turborepo-backend/apps/backend-gateway/src/config/config_workflows/config_workflows.controller.ts`; `apps/backend-gateway/src/application/workflows/workflows.controller.ts`
 - **Backend service:** `../carmen-turborepo-backend/apps/micro-business/src/master/workflows/` — `workflows.service.ts` (`getEditAvailability` `:830`, `countDocumentsByStatus` `:892`, ล็อก `:1380-1387`, `delete` `:1554`), `workflow-edit-scope.helper.ts` (อะไรนับเป็นการเปลี่ยนโครง), `workflow-stage-role.helper.ts`, `workflow-products.helper.ts`, `workflows.navagation.service.ts` (routing rule)
