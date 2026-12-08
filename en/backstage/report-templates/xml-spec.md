@@ -2,7 +2,7 @@
 title: Report Template — XML Spec
 description: Dialog XML element catalogue (Label/Date/Lookup/Group, Cols/ColSpan, From/To ranges, source_params), Content XML storage, Export XML CSV mapping, validation categories, and a worked example.
 published: true
-date: 2026-12-02T12:19:10.000Z
+date: 2026-12-04T02:30:00.000Z
 tags: book/backstage, report-templates, xml
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -107,7 +107,7 @@ An empty string `""` is valid for the `content` column (new templates before con
 
 ### 3.4 Carmen Report Designer content (added 2026-11)
 
-§3.1–3.3 describe **FastReport** content (`template_format = "fastreport"`). A template created as **Carmen Report Designer** (`template_format = "carmen_report_designer"`) stores a second content format in the same column: `<CarmenReport>` XML (or legacy designer JSON with a `bands` array), produced by the visual designer rather than typed by hand. Unlike FastReport content, the SPA does parse it — with the designer's own parser — and refuses to save content it cannot read, reporting the line and column. The backend checks that content matches the template's format (`REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH`). Layout, element types and rendering are on [Report Designer](/en/backstage/report-templates/report-designer) §4–5.
+§3.1–3.3 describe **FastReport** content (`template_format = "fastreport"`). A template created as **Carmen Report Designer** (`template_format = "carmen_report_designer"`) stores a second content format in the same column: `<CarmenReport>` XML (or legacy designer JSON with a `bands` array), produced by the visual designer rather than typed by hand. Unlike FastReport content, the SPA does parse it — with the designer's own parser — and refuses to save content it cannot read, reporting the line and column. The backend checks that content matches the template's format (`REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH`). Layout, element types and rendering are on [Report Designer](/en/backstage/report-templates/report-designer) §4–5; designer features and print behaviour are in §6–7.
 
 ## 4. Export XML
 

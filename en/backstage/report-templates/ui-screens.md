@@ -2,7 +2,7 @@
 title: Report Template — UI Screens
 description: Report templates list (filters, CSV, backup/import, duplicate, convert to Carmen Report) and the two-pane edit form: EN/TH identity, BU scope mode, group combobox, XML tabs, Minor/Major revision on save, versions.
 published: true
-date: 2026-12-02T12:19:10.000Z
+date: 2026-12-04T02:30:00.000Z
 tags: book/backstage, report-templates, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -295,6 +295,8 @@ Backups are written by `buildBackup` (`utils/reportTemplateBackup.ts`): `{ forma
 | Error | Any other failure |
 
 Switching users over from the original to the v2 copy is a manual step done template by template; the run never changes or deactivates the original.
+
+Since 2026-12-03 the converter also places a record QR code and a revision stamp in each copy, and stores its warnings for the designer's Check panel ([Report Designer](/en/backstage/report-templates/report-designer) §6.2, §7.1–7.2). Copies made before then lack both; convert them again or add them by hand.
 
 ## 6. Persisted UI state
 

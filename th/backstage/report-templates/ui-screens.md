@@ -2,7 +2,7 @@
 title: Report Template — หน้าจอ UI (UI Screens)
 description: Editor XML แบบ CodeMirror, Preview และ Dialog layout editor, sheet เวอร์ชัน, backup/import, duplicate และแปลงเป็น Carmen Report, โหมดขอบเขต BU, เลือก revision Minor/Major ตอนบันทึก และ gate <Can> ของ report_template.*
 published: true
-date: 2026-12-02T12:48:32.000Z
+date: 2026-12-04T02:30:00.000Z
 tags: book/backstage, report-templates, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -295,6 +295,8 @@ Backup ถูกเขียนโดย `buildBackup` (`utils/reportTemplateBac
 | Error | ความล้มเหลวอื่นใด |
 
 การย้ายผู้ใช้จากต้นฉบับไปสำเนา v2 เป็นขั้นตอนมือที่ทำทีละ template; การรันไม่เคยเปลี่ยนหรือปิดใช้งานต้นฉบับ
+
+ตั้งแต่ 2026-12-03 ตัวแปลงใส่ QR ของเอกสารและตราแก้ไขลงในสำเนาแต่ละตัวด้วย และเก็บคำเตือนไว้ให้แผง Check ของ designer ([Report Designer](/th/backstage/report-templates/report-designer) §6.2, §7.1–7.2) สำเนาที่ทำก่อนหน้านั้นไม่มีทั้งสองอย่าง ต้องแปลงใหม่หรือใส่เอง
 
 ## 6. UI state ที่คงไว้
 
