@@ -2,7 +2,7 @@
 title: General Ledger
 description: GL and AP subledger, documented only where they touch inventory. Inventory never posts to the ledger directly; the one inventory-fed voucher is an AP invoice built from committed GRN lines.
 published: true
-date: 2026-12-02T14:59:03.000Z
+date: 2026-12-04T01:46:02.000Z
 tags: general-ledger, inventory, carmen-software
 editor: markdown
 dateCreated: '2026-09-22T18:00:00.000Z'
@@ -73,7 +73,7 @@ From `packages/prisma-shared-schema-tenant/prisma/schema.prisma` at backend `dea
 | `tb_dimension` (7033), `tb_dimension_value` (7072), `tb_gl_account_dimension_rule` (7116) + `_value` (7140), `tb_gl_jv_detail_dimension` (7154) — line numbers at backend `0439c1646` | Accounting dimensions (renamed from `tb_gl_dimension` / `tb_gl_dimension_value` 2026-11-17; values typed; `tb_dimension_value.description` optional since 2026-12-01), the per-account `mandatory`/`optional`/`prohibited` rule checked on JV lines, and the same rules resolved per account for inventory/procurement document lines. |
 | `tb_ap_invoice` (7173), `_detail` (7260), `_detail_source` (7352), `_reference` (7372), `_tax` (7392) | AP invoice / debit note / credit note / deposit; `doc_source` `grn` (person-built from a GRN) or `grn_auto` (system-built and posted at GRN commit, editable only through the GRN) and `source_grn_id` ("GRN that raised this invoice by itself; survives void"); `_detail_source` links a line to a GRN item (`matched_qty`) - see [AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn). `tb_ap_payment*` (7419+) and `tb_ar_*` (7656+) are out of scope. |
 
-Enums: `enum_jv_status` (schema 136) `draft, in_review, scheduled, posted, void` · `enum_workflow_type` (245) `purchase_request, store_requisition, purchase_order, gl_jv, ap_invoice, ap_payment, ar_invoice, ar_receipt` · `enum_gl_period_status` (3009) · `enum_accounting_module` `ap, ar, asset` · `enum_gl_period_module_status` `open, closed` · `enum_gl_budget_status` · `enum_gl_jv_template_type` · `enum_gl_amortize_type` · `enum_gl_side` · `enum_ap_invoice_doc_type` `invoice, debit_note, credit_note, deposit` · `enum_ap_invoice_status` `draft, in_review, posted, void` · `enum_ap_invoice_source` (292) `manual, grn, grn_auto, copy, excel, ai, interface` · `enum_gl_jv_source` (4863) `manual, recurring, allocation, amortize, reversal, closing, ap, ar, inventory, asset, interface`.
+Enums: `enum_jv_status` (schema 136) `draft, in_review, scheduled, posted, void` · `enum_workflow_type` (245) `purchase_request, store_requisition, purchase_order, gl_jv, ap_invoice, ap_payment, ar_invoice, ar_receipt, asset_register, asset_disposal` · `enum_gl_period_status` (3009) · `enum_accounting_module` `ap, ar, asset` · `enum_gl_period_module_status` `open, closed` · `enum_gl_budget_status` · `enum_gl_jv_template_type` · `enum_gl_amortize_type` · `enum_gl_side` · `enum_ap_invoice_doc_type` `invoice, debit_note, credit_note, deposit` · `enum_ap_invoice_status` `draft, in_review, posted, void` · `enum_ap_invoice_source` (292) `manual, grn, grn_auto, copy, excel, ai, interface` · `enum_gl_jv_source` (4863) `manual, recurring, allocation, amortize, reversal, closing, ap, ar, inventory, asset, interface`.
 
 ## 3. Where inventory meets the ledger
 

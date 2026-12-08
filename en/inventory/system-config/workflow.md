@@ -1,8 +1,8 @@
 ---
 title: Workflow
-description: Multi-stage approval workflows for PR / PO / SR: stages, actions, recipients, SLA, field visibility, routing rules, product scope; stage rail detail page; type fixed at creation; in-flight docs lock stages.
+description: Multi-stage approval workflows for PR / PO / SR and the JV, AP, AR and Asset types: stages, actions, recipients, SLA, routing rules, product scope; one active per BU for AP/AR/Asset; type fixed at creation.
 published: true
-date: 2026-12-02T14:32:47.000Z
+date: 2026-12-04T01:46:02.000Z
 tags: system-config, workflow, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -11,11 +11,34 @@ dateCreated: 2026-05-16T08:00:00.000Z
 # Workflow
 
 > **At a Glance**
-> **Owner:** Sysadmin / Workflow Administrator &nbsp;·&nbsp; **Table:** `tb_workflow` &nbsp;·&nbsp; **Routes:** `/system-admin/workflow/purchase-request`, `/purchase-order`, `/store-requisition` (+ `/workflow/new`, `/workflow/:id`); `/system-admin/workflow` redirects to the PR page — **no combined list since 2026-09-16** &nbsp;·&nbsp; **Endpoints:** `GET api/config/:bu_code/workflows/{purchase-request|purchase-order|store-requisition}` per type, plus `edit-availability`, `assignees/:user_id` (+ `/handover`), `:id/products/:product_id/locations` &nbsp;·&nbsp; **Permission / licence:** `system_admin.workflow` + per-type `system_admin.workflow.{purchase_request,purchase_order,store_requisition}` &nbsp;·&nbsp; **Used by:** PR / SR / PO (approval-bearing modules); `gl_jv` exists in the enum for the GL module but has no page here &nbsp;·&nbsp; Stage-chain definitions — actions, recipients, SLA, hidden fields, assignees, stage roles, routing rules, product scope.
+> **Owner:** Sysadmin / Workflow Administrator &nbsp;·&nbsp; **Table:** `tb_workflow` &nbsp;·&nbsp; **Routes:** `/system-admin/workflow/purchase-request`, `/purchase-order`, `/store-requisition`, `/journal-voucher`, `/ap-invoice`, `/ap-payment`, `/ar-invoice`, `/ar-receipt`, `/asset-register`, `/asset-disposal` (+ `/workflow/new`, `/workflow/:id`); `/system-admin/workflow` redirects to the PR page — **no combined list since 2026-09-16** &nbsp;·&nbsp; **Endpoints:** `GET api/config/:bu_code/workflows/<type-slug>` per type (ten slugs), plus `edit-availability`, `assignees/:user_id` (+ `/handover`), `:id/products/:product_id/locations` &nbsp;·&nbsp; **Permission / licence:** `system_admin.workflow` + per-type `system_admin.workflow.{purchase_request,purchase_order,store_requisition}` &nbsp;·&nbsp; **Used by:** PR / SR / PO (approval-bearing modules); JV / AP / AR / Asset workflows are configured here for the accounting modules (Asset documents do not exist yet) &nbsp;·&nbsp; Stage-chain definitions — actions, recipients, SLA, hidden fields, assignees, stage roles, routing rules, product scope.
 
 ![Workflow screen](/screenshots/system-config/workflow.png)
 
 ![Workflow detail screen](/screenshots/system-config/workflow-detail.png)
+
+## Implementation status (re-verified 2026-12-04)
+
+- **Ten workflow types, all configured on this screen.** `enum_workflow_type` = `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal` (`schema.prisma:245-256`). The FE `WORKFLOW_TYPE` enum has all ten (`types/workflows.ts`), and the Workflows sidebar group has one page per type: Purchase Request, Purchase Order, Store Requisition, Journal Voucher, AP Invoice, AP Payment, AR Invoice, AR Receipt, Asset Register, Asset Disposal (`module-list.ts:896-982`). PR / PO / SR pages check their own per-type permission. The other seven check `system_admin.workflow.view`. All ten need licence `system_admin.workflow`. This replaces the "FE has only PR/PO/SR" statement in the 2026-10-27 block below.
+- **Asset Register and Asset Disposal were added 2026-12-03** (BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b`). Only the workflow configuration exists. There are no asset document tables yet, so:
+  - nothing can be submitted against these workflows;
+  - the in-progress count is always 0, so the structure never locks;
+  - the lock notice has no document-list link (`DOCUMENT_LIST` has no entry for them; `TODO(asset-doc)` in `workflows.service.ts`).
+
+  The new endpoints `GET …/workflows/asset-register` and `…/asset-disposal` (`workflow.findAllAssetRegister` / `workflow.findAllAssetDisposal`) must be in every environment's application allowlist, because the landing page calls each type's endpoint.
+- **AP, AR and Asset types allow only one active workflow per BU.** `SINGLE_ACTIVE_WORKFLOW_TYPES` = `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal` (`workflows.service.ts:122-129`). Creating or activating a second one returns **422 `WORKFLOW_SINGLE_ACTIVE_EXISTS`** ("Another active workflow of this type already exists: {workflow}"). The check and the write run in one transaction under a per-type advisory lock. The create form catches this earlier with a hint such as "This business unit already has an active Asset Register workflow. Only one can be active at a time…" (`wf-new-form.tsx`). PR, PO, SR and JV may have several active workflows.
+- **Stages of every non-inventory type take only `create` / `approve`** (`ROLES_BY_WORKFLOW_TYPE` in `wf-role-colors.ts`; `workflow-stage-role.helper.ts`).
+- **The routing condition fields depend on the type.** `WORKFLOW_CAPS.routingFields` (`constant/workflow.ts`) replaced the old `totalOnlyRouting` flag:
+
+  | Type | Condition fields |
+  |---|---|
+  | PR / PO / SR | `total_amount`, `department`, `category` |
+  | JV / AP / AR | `total_amount` |
+  | Asset Register | `total_amount`, labelled **Acquisition cost** |
+  | Asset Disposal | `net_book_value` (Net book value), `proceeds_amount` (Disposal proceeds), `cost_amount` (Original cost) |
+
+  All four amount fields take the numeric operators, including `between` (`isAmountConditionField`, `wf-routing-constants.ts`). The backend evaluator reads `requestData[field]` and accepts any field name. A future asset document must therefore send every field a rule can use: a missing field makes the condition silently false. A saved rule whose field is not in the type's list shows the raw key and is kept.
+- **Creator-may-approve settings for assets.** Company Profile → Default Setting has a new `asset` section with `asset.register.allow-creator-approve` and `asset.disposal.allow-creator-approve` (boolean, default `false`; `company-profile-config-registry.ts`). They sit beside the existing `ap.*`, `ar.*` and `gl.jv.allow-creator-approve` keys (`accounting-doc-workflow.ts`). No code reads the asset keys yet.
 
 ## Implementation status (re-verified 2026-10-27)
 
@@ -30,7 +53,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 - **Products tab** (FE `b6e3818a`): shows selected / total and a coverage bar, with a toggle to list only the selected products. **Stage Notifications** is one row and one switch per recipient and warns when a recipient is on without a template; **Assigned Users** has whole-row checkboxes, a tri-state select-all and HoD as a switch.
 - **Per-stage action switches are enforced** (`workflow-orchestrator.service.ts:560-604`, `checkStageActionAllowed`): when the document's current stage has role `approve`, `purchase` or `issue` and `available_actions.<verb>.is_active === false` for `approve`, `reject` or `sendback`, the action is refused with **422 `WORKFLOW_STAGE_ACTION_DISABLED`** (`Action "{action}" is turned off for stage {stage} in this workflow`, `error-catalog/src/catalog.ts:3219`). Stages with other roles (`create`, `view_only`) are not checked, and AP documents deliberately skip the check. PR / PO / SR detail responses carry the derived flags as `stage_actions: { approve, reject, sendback }` (booleans; gateway `purchase-request.serializer.ts`, `purchase-order.serializer.ts`, `store-requisition.serializer.ts`; BE `aeafc119d`), and the FE hides the matching buttons from it (`getStageActionFlags` in `pr-form.tsx` / `po-form.tsx` / `sr-form.tsx`). Price hiding is the stage's `hide_fields.price_per_unit` / `hide_fields.total_price` (stage General tab, "Visibility" section; §5.2).
 - **Hidden price badge** (FE `a2734e55`, `88252a4a`): lists and My Approvals show a badge when the current stage hides prices; a PR hiding only the unit price still shows the total from the backend.
-- **Backend enum grew**: `enum_workflow_type` now has seven members — `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice` (`schema.prisma:271-279`); the three AP/AR types allow roles `create`/`approve` and are handled in `getEditAvailability` and the handover code (`workflow-stage-role.helper.ts:45-47`, `workflows.service.ts`). They belong to the accounting module and have no page in this FE (`WORKFLOW_TYPE` has only PR/PO/SR).
+- **Backend enum grew**: `enum_workflow_type` now has seven members — `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice` (`schema.prisma:271-279`); the three AP/AR types allow roles `create`/`approve` and are handled in `getEditAvailability` and the handover code (`workflow-stage-role.helper.ts:45-47`, `workflows.service.ts`). They belong to the accounting module. *(Out of date: since 2026-11-24 the FE has a page for each of these types — see the 2026-12-04 block.)*
 - **Client validator codes at HEAD** (`wf-validate.ts`): `empty_name`, `duplicate_name`, `no_users_assigned`, `no_actions_enabled`, `no_sla`, `missing_create_role`, `missing_completed_stage`, `role_not_allowed`. `submit_only_on_first` is still declared in the `IssueCode` type but nothing emits it.
 
 ### Earlier status (2026-09-22) — the per-type split, handover and skeleton lock below remain current
@@ -96,7 +119,7 @@ Source: tenant schema.
 | --- | --- | --- | --- |
 | `id` | `String @db.Uuid` | No | Primary key (`gen_random_uuid()`). |
 | `name` | `String @db.VarChar` | No | Display name. |
-| `workflow_type` | `enum_workflow_type` | No | `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv` (added 2026-09-09, `0d119b990`; GL module only), `ap_invoice`, `ap_payment`, `ar_invoice` (accounting, added after 2026-09-22; no page here). Fixed at create — the update DTO has no `workflow_type`. |
+| `workflow_type` | `enum_workflow_type` | No | `purchase_request`, `store_requisition`, `purchase_order`, `gl_jv` (added 2026-09-09, `0d119b990`; GL module only), `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt` (accounting), `asset_register`, `asset_disposal` (asset, added 2026-12-03; no documents yet). Fixed at create — the update DTO has no `workflow_type`. |
 | `data` | `Json? @db.JsonB` | Yes | Full stage definition. Default `{}`. |
 | `is_active` | `Boolean?` | Yes | Default `true`. |
 | `doc_version` | `Int` | No | Default `0`. Optimistic-concurrency token — `PUT` echoes it. |
@@ -138,9 +161,9 @@ Per-stage keys: `name`, `description`; `sla` + `sla_unit` (`hours`/`days`); `ava
 |---|---|---|---|
 | `inherit_signature_from_pr` | `data` | `boolean?` | PO workflows only — print the source PR's signatures before the PO's own. Declared in the FE schema so a full-`data` `PUT` from the list page cannot silently drop it |
 | `products` | `data` | `string[]` (product ids) | Product scope; backend contract `products: string[]` (`workflow-products.helper.ts`); feeds `GET …/products/:product_id/locations` |
-| `routing_rules` | `data` | `[{ name, description, trigger_stage, condition{ field: total_amount\|department\|category, operator: eq\|lt\|gt\|lte\|gte\|between, value[], min_value?, max_value? }, action{ type: SKIP_STAGE\|NEXT_STAGE, parameters{ target_stage } } }]` | Evaluated by `workflows.navagation.service.ts:340-348`; changing them while documents are in progress is a `WORKFLOW_STAGE_CHANGE_BLOCKED` |
+| `routing_rules` | `data` | `[{ name, description, trigger_stage, condition{ field: total_amount\|department\|category\|net_book_value\|proceeds_amount\|cost_amount, operator: eq\|lt\|gt\|lte\|gte\|between, value[], min_value?, max_value? }, action{ type: SKIP_STAGE\|NEXT_STAGE, parameters{ target_stage } } }]` | Evaluated by `workflows.navagation.service.ts:340-348`; changing them while documents are in progress is a `WORKFLOW_STAGE_CHANGE_BLOCKED` |
 | `notifications`, `notification_templates` | `data` | `[]` | Present in the payload; empty arrays at HEAD |
-| `available_stage_role` | `data` (server-stamped) | `enum_stage_role[]` | `withAvailableStageRole()` stamps the roles legal for the type: PR `create/approve/purchase`, PO `create/approve`, SR `create/approve/issue`, and `create/approve` for `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice` (`workflow-stage-role.helper.ts:32-48`); `enum_stage_role` also has `view_only`, which is deliberately not offered |
+| `available_stage_role` | `data` (server-stamped) | `enum_stage_role[]` | `withAvailableStageRole()` stamps the roles legal for the type: PR `create/approve/purchase`, PO `create/approve`, SR `create/approve/issue`, and `create/approve` for `gl_jv`, `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal` (`workflow-stage-role.helper.ts`); `enum_stage_role` also has `view_only`, which is deliberately not offered |
 | `role` | stage | `enum_stage_role?` | The stage's role; the client validator requires a `create` role somewhere (`missing_create_role`) |
 | `creator_access` | stage | `string?` | Whether the document creator may act at this stage (`wf-stage-general.tsx:119`); a change while documents are in progress is treated as a skeleton change (`workflow-edit-scope.helper.ts:104`) |
 | `is_show_signature` | stage | `boolean?` | Print this stage's approver signature; max 5 per workflow |
@@ -155,6 +178,8 @@ config_workflows.controller.ts  (api/config/:bu_code/workflows)          AppIdGu
   GET    assignees/:target_user_id                                        workflow.findAssigneeImpact
   POST   assignees/:target_user_id/handover                               workflow.handoverAssignee
   GET    purchase-request | purchase-order | store-requisition            workflow.findAllPurchaseRequest | …PurchaseOrder | …StoreRequisition
+  GET    journal-voucher | ap-invoice | ap-payment | ar-invoice | ar-receipt | asset-register | asset-disposal
+                                                                          workflow.findAllJournalVoucher | …ApInvoice | …ApPayment | …ArInvoice | …ArReceipt | …AssetRegister | …AssetDisposal
   GET    :workflow_id/products/:product_id/locations                      workflow.findProductLocations
   GET    :workflow_id/edit-availability                                   workflow.getEditAvailability
   GET    :workflow_id · GET (all) · POST · PUT :workflow_id · DELETE      workflow.findOne / findAll / create / update / delete
@@ -171,6 +196,7 @@ Licence: every `config:workflows` route resolves to `system_admin.workflow` with
 - **Type binding.** Document type X attaches workflows where `workflow_type = X` only; runtime rejects mismatch.
 - **At-least-one submit stage.** First stage must enable `submit`; subsequent must enable at least one of `approve` / `reject` / `sendback`.
 - **Deletion guards.** Workflow with any `in_progress` document cannot be deleted (`WORKFLOW_HAS_IN_PROGRESS_DOCUMENTS`); clone + inactivate is the migration path.
+- **One active workflow per BU** for `ap_invoice`, `ap_payment`, `ar_invoice`, `ar_receipt`, `asset_register`, `asset_disposal`; a second active one is refused with `WORKFLOW_SINGLE_ACTIVE_EXISTS` (422).
 - **Skeleton lock.** While any document is `in_progress`, changes to the stage list, stage order, `creator_access`, or `routing_rules` are rejected with `WORKFLOW_STAGE_CHANGE_BLOCKED`; other fields save normally.
 - **Versioning.** Live edits do NOT retroactively change in-flight documents.
 - **Stage roles are type-bound.** Only the roles in `available_stage_role` for the workflow's type are valid on its stages.
@@ -182,13 +208,13 @@ Licence: every `config:workflows` route resolves to `system_admin.workflow` with
 - [purchase-request](/en/inventory/purchase-request) — primary consumer (`purchase_request`).
 - [store-requisition](/en/inventory/store-requisition) — canonical multi-stage user (`store_requisition`).
 - [purchase-order](/en/inventory/purchase-order) — high-value approval (`purchase_order`).
-- **These three are the only inventory modules that can attach a workflow.** `enum_workflow_type` has seven members at HEAD (`schema.prisma:271-279`): the three above plus `gl_jv` (GL journal voucher) and `ap_invoice` / `ap_payment` / `ar_invoice` — accounting modules, no inventory page, no per-type endpoint here. [good-receive-note](/en/inventory/good-receive-note), [inventory-adjustment](/en/inventory/inventory-adjustment), [vendor-pricelist](/en/inventory/vendor-pricelist), [physical-count](/en/inventory/physical-count), and [spot-check](/en/inventory/spot-check) have no enum member and **cannot** attach a `tb_workflow` row (a prior version of this list wrongly described "optional workflow gating" for them).
+- **These three are the only inventory modules that can attach a workflow.** `enum_workflow_type` has ten members at HEAD (`schema.prisma:245-256`): the three above plus `gl_jv` (GL journal voucher), `ap_invoice` / `ap_payment` / `ar_invoice` / `ar_receipt` (accounting) and `asset_register` / `asset_disposal` (asset). Those seven are not inventory documents, although their workflows are configured on this screen. [good-receive-note](/en/inventory/good-receive-note), [inventory-adjustment](/en/inventory/inventory-adjustment), [vendor-pricelist](/en/inventory/vendor-pricelist), [physical-count](/en/inventory/physical-count), and [spot-check](/en/inventory/spot-check) have no enum member and **cannot** attach a `tb_workflow` row (a prior version of this list wrongly described "optional workflow gating" for them).
 - [access-control/application-role](/en/inventory/access-control/application-role) — role descriptors in `assigned_users`.
 - [master-data/department](/en/inventory/master-data/department) — HoD resolution.
 
 ## 8. References
 
-- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_workflow`, `enum_workflow_type` (lines 271-279), `enum_stage_role`.
+- **Prisma:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/schema.prisma` — `tb_workflow`, `enum_workflow_type` (lines 245-256), `enum_stage_role`.
 - **Seed:** `../carmen-turborepo-backend/packages/prisma-shared-schema-tenant/prisma/seed-data-a01/tb_workflow.json`.
 - **Backend gateway:** `../carmen-turborepo-backend/apps/backend-gateway/src/config/config_workflows/config_workflows.controller.ts`; `apps/backend-gateway/src/application/workflows/workflows.controller.ts`.
 - **Backend service:** `../carmen-turborepo-backend/apps/micro-business/src/master/workflows/` — `workflows.service.ts` (`getEditAvailability` `:830`, `countDocumentsByStatus` `:892`, lock `:1380-1387`, `delete` `:1554`), `workflow-edit-scope.helper.ts` (what counts as a skeleton change), `workflow-stage-role.helper.ts`, `workflow-products.helper.ts`, `workflows.navagation.service.ts` (routing rules).
