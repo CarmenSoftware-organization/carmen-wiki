@@ -2,7 +2,7 @@
 title: Feature Flags — Data Model
 description: FEATURE_CATALOG (the frontend's 35-entry source of truth for what can be gated), the feature_flags row it is layered onto inside the shared tb_backstage_config table, and the dedicated REST pair — PUT-only, no PATCH — that reads and writes it.
 published: true
-date: 2026-12-02T11:02:29.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, feature-flags, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -35,6 +35,8 @@ Two things back this key, owned by two different sides of the stack. The **shape
 
 ## 3. `FEATURE_CATALOG` — every key, in full
 
+**Where it lives now (2026-12-09):** since the plugin split (carmen-backstage `3b8128b2`, 2026-12-04) `src/constants/featureFlags.ts` no longer holds the array. `CORE_FEATURE_CATALOG` there is empty, and `getFeatureCatalog()` returns every installed plugin's `features` rows sorted by group (`CATALOG_GROUP_ORDER`) then `order`. Each plugin declares its own keys in its `plugin.ts` (mapping in [Plugin Architecture](/en/backstage/plugins/architecture) §2). The key set is unchanged by the split: summing the 13 manifests at carmen-backstage `7b1605d9` still gives 35 keys; the one rename is `ai_providers` → `ai_purchase_request_price_finder` (row 19). The paragraph below describes the 2026-12-02 count and was written when the array lived in one file.
+
 Defined once, `../carmen-backstage/src/constants/featureFlags.ts` (`FEATURE_CATALOG`). 35 entries as of `carmen-backstage` `d0ee59d1` (2026-12-02), counted from the array and cross-checked against every `feature:` value in `backstageNav.ts` (29 distinct keys; `sql_workbench` is used by two rows, SQL Workbench and DB Objects) and `clusterAdminNav.ts` (4 keys). No nav file references a key the catalog does not define. The other way round no longer holds: **`license_ai_credit` and `license_storage_quota` gate no menu row**. They are read by `useFeature()` inside pages to hide cards, tabs, columns and fields. Seven keys were added since 2026-10-27's count of 28: `tenant_seeds`, `dashboard_templates` and `ai_providers` (already in the code then, missing from the page), plus `customers`, `license_intakes`, `license_ai_credit` and `license_storage_quota`. The file's comment still says every key defaults to `active` on purpose ("a deploy must never hide anything on its own"), with two named exceptions: `license_ai_credit` and `license_storage_quota` default to **`hide`** by the owner's call on 2026-11-19. AI credit stays hidden until an OCR feature consumes credits, and the DB quota stays hidden until it is ready to sell. While `license_storage_quota` is not `active`, the gateway also treats the DB quota as unlimited (landing page §4.3).
 
 | # | Key | Menu label | Console | `groupKey` | Default |
@@ -57,7 +59,7 @@ Defined once, `../carmen-backstage/src/constants/featureFlags.ts` (`FEATURE_CATA
 | 16 | `dashboard_templates` | Dashboard Templates | Backstage | `navGroup.content` | `active` |
 | 17 | `news` | News | Backstage | `navGroup.content` | `active` |
 | 18 | `broadcasts` | Broadcasts | Backstage | `navGroup.content` | `active` |
-| 19 | `ai_providers` | Purchase Request AI Providers | Backstage | `navGroup.ai` | `active` |
+| 19 | `ai_purchase_request_price_finder` (was `ai_providers` until 2026-12-07) | Purchase Request AI Providers | Backstage | `navGroup.ai` | `active` |
 | 20 | `usage_analytics` | Usage Analytics | Backstage | `navGroup.analytics` | `active` |
 | 21 | `activity_events` | Activity Events | Backstage | `navGroup.analytics` | `active` |
 | 22 | `cronjobs` | Scheduled Jobs | Backstage | `navGroup.scheduling` | `active` |

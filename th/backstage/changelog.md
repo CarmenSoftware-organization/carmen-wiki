@@ -2,7 +2,7 @@
 title: บันทึกการเปลี่ยนแปลง (Changelog)
 description: บันทึกการเปลี่ยนแปลงของแพลตฟอร์มแบบมีเวอร์ชัน — ดึงข้อมูลจาก JSON, เปิดเป็นหน้า public /changelog (ตอนนี้ค้นหาได้แล้ว) เข้าถึงผ่าน version badge ในแถบด้านข้างและหน้า landing page
 published: true
-date: 2026-12-02T15:08:23.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: backstage, changelog, versioning, carmen-software
 editor: markdown
 dateCreated: 2026-06-09T00:00:00.000Z
@@ -65,8 +65,10 @@ JSON มีบัฟเฟอร์ `unreleased` พร้อมกับ `versi
 - **หมายเหตุ public-path:** หากการ refactor ของ route-guard เปลี่ยนวิธีลงรายการ public paths, `/changelog` ต้องยังคงอยู่ใน allowlist มิฉะนั้นหน้าจะ redirect ไปที่หน้าลงชื่อเข้าใช้
 - **การค้นหา match เฉพาะข้อความของหมวดหมู่/รายการเท่านั้น** — ไม่ match วันที่ ดังนั้นการค้นหา string วันที่ (เช่น `2026-06-01`) จะไม่แสดงเวอร์ชันนั้นขึ้นมา
 
-## 6. การถูกลบออกจากผลิตภัณฑ์ที่ควรทราบ
+## 6. การถูกลบออกและการเปลี่ยนชื่อในผลิตภัณฑ์ที่ควรทราบ
 
 ไม่ใช่ทุกการลบออกจากผลิตภัณฑ์จะมีรายการใน `unreleased`/`versions` ของ `changelog.json` — `src/data/changelog.json` ไม่เคยใช้หมวดหมู่ `Removed` เลย ดังนั้นรายการด้านล่างนี้จึงไม่ปรากฏบนหน้า `/changelog` จริง บันทึกไว้ที่นี่แทน เพราะหน้าอื่นใน Backstage book อ้างอิงถึงมัน:
 
 - **Print Template Mapping** — หน้าจอ, service, route, และ permission key ของโมดูล Print Template Mapping ถูกลบออกจากผลิตภัณฑ์เมื่อ **2026-07-24** (carmen-backstage commit `de11377`; backend-gateway proxy และแถว permission catalog `print_template_mapping.*` ถูกลบก่อนหน้าหนึ่งวันคือ 2026-07-23, carmen-turborepo-backend commit `c135bb21e`) ตอนนี้ฟิลด์ `template_type` บน `tb_report_template` บวกโมดูล [กลุ่มฟอร์ม (Form Groups)](/th/backstage/report-form-groups) แบบ standalone ทำหน้าที่แทนความต้องการเดิม — migration แยกต่างหาก `20260723120000_print_form_default` (2026-07-23) คือตัวที่เพิ่ม `template_type`/`is_default` และ drop `tb_print_template_mapping`
+- **AI Providers → AI Purchase Request Price Finder** — เปลี่ยนชื่อเมื่อ **2026-12-07** (carmen-backstage `92a7cc29`, `f37935cc`; carmen-turborepo-backend `d4b8c1420`) route `/ai-purchase-request-price-finder` (`/purchase-request-ai-providers` และ `/ai-providers` เดิม redirect มา), plugin id และ feature key `ai_purchase_request_price_finder`, permission resource `ai_provider` → `ai_purchase_request_price_finder` (migration `20261207120000_rename_ai_provider_permission_to_ai_purchase_request_price_finder`) ข้อความบน UI, API path `/api-system/ai-providers` และตาราง `tb_ai_provider` ไม่เปลี่ยน ไม่อยู่ใน `changelog.json` (buffer `unreleased` ว่างที่ `7b1605d9`) ดู [AI Purchase Request Price Finder](/th/backstage/ai-purchase-request-price-finder)
+- **สถาปัตยกรรม plugin** — เมื่อ **2026-12-04** Backstage กลายเป็น host กับ repo plugin 13 ตัว (carmen-backstage `3b8128b2`) แล้วตามด้วย runtime plugin ที่เซ็นแล้วและหน้า Plugins เมื่อ 2026-12-07 (`56a789cf`, `435378fe`) ก็ไม่อยู่ใน `changelog.json` เช่นกัน ดู [Plugins](/th/backstage/plugins)

@@ -1,9 +1,9 @@
 ---
-title: AI Providers — UI Screens
+title: AI Purchase Request Price Finder — UI Screens
 description: คำอธิบายหน้ารายการ AI Providers และ dialog สร้าง/แก้ไข — คอลัมน์, พฤติกรรม responsive, ส่วนของฟอร์ม, validation hint, การยืนยันการลบ และสิ่งที่ไม่ถูกเก็บถาวร
 published: true
-date: 2026-10-29T03:30:00.000Z
-tags: book/backstage, ai-providers, ui-screens
+date: 2026-12-09T12:00:00.000Z
+tags: book/backstage, ai-purchase-request-price-finder, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
 ---
@@ -11,13 +11,13 @@ dateCreated: 2026-10-27T00:00:00.000Z
 # AI Providers — UI Screens
 
 > **At a Glance**
-> **หน้าจอ:** หน้ารายการ 1 + dialog 1 (สร้างและแก้ไขใช้ร่วมกัน) + confirm การลบ 1 &nbsp;·&nbsp; **Layout การแก้ไข:** dialog เดียวที่เลื่อนได้ สี่ส่วน &nbsp;·&nbsp; **Dialogs:** `AiProviderEditDialog`, `ConfirmDialog` &nbsp;·&nbsp; **การเข้าถึง:** `ai_provider.read` เพื่อดู; create/update/delete ตามแต่ละปุ่ม &nbsp;·&nbsp; **UI state ที่เก็บถาวร:** ไม่มี
+> **หน้าจอ:** หน้ารายการ 1 + dialog 1 (สร้างและแก้ไขใช้ร่วมกัน) + confirm การลบ 1 &nbsp;·&nbsp; **Layout การแก้ไข:** dialog เดียวที่เลื่อนได้ สี่ส่วน &nbsp;·&nbsp; **Dialogs:** `AiProviderEditDialog`, `ConfirmDialog` &nbsp;·&nbsp; **การเข้าถึง:** `ai_purchase_request_price_finder.read` เพื่อดู; create/update/delete ตามแต่ละปุ่ม &nbsp;·&nbsp; **UI state ที่เก็บถาวร:** ไม่มี
 
 ## 1. ภาพรวม
 
-โมดูลนี้คือหนึ่งหน้า `AiProviderManagement` ที่ `/purchase-request-ai-providers` ห่อด้วย `Layout` + `PageHeader` ตามปกติ **ไม่มีช่องค้นหา, ไม่มี filter panel, ไม่มี pagination และไม่มีตัวควบคุมการเรียงลำดับ**: แค็ตตาล็อกมีขนาดเล็ก โหลดครบเสมอและเรียงตาม `sort_order` การสร้างและแก้ไขทำใน `AiProviderEditDialog`; ไม่มี route `/new` หรือ `/:id/edit` ชื่อหน้าคือ `nav.aiProviders` ("Purchase Request AI Providers"), subtitle "Changes apply to every business unit."
+โมดูลนี้คือหนึ่งหน้า `AiProviderManagement` ที่ `/ai-purchase-request-price-finder` ห่อด้วย `Layout` + `PageHeader` ตามปกติ **ไม่มีช่องค้นหา, ไม่มี filter panel, ไม่มี pagination และไม่มีตัวควบคุมการเรียงลำดับ**: แค็ตตาล็อกมีขนาดเล็ก โหลดครบเสมอและเรียงตาม `sort_order` การสร้างและแก้ไขทำใน `AiProviderEditDialog`; ไม่มี route `/new` หรือ `/:id/edit` ชื่อหน้าคือ `nav.aiProviders` ("Purchase Request AI Providers"), subtitle "Changes apply to every business unit."
 
-## 2. `AiProviderManagement` (`/purchase-request-ai-providers`)
+## 2. `AiProviderManagement` (`/ai-purchase-request-price-finder`)
 
 ### 2.1 Layout
 
@@ -35,11 +35,11 @@ dateCreated: 2026-10-27T00:00:00.000Z
 
 ### 2.2 Header actions
 
-"Add provider" เปิด dialog ในโหมดสร้าง แสดงเฉพาะเมื่อมี `ai_provider.create`
+"Add provider" เปิด dialog ในโหมดสร้าง แสดงเฉพาะเมื่อมี `ai_purchase_request_price_finder.create`
 
 ### 2.3 Row actions
 
-Edit (ดินสอ) เปิด dialog พร้อม row; Delete (ถังขยะ) เปิด dialog ยืนยัน gate ด้วย `ai_provider.update` และ `ai_provider.delete` ตามลำดับ ทั้งคู่ถูก disable ระหว่างที่กำลังโหลดใหม่
+Edit (ดินสอ) เปิด dialog พร้อม row; Delete (ถังขยะ) เปิด dialog ยืนยัน gate ด้วย `ai_purchase_request_price_finder.update` และ `ai_purchase_request_price_finder.delete` ตามลำดับ ทั้งคู่ถูก disable ระหว่างที่กำลังโหลดใหม่
 
 ### 2.4 การยืนยันการลบ
 
@@ -88,6 +88,6 @@ textarea แบบ monospace (8 บรรทัด) พร้อมตัวน�
 
 ## 7. แหล่งอ้างอิง
 
-- `../carmen-backstage/src/pages/AiProviderManagement.tsx` (รายการ), `src/pages/aiProviders/AiProviderEditDialog.tsx` (dialog; `CODE_RE`, `ICON_KEYS`, `PROMPT_MAX` อยู่ต้นไฟล์), `src/services/aiProviderService.ts`
-- i18n key: `pages.aiProviders.*` ใน `src/i18n/en.ts`
-- หน้าข้างเคียง: [AI Providers](/th/backstage/ai-providers), [Data Model](/th/backstage/ai-providers/data-model)
+- repo ของ plugin `../carmen-backstage-plugin-ai-purchase-request-price-finder/` (mount ที่ `../carmen-backstage/src/plugins/aiPurchaseRequestPriceFinder/`; ก่อน 2026-12-04 ไฟล์เหล่านี้อยู่ใต้ `../carmen-backstage/src/`): `pages/AiProviderManagement.tsx` (รายการ), `pages/aiProviders/AiProviderEditDialog.tsx` (dialog; `CODE_RE`, `ICON_KEYS`, `PROMPT_MAX` อยู่ต้นไฟล์), `services/aiProviderService.ts`
+- i18n key: `pages.aiProviders.*` ใน `i18n/en.ts` ของ plugin; หัวข้อและป้าย sidebar ยังมาจาก key ของ core `nav.aiProviders` / `nav.aiProvidersShort` ใน `../carmen-backstage/src/i18n/en.ts`
+- หน้าข้างเคียง: [AI Purchase Request Price Finder](/th/backstage/ai-purchase-request-price-finder), [Data Model](/th/backstage/ai-purchase-request-price-finder/data-model)

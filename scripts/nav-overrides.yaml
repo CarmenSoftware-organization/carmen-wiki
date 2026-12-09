@@ -213,13 +213,18 @@ books:
           - slug: feature-flags
             label_en: "Feature Flags"
             label_th: "Feature Flags"
+          # Added 2026-12-09 (EN + TH).
+          - slug: plugins
+            label_en: "Plugins"
+            label_th: "Plugins"
       # Added 2026-10-27 (EN + TH).
       - label_en: "AI"
         label_th: "AI"
         modules:
-          - slug: ai-providers
-            label_en: "AI Providers"
-            label_th: "AI Providers"
+          # Renamed 2026-12-09 from slug ai-providers (route /ai-purchase-request-price-finder).
+          - slug: ai-purchase-request-price-finder
+            label_en: "AI Purchase Request Price Finder"
+            label_th: "AI Purchase Request Price Finder"
       - label_en: "Database"
         label_th: "Database"
         modules:

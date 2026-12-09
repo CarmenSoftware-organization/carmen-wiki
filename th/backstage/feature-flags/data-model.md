@@ -2,7 +2,7 @@
 title: แฟล็กฟีเจอร์ — โมเดลข้อมูล (Data Model)
 description: FEATURE_CATALOG ฝั่ง frontend (35 รายการที่ gate ได้), แถว feature_flags ใน tb_backstage_config ที่ใช้ร่วมกัน และคู่ REST เฉพาะทาง (PUT เท่านั้น ไม่มี PATCH) ที่อ่านและเขียนมัน
 published: true
-date: 2026-12-02T11:02:29.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, feature-flags, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -35,6 +35,8 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 3. `FEATURE_CATALOG` — ทุกคีย์ แบบเต็ม
 
+**ตอนนี้อยู่ที่ไหน (2026-12-09):** หลังแยก plugin (carmen-backstage `3b8128b2`, 2026-12-04) `src/constants/featureFlags.ts` ไม่เก็บอาร์เรย์นี้แล้ว `CORE_FEATURE_CATALOG` ในไฟล์ว่างเปล่า และ `getFeatureCatalog()` คืนแถว `features` ของทุก plugin ที่ติดตั้ง เรียงตามกลุ่ม (`CATALOG_GROUP_ORDER`) แล้วตาม `order` แต่ละ plugin ประกาศ key ของตัวเองใน `plugin.ts` (ตารางจับคู่อยู่ที่ [Plugin Architecture](/th/backstage/plugins/architecture) §2) ชุด key ไม่เปลี่ยนจากการแยก: รวม manifest 13 ตัว ณ carmen-backstage `7b1605d9` ยังได้ 35 key; การเปลี่ยนชื่อมีอย่างเดียวคือ `ai_providers` → `ai_purchase_request_price_finder` (แถว 19) ย่อหน้าถัดไปอธิบายการนับ ณ 2026-12-02 ซึ่งเขียนตอนที่อาร์เรย์ยังอยู่ไฟล์เดียว
+
 นิยามไว้ที่เดียว `../carmen-backstage/src/constants/featureFlags.ts` (`FEATURE_CATALOG`) มี 35 รายการ ณ `carmen-backstage` `d0ee59d1` (2026-12-02) นับจากอาร์เรย์จริงและตรวจไขว้กับทุกค่า `feature:` ใน `backstageNav.ts` (29 คีย์ไม่ซ้ำ; `sql_workbench` ใช้สองแถวคือ SQL Workbench และ DB Objects) และ `clusterAdminNav.ts` (4 คีย์) ไม่มีไฟล์ nav ไหนอ้างคีย์ที่แค็ตตาล็อกไม่นิยาม แต่ด้านกลับไม่จริงแล้ว: **`license_ai_credit` และ `license_storage_quota` ไม่ได้คุมแถวเมนูใดเลย** หน้าต่าง ๆ อ่านค่าผ่าน `useFeature()` เพื่อซ่อนการ์ด แท็บ คอลัมน์ และฟิลด์ มีคีย์เพิ่มเจ็ดตัวจากที่นับไว้ 28 ตัวเมื่อ 2026-10-27: `tenant_seeds`, `dashboard_templates` และ `ai_providers` (มีในโค้ดแล้วตอนนั้นแต่หน้านี้ตกไป) บวก `customers`, `license_intakes`, `license_ai_credit` และ `license_storage_quota` คอมเมนต์ของไฟล์ยังระบุว่าทุกคีย์ default เป็น `active` โดยเจตนา ("a deploy must never hide anything on its own") โดยมีข้อยกเว้นที่ระบุชื่อสองตัว: `license_ai_credit` และ `license_storage_quota` default เป็น **`hide`** ตามที่เจ้าของสั่งเมื่อ 2026-11-19 AI credit ซ่อนไว้จนกว่าจะมีฟีเจอร์ OCR ที่ใช้เครดิตจริง ส่วนโควตา DB ซ่อนไว้จนกว่าจะพร้อมขาย ระหว่างที่ `license_storage_quota` ไม่ใช่ `active` gateway ก็ถือว่าโควตา DB ไม่จำกัดด้วย (หน้า landing §4.3)
 
 | # | คีย์ | ป้ายชื่อเมนู | Console | `groupKey` | ค่าเริ่มต้น |
@@ -57,7 +59,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 | 16 | `dashboard_templates` | Dashboard Templates | Backstage | `navGroup.content` | `active` |
 | 17 | `news` | News | Backstage | `navGroup.content` | `active` |
 | 18 | `broadcasts` | Broadcasts | Backstage | `navGroup.content` | `active` |
-| 19 | `ai_providers` | Purchase Request AI Providers | Backstage | `navGroup.ai` | `active` |
+| 19 | `ai_purchase_request_price_finder` (เดิม `ai_providers` จนถึง 2026-12-07) | Purchase Request AI Providers | Backstage | `navGroup.ai` | `active` |
 | 20 | `usage_analytics` | Usage Analytics | Backstage | `navGroup.analytics` | `active` |
 | 21 | `activity_events` | Activity Events | Backstage | `navGroup.analytics` | `active` |
 | 22 | `cronjobs` | Scheduled Jobs | Backstage | `navGroup.scheduling` | `active` |

@@ -2,7 +2,7 @@
 title: Feature Flags
 description: The single screen that sets every feature's visibility (active/inactive/hide) across the Platform and Cluster-admin consoles — ungated by any feature key of its own.
 published: true
-date: 2026-12-02T11:01:28.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, feature-flags
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -51,7 +51,7 @@ The comment beside `buildBackstageNav()`'s filter states the reason `inactive` (
 
 All 35 keys `FEATURE_CATALOG` defines, the menu each one controls, and which console it belongs to (full field-level detail — `groupKey`, default state — is on the [data model page](/en/backstage/feature-flags/data-model) §3):
 
-**Backstage console (31 keys)** — `clusters`, `business_units`, `tenant_migrations`, `tenant_seeds`, `tenant_imports`, `users`, `customers` (Organization); `licenses`, `license_feature_groups`, `license_features`, `license_intakes`, `license_ai_credit`, `license_storage_quota` (License Management); `report_templates`, `report_form_groups`, `dashboard_templates`, `news`, `broadcasts` (Content); `ai_providers` (AI); `usage_analytics`, `activity_events` (Analytics); `cronjobs` (Scheduling); `applications`, `email_settings`, `backstage_config`, `backstage_roles`, `super_admins`, `user_backstage` (Backstage); `backstage_migrations`, `sql_workbench`, `database_pools` (Database). `sql_workbench` also gates the DB Objects row (`/db-objects`).
+**Backstage console (31 keys)** — `clusters`, `business_units`, `tenant_migrations`, `tenant_seeds`, `tenant_imports`, `users`, `customers` (Organization); `licenses`, `license_feature_groups`, `license_features`, `license_intakes`, `license_ai_credit`, `license_storage_quota` (License Management); `report_templates`, `report_form_groups`, `dashboard_templates`, `news`, `broadcasts` (Content); `ai_purchase_request_price_finder` (AI; was `ai_providers` until 2026-12-07); `usage_analytics`, `activity_events` (Analytics); `cronjobs` (Scheduling); `applications`, `email_settings`, `backstage_config`, `backstage_roles`, `super_admins`, `user_backstage` (Backstage); `backstage_migrations`, `sql_workbench`, `database_pools` (Database). `sql_workbench` also gates the DB Objects row (`/db-objects`).
 
 **Added since 2026-10-27:** `customers` and `license_intakes` (both default `active`, each gates its own new menu row), and two keys that gate **no** menu row or route. `license_ai_credit` controls the AI credit cards, tab and fields spread across several pages. `license_storage_quota` controls only the DB-quota part of a storage licence (limit, %, bar, quota source); the DB size used is still shown. Both default to **`hide`**, by the owner's call on 2026-11-19, which breaks the earlier "everything defaults to `active`" rule. For `license_storage_quota`, `useDbQuotaOn()` treats `inactive` the same as `hide`: only `active` turns the DB quota on.
 
@@ -101,6 +101,7 @@ The practical consequence for a tester: setting a route's feature to `hide` or `
 
 - [Backstage Config](/en/backstage/backstage-config) and its [data model](/en/backstage/backstage-config/data-model) — the shared `tb_backstage_config` table this key's row lives on, including the general-purpose write-path mechanics (validation, the non-enforced `doc_version` column, the duplicate-live-row race) this module inherits without modification.
 - [Backstage Roles](/en/backstage/rbac) — the permission catalog where `feature_flag.manage` and the four seeded role bundles referenced in §4.1 are defined and browsable in full.
+- [Plugins](/en/backstage/plugins) — the other on/off switch. A plugin is turned on or off as a whole there (after a reload); this page switches single features inside a plugin (`active` / `inactive` / `hide`). Both pages are core and ungated, so neither can hide itself.
 - Every other module in this book — each states the feature key that gates its own menu row; this page is where a reader learns what setting that key to `active`/`inactive`/`hide` actually does.
 
 ## 6. Reference Sources

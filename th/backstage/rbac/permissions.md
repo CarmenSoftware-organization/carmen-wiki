@@ -2,7 +2,7 @@
 title: Backstage Roles — สิทธิ์ (Permissions)
 description: เมทริกซ์ route-guard ของทั้ง SPA, การประกอบกันของ gate ระดับ route/sidebar/ภายในหน้า และอัลกอริทึมการ resolve permission พร้อมกรณีพิเศษสำหรับผู้ทดสอบ
 published: true
-date: 2026-12-02T10:57:17.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, rbac, permissions
 editor: markdown
 dateCreated: 2026-06-10T15:00:00.000Z
@@ -32,6 +32,7 @@ dateCreated: 2026-06-10T15:00:00.000Z
 | `/backstage/roles/:id/edit` | `RoleEdit` | `backstage_role.update` (`feature="backstage_roles"`) | ปุ่ม header **Edit** คือ `<Can permission="backstage_role.update">` |
 | `/backstage/category-permissions` | `PermissionCatalog` | **ไม่มี** — `<PrivateRoute>` เปล่า ๆ ไม่มี `requiredPermission`/`feature`; ผู้ใช้ backstage ที่ login แล้วคนใดก็เปิด route นี้ได้ การเรียก `GET /api-system/backstage/permissions` ของหน้าเองถูกบังคับที่ฝั่ง backend ด้วย `backstage_role.read` (`RequireBackstagePermission`) ดังนั้น session ที่ไม่มี key นี้จะเข้าถึงหน้าได้แต่การ fetch catalog จะ 403 | ไม่มี (หน้าจอ read-only) |
 | `/backstage/super-admins` | `SuperAdminManagement` | `requireSuperAdmin` (`feature="super_admins"`) | ไม่มี — มีเพียง super admin เท่านั้นที่เข้าถึงหน้านี้ได้ |
+| `/backstage/plugins` | `PluginManagement` | `requireSuperAdmin` **ไม่มี key `feature`** และไม่มี permission key (เป็นหน้าของ core ไม่อยู่ใน plugin ใด) | ไม่มี — มีเพียง super admin ที่เข้าได้; ดู [Plugins](/th/backstage/plugins) |
 | `/backstage/user-backstage` | `UserBackstageManagement` | `user_backstage.read` (`feature="user_backstage"`) | ไม่มี |
 | `/backstage/user-backstage/:userId` | `UserBackstageEdit` | `user_backstage.read` | `<Can permission="user_backstage.manage">` บน Add Role, ฟอร์ม add-role และปุ่ม Remove ของแต่ละ row |
 
@@ -47,7 +48,7 @@ dateCreated: 2026-06-10T15:00:00.000Z
 | `/tenant-migrations` | `tenant_migration.read` (`feature="tenant_migrations"`) | หน้าภาพรวม migration ของทั้งฟลีทแบบ standalone เป็นโมดูลระดับบนสุดของตัวเอง มี resource `tenant_migration` ของตัวเอง (ไม่ reuse `cluster.*` แล้ว) — บันทึกไว้เต็มรูปแบบที่ [Tenant Migrations](/th/backstage/tenant-migrations) |
 | `/tenant-seeds` | `tenant_seed.read` (`feature="tenant_seeds"`) | ใหม่ตั้งแต่ sync ครั้งก่อน; เป็น nav sub-row ใต้ Business Units (`parentPath: '/business-units'`) ถูก gate ด้วย resource `tenant_seed` ของตัวเองแทน `cluster.*` (`App.tsx:280-282`, `backstageNav.ts:18`) |
 | `/dashboard-templates` | `dashboard_template.read` (`feature="dashboard_templates"`) | ใหม่ตั้งแต่ sync ครั้งก่อน; กลุ่ม Content (`App.tsx:384-386`, `backstageNav.ts:30`) |
-| `/purchase-request-ai-providers` | `ai_provider.read` (`feature="ai_providers"`) | ใหม่ตั้งแต่ sync ครั้งก่อน; `/ai-providers` redirect มาที่นี่ (`App.tsx:392-400`, `backstageNav.ts:57`) |
+| `/ai-purchase-request-price-finder` | `ai_purchase_request_price_finder.read` (`feature="ai_purchase_request_price_finder"`) | เปลี่ยนชื่อเมื่อ 2026-12-07 จาก `/purchase-request-ai-providers` และ `ai_provider.read`; route เก่าทั้งสอง (รวม `/ai-providers`) redirect มาที่นี่ ประกาศใน `plugin.ts` ของ plugin role ยังได้สิทธิ์เดิมเพราะ role→permission ผูกด้วย UUID |
 | `/users` | `user.read` / `user.create` / `user.update` | ต่างจาก `user_backstage.*` ซึ่ง gate การ assign role ไม่ใช่ CRUD ของผู้ใช้ |
 | `/customers` | `customer.read` / `customer.manage` / `customer.read` (`feature="customers"`) | ใหม่ 2026-11; กลุ่ม Organization route แก้ไขเปิดได้ด้วย `.read` ส่วนการบันทึกต้องมี `customer.manage` ฝั่ง gateway ตรวจทั้งสอง key แบบระดับ backstage ทั้งระบบ ดู [Customers](/th/backstage/customers) |
 | `/licenses/storage/new`, `/licenses/storage/:id/edit` | `subscription.manage` / `subscription.read` (`feature="licenses"`) | ใหม่ 2026-11; ฟอร์ม storage licence ภายในโมดูล Licenses route แก้ไขเปิดได้ด้วย `.read` ส่วนการเขียนต้องมี `subscription.manage` |

@@ -2,7 +2,7 @@
 title: Report Templates — แบบจำลองข้อมูล (Data Model)
 description: tb_report_template และ tb_report_template_version — XML ของ dialog/content/export ชื่อ EN/TH การผูก source ขอบเขต BU และวิธีคิดต้นทุน สวิตช์ run/export template_type is_default เลข revision ที่พิมพ์ และ doc_version
 published: true
-date: 2026-12-02T12:19:10.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-06-10T17:00:00.000Z
@@ -62,7 +62,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 | `calculation_methods` | `enum_calculation_method[]` | No | `[]` | วิธีคิดต้นทุนที่เทมเพลตรองรับ: `average`, `fifo`, `average_per_location` ว่าง = รองรับทุกวิธี micro-report ปฏิเสธการรันสำหรับ business unit ที่วิธีของมันไม่อยู่ในรายการ (`calculation_method_unsupported`); form template ได้รับการยกเว้น SPA ล้างค่านี้สำหรับ `template_type = "form"` |
 | **— Run / export switches —** | | | | |
 | `allow_run` | `Boolean` | No | `true` | แสดงปุ่ม Run Report การรันแบบโต้ตอบของ `list` template ถูกปฏิเสธเมื่อเป็น `false` (micro-report `run_disabled`); schedule ไม่ได้รับผลกระทบ (ตรวจเฉพาะผู้เรียกจากเว็บ) ไม่ส่งสำหรับ form template |
-| `allow_export` | `Boolean` | No | `false` | แสดงปุ่ม Export data; micro-report ปฏิเสธ endpoint export เมื่อเป็น `false` (`export_disabled`) `has_export` ในรายการเทมเพลตของ BU เป็น true เฉพาะเมื่อ `allow_export` เปิด **และ** `export_xml` ไม่ว่าง |
+| `allow_export` | `Boolean` | No | `false` | แสดงปุ่ม Export data; micro-report ปฏิเสธ endpoint export เมื่อเป็น `false` (`export_disabled`) `has_export` ในรายการเทมเพลตของ BU เป็น true เฉพาะเมื่อ `allow_export` เปิด **และ** `export_xml` ไม่ว่าง การส่งออก Excel ของเทมเพลต list แบบ designer เป็นอีกเส้นทางหนึ่งและ gate ด้วย `allow_run` ไม่ใช่ `allow_export`: `has_excel` ในรายการเป็น true เมื่อ `template_format = carmen_report_designer`, `template_type = list` และ `allow_run` เปิด ([Report Designer](/th/backstage/report-templates/report-designer) §6.6) |
 | **— Lifecycle —** | | | | |
 | `is_standard` | `Boolean` | No | `true` | ทำเครื่องหมายว่าเทมเพลตเป็นเทมเพลตมาตรฐาน (system-provided) โดยปกติเทมเพลตมาตรฐานเป็น read-only สำหรับ operator ปลายทาง |
 | `is_default` | `Boolean` | No | `false` | **ใหม่เมื่อ 2026-07-23** มีความหมายเฉพาะเมื่อ `template_type = "form"`: เทมเพลตตัวเดียวที่ live ต่อ `report_group` ที่ใช้เมื่อ business unit ยังไม่ได้เลือกเอง บังคับด้วย partial unique index ด้านล่าง ไม่ใช่แค่ logic ฝั่ง application — นี่คือคอลัมน์ที่ดูดซับ `tb_print_template_mapping.is_default` เมื่อตารางนั้นถูก drop |
