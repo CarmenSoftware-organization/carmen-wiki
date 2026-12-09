@@ -1,6 +1,6 @@
 ---
 title: แดชบอร์ดใบรับสินค้า (GRN Dashboard)
-description: "ถูกลบแล้วเมื่อ 2026-06-27 เก็บไว้เป็นข้อมูลอ้างอิงเชิงประวัติศาสตร์เท่านั้น: KPI ของใบรับสินค้า — จำนวน receiving-now / received-today / MTD / YTD, PO ค้างตามช่วงวันแบบ tab, PO ล่าช้าพร้อมไฮไลต์วิกฤต, ตาราง GRN ไม่ครบและรับเกิน รวมถึง top vendor และค่าใช้จ่ายตามหมวด"
+description: "ถูกลบแล้วเมื่อ 2026-06-27 เก็บไว้อ้างอิงเท่านั้น: KPI ของใบรับสินค้า — จำนวนการรับ, PO ค้างตามช่วงวัน, PO ล่าช้า, ตาราง GRN ไม่ครบและรับเกิน, top vendor และค่าใช้จ่ายตามหมวด"
 published: true
 date: 2026-12-09T13:00:00.000Z
 tags: dashboard, good-receive-note, kpi, carmen-software

@@ -1,6 +1,6 @@
 ---
 title: GRN Dashboard
-description: "REMOVED 2026-06-27, historical reference only: Goods Receive Note KPIs — receiving-now / received-today / MTD / YTD counts, tabbed pending PO by day-band, overdue PO with critical highlight, incomplete and over-received GRN tables, plus top vendors and category spend."
+description: "REMOVED 2026-06-27, historical reference only: Goods Receive Note KPIs — receiving counts, pending PO by day-band, overdue PO, incomplete and over-received GRN tables, top vendors and category spend."
 published: true
 date: 2026-12-09T13:00:00.000Z
 tags: dashboard, good-receive-note, kpi, carmen-software
