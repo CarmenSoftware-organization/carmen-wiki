@@ -2,7 +2,7 @@
 title: Report
 description: Report pipeline — Backstage template catalogue (list reports + print forms), per-document print-viewer endpoints, print QR / file name / revision footer, the tenant report functions 169–177, and the orphaned job table.
 published: true
-date: 2026-12-02T14:17:13.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: reporting-audit, report, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -84,6 +84,18 @@ Each endpoint runs micro-business's `print-report.helper.ts`: pick the template 
 | Data | Same row builder as the viewer (`buildRowsForTemplate`) with the computed columns injected, dates left raw so `Format` can parse them; `GroupBy`, `BuName` and (when the template declares it) `CalculationMethod` are added per row |
 
 Templates seeded with an Export XML at HEAD: Product List, Product Category, Credit Note Detail, Purchase Order List (the `db/seed/report-templates/*.export.xml` files); others can be configured in Backstage.
+
+### 1.4a Export Excel (Carmen-format list reports, new 2026-12-04)
+
+A second export next to the CSV one, for templates authored in the **Carmen Report Designer** (see [report-designer](/en/backstage/report-templates/report-designer); `IsDesigner()` and `template_type = list`) — it needs no Export XML.
+
+| Aspect | Behaviour |
+|---|---|
+| Button | "Export Excel" in the report-parameter dialog, shown only when the template list entry has `has_excel` (= designer template **and** `template_type = list` **and** `RunAllowed()`; `controller/template_controller.go`, FE `report-param-dialog.tsx`, `types/report.ts` `has_excel`). Independent of `allow_export` and of `export_xml`: Excel is gated by **Run**, not by the CSV switch. One in-flight export or run at a time (`exportInFlight` ref) |
+| Request | `POST /api/{bu}/reports/export-excel` (gateway `reports.controller.ts`, operation `exportReportExcel`, BE `d7fcd7893`) → micro-report `POST /api/:buCode/report/export-excel`, body `{ template_id, filters }` — same as CSV. The FE reuses `useExportReportMutation("excel")` from `hooks/use-export-report.ts` |
+| Response | `200` `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename="<slug>_<yyyyMMdd_HHmmss>.xlsx"` (Asia/Bangkok clock), `X-Row-Count`; the gateway adds `Access-Control-Expose-Headers: Content-Disposition, X-Row-Count` |
+| Workbook | **Sheet 1 = the report layout** rendered by the designer renderer (`render.FormatXLSX`), **sheet 2 = the data** (the dataset's main rows, with `BuName` added) — rows come straight from the dataset, with no Export XML mapping |
+| Errors | `400` when the template is not a designer list template (`ErrExcelNotSupported`, "Excel export is only available for Carmen Report Designer list templates"); `403 REPORT_TEMPLATE_UNAVAILABLE` for BU / costing-method refusal or `run_disabled` (`allow_run = false`); `400` without `template_id` |
 
 ### 1.5 Availability, `allow_run` and `allow_export`
 

@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — Test Scenarios — Finance
 description: Why no Finance test scenarios live in the GRN module, what the backend AP Invoice module now covers, and where to test the GRN side of the link.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-09T12:00:00.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, finance, inventory, carmen-software
 editor: markdown
@@ -17,6 +17,7 @@ editor: markdown
 
 > ⚠️ **Major correction this pass (2026-07-15).** The previous version of this page listed roughly 30 scenarios (FIN-HP-01 through FIN-EDGE-06) covering pre-AP extra-cost-allocation adjustment, a three-way match against a vendor invoice, AP-journal posting (`Dr GRN Clearing / Cr AP-Trade`), FX-adjustment postings, and period-close reconciliation. None of this maps to current source:
 
+- **Re-checked 2026-12-07:** the auto AP step is no longer inside the commit transaction; see FIN-AP-07 to FIN-AP-10.
 - **Re-checked 2026-10-27:** an AP Invoice module now exists in the backend (`apps/micro-business/src/ap/ap-invoice`, `ap-payment`); AP posting writes GL journals with `source = ap` (`ap-invoice.posting.ts:291`). No GRN, inventory-transaction, or period-end code calls the GL module, and `enum_gl_jv_source.inventory` has no writer. The frontend `routes/accounting` screens (AP invoice / payment, AR, JV) run on a browser mock (`ap-mock-repository.ts`, `documentsFor()`) and call no API, so there is no UI path to test.
 - The good-received-note backend module has five lifecycle operations (`save`, `commit`, `approve`, `reject`, `voidGrnById`) — none touch a journal, ledger, or AP entity.
 - `enum_stage_role` has no `finance` member.
@@ -45,9 +46,13 @@ API-level only — no UI creates AP invoices yet. None is covered by the E2E rep
 | FIN-AP-01 | `PATCH …/good-received-notes/:id` on a `committed` GRN with no AP invoice, changing `invoice_no` | Accepted; the change is stored and `doc_version` increments. |
 | FIN-AP-02 | Same `PATCH` changing a line or `grn_date` | `GRN_COMMITTED_HEADER_ONLY` (400) naming the rejected fields. |
 | FIN-AP-03 | Create an AP invoice line sourced from that GRN's detail item, then repeat FIN-AP-01 | `GRN_AP_LINKED_NOT_EDITABLE` (400) with the AP document number; `GET …/good-received-notes/:id` lists it in `ap_invoices`; voiding the AP invoice (`void`) releases the lock. |
-| FIN-AP-04 | AP line sourced from a `saved` GRN, or from a `committed` GRN with `post_type = cash` / `consignment` | `AP_GRN_NOT_COMMITTED` at submit/post. |
+| FIN-AP-04 | AP line sourced from a `saved` GRN on a FIFO BU (a `saved` GRN is billable only under average costing), or from a `committed` GRN with `post_type = cash` / `consignment` | `AP_GRN_NOT_COMMITTED` at submit/post. |
 | FIN-AP-05 | Two AP documents each matching 60% of one GRN item's `received_qty` | The second is refused with `AP_GRN_OVER_MATCHED`. |
 | FIN-AP-06 | `GET /api/ext/v1/ap-invoices` for the BU | Lists the committed GRN (not drafts/saved); a `post_type = consignment` GRN is absent. |
+| FIN-AP-07 | BU with `ap_auto_from_grn` on: commit an `ap` GRN whose product has no inventory account mapping | Commit **succeeds** (HTTP 200), response `ap_post.status = failed`, GRN `committed`, no AP invoice; detail has `ap_post_pending = true` and lists the product in `ap_post_unmapped_products`; after mapping it, `POST …/post-to-ap` answers `action = created`. |
+| FIN-AP-08 | Call `POST …/post-to-ap` a second time | 200 `action = unchanged`, no second invoice. |
+| FIN-AP-09 | Average-costing BU, switch on: **save** an `ap` GRN | AP invoice raised right after save; then editing a line → `GRN_AP_LINKED_HEADER_ONLY`; void or reject → `GRN_AP_LINKED_NOT_VOIDABLE`; void the AP invoice first and both work. FIFO BU: save raises nothing (`ap_post.skipped`). |
+| FIN-AP-10 | Close the AP module period (GL period open), then commit an `ap` GRN | Commit succeeds; `ap_post.failed` with `AP_PERIOD_NOT_OPEN`; reopen and Retry succeeds. |
 
 ## References
 

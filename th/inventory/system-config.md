@@ -2,7 +2,7 @@
 title: ระบบและการตั้งค่า (System Configuration)
 description: การตั้งค่าการไหลของเอกสารและช่วงงวดสินค้าคงคลัง — workflow, inventory period, running code, email, interface, Ask AI และ dimension เป็นหน้าจอจริง; menu เป็น schema เท่านั้น
 published: true
-date: 2026-12-04T01:46:02.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -34,6 +34,7 @@ Sysadmin การนิยามเวิร์กโฟลว์อาจม�
 | [workflow](/th/inventory/system-config/workflow) | เวิร์กโฟลว์การอนุมัติแบบหลายขั้น พร้อมการกระทำ ผู้รับ และการแสดงผลของฟิลด์ในแต่ละขั้น | Sysadmin / Workflow Admin | หน้าจอจริง |
 | [period](/th/inventory/system-config/period) | **Inventory Period** (เปลี่ยนชื่อ 2026-09-16): ช่วงงวดบัญชี (open/closed/locked) และ snapshot สต๊อกต่องวด — `tb_inventory_period*`, `/system-admin/inventory-period`, `api/:bu_code/inventory-periods` | Sysadmin / Finance | หน้าจอจริง — CRUD ธรรมดา ไม่มี action Close/Lock/Reopen เฉพาะ; URL เดิม `/system-admin/period` redirect, API path เดิม `/periods` คงไว้เป็น alias ที่ซ่อน |
 | งวดบัญชี (Accounting Period) → [general-ledger](/th/inventory/general-ledger) | **ไม่ใช่โมดูลนี้** การปิดงวด GL / AP / AR / Asset (`tb_gl_period` + `tb_gl_period_module`, `/system-admin/accounting-period`, ใหม่ 2026-12-01) อยู่ในเมนู System Admin เดียวกัน ถัดขึ้นไปเหนือ Inventory Period แต่เป็นปฏิทินคนละชุด | Finance | หน้าจอจริง; บันทึกเป็นแถวสรุปใน [general-ledger](/th/inventory/general-ledger) § 1.1 เท่านั้น |
+| Asset Category → [fixed-asset](/th/inventory/fixed-asset) | **หน้า config ของโมดูลอื่น** มาสเตอร์หมวดสินทรัพย์ (อายุใช้งานเริ่มต้น วิธีคิดค่าเสื่อม % ซาก บัญชีสินทรัพย์ / ค่าเสื่อมสะสม / ค่าเสื่อมราคา) `tb_asset_category` เมนู Config → `/config/asset-category` licence `accounting.config.asset` ใหม่ 2026-12-04 บันทึกไว้ในโมดูล Fixed Asset ไม่ได้อธิบายที่นี่ | Finance | หน้าจอจริง |
 | [running-code](/th/inventory/system-config/running-code) | รูปแบบเลขที่เอกสารต่อประเภทเอกสาร | Sysadmin | หน้าจอจริง — part editor แบบมีโครงสร้าง + preview สดตั้งแต่ 2026-08-27 (JSON ดิบคงไว้เป็น fallback "Advanced" ที่พับอยู่) |
 | [config-email](/th/inventory/system-config/config-email) | อีเมลขาออก: **sender profile** SMTP ที่มีชื่อ (key `email_profiles`, `/system-admin/email-profile`) + **คลังข้อความ** ต่อประเภทเอกสาร (key `email_templates`, `/system-admin/email-template`); หน้าจอ `report_email` เดี่ยวแบบ legacy ไม่มี route แล้ว | Sysadmin | หน้าจอจริงตั้งแต่ 2026-09-08 / 2026-09-16; แต่ละตัวมี licence feature ของตัวเอง; app-config controller ยังคง **ไม่มี RBAC guard** |
 | [document](/th/inventory/system-config/document) | Registry การจัดเก็บไฟล์ scope ตาม tenant — upload, list, download และ delete สำหรับเอกสารที่แนบกับ record ธุรกรรม | Sysadmin | หน้าจอจริง; backed ด้วย `tb_file_tag` + MinIO (ไม่ใช่ `tb_attachment`) |
@@ -106,5 +107,6 @@ Sysadmin การนิยามเวิร์กโฟลว์อาจม�
 | `enum_workflow_type` += `gl_jv` | 2026-09-09 | BE `0d119b990` | [workflow](/th/inventory/system-config/workflow) |
 | `enum_workflow_type` += `asset_register`, `asset_disposal`: หน้าเวิร์กโฟลว์, routing ของ Disposal ตามมูลค่าตามบัญชี / รายได้จากการจำหน่าย / ราคาทุนเดิม, เปิดใช้ได้เส้นเดียวต่อ BU | 2026-12-03 | BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b` | [workflow](/th/inventory/system-config/workflow) |
 | แก้ผู้ใช้: checkbox ที่หัวคอลัมน์ติ๊กทุก location ที่แสดงอยู่ | 2026-12-03 | FE `c1566eb5` | [user-location](/th/inventory/access-control/user-location) |
+| หน้า config Asset Category (`/config/asset-category` ใช้ API จริง สิทธิ์ `accounting.config.asset`) และโมดูล Fixed Asset (Asset Register, Depreciation Run, ตั้งค่า GL ของสินทรัพย์) | 2026-12-04 | BE `0c8feb338`, `164e918a9`, `b200beafd`, `cd9ded2f3`; FE `41bd82f9`, `c544e9b9`, `e0a5bc70` | [fixed-asset](/th/inventory/fixed-asset) |
 
 ไม่ครอบคลุมโดยหน้าใดในโมดูลนี้ (นอกขอบเขตของเล่ม Inventory บันทึกไว้เพื่อความครบถ้วน): registry cron-job ฝั่ง Platform (`platform/cronjobs/*` ใน Bruno, job ของ `micro-cronjobs` `activity_rollup`, `activity_retention`, `gl_run_due`, คอลัมน์ `notifyAt` + `notifyDayOffset`, `docVersion` + audit, middleware internal-token — 2026-07-30 → 2026-09-21).

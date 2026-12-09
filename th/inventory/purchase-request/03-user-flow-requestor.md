@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — User Flow — Requestor
 description: เส้นทางการใช้งานของ Requestor ในโมดูล purchase-request
 published: true
-date: 2026-12-02T14:59:03.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: purchase-request, user-flow, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -75,7 +75,7 @@ Requestor เป็น **เจ้าของ** PR ขณะที่อยู�
 - **ถ้า Requestor ต้องการทิ้ง PR ที่ยังไม่ submit**: **Delete** (หน้า detail หรือ row ของ list / multi-select) server soft-delete header และบรรทัด (`deleted_at`) — เฉพาะ draft โดยเจ้าของหรือ super-admin (`PR_VAL_018`) ไม่มี action "cancel เป็น `voided`"; `voided` สงวนสำหรับ Reject ของผู้อนุมัติ
 - **ถ้า Requestor พยายามแก้ PR หลัง submit** ขณะที่มันอยู่ที่ stage อื่น: ปุ่มควบคุมการแก้ไขทั้งหมดเป็น read-only ทางเดียวที่จะกลับมาคือ Send Back ของผู้อนุมัติไปที่ stage create
 - **ถ้าเปิด draft ของคนอื่น**: ดูได้อย่างเดียว — Edit / Delete / Submit ถูกซ่อน และการพยายามลบถูกปฏิเสธตั้งแต่ต้น (`pr-ownership.ts`, commit `9fb747c2`)
-- *(แขนง budget-validation และ indicator "Available / Warning / Exceeded" เคยระบุในเอกสารรุ่นก่อน — ยังไม่ยืนยัน ไม่มี code path ดู `PR_VAL_015`)*
+- *(แขนง budget-validation และ indicator "Available / Warning / Exceeded" ตอน submit เคยระบุในเอกสารรุ่นก่อน — ยังไม่มี ดู `PR_VAL_015`)* ตั้งแต่ 2026-12 PR ที่บันทึกแล้วมีแท็บ **Budgets** แบบอ่านอย่างเดียว (แถวต่อ Location × Budget Category พร้อมสถานะ `Within Budget` / `Over Budget` / `No Budget` / `No Account`) ที่ผู้ขอเปิดดูก่อน submit ได้ และไม่บล็อก submit นอกจากนี้ submit จะล้มพร้อมข้อความ validation เมื่อ workflow ต้องการ HOD แต่แผนกไม่มี (`PR_VAL_021`)
 
 ## 4. จุดออก / Handoff
 

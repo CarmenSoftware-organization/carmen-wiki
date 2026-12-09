@@ -85,6 +85,11 @@ books:
           - slug: general-ledger
             label_en: "General Ledger"
             label_th: "General Ledger"
+          # Added 2026-12-09: accounting module beside inventory (Asset Category,
+          # Asset Register, Depreciation Run); posts JVs through the GL.
+          - slug: fixed-asset
+            label_en: "Fixed Asset"
+            label_th: "Fixed Asset"
       - label_en: "Administration"
         label_th: "การดูแลระบบ"
         modules:

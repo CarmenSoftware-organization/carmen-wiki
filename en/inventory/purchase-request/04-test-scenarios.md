@@ -2,7 +2,7 @@
 title: Purchase Request — Test Scenarios
 description: Test cases by persona, cross-persona scenarios, and Playwright mapping for purchase-request.
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: purchase-request, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -26,7 +26,7 @@ Per-persona scenarios — Happy Path, Permission / Authorization, Validation / E
 ## 2. Personas in Scope
 
 - **Requestor**: Creates and submits PRs; responds to send-backs by editing and resubmitting; cancels own drafts.
-- **Approver**: Every `approve`-role stage (illustrated as Department Head, Budget Controller, Finance); approve / reject / send-back / split per stage. No budget check exists in code (`PR_VAL_015`).
+- **Approver**: Every `approve`-role stage (illustrated as Department Head, Budget Controller, Finance); approve / reject / send-back / split per stage. No budget *check* gates any action; the read-only Budgets tab shows the comparison (`PR_VAL_015`).
 - **Purchaser**: Holds the `purchase`-role stage in the PR's own approval chain (edits vendor / pricing, then bulk-decides like any other stage); separately, once a PR is `approved`, runs the Convert-to-PO dialog in the Purchase Order module.
 - **Procurement Manager**: Escalated / high-value `approve`-role stage in the same chain, using the identical Approver UI — no distinct configuration screen exists in current source.
 - **Audit / Config**: Auditor (read-only review of PRs and activity log); System Administrator (workflow stage configuration, amount-threshold routing setup; super-admin delete of another user's draft). *(Administrative voids — unconfirmed, no endpoint; `PR_AUTH_007`.)* *(Delegation rules were asserted in an earlier revision — unconfirmed, no matching mechanism found; see `02-business-rules.md` `PR_AUTH_006`.)*

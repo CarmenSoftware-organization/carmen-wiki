@@ -15,7 +15,7 @@ Source HEADs for the 2026-10-27 re-sync: carmen-turborepo-backend `c9d788829`, c
 
 Source HEADs for the 2026-09-22 re-sync (history): backend-v2 `ef4d6f08f`, frontend-react `0713cbc9`, bruno `7f96637`, e2e `809d8e3`; baseline wiki `21fa189` (2026-07-29).
 
-## Summary (as of 2026-12-02 — EN and TH both current; TH caught up in the 8d catch-up)
+## Summary (as of 2026-12-09 — EN and TH both current; Fixed Asset module added 2026-12-09)
 
 | Module | Sub-processes | Done | Partial | Not yet | % complete |
 |--------|--------------:|-----:|--------:|--------:|-----------:|
@@ -38,9 +38,10 @@ Source HEADs for the 2026-09-22 re-sync (history): backend-v2 `ef4d6f08f`, front
 | Reporting & Audit | 16 | 16 | 0 | 0 | 100% |
 | Templates | 4 | 4 | 0 | 0 | 100% |
 | General Ledger | 7 | 6 | 0 | 1 | 86% |
-| **Project total** | 395 | 340 | 54 | 1 | 86% |
+| Fixed Asset | 11 | 11 | 0 | 0 | 100% |
+| **Project total** | 406 | 351 | 54 | 1 | 86% |
 
-Arithmetic (2026-12-02): Done = 24 + 25 + 32 + 24 + 13 + 15 + 34 + 12 + 20 + 22 + 14 + 13 + 20 + 21 + 13 + 12 + 16 + 4 + 6 = **340**; Partial = 7 + 9 + 4 + 5 + 6 + 5 + 6 + 1 + 4 + 4 + 0 + 1 + 1 + 0 + 0 + 1 + 0 + 0 + 0 = **54**; Not yet = **1** (General Ledger #2); total = 340 + 54 + 1 = **395**; 340 / 395 = **86%** (previous: 381 sub-processes, 326 / 54 / 1, 86% as of 2026-10-27; 313, 255 / 56 / 2, 81% as of 2026-09-22; 279, 221 / 58 / 0, 79% as of 2026-06-09).
+Arithmetic (2026-12-09): Done = 24 + 25 + 32 + 24 + 13 + 15 + 34 + 12 + 20 + 22 + 14 + 13 + 20 + 21 + 13 + 12 + 16 + 4 + 6 + 11 = **351**; Partial = 7 + 9 + 4 + 5 + 6 + 5 + 6 + 1 + 4 + 4 + 0 + 1 + 1 + 0 + 0 + 1 + 0 + 0 + 0 + 0 = **54**; Not yet = **1** (General Ledger #2); total = 351 + 54 + 1 = **406**; 351 / 406 = **86%** (previous: 395 sub-processes, 340 / 54 / 1, 86% as of 2026-12-02; 381 sub-processes, 326 / 54 / 1, 86% as of 2026-10-27; 313, 255 / 56 / 2, 81% as of 2026-09-22; 279, 221 / 58 / 0, 79% as of 2026-06-09).
 
 ## How status is judged
 
@@ -71,6 +72,7 @@ Arithmetic (2026-12-02): Done = 24 + 25 + 32 + 24 + 13 + 15 + 34 + 12 + 20 + 22 
 | reporting-audit | reports/ , features/ |
 | templates | templates/ |
 | general-ledger | (none in carmen/docs — backend-v2 `gl` module, Bruno `gl/*`, micro-cronjobs) |
+| fixed-asset | (none in carmen/docs — backend `apps/micro-business/src/asset/`, frontend `routes/accounting/asset/`, draft spec `docs/superpowers/specs/2026-12-04-asset-register-disposal-design.md`) |
 
 ## Table A — Process modules
 
@@ -607,6 +609,25 @@ Source: `../carmen-turborepo-backend-v2/` GL module (backend + Bruno + cron only
 | 6 | Accounting period and per-module close (summary only, by scope) — `tb_gl_period_module` (AP / AR / Asset), `POST …/gl-periods/:id/modules/:module/{close,reopen}`, close order, `/system-admin/accounting-period`, `/general-ledger/close-period`; AP module period gates AP invoice submit / post | ✅ | ✅ | ✅ Done | [general-ledger §1.2, §2](/en/inventory/general-ledger) |
 | 7 | GL budget revisions (summary only, by scope) — revision 0 + Rev 1–4 (max 5 per year), `POST …/gl-budgets/:id/copy`, line dimensions (`tb_gl_budget_detail_dimension`), closed-period amount lock; `/general-ledger/budget`. Row 2 stays ⬜: full budget / master / JV / reports coverage remains out of scope | ✅ | ✅ | ✅ Done | [general-ledger §1.2, §2](/en/inventory/general-ledger) |
 
+### 20. Fixed Asset
+Source: `../carmen-turborepo-backend/` asset module (`apps/micro-business/src/asset/`, backend `6979c2c4b`) and `../carmen-frontend/` (`routes/accounting/asset/`, `routes/config/asset-category/`, frontend `e91a9ad7`); no `carmen/docs` folder · Wiki: `en/inventory/fixed-asset.md` + `en/inventory/fixed-asset/{01-data-model,02-business-rules,03-user-flow,04-test-scenarios}.md` (TH mirrors under `th/`)
+
+> **Scope note (owner decision 2026-12-09):** accounting module beside inventory, documented at full module depth although it moves no stock. TS cells are ✅ from the scenario tables; **no Playwright spec exists** for any row (frontend e2e `COVERAGE.md`: "none"), only backend / frontend unit specs.
+
+| # | Page / entity | BR | UF | TS | Status | Link |
+|---|---------------|----|----|----|--------|------|
+| 1 | Asset Category master — `tb_asset_category`, `/config/asset-category`, `accounting.config.asset`, method `none` for land, account-slot COA category check, delete blocked while in use | ✅ | ✅ | ✅ | ✅ Done | [02 §2.1](/en/inventory/fixed-asset/02-business-rules) · [03 §3.1](/en/inventory/fixed-asset/03-user-flow) |
+| 2 | Asset Register — new acquisition: draft → submit → workflow → post, `Dr asset / Cr clearing` JV, N units `<code> - 000N`, no-workflow single-step post | ✅ | ✅ | ✅ | ✅ Done | [02 §5.1](/en/inventory/fixed-asset/02-business-rules) |
+| 3 | Asset Register — opening balance (`register_type = opening`): accumulated depreciation per unit, no JV, land and start-date rules (`cf11648e2`) | ✅ | ✅ | ✅ | ✅ Done | [02 §2.2](/en/inventory/fixed-asset/02-business-rules) |
+| 4 | Register numbering — Auto / Manual (`asset.register-number-format`), `ASSET-REGISTER` running code, `DRAFT-` placeholder, Asset No. | ✅ | ✅ | ✅ | ✅ Done | [02 §2.2, §6](/en/inventory/fixed-asset/02-business-rules) |
+| 5 | Register approval workflow and creator-may-approve switch (`asset.register.allow-creator-approve`), send-back, reject | ✅ | ✅ | ✅ | ✅ Done | [03 §3.2](/en/inventory/fixed-asset/03-user-flow) |
+| 6 | Register void — draft / posted, `ASSET_REGISTER_UNITS_IN_USE`, reversal JV dated today, units soft-deleted | ✅ | ✅ | ✅ | ✅ Done | [02 §5.2](/en/inventory/fixed-asset/02-business-rules) |
+| 7 | Depreciation Run — preview and post: straight-line, declining balance with switch, catch-up, opening start month, JV per category | ✅ | ✅ | ✅ | ✅ Done | [02 §3, §5.3](/en/inventory/fixed-asset/02-business-rules) |
+| 8 | Depreciation Run — void: newest run only, per-unit "moved" check, reversal on run date | ✅ | ✅ | ✅ | ✅ Done | [02 §5.3](/en/inventory/fixed-asset/02-business-rules) |
+| 9 | Asset GL settings — `gl_setting.asset_clearing_account_id`, `asset_jv_prefix_id` (Accounting Settings "Fixed assets") | ✅ | ✅ | ✅ | ✅ Done | [03 §3.4](/en/inventory/fixed-asset/03-user-flow) |
+| 10 | Asset module period gate (GL + `tb_gl_period_module` `asset`, close / reopen summary) | ✅ | ✅ | ✅ | ✅ Done | [02 §6](/en/inventory/fixed-asset/02-business-rules) · [general-ledger](/en/inventory/general-ledger) |
+| 11 | Asset Disposal and register / unit dimensions — workflow type, running code and unused tables only (documented as not implemented — no code path) | ✅ | ✅ | ✅ | ✅ Done | [02 §8](/en/inventory/fixed-asset/02-business-rules) · [01 §5](/en/inventory/fixed-asset/01-data-model) |
+
 ## Maintenance notes
 
 - Living doc — update by hand when wiki pages are added/expanded.
@@ -630,3 +651,4 @@ EN and TH were both brought up to date in this re-sync (8d TH catch-up mirrored 
 - **Screenshots:** Inventory screens recaptured (84 PNGs kept); new routes `/procurement/goods-receive-note/from-po`, `/system-admin/accounting-period`, `/general-ledger/close-period`, `/general-ledger/budget` have no e2e manifest entry, so no wiki image yet.
 
 - Re-run Task 19's count when any row status changes.
+- 2026-12-09 Fixed Asset module added (backend `6979c2c4b`, frontend `e91a9ad7`; asset commits 2026-12-04): new §20 with 11 rows, all ✅ (disposal is documented as absent); totals 395 → 406 sub-processes, 340 → 351 Done. EN and TH written together. No screenshots (no asset folder under `assets/screenshots/inventory/`).

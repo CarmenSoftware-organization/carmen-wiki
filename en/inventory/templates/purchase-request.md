@@ -2,7 +2,7 @@
 title: Purchase Request Template
 description: Reusable PR scaffold — frequently-purchased line bundles saved as templates so a Requestor can pre-fill a new PR with one click.
 published: true
-date: '2026-12-02T13:53:13.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: templates, purchase-request, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-16T15:00:00.000Z
 ![Purchase Request Template screen](/screenshots/templates/purchase-request.png)
 
 ![Purchase Request Template detail screen](/screenshots/templates/purchase-request-detail.png)
+
+> **Re-verified 2026-12-09 (FE `693e3b94..e91a9ad7`; backend template module untouched):** all changes are frontend. **(a) Template list** (`/procurement/purchase-request-template`): a **Workflow** filter (the generic `workflow_id|string:<ids>` clause the backend's filter already accepts); a new **Items** column (count of detail lines, computed in the browser from `purchase_request_template_detail` because the backend has no count column — not sortable; "No items" in a warning colour for an empty template, and the same count in the card view and in the Excel export); **Created** and **Updated** now shown by default while **Created By** is hidden by default (the creator's name sits in the Created cell); and the default sort is **`updated_at:desc`** (most recently edited first). Narrow containers hide Created first, then Workflow, Items and Updated. **(b) Create PR from Template**: a two-step stepper, picker limited to the workflows the user can create, a Workflow dropdown, 100-row backend-filtered fetch — see [purchase-request](/en/inventory/purchase-request) §3 *Create from template*.
 
 > **Re-verified 2026-11-28:** no schema, API-shape or behaviour change since 2026-10-27 — backend template module and the three template tables untouched; everything since 10-27 is frontend restyling (document-style header cards, `FieldGrid` general section, mobile card lists, status chips in the data grid). **Earlier, 2026-10-27:** the backend template module (`purchase-request-template.service.ts`, DTOs, gateway) has no feature change since 2026-09-22 and the three template tables are byte-identical in the Prisma schema. Frontend changes: the list and form moved onto the shared `ListPageShell` / `FormPageShell`, list → detail → back now restores the list's filter / sort / page (`useListReturn`), and **deleting a line on edit now actually deletes it** — the form used to post removed lines under `remove`, which the backend DTO (`delete: [{ id }]`, `update-purchase-request-template.dto.ts`) silently dropped (HTTP 200, line kept); since commit `48edc588` it sends `delete`. The from-template quantity step reuses `DocFormHeader`.
 
@@ -31,10 +33,11 @@ A **Purchase Request Template** is a reusable scaffold capturing the line bundle
 
 | Task | Where | Notes |
 |---|---|---|
-| Create PR from template | PR → **New** → **From Template** → `/procurement/purchase-request/from-template` | Pick a card, enter quantities (rows left at 0 are dropped), **Continue** → the new-PR form opens pre-filled with the template's `workflow_id` and the picked rows — a client-side merge via router state, not a server-side clone |
+| Create PR from template | PR → **New** → **From Template** → `/procurement/purchase-request/from-template` | Step 1 **Select Template**: cards of the templates whose workflow you can create (optionally narrowed with the Workflow dropdown or the search box); step 2 **Set Quantity**: enter quantities (rows left at 0 are dropped; **Next** stays disabled with a hint until at least one quantity is above 0) → **Next** → the new-PR form opens pre-filled with the template's `workflow_id` and the picked rows — a client-side merge via router state, not a server-side clone. The stepper's earlier step goes back |
+| Find a template in the list | Templates → Purchase Request | Sorted by last edit by default; filter by Workflow and status; columns Name, Items, Workflow, Description, Created, Updated (Created By optional via Toggle Columns) |
 | Edit template lines | Templates → Purchase Request → **Edit** | Edits do NOT retroactively affect PRs already created from this template (there is no link between them to propagate through) |
 | Disable a seasonal line | Detail row → toggle `is_active = false` (API only) | The row-level `is_active` column exists on `tb_purchase_request_template_detail`, but the current item grid has no toggle for it — reachable only via a direct API call |
-| Retire a template | Header → toggle **Active** switch off | `usePurchaseRequestTemplates()` fetches the plain list endpoint without an `is_active` filter, so whether a retired template is hidden on the from-template page depends on the card list's own filtering — *not re-verified this pass*; has no effect on PRs already created |
+| Retire a template | Header → toggle **Active** switch off | Has no effect on PRs already created. The from-template picker does **not** hide a retired template: `usePurchaseRequestTemplates` sends only `perpage`, `sort` and the workflow filter, and nothing in `from-template/` reads `is_active` (re-checked 2026-12-09) — the *Active* switch is a list filter only |
 | Delete a template | Header → **Delete** | Unconditional hard delete (`tx.tb_purchase_request_template.delete()`) — no check for prior usage, no confirmation of impact beyond the delete dialog |
 | Add comments | Template → Comments | Stored in `tb_purchase_request_template_comment` |
 

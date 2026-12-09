@@ -2,7 +2,7 @@
 title: เทมเพลตใบขอซื้อ (Purchase Request Template)
 description: scaffold PR ที่ใช้ซ้ำได้ — บันทึก bundle ของรายการที่ซื้อบ่อยเป็น template ให้ Requestor prefill PR ใหม่ได้ด้วยคลิกเดียว
 published: true
-date: '2026-12-02T13:53:13.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: templates, purchase-request, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T15:00:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-16T15:00:00.000Z
 ![เทมเพลตใบขอซื้อ (Purchase Request Template) screen](/screenshots/templates/purchase-request.png)
 
 ![เทมเพลตใบขอซื้อ (Purchase Request Template) detail screen](/screenshots/templates/purchase-request-detail.png)
+
+> **ตรวจสอบซ้ำ 2026-12-09 (FE `693e3b94..e91a9ad7`; โมดูล template ฝั่ง backend ไม่เปลี่ยน):** การเปลี่ยนแปลงทั้งหมดอยู่ฝั่ง frontend **(a) หน้ารายการ template** (`/procurement/purchase-request-template`): ตัวกรอง **Workflow** (clause `workflow_id|string:<ids>` ทั่วไปที่ filter ของ backend รับอยู่แล้ว); คอลัมน์ **Items** ใหม่ (จำนวนบรรทัดของ template คำนวณในเบราว์เซอร์จาก `purchase_request_template_detail` เพราะ backend ไม่มีคอลัมน์นับ — เรียงไม่ได้; template ที่ว่างแสดง "No items" สีเตือน และมีจำนวนเดียวกันในมุมมองการ์ดและใน Excel export); **Created** และ **Updated** แสดงเป็นค่าเริ่มต้น ส่วน **Created By** ซ่อนเป็นค่าเริ่มต้น (ชื่อผู้สร้างอยู่ในเซลล์ Created); และเรียงเริ่มต้นเป็น **`updated_at:desc`** (แก้ล่าสุดขึ้นก่อน) เมื่อกล่องแคบจะซ่อน Created ก่อน แล้ว Workflow, Items และ Updated **(b) สร้าง PR จาก template**: stepper สองขั้น, picker แสดงเฉพาะ workflow ที่ผู้ใช้สร้างได้, dropdown Workflow, ดึงสูงสุด 100 แถวโดย backend กรองให้ — ดู [purchase-request](/th/inventory/purchase-request) §3 *สร้างจากเทมเพลต*
 
 > **ตรวจสอบซ้ำ 2026-11-28:** ไม่มีการเปลี่ยน schema, รูปแบบ API หรือพฤติกรรมตั้งแต่ 2026-10-27 — โมดูล template ฝั่ง backend และตาราง template ทั้งสามไม่ถูกแตะ; ทุกอย่างตั้งแต่ 10-27 เป็นการจัดหน้าตาใหม่ฝั่ง frontend ล้วน (หัวเอกสารแบบการ์ด, ส่วนทั่วไปเป็น `FieldGrid`, รายการแบบการ์ดบนมือถือ, ชิปสถานะใน data grid) **ก่อนหน้านั้น 2026-10-27:** โมดูล template ฝั่ง backend (`purchase-request-template.service.ts`, DTO, gateway) ไม่มี feature change ตั้งแต่ 2026-09-22 และตาราง template ทั้งสามเหมือนกันทุกไบต์ใน Prisma schema การเปลี่ยนฝั่ง Frontend: list และฟอร์มย้ายไปใช้ `ListPageShell` / `FormPageShell` ที่ใช้ร่วมกัน, list → detail → กลับ ตอนนี้กู้คืน filter / sort / หน้าของ list (`useListReturn`), และ **การลบบรรทัดตอนแก้ไขลบจริงแล้ว** — ฟอร์มเดิมส่งบรรทัดที่ลบภายใต้ `remove` ซึ่ง DTO ของ backend (`delete: [{ id }]`, `update-purchase-request-template.dto.ts`) ทิ้งไปเงียบ ๆ (HTTP 200 แต่บรรทัดยังอยู่); ตั้งแต่ commit `48edc588` ส่ง `delete` ขั้นกรอกจำนวนของ from-template ใช้ `DocFormHeader` ซ้ำ
 
@@ -31,10 +33,11 @@ dateCreated: 2026-05-16T15:00:00.000Z
 
 | งาน | ที่ไหน | หมายเหตุ |
 |---|---|---|
-| สร้าง PR จาก template | PR → **New** → **From Template** → `/procurement/purchase-request/from-template` | เลือกการ์ด กรอกจำนวน (แถวที่ปล่อยไว้ที่ 0 จะถูกตัดทิ้ง) กด **Continue** → ฟอร์ม PR ใหม่เปิดขึ้นพร้อม prefill `workflow_id` ของ template และแถวที่เลือก — merge ฝั่ง client ผ่าน router state ไม่ใช่ server-side clone |
+| สร้าง PR จาก template | PR → **New** → **From Template** → `/procurement/purchase-request/from-template` | ขั้น 1 **Select Template**: การ์ดของ template ที่ workflow ผู้ใช้สร้างได้ (ใช้ dropdown Workflow หรือช่องค้นหากรองต่อได้); ขั้น 2 **Set Quantity**: กรอกจำนวน (แถวที่ปล่อยไว้ที่ 0 จะถูกตัดทิ้ง; ปุ่ม **Next** กดไม่ได้และมีข้อความใบ้จนกว่าจะมีจำนวนมากกว่า 0 อย่างน้อยหนึ่งรายการ) → **Next** → ฟอร์ม PR ใหม่เปิดขึ้นพร้อม prefill `workflow_id` ของ template และแถวที่เลือก — merge ฝั่ง client ผ่าน router state ไม่ใช่ server-side clone กดขั้นก่อนหน้าบน stepper เพื่อย้อน |
+| หา template ในรายการ | Templates → Purchase Request | เรียงตามแก้ล่าสุดเป็นค่าเริ่มต้น; กรองตาม Workflow และสถานะ; คอลัมน์ Name, Items, Workflow, Description, Created, Updated (Created By เปิดเพิ่มได้จาก Toggle Columns) |
 | แก้รายการ template | Templates → Purchase Request → **Edit** | การแก้ไข **ไม่** ย้อนกระทบ PR ที่สร้างจาก template นี้ไปแล้ว (ไม่มี link ระหว่างกันให้ propagate ผ่าน) |
 | ปิดรายการตามฤดูกาล | detail row → toggle `is_active = false` (ผ่าน API เท่านั้น) | คอลัมน์ `is_active` ระดับบรรทัดมีอยู่จริงบน `tb_purchase_request_template_detail` แต่ item grid ปัจจุบันไม่มี toggle ให้ — เข้าถึงได้ผ่านเรียก API โดยตรงเท่านั้น |
-| ปลดประจำการ template | header → toggle **Active** ปิด | `usePurchaseRequestTemplates()` fetch list endpoint ธรรมดาโดยไม่ filter `is_active` ดังนั้น template ที่ปลดแล้วจะถูกซ่อนบนหน้า from-template หรือไม่ขึ้นกับการ filter ของ card list เอง — *ยังไม่ได้ตรวจซ้ำในรอบนี้*; ไม่มีผลต่อ PR ที่สร้างไปแล้ว |
+| ปลดประจำการ template | header → toggle **Active** ปิด | ไม่มีผลต่อ PR ที่สร้างไปแล้ว picker ของ from-template **ไม่ซ่อน** template ที่ปลดแล้ว: `usePurchaseRequestTemplates` ส่งเฉพาะ `perpage`, `sort` และตัวกรอง workflow และไม่มีโค้ดใน `from-template/` อ่าน `is_active` (ตรวจซ้ำ 2026-12-09) — สวิตช์ *Active* เป็นแค่ตัวกรองของหน้ารายการ |
 | ลบ template | header → **Delete** | hard delete แบบไม่มีเงื่อนไข (`tx.tb_purchase_request_template.delete()`) — ไม่ตรวจว่าเคยถูกใช้มาก่อน ไม่มีการยืนยันผลกระทบนอกเหนือจาก delete dialog |
 | เพิ่ม comment | Template → Comments | เก็บใน `tb_purchase_request_template_comment` |
 

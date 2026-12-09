@@ -2,7 +2,7 @@
 title: รายงาน (Report)
 description: pipeline รายงาน — แคตตาล็อก template ของ Backstage (รายงานแบบรายการ + print form), print-viewer ต่อเอกสาร, QR / ชื่อไฟล์ / revision ท้ายกระดาษ, ฟังก์ชันรายงาน tenant 169–177 และตาราง job ที่ยังไม่มีข้อมูล
 published: true
-date: 2026-12-02T14:17:13.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: reporting-audit, report, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -84,6 +84,18 @@ micro-report เรียก `POST /api/datasets/execute` ของ micro-data (
 | ข้อมูล | row builder เดียวกับ viewer (`buildRowsForTemplate`) โดยฉีดคอลัมน์ที่คำนวณ ปล่อยวันที่เป็นค่าดิบเพื่อให้ `Format` parse ได้; เพิ่ม `GroupBy`, `BuName` และ (เมื่อ template ประกาศ) `CalculationMethod` ต่อแถว |
 
 Template ที่ seed พร้อม Export XML ที่ HEAD: Product List, Product Category, Credit Note Detail, Purchase Order List (ไฟล์ `db/seed/report-templates/*.export.xml`); ตัวอื่นตั้งค่าได้ใน Backstage
+
+### 1.4a Export Excel (รายงานแบบ list ในรูปแบบ Carmen, ใหม่ 2026-12-04)
+
+export ที่สองถัดจาก CSV สำหรับ template ที่สร้างด้วย **Carmen Report Designer** (ดู [report-designer](/th/backstage/report-templates/report-designer); `IsDesigner()` และ `template_type = list`) — ไม่ต้องมี Export XML
+
+| ด้าน | พฤติกรรม |
+|---|---|
+| ปุ่ม | "Export Excel" ใน dialog พารามิเตอร์ของรายงาน แสดงเฉพาะเมื่อรายการ template มี `has_excel` (= template แบบ designer **และ** `template_type = list` **และ** `RunAllowed()`; `controller/template_controller.go`, FE `report-param-dialog.tsx`, `types/report.ts` `has_excel`) ไม่ขึ้นกับ `allow_export` และ `export_xml`: Excel ถูกคุมด้วย **Run** ไม่ใช่สวิตช์ของ CSV ทำได้ทีละหนึ่ง export หรือ run (`exportInFlight` ref) |
+| Request | `POST /api/{bu}/reports/export-excel` (gateway `reports.controller.ts`, operation `exportReportExcel`, BE `d7fcd7893`) → micro-report `POST /api/:buCode/report/export-excel` body `{ template_id, filters }` เหมือน CSV FE ใช้ `useExportReportMutation("excel")` จาก `hooks/use-export-report.ts` ซ้ำ |
+| Response | `200` `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename="<slug>_<yyyyMMdd_HHmmss>.xlsx"` (นาฬิกา Asia/Bangkok), `X-Row-Count`; gateway เพิ่ม `Access-Control-Expose-Headers: Content-Disposition, X-Row-Count` |
+| Workbook | **Sheet 1 = เลย์เอาต์รายงาน** ที่ designer renderer วาด (`render.FormatXLSX`), **sheet 2 = ข้อมูล** (แถวหลักของ dataset พร้อม `BuName`) — แถวมาจาก dataset ตรง ๆ ไม่ผ่าน mapping ของ Export XML |
+| Error | `400` เมื่อ template ไม่ใช่ designer list template (`ErrExcelNotSupported`) ; `403 REPORT_TEMPLATE_UNAVAILABLE` เมื่อ BU / costing-method ปฏิเสธ หรือ `run_disabled` (`allow_run = false`); `400` เมื่อไม่มี `template_id` |
 
 ### 1.5 Availability, `allow_run` และ `allow_export`
 
