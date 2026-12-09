@@ -1,6 +1,6 @@
 ---
 title: Report Template — ตัวออกแบบรายงาน (Report Designer)
-description: Carmen Report Designer — template_format และการล็อก, overlay ของ designer, XML CarmenReport, ความสามารถในการแก้ไข (แผง Check, ค่าตั้ง band, ค่าตั้ง element, การผูกข้อมูลของ chart, การส่งออก), พฤติกรรมการพิมพ์ของ engine, การออก PDF และ Excel ฝั่ง server, QR ลิงก์และตราแก้ไข
+description: Carmen Report Designer — การล็อก template_format, overlay ของ designer, XML CarmenReport, การแก้ไข (แผง Check, ค่าตั้ง band/element, การผูกข้อมูล chart), การพิมพ์ของ engine, PDF และ Excel ฝั่ง server, QR ลิงก์และตราแก้ไข
 published: true
 date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, report-designer

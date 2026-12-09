@@ -1,6 +1,6 @@
 ---
 title: Report Template — Report Designer
-description: The Carmen Report Designer — template_format and its lock, the designer overlay, CarmenReport XML, editing features (Check panel, band settings, element settings, chart data binding, exports), engine print behaviour, server-side PDF and Excel output, QR link and revision stamp.
+description: The Carmen Report Designer — template_format lock, designer overlay, CarmenReport XML, editing features (Check panel, band/element settings, chart binding), engine print behaviour, server-side PDF and Excel, QR link and revision.
 published: true
 date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, report-designer
