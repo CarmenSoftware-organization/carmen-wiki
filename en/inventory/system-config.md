@@ -2,7 +2,7 @@
 title: System Configuration
 description: Document-flow and inventory-period configuration — workflow, inventory period, running codes, email profiles/templates and dimension are real screens; menu is schema-only; query-dataset UI is Platform-side. Re-verified 2026-10-27; Ask AI page added.
 published: true
-date: 2026-12-04T01:46:02.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -34,6 +34,7 @@ Sysadmin. Workflow definition may be delegated to a Workflow Administrator perso
 | [workflow](/en/inventory/system-config/workflow) | Multi-stage approval workflows with per-stage actions, recipients, field visibility | Sysadmin / Workflow Admin | Real screen |
 | [period](/en/inventory/system-config/period) | **Inventory Period** (renamed 2026-09-16): accounting periods (open/closed/locked) and per-period inventory snapshots — `tb_inventory_period*`, `/system-admin/inventory-period`, `api/:bu_code/inventory-periods` | Sysadmin / Finance | Real screen — plain CRUD, no dedicated Close/Lock/Reopen actions; old `/system-admin/period` URL redirects, old `/periods` API path kept as a hidden alias |
 | Accounting Period → [general-ledger](/en/inventory/general-ledger) | **Not this module.** GL / AP / AR / Asset period close (`tb_gl_period` + `tb_gl_period_module`, `/system-admin/accounting-period`, new 2026-12-01) sits in the same System Admin sidebar, directly above Inventory Period, but is a separate calendar | Finance | Real screen; documented only as a summary row in [general-ledger](/en/inventory/general-ledger) § 1.1 |
+| Asset Category → [fixed-asset](/en/inventory/fixed-asset) | **Config screen of another module.** Category master for fixed assets (default useful life, depreciation method, salvage %, asset / accumulated-depreciation / depreciation-expense accounts), `tb_asset_category`, `/config/asset-category` in the Config menu, licence `accounting.config.asset`, new 2026-12-04; documented in the Fixed Asset module, not here | Finance | Real screen |
 | [running-code](/en/inventory/system-config/running-code) | Document-number patterns per document type | Sysadmin | Real screen — structured part editor + live preview since 2026-08-27 (raw JSON kept as a collapsed "Advanced" fallback) |
 | [config-email](/en/inventory/system-config/config-email) | Outbound email: named SMTP **sender profiles** (`email_profiles` key, `/system-admin/email-profile`) + per-document-type **message library** (`email_templates` key, `/system-admin/email-template`); the legacy single-`report_email` screen is no longer routed | Sysadmin | Real screens since 2026-09-08 / 2026-09-16; each has its own licence feature; the app-config controller still has **no RBAC guard** |
 | [document](/en/inventory/system-config/document) | Tenant-scoped file-storage registry — upload, list, download, and delete for documents attached to transactional records | Sysadmin | Real screen; backed by `tb_file_tag` + MinIO (not `tb_attachment`) |
@@ -106,5 +107,6 @@ Sysadmin. Workflow definition may be delegated to a Workflow Administrator perso
 | `enum_workflow_type` += `gl_jv` | 2026-09-09 | BE `0d119b990` | [workflow](/en/inventory/system-config/workflow) |
 | `enum_workflow_type` += `asset_register`, `asset_disposal`: workflow pages, Disposal routing on net book value / proceeds / original cost, one active per BU | 2026-12-03 | BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b` | [workflow](/en/inventory/system-config/workflow) |
 | User edit: header checkbox ticks every shown location | 2026-12-03 | FE `c1566eb5` | [user-location](/en/inventory/access-control/user-location) |
+| Asset Category config screen (`/config/asset-category`, real API, permission `accounting.config.asset`) and the Fixed Asset module (Asset Register, Depreciation Run, asset GL settings) | 2026-12-04 | BE `0c8feb338`, `164e918a9`, `b200beafd`, `cd9ded2f3`; FE `41bd82f9`, `c544e9b9`, `e0a5bc70` | [fixed-asset](/en/inventory/fixed-asset) |
 
 Not covered by any page in this module (out of scope for the Inventory book, noted for completeness): the Platform-side cron-job registry (`platform/cronjobs/*` in Bruno, `micro-cronjobs` jobs `activity_rollup`, `activity_retention`, `gl_run_due`, `notifyAt` + `notifyDayOffset` columns, `docVersion` + audit, internal-token middleware — 2026-07-30 → 2026-09-21).

@@ -2,7 +2,7 @@
 title: รายงานและการตรวจสอบ (Reporting & Audit)
 description: บันทึกกิจกรรม (พร้อม Activity sheet ต่อระเบียน), ไฟล์แนบเก็บบน MinIO, การแจ้งเตือน (redesign 2026-08), report template และ print form, dashboard widget; ชี้ไปยังหน้า telemetry ในเล่ม Platform
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: reporting-audit, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -34,7 +34,7 @@ Reporting and Audit คือร่มของระบบที่ครอบ
 | [activity](/th/inventory/reporting-audit/activity) | Audit log แบบ append-only — บันทึกทุกการเปลี่ยนสถานะพร้อม actor, snapshot, IP, user agent | Auditor (อ่าน) / system (เขียน) |
 | [attachment](/th/inventory/reporting-audit/attachment) | Registry ไฟล์เก็บบน MinIO (`tb_file_tag`, ฐานข้อมูลแยกต่างหาก) เชื่อมไปยังเอกสารเจ้าของผ่าน JSONB array ของ `fileToken` | ผู้ใช้ของโมดูลเจ้าของ |
 | [notification](/th/inventory/reporting-audit/notification) | inbox ส่วนตัว + broadcast ของระบบ/BU + ข่าวประกาศของแพลตฟอร์ม ทั้งหมดเขียนผ่าน envelope `NotifyInput` | Backstage admin (broadcast, ข่าว) / BU admin (notification template ต่อ BU) |
-| [report](/th/inventory/reporting-audit/report) | การ render ผ่าน viewer แบบ on-demand + pipeline print-viewer ต่อเอกสาร (print form พร้อม default ต่อ group) + export PDF + CSV "Export data" (Export XML) + สวิตช์ run/export ต่อ template และ BU availability (403 `REPORT_TEMPLATE_UNAVAILABLE`); ตาราง job/history มีอยู่จริงแต่ปัจจุบันไม่มีข้อมูล | Backstage admin (template) / BU admin (เลือก print form) |
+| [report](/th/inventory/reporting-audit/report) | การ render ผ่าน viewer แบบ on-demand + pipeline print-viewer ต่อเอกสาร (print form พร้อม default ต่อ group) + export PDF + CSV "Export data" (Export XML) + export Excel สำหรับรายงาน list ของ Carmen Report Designer (2026-12-04) + สวิตช์ run/export ต่อ template และ BU availability (403 `REPORT_TEMPLATE_UNAVAILABLE`); ตาราง job/history มีอยู่จริงแต่ปัจจุบันไม่มีข้อมูล | Backstage admin (template) / BU admin (เลือก print form) |
 | [schedule](/th/inventory/reporting-audit/schedule) | การ fire รายงานแบบเกิดซ้ำ — อยู่เบื้องหลังด้วยตาราง cron-job แบบ generic ใน service micro-cronjobs แยกต่างหาก ไม่ใช่ตาราง tenant | ผู้ใช้ที่ authenticate แล้วคนใดก็ได้ (ไม่พบ gate schedule-admin ที่แยกออกมา) |
 | [widget](/th/inventory/reporting-audit/widget) | Tile ของ dashboard ส่วนตัวและแบบแชร์ BU (ชุดของ BU สามารถ seed จาก default ของ Backstage ได้) ที่ผูกกับแคตตาล็อก dataset ที่ลงทะเบียนในโค้ด; ชื่อสองภาษา; ไม่มี saved query | ผู้ใช้ (ส่วนตัว) / ผู้ถือ `dashboard.bu_widget` (BU) |
 

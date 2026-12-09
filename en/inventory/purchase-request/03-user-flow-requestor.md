@@ -2,7 +2,7 @@
 title: Purchase Request — User Flow — Requestor
 description: Requestor's flow within the purchase-request module.
 published: true
-date: 2026-12-02T14:59:03.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: purchase-request, user-flow, requestor, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -75,7 +75,7 @@ The Requestor is **the owner** of a PR while it is in `draft` (`created_by_id` o
 - **If the Requestor wants to abandon a PR they have not yet submitted**: **Delete** (detail page or list row / multi-select). The server soft-deletes the header and lines (`deleted_at`) — draft only, owner or super-admin (`PR_VAL_018`). There is no "cancel to `voided`" action; `voided` is reserved for an approver's Reject.
 - **If the Requestor tries to edit a PR after submit** while it sits at another stage: all edit controls are read-only. The only way back is an approver's Send Back to the create stage.
 - **If someone else's draft is opened**: view only — Edit / Delete / Submit are hidden, and a delete attempt is refused up front (`pr-ownership.ts`, commit `9fb747c2`).
-- *(A budget-validation branch and an "Available / Warning / Exceeded" indicator were asserted in earlier revisions — unconfirmed, no code path; see `PR_VAL_015`.)*
+- *(A budget-validation branch and an "Available / Warning / Exceeded" indicator on submit were asserted in earlier revisions — still not implemented; see `PR_VAL_015`.)* Since 2026-12 a saved PR has a read-only **Budgets** tab (rows per Location × Budget Category with `Within Budget` / `Over Budget` / `No Budget` / `No Account` status) that the requestor can open before submitting; it never blocks submit. Submit also fails with a validation message when the workflow needs an HOD and the department has none (`PR_VAL_021`).
 
 ## 4. Exit Point / Handoffs
 

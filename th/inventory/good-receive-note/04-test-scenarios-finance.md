@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — Test Scenarios — Finance
 description: test scenario ของ Finance อยู่ที่ใดนอกโมดูล GRN, สิ่งที่โมดูล AP Invoice ใน backend ครอบคลุมแล้ว และสิ่งที่ควรทดสอบฝั่ง GRN ของลิงก์
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-09T12:00:00.000Z'
 dateCreated: 2026-05-15T11:00:00.000Z
 tags: good-receive-note, test-scenarios, finance, inventory, carmen-software
 editor: markdown
@@ -17,6 +17,7 @@ editor: markdown
 
 > ⚠️ **แก้ไขใหญ่ในรอบนี้ (2026-07-15)** เวอร์ชันก่อนหน้าของหน้านี้ list scenario ราว 30 รายการ (FIN-HP-01 ถึง FIN-EDGE-06) ครอบคลุมการปรับการจัดสรร extra-cost ก่อน AP, three-way match กับใบกำกับผู้ขาย, การ post journal ฝั่ง AP (`Dr GRN Clearing / Cr AP-Trade`), การ post ปรับ FX และการกระทบยอดปิดงวด ไม่มีสิ่งใดในนี้ map กับซอร์สปัจจุบัน:
 
+- **ตรวจซ้ำ 2026-12-07:** ขั้น AP อัตโนมัติไม่อยู่ใน transaction ของ commit อีกแล้ว ดู FIN-AP-07 ถึง FIN-AP-10
 - **ตรวจซ้ำ 2026-10-27:** ตอนนี้ backend มีโมดูล AP Invoice (`apps/micro-business/src/ap/ap-invoice`, `ap-payment`); การโพสต์ AP เขียน GL journal ด้วย `source = ap` (`ap-invoice.posting.ts:291`) ไม่มีโค้ด GRN, inventory-transaction หรือ period-end ใดเรียกโมดูล GL และ `enum_gl_jv_source.inventory` ไม่มีผู้เขียน หน้าจอ `routes/accounting` ของ frontend (AP invoice / payment, AR, JV) ทำงานบน mock ในเบราว์เซอร์ (`ap-mock-repository.ts`, `documentsFor()`) และไม่เรียก API จึงไม่มีเส้นทาง UI ให้ทดสอบ
 - โมดูล backend ของ good-received-note มี lifecycle operation ห้าตัว (`save`, `commit`, `approve`, `reject`, `voidGrnById`) — ไม่มีตัวใดแตะ journal, ledger หรือ AP entity
 - `enum_stage_role` ไม่มีสมาชิก `finance`
@@ -45,9 +46,13 @@ editor: markdown
 | FIN-AP-01 | `PATCH …/good-received-notes/:id` บน GRN ที่ `committed` ที่ไม่มี AP invoice โดยเปลี่ยน `invoice_no` | รับ; การเปลี่ยนถูกเก็บและ `doc_version` เพิ่ม |
 | FIN-AP-02 | `PATCH` เดียวกันโดยเปลี่ยนบรรทัดหรือ `grn_date` | `GRN_COMMITTED_HEADER_ONLY` (400) ระบุฟิลด์ที่ถูกปฏิเสธ |
 | FIN-AP-03 | สร้างบรรทัด AP invoice ที่มาจาก detail item ของ GRN นั้น แล้วทำซ้ำ FIN-AP-01 | `GRN_AP_LINKED_NOT_EDITABLE` (400) พร้อมเลขเอกสาร AP; `GET …/good-received-notes/:id` แสดงใน `ap_invoices`; การ void AP invoice (`void`) ปลดล็อก |
-| FIN-AP-04 | บรรทัด AP ที่มาจาก GRN สถานะ `saved` หรือจาก GRN ที่ `committed` ที่ `post_type = cash` / `consignment` | `AP_GRN_NOT_COMMITTED` ตอน submit/post |
+| FIN-AP-04 | บรรทัด AP ที่มาจาก GRN สถานะ `saved` บน BU แบบ FIFO (GRN `saved` วางบิลได้เฉพาะเมื่อใช้ต้นทุนเฉลี่ย) หรือจาก GRN ที่ `committed` ที่ `post_type = cash` / `consignment` | `AP_GRN_NOT_COMMITTED` ตอน submit/post |
 | FIN-AP-05 | เอกสาร AP สองใบแต่ละใบจับคู่ 60% ของ `received_qty` ของรายการ GRN เดียว | ใบที่สองถูกปฏิเสธด้วย `AP_GRN_OVER_MATCHED` |
 | FIN-AP-06 | `GET /api/ext/v1/ap-invoices` สำหรับ BU | แสดง GRN ที่ committed (ไม่ใช่ draft/saved); GRN ที่ `post_type = consignment` ไม่ปรากฏ |
+| FIN-AP-07 | BU ที่เปิด `ap_auto_from_grn`: commit GRN `ap` ที่สินค้าไม่มี inventory account mapping | Commit **สำเร็จ** (HTTP 200), response `ap_post.status = failed`, GRN `committed`, ไม่มี AP invoice; detail มี `ap_post_pending = true` และแสดงสินค้าใน `ap_post_unmapped_products`; หลังผูกบัญชี `POST …/post-to-ap` ตอบ `action = created` |
+| FIN-AP-08 | เรียก `POST …/post-to-ap` ครั้งที่สอง | 200 `action = unchanged` ไม่มี invoice ใบที่สอง |
+| FIN-AP-09 | BU ต้นทุนเฉลี่ย เปิดสวิตช์: **save** GRN `ap` | AP invoice ถูกออกทันทีหลัง save; จากนั้นแก้บรรทัด → `GRN_AP_LINKED_HEADER_ONLY`; void หรือ reject → `GRN_AP_LINKED_NOT_VOIDABLE`; void AP invoice ก่อนแล้วทั้งสองทำได้ BU แบบ FIFO: save ไม่ออกอะไร (`ap_post.skipped`) |
+| FIN-AP-10 | ปิดงวดโมดูล AP (งวด GL เปิดอยู่) แล้ว commit GRN `ap` | Commit สำเร็จ; `ap_post.failed` ด้วย `AP_PERIOD_NOT_OPEN`; เปิดงวดแล้ว Retry สำเร็จ |
 
 ## แหล่งอ้างอิง
 

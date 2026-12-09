@@ -2,7 +2,7 @@
 title: Widget Workspace Dashboard
 description: The live /dashboard — a personalised drag-and-drop workspace (container-width 1/6/12/24-column grid) where each user pins dataset-backed widgets (KPI, gauge, pie, bar, line, area, table) and status-pipeline cards from the micro-data catalog.
 published: true
-date: '2026-12-02T13:54:12.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: dashboard, widget-workspace, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -122,6 +122,7 @@ micro-data `9a4fdaa`, `ca7e3ac` and `7b7370a` (merged as `656e6af`) added these 
 | `inventory.consumption-by-category` | `categorical` | Consumption value by category |
 | `inventory.uncommitted-docs` / `inventory.uncommitted-docs-by-type` | `scalar` / `categorical` | Documents not yet committed; the by-type chart uses the new dimension `document_type` (GRN draft/saved, Stock In, Stock Out, SR and CN in draft/in_progress) |
 | `procurement.po-on-time-delivery`, `procurement.po-order-completeness` | `scalar`, unit `percent` | Delivery performance as 0–100 |
+| `procurement.spend-vs-budget` | `scalar`, unit `percent`, param `calculation_method` (new 2026-12-07, micro-data `9561da8`; FE `794fb460`) | **Actual Spend vs Budget** — receipts of the current **GL fiscal year** as a share of that year's budget. Year = the GL fiscal year holding today (`tb_gl_period` periods 1–12, Asia/Bangkok; the inventory periods are not used because GL and inventory fiscal years can differ). Actual = Good Received Notes `committed` (or already `saved` when the BU costs by `average` / `average_per_location`) plus `completed` Stock In, dated in that year, GRN value = net after discount, before tax, base currency; consignment locations left out. Budget = the **whole year's** budget (not year to date) of the highest revision that has lines, only lines on accounts receipts post to (GL `grn` account mapping + product `inventory` / `direct` accounts). No GL year or no budget on those accounts = `null` (the card shows *no data*, not 0% or ∞). The KPI card draws it as a **horizontal bar** with "N% of total budget used" (`SHARE_BAR_CAPTION`, FE `82029850`); above 100% the bar stays full and red and the number says by how much; other `percent` KPIs stay a plain number |
 | `procurement.purchasing-by-vendor.fiscal-ytd` | `categorical` (vendor) | PO value per vendor from the start of the fiscal year to date, by order date, default 5 rows. `procurement.po-by-vendor-top` stays all-time |
 
 Also in `7b7370a`: `purchasing-by-department` labels a PO line that has no PR behind it `no_pr` (shown as "Not specified (PO not from a PR)") instead of `unknown`; a PR with no department is still `unknown`.

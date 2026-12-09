@@ -2,7 +2,7 @@
 title: ใบรับสินค้า (Goods Receive Note) — User Flow
 description: วงจรชีวิตของเอกสารและไฟล์ flow ของแต่ละ persona สำหรับ good-receive-note
 published: true
-date: 2026-12-02T14:20:40.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: good-receive-note, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -12,7 +12,7 @@ dateCreated: 2026-05-15T11:00:00.000Z
 
 > **At a Glance**
 > **โมดูล:** [good-receive-note](/th/inventory/good-receive-note) &nbsp;·&nbsp; **Persona:** Receiver (Store Keeper + Inventory Manager) &nbsp;·&nbsp; Purchaser (review-only) &nbsp;·&nbsp; Finance (หน้าแก้ไข — ไม่พบฟีเจอร์ที่ตรงกัน) &nbsp;·&nbsp; Audit / Config (หน้าแก้ไข — ไม่พบฟีเจอร์ที่ตรงกัน)
-> **วงจรชีวิต workflow:** `draft → saved → committed` หรือ `voided` จาก `draft`/`saved` ตาม `enum_good_received_note_status` **ตรวจสอบซ้ำ 2026-11-28:** เหตุการณ์โพสต์คือ **`saved → committed`** (`commit()` / `approve()` → `postReceipt()`) — เขียน ledger บวกเลื่อน `received_qty` ของ PO พร้อมประทับ `commit_date` บน business unit แบบ average (`average`, `average_per_location`) ครึ่ง ledger เกิดขึ้นแล้วตอน **`draft → saved`** (`logic.ts:104-149`); ครึ่ง PO ไม่เคยเกิดตอนนั้น GRN สถานะ `saved` ยัง **แก้ไขได้** (ไม่ใช่ผู้ขาย / วันที่ และไม่ใช่บรรทัดที่ถูก stock-lock); GRN ที่ `committed` รับเฉพาะการแก้ไขส่วนหัวของใบกำกับ — และเมื่อเปิด `gl_setting.ap_auto_from_grn` การแก้ส่วนหัว `invoice_no` / `invoice_date` / เงื่อนไขเครดิตจะ void แล้วออก AP invoice อัตโนมัติที่ยังไม่จ่ายใหม่แทนการบล็อก ตัว GRN ไม่โพสต์ journal เอง; โมดูล AP แยกต่างหากจับคู่บรรทัดที่ committed และโพสต์เข้า GL และเมื่อเปิดสวิตช์ commit จะออก AP invoice แบบ `grn_auto` เอง (`GRN_POST_014`) — แท็บ Journal Voucher ของ GRN แสดงการ์ด JV ที่ผูกอยู่ ([AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn))
+> **วงจรชีวิต workflow:** `draft → saved → committed` หรือ `voided` จาก `draft`/`saved` ตาม `enum_good_received_note_status` **ตรวจสอบซ้ำ 2026-11-28:** เหตุการณ์โพสต์คือ **`saved → committed`** (`commit()` / `approve()` → `postReceipt()`) — เขียน ledger บวกเลื่อน `received_qty` ของ PO พร้อมประทับ `commit_date` บน business unit แบบ average (`average`, `average_per_location`) ครึ่ง ledger เกิดขึ้นแล้วตอน **`draft → saved`** (`logic.ts:104-149`); ครึ่ง PO ไม่เคยเกิดตอนนั้น GRN สถานะ `saved` ยัง **แก้ไขได้** (ไม่ใช่ผู้ขาย / วันที่ และไม่ใช่บรรทัดที่ถูก stock-lock); GRN ที่ `committed` รับเฉพาะการแก้ไขส่วนหัวของใบกำกับ — และเมื่อเปิด `gl_setting.ap_auto_from_grn` การแก้ส่วนหัว `invoice_no` / `invoice_date` / เงื่อนไขเครดิตจะ void แล้วออก AP invoice อัตโนมัติที่ยังไม่จ่ายใหม่แทนการบล็อก ตัว GRN ไม่โพสต์ journal เอง; โมดูล AP แยกต่างหากจับคู่บรรทัดที่ committed และโพสต์เข้า GL และเมื่อเปิดสวิตช์ ขั้น post-to-AP แยกต่างหากหลัง commit จะออก AP invoice แบบ `grn_auto` (`GRN_POST_014`; ตั้งแต่ 2026-12-07 ไม่อยู่ใน commit และถ้าล้ม GRN ยัง committed พร้อมแถบ Retry) — แท็บ Journal Voucher ของ GRN แสดงการ์ด JV ที่ผูกอยู่ ([AP Invoice from GRN](/th/inventory/general-ledger/ap-invoice-from-grn))
 > **เจาะลึก view ต่อ persona ด้านล่างสำหรับรายละเอียดระดับ action**
 
 ## 1. ภาพรวม

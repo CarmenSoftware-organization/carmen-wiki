@@ -2,7 +2,7 @@
 title: Widget Workspace แดชบอร์ด (Widget Workspace Dashboard)
 description: หน้า /dashboard ที่ live — widget ที่ขับเคลื่อนด้วย dataset: กริด drag-and-drop ส่วนตัว (คอลัมน์ตามความกว้างกล่อง 1/6/12/24) ส่วน widget ของ BU ที่ใช้ร่วมกัน ชื่อสองภาษา และลิงก์เอกสารใน table
 published: true
-date: '2026-12-02T13:54:12.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: dashboard, widget-workspace, kpi, carmen-software
 editor: markdown
 dateCreated: 2026-06-04T00:00:00.000Z
@@ -122,6 +122,7 @@ micro-data `9a4fdaa`, `ca7e3ac` และ `7b7370a` (merge เป็น `656e6af
 | `inventory.consumption-by-category` | `categorical` | มูลค่าการใช้แยกตามหมวด |
 | `inventory.uncommitted-docs` / `inventory.uncommitted-docs-by-type` | `scalar` / `categorical` | เอกสารที่ยังไม่ commit กราฟแยกชนิดใช้ dimension ใหม่ `document_type` (GRN draft/saved, Stock In, Stock Out, SR และ CN ที่ draft/in_progress) |
 | `procurement.po-on-time-delivery`, `procurement.po-order-completeness` | `scalar`, unit `percent` | ผลการส่งของเป็นค่า 0–100 |
+| `procurement.spend-vs-budget` | `scalar`, unit `percent`, param `calculation_method` (ใหม่ 2026-12-07, micro-data `9561da8`; FE `794fb460`) | **Actual Spend vs Budget** — ยอดรับเข้าของ **ปีบัญชี GL** ปัจจุบันเทียบเป็นสัดส่วนของงบปีนั้น ปี = ปีบัญชี GL ที่ครอบวันนี้ (`tb_gl_period` งวด 1–12, Asia/Bangkok; ไม่ใช้งวด inventory เพราะปีบัญชี GL กับ inventory อาจต่างกัน) ยอดจริง = GRN ที่ `committed` (หรือ `saved` แล้วเมื่อ BU ใช้ต้นทุน `average` / `average_per_location`) บวก Stock In ที่ `completed` ลงวันที่ในปีนั้น มูลค่า GRN = net หลังส่วนลดก่อนภาษี สกุลเงินหลัก; ไม่รวม location แบบ consignment งบ = งบ **ทั้งปี** (ไม่ใช่สะสมถึงวันนี้) ของ revision สูงสุดที่มีบรรทัด เฉพาะบรรทัดของบัญชีที่ใบรับลงได้ (mapping `grn` ของ GL + บัญชี `inventory` / `direct` ของสินค้า) ไม่มีปี GL หรือไม่มีงบในบัญชีเหล่านั้น = `null` (การ์ดแสดง *ไม่มีข้อมูล* ไม่ใช่ 0% หรือ ∞) การ์ด KPI วาดเป็น **แถบแนวนอน** พร้อม "N% of total budget used" (`SHARE_BAR_CAPTION`, FE `82029850`); เกิน 100% แถบเต็มและเป็นสีแดง ตัวเลขบอกว่าเกินเท่าไร; KPI `percent` อื่นยังเป็นตัวเลขธรรมดา |
 | `procurement.purchasing-by-vendor.fiscal-ytd` | `categorical` (vendor) | มูลค่า PO ต่อผู้ขายตั้งแต่ต้นปีการเงินถึงปัจจุบัน ตามวันที่สั่ง ค่าเริ่มต้น 5 แถว ส่วน `procurement.po-by-vendor-top` ยังเป็นยอดตลอดกาล |
 
 ใน `7b7370a` ยังมี: `purchasing-by-department` ใส่ป้าย `no_pr` (แสดงเป็น "ไม่ระบุ (PO ที่ไม่ได้มาจาก PR)") ให้บรรทัด PO ที่ไม่มี PR อยู่เบื้องหลัง แทน `unknown`; PR ที่ไม่มีแผนกยังเป็น `unknown`

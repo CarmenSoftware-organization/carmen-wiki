@@ -2,7 +2,7 @@
 title: Reporting and Audit
 description: Activity log (with per-record Activity sheet), MinIO-backed file attachments, notifications (2026-08 redesign), report templates and print forms, dashboard widgets; pointer to Platform-book telemetry pages.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: reporting-audit, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -34,7 +34,7 @@ The entities that remain are intentionally generic / polymorphic. Activity links
 | [activity](/en/inventory/reporting-audit/activity) | Append-only audit log — every state change with actor, snapshots, IP, user agent | Auditor (read) / system (write) |
 | [attachment](/en/inventory/reporting-audit/attachment) | MinIO-backed file registry (`tb_file_tag`, separate database) linked to owning documents via JSONB `fileToken` arrays | Owning-module users |
 | [notification](/en/inventory/reporting-audit/notification) | Personal inbox + system/BU broadcasts + platform news bulletins, all written through the `NotifyInput` envelope | Backstage admin (broadcasts, news) / BU admin (per-BU notification templates) |
-| [report](/en/inventory/reporting-audit/report) | On-demand viewer rendering + per-document print-viewer pipeline (print forms with per-group default) + PDF export + CSV "Export data" (Export XML) + per-template run/export switches and BU availability (403 `REPORT_TEMPLATE_UNAVAILABLE`); job/history table real but currently orphaned | Backstage admin (templates) / BU admin (print-form choice) |
+| [report](/en/inventory/reporting-audit/report) | On-demand viewer rendering + per-document print-viewer pipeline (print forms with per-group default) + PDF export + CSV "Export data" (Export XML) + Excel export for Carmen Report Designer list reports (2026-12-04) + per-template run/export switches and BU availability (403 `REPORT_TEMPLATE_UNAVAILABLE`); job/history table real but currently orphaned | Backstage admin (templates) / BU admin (print-form choice) |
 | [schedule](/en/inventory/reporting-audit/schedule) | Recurring report fires — backed by a generic cron-job table in the separate micro-cronjobs service, not a tenant table | Any authenticated user (no distinct schedule-admin gate found) |
 | [widget](/en/inventory/reporting-audit/widget) | Personal and BU-shared dashboard tiles (BU set can be seeded from a Backstage default) bound to a code-registered dataset catalog; bilingual titles; no saved queries | User (personal) / `dashboard.bu_widget` holders (BU) |
 

@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios
 description: Test case แยกตาม persona, scenario ข้าม persona และ mapping ไป Playwright สำหรับโมดูล purchase-request
 published: true
-date: '2026-11-28T05:12:12.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: purchase-request, test-scenarios, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -26,7 +26,7 @@ Scenario ต่อ persona — Happy Path, Permission / Authorization, Validatio
 ## 2. Persona ที่อยู่ใน scope
 
 - **Requestor**: สร้างและ submit PR; ตอบสนองต่อ send-back โดยแก้และ resubmit; ยกเลิก draft ของตัวเอง
-- **Approver**: ทุก stage role `approve` (แสดงตัวอย่างเป็น Department Head, Budget Controller, Finance); approve / reject / send-back / split ต่อ stage ไม่มีการตรวจสอบงบประมาณใน code (`PR_VAL_015`)
+- **Approver**: ทุก stage role `approve` (แสดงตัวอย่างเป็น Department Head, Budget Controller, Finance); approve / reject / send-back / split ต่อ stage ไม่มีการ *ตรวจ* งบที่บล็อก action ใด ส่วนแท็บ Budgets แบบอ่านอย่างเดียวแสดงการเปรียบเทียบ (`PR_VAL_015`)
 - **Purchaser**: ถือ stage role `purchase` ในสายอนุมัติของ PR เอง (แก้ vendor / pricing แล้วตัดสินใจแบบ bulk เหมือน stage อื่น); แยกต่างหาก เมื่อ PR เป็น `approved` แล้ว รัน dialog Convert-to-PO ในโมดูล Purchase Order
 - **Procurement Manager**: stage `approve`-role แบบ escalated / มูลค่าสูงใน chain เดียวกัน โดยใช้ UI Approver แบบเดียวกัน — ไม่มีหน้าจอตั้งค่าแยกต่างหากใน source ปัจจุบัน
 - **Audit / Config**: Auditor (review PR และ activity log แบบอ่านอย่างเดียว); System Administrator (ตั้งค่า stage workflow, ตั้งค่า routing ตาม amount threshold; ลบ draft ของผู้ใช้อื่นในฐานะ super-admin) *(void ธุรการ — ยังไม่ยืนยัน ไม่มี endpoint; `PR_AUTH_007`)* *(กฎ delegation เคยถูกระบุในเอกสารรุ่นก่อนหน้า — ยังไม่ยืนยัน ไม่พบกลไกที่ตรงกัน ดู `02-business-rules.md` `PR_AUTH_006`)*

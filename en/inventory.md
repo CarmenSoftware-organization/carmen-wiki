@@ -2,7 +2,7 @@
 title: Carmen Blue
 description: Carmen Blue ERP — module reference for developers and testers.
 published: true
-date: '2026-12-02T07:45:02.000Z'
+date: '2026-12-09T12:00:00.000Z'
 tags: book/inventory, home
 editor: markdown
 dateCreated: 2026-05-19T00:00:00.000Z
@@ -54,6 +54,7 @@ Reference manual for developers and QA engineers working on the Carmen Blue ERP 
 | [Costing](/en/inventory/costing) | Calculation methods, FIFO, weighted average |
 | [Reporting & Audit](/en/inventory/reporting-audit) | Reports and audit trail |
 | [General Ledger](/en/inventory/general-ledger) | GL subsystem (backend only, no UI) — documented only where it touches inventory; no inventory→GL posting exists yet |
+| [Fixed Asset](/en/inventory/fixed-asset) | Asset Category, Asset Register, monthly Depreciation Run — accounting beside inventory; posts JVs through the GL; Asset Disposal not built |
 
 ## 6. Administration
 

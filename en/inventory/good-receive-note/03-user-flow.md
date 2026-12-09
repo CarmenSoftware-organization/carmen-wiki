@@ -2,7 +2,7 @@
 title: Good Receive Note (GRN) — User Flow
 description: Document lifecycle and persona-specific flow files for good-receive-note.
 published: true
-date: 2026-12-02T14:20:40.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: good-receive-note, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T11:00:00.000Z
@@ -12,7 +12,7 @@ dateCreated: 2026-05-15T11:00:00.000Z
 
 > **At a Glance**
 > **Module:** [good-receive-note](/en/inventory/good-receive-note) &nbsp;·&nbsp; **Personas:** Receiver (Store Keeper + Inventory Manager) &nbsp;·&nbsp; Purchaser (review-only) &nbsp;·&nbsp; Finance (correction page — no matching feature confirmed) &nbsp;·&nbsp; Audit / Config (correction page — no matching feature confirmed)
-> **Workflow lifecycle:** `draft → saved → committed`, or `voided` from `draft`/`saved`, per `enum_good_received_note_status`. **Re-verified 2026-11-28:** the posting event is **`saved → committed`** (`commit()` / `approve()` → `postReceipt()`) — ledger write plus PO `received_qty` advance, stamping `commit_date`. On average-costed business units (`average`, `average_per_location`) the ledger half already fires at **`draft → saved`**; the PO half never does. A `saved` GRN stays **editable** (not vendor / date, not stock-locked lines); a `committed` one accepts only invoice-header edits — and when `gl_setting.ap_auto_from_grn` is on, a header edit of `invoice_no` / `invoice_date` / credit terms voids and re-issues the unpaid auto AP invoice instead of blocking. The GRN posts no journal itself; the separate AP module matches committed lines and posts to the GL, and with the switch on commit raises the `grn_auto` AP invoice itself (`GRN_POST_014`) — the GRN's Journal Voucher tab shows the linked JV cards ([AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn)).
+> **Workflow lifecycle:** `draft → saved → committed`, or `voided` from `draft`/`saved`, per `enum_good_received_note_status`. **Re-verified 2026-11-28:** the posting event is **`saved → committed`** (`commit()` / `approve()` → `postReceipt()`) — ledger write plus PO `received_qty` advance, stamping `commit_date`. On average-costed business units (`average`, `average_per_location`) the ledger half already fires at **`draft → saved`**; the PO half never does. A `saved` GRN stays **editable** (not vendor / date, not stock-locked lines); a `committed` one accepts only invoice-header edits — and when `gl_setting.ap_auto_from_grn` is on, a header edit of `invoice_no` / `invoice_date` / credit terms voids and re-issues the unpaid auto AP invoice instead of blocking. The GRN posts no journal itself; the separate AP module matches committed lines and posts to the GL, and with the switch on a separate post-to-AP step right after commit raises the `grn_auto` AP invoice (`GRN_POST_014`; since 2026-12-07 not inside the commit, and a failure leaves the GRN committed with a Retry banner) — the GRN's Journal Voucher tab shows the linked JV cards ([AP Invoice from GRN](/en/inventory/general-ledger/ap-invoice-from-grn)).
 > **Drill into per-persona views below for action-level detail**
 
 ## 1. Overview
