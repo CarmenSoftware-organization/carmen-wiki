@@ -2,7 +2,7 @@
 title: Storage Usage — Data Model
 description: tb_business_unit_storage_usage (per BU and kind — used, quota, step, exceeded_at, flag), tb_business_unit_storage_quota (exempt and note), tb_storage_reclaim_job, the storage_quota config key and the storage endpoints.
 published: true
-date: 2026-12-02T12:10:57.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, storage-usage, data-model
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -71,7 +71,7 @@ Edited on [Backstage Config](/en/backstage/backstage-config).
 | `PUT /api-system/business-units/:id/storage-quota` | `storage_quota.manage` | Set `exempt` / `note` only |
 | `POST /api-system/business-units/:id/storage-quota/measure` | `storage_quota.manage` | Measure one BU now |
 | `POST`, `GET /api-system/business-units/:id/storage-quota/reclaim` | manage / read | Start / read a reclaim job |
-| `GET`, `POST measure` `/api/:bu_code/storage-usage` | BU app | The tenant's own usage (Carmen Blue) |
+| `GET`, `POST measure` `/api/:bu_code/storage-usage` | BU app | The tenant's own usage (Carmen BLUE) |
 | `GET /api/internal/storage/bu-codes`, `POST /api/internal/storage/measure` | `InternalJobGuard` | Called by the `storage_measure` cron job |
 
 ## 5. Error codes

@@ -2,7 +2,7 @@
 title: Report Template — Permissions
 description: Permission-key route guards, in-page Can gates, sidebar filter, and bootstrap exception for the report-templates surface. Updated for the Forbidden rename and the removal of the neighbouring print-template-mapping module.
 published: true
-date: 2026-12-02T11:26:26.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, report-templates, permissions
 editor: markdown
 dateCreated: '2026-05-19T18:30:00.000Z'
@@ -15,7 +15,7 @@ dateCreated: '2026-05-19T18:30:00.000Z'
 
 ## 1. Overview
 
-Report Templates is a Carmen Blue-internal authoring surface for printable and exportable documents that ship as part of the platform's customisation contract. Templates are authored by Carmen Blue support engineers — not customers — using a structured XML/FastReport editor with database-source binding against tenant schemas. Because authoring a template requires platform-level operational knowledge and carries direct implications for what customers can print or export from their business units, access is governed by the platform's permission-based RBAC model ([rbac](/en/backstage/rbac)): the backend catalog defines `report_template.read`, `report_template.create`, `report_template.update`, and `report_template.delete` keys; roles bundle those keys; and assignments bind roles to users.
+Report Templates is a Carmen BLUE-internal authoring surface for printable and exportable documents that ship as part of the platform's customisation contract. Templates are authored by Carmen BLUE support engineers — not customers — using a structured XML/FastReport editor with database-source binding against tenant schemas. Because authoring a template requires platform-level operational knowledge and carries direct implications for what customers can print or export from their business units, access is governed by the platform's permission-based RBAC model ([rbac](/en/backstage/rbac)): the backend catalog defines `report_template.read`, `report_template.create`, `report_template.update`, and `report_template.delete` keys; roles bundle those keys; and assignments bind roles to users.
 
 The gating mechanism has three layers, all resolving through the same `AuthContext.hasPermission` → `checkPermission` path (algorithm walkthrough in [rbac permissions](/en/backstage/rbac/permissions) §4). At the route level, `PrivateRoute` receives a `requiredPermission` prop and renders the `Forbidden` page in place inside the normal `<Layout>` shell when the check fails (renamed from an inline `AccessDenied` component — see §5). At the navigation level, `backstageNav.ts`'s `buildBackstageNav()` filters the sidebar so users without `report_template.read` never see the Report Templates entry. At the action level, `<Can permission="report_template.*">` wraps the mutating buttons on the report-templates screens (and, since 2026-07-23, the new Form Groups screen — §7). Unlike the cluster gates, **no report-template gate passes a `clusterId`** — report templates are tenant-global, so every check resolves through the broad branch with no per-cluster narrowing.
 

@@ -2,7 +2,7 @@
 title: Licenses
 description: License centre — the per-cluster BU-quota ledger, the per-BU seat ledger, the per-BU interface (INF) licence ledger, and subscriptions with feature-group entitlements, plus expiry thresholds and legacy /subscriptions redirects.
 published: true
-date: 2026-12-02T11:13:11.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, licenses
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -33,7 +33,7 @@ All three purchase-form routes' `:id/edit` variants are guarded by `subscription
 
 ## 2. Business Context
 
-Carmen Blue sells hospitality customers a cluster of business units, and that commercial relationship has four independently-purchasable dimensions:
+Carmen BLUE sells hospitality customers a cluster of business units, and that commercial relationship has four independently-purchasable dimensions:
 
 1. **How many business units a cluster may create** — a cluster-level quota, purchased as a `tb_cluster_license` row and consumed by [Clusters](/en/backstage/clusters)' create/edit screens.
 2. **How many user seats a business unit may fill** — a per-BU quota, purchased as a `tb_business_unit_license` row and consumed by [Business Units](/en/backstage/business-units)' Users tab.

@@ -2,7 +2,7 @@
 title: Licenses — Data Model
 description: The BU-quota, seat, interface (INF) and subscription ledgers, their views and counting rules, the group kind enum, and the four configurable expiry thresholds.
 published: true
-date: 2026-12-02T11:11:27.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, licenses, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -320,7 +320,7 @@ REST surface consumed by this module's services:
 | `POST/PATCH/DELETE /api-system/business-units/:buId/storage-licenses[/:id]` | Issue / edit (in-force row only) / delete a storage licence | All three require `subscription.manage`; editing a replaced row answers `409 STORAGE_LICENSE_NOT_IN_FORCE` |
 | `GET /api-system/backstage/storage-licenses[/summary,/:id]` | Fleet-wide storage licence list, summary counts (`in_force`, `replaced`, `bus_without_license`) and one by bare id | No `@RequireBackstagePermission`; read scope from `readableClusterScope()` |
 | `GET /api-system/backstage/expiry-thresholds` | The four configurable day-counts (§6) | No permission required |
-| `GET /api/license` (inventory gateway, not `/api-system`) | The consumer of all of the above: a BU's `state`, `end_date`, `features[]`, `hidden_features[]`, `expired_features[]` — INF groups unioned into `features[]` only while the main contract is `active` (§2.4) | Bearer + `x-app-id`; no RBAC. Since `feat(user)!` (2026-09) licence data is **no longer on `GET /api/user/profile`** — see the Inventory book |
+| `GET /api/license` (inventory gateway, not `/api-system`) | The consumer of all of the above: a BU's `state`, `end_date`, `features[]`, `hidden_features[]`, `expired_features[]` — INF groups unioned into `features[]` only while the main contract is `active` (§2.4) | Bearer + `x-app-id`; no RBAC. Since `feat(user)!` (2026-09) licence data is **no longer on `GET /api/user/profile`** — see the Carmen BLUE book |
 
 **Primary (source of truth):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_subscription` (558), `enum_subscription_status` (939), `enum_license_feature_group_kind` (962), `tb_business_unit_license` (1395), `tb_business_unit_interface_license` (1429), `tb_cluster_license` (1463), `tb_license_number_retired` (1513), `tb_license_feature` (1540), `tb_subscription_bu` (1583), `tb_license_feature_group` (1610), `tb_subscription_bu_group` (1667).

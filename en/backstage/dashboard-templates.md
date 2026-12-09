@@ -2,7 +2,7 @@
 title: Dashboard Templates
 description: Platform-managed dashboard widget templates - read-only "system" widgets shown on every BU's module dashboards and a versioned "BU default" set that staff deploy into each business unit's own dashboard.
 published: true
-date: 2026-12-02T12:40:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, dashboard-templates
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -86,9 +86,9 @@ Write and deploy endpoints combine `BackstagePermissionGuard` with `BackstageWid
 
 Verified in source, not inferred:
 
-- The dataset catalog the template dialog offers is the one micro-data serves at `/api/dashboard-lab/datasets`, the same registry documented in [Dashboard Dataset](/en/inventory/system-config/dashboard-dataset) and consumed by the inventory [Dashboard](/en/inventory/dashboard) widget picker ([Widget Workspace](/en/inventory/dashboard/widget-workspace)).
+- The dataset catalog the template dialog offers is the one micro-data serves at `/api/dashboard-lab/datasets`, the same registry documented in [Dashboard Dataset](/en/blue/system-config/dashboard-dataset) and consumed by the inventory [Dashboard](/en/blue/dashboard) widget picker ([Widget Workspace](/en/blue/dashboard/widget-workspace)).
 - System templates are served to tenants by `GET /api/:bu_code/dashboard-widgets/<module>` (for example `/inventory`), each item bundled with live dataset values (`system-widgets.controller.ts`, `SystemWidgetCache.forBu`).
-- Deployed BU defaults land in the tenant table `tb_dashboard_bu_widget`, documented from the tenant side in [Reporting Audit: Widget](/en/inventory/reporting-audit/widget). That page notes no inventory screen reads BU widgets today; the deploy pipeline here still writes them.
+- Deployed BU defaults land in the tenant table `tb_dashboard_bu_widget`, documented from the tenant side in [Reporting Audit: Widget](/en/blue/reporting-audit/widget). That page notes no inventory screen reads BU widgets today; the deploy pipeline here still writes them.
 
 ## 7. Edge Cases
 

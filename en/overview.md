@@ -1,8 +1,8 @@
 ---
 title: System Overview
-description: What Carmen Blue is, why it exists, its requirements, tech stack and architecture diagrams — the starting point for new developers and testers.
+description: What Carmen BLUE is, why it exists, its requirements, tech stack and architecture diagrams — the starting point for new developers and testers.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: overview, architecture, landing
 editor: markdown
 dateCreated: 2026-09-23T08:30:00.000Z
@@ -10,31 +10,31 @@ dateCreated: 2026-09-23T08:30:00.000Z
 
 # System Overview
 
-One page to orient yourself before diving into the [Inventory](/en/inventory) or [Backstage](/en/backstage) books: what Carmen Blue does, why it exists, what it must satisfy, what it is built with, and how the pieces connect.
+One page to orient yourself before diving into the [Inventory](/en/blue) or [Backstage](/en/backstage) books: what Carmen BLUE does, why it exists, what it must satisfy, what it is built with, and how the pieces connect.
 
-> **At a glance** — Carmen Blue is a multi-tenant SaaS ERP that runs the procurement → receiving → inventory → costing chain for hotels and restaurants in Thailand. Browsers talk to one NestJS **backend gateway**, which fans out to domain microservices and Go sidecar services over PostgreSQL with one **platform schema** plus one **tenant schema per business unit**.
+> **At a glance** — Carmen BLUE is a multi-tenant SaaS ERP that runs the procurement → receiving → inventory → costing chain for hotels and restaurants in Thailand. Browsers talk to one NestJS **backend gateway**, which fans out to domain microservices and Go sidecar services over PostgreSQL with one **platform schema** plus one **tenant schema per business unit**.
 
-## 1. What Carmen Blue Is
+## 1. What Carmen BLUE Is
 
-Carmen Blue is a procurement-to-inventory ERP for hospitality operators — hotels, resorts and restaurant groups with several outlets or properties. It covers:
+Carmen BLUE is a procurement-to-Carmen BLUE ERP for hospitality operators — hotels, resorts and restaurant groups with several outlets or properties. It covers:
 
 | Area | What it manages | Book |
 |------|-----------------|------|
-| Procurement | Purchase requests, purchase orders, goods received notes (GRN), credit notes, vendor price lists | [Inventory](/en/inventory) |
-| Inventory | Stock movements, store requisitions, stock in/out adjustments, physical count, spot check, period close | [Inventory](/en/inventory) |
-| Costing | FIFO or weighted-average cost layers, chosen per business unit | [Costing](/en/inventory/costing) |
-| Master data | Products, categories, units and conversions, vendors, locations, recipes | [Inventory](/en/inventory) |
-| Accounting | General Ledger foundation — chart of accounts, journal vouchers, GL periods, budgets | [General Ledger](/en/inventory/general-ledger) |
-| Reporting | Templated reports (FastReport `.frx`), dashboards, scheduled exports | [Reporting & Audit](/en/inventory/reporting-audit) |
+| Procurement | Purchase requests, purchase orders, goods received notes (GRN), credit notes, vendor price lists | [Inventory](/en/blue) |
+| Inventory | Stock movements, store requisitions, stock in/out adjustments, physical count, spot check, period close | [Inventory](/en/blue) |
+| Costing | FIFO or weighted-average cost layers, chosen per business unit | [Costing](/en/blue/costing) |
+| Master data | Products, categories, units and conversions, vendors, locations, recipes | [Inventory](/en/blue) |
+| Accounting | General Ledger foundation — chart of accounts, journal vouchers, GL periods, budgets | [General Ledger](/en/blue/general-ledger) |
+| Reporting | Templated reports (FastReport `.frx`), dashboards, scheduled exports | [Reporting & Audit](/en/blue/reporting-audit) |
 | Backstageistration | Clusters, business units, users, RBAC, licenses, report templates | [Backstage](/en/backstage) |
 
 Currency throughout is Thai Baht (฿).
 
 ## 2. Why It Exists
 
-Hospitality purchasing is high-volume, perishable and spread across many outlets. Without one system, each property buys, receives and counts stock in its own way, and food cost is only known after month-end. Carmen Blue exists to close that gap.
+Hospitality purchasing is high-volume, perishable and spread across many outlets. Without one system, each property buys, receives and counts stock in its own way, and food cost is only known after month-end. Carmen BLUE exists to close that gap.
 
-| Business problem | How Carmen Blue addresses it |
+| Business problem | How Carmen BLUE addresses it |
 |------------------|-------------------------|
 | Purchasing without control — anyone can order from any vendor at any price | Purchase requests go through a configurable approval **workflow** (`tb_workflow` stages) before becoming purchase orders; vendor price lists drive the price |
 | Food and beverage cost is invisible until month-end | Every receipt and issue creates an inventory transaction with a **cost layer**, so stock value and cost are known per movement |
@@ -51,16 +51,16 @@ Target users (from the Master PRD in `carmen/docs/prd`): procurement managers, i
 
 | # | Requirement | Where it is documented |
 |---|-------------|------------------------|
-| F1 | Raise, approve, reject and send back purchase requests through multi-stage workflows | [Purchase Request](/en/inventory/purchase-request) |
-| F2 | Convert approved requests into purchase orders and send them to vendors | [Purchase Order](/en/inventory/purchase-order) |
-| F3 | Receive goods against a PO or directly, including extra (landed) cost | [Good Receive Note](/en/inventory/good-receive-note) |
-| F4 | Return goods or credit amounts against a GRN | [Credit Note](/en/inventory/purchase-order/credit-note) |
-| F5 | Move stock between locations and issue to outlets | [Store Requisition](/en/inventory/store-requisition) |
-| F6 | Adjust stock with typed reasons | [Inventory Adjustment](/en/inventory/inventory-adjustment) |
-| F7 | Count stock and post variances; spot-check without posting | [Physical Count](/en/inventory/physical-count), [Spot Check](/en/inventory/spot-check) |
-| F8 | Value stock with FIFO or weighted average per business unit | [Costing](/en/inventory/costing) |
-| F9 | Maintain products, units, vendors, locations, price lists and recipes | [Product](/en/inventory/product), [Master Data](/en/inventory/master-data), [Vendor Pricelist](/en/inventory/vendor-pricelist), [Recipe](/en/inventory/recipe) |
-| F10 | Produce templated and scheduled reports and dashboards | [Reporting & Audit](/en/inventory/reporting-audit), [Dashboard](/en/inventory/dashboard) |
+| F1 | Raise, approve, reject and send back purchase requests through multi-stage workflows | [Purchase Request](/en/blue/purchase-request) |
+| F2 | Convert approved requests into purchase orders and send them to vendors | [Purchase Order](/en/blue/purchase-order) |
+| F3 | Receive goods against a PO or directly, including extra (landed) cost | [Good Receive Note](/en/blue/good-receive-note) |
+| F4 | Return goods or credit amounts against a GRN | [Credit Note](/en/blue/purchase-order/credit-note) |
+| F5 | Move stock between locations and issue to outlets | [Store Requisition](/en/blue/store-requisition) |
+| F6 | Adjust stock with typed reasons | [Inventory Adjustment](/en/blue/inventory-adjustment) |
+| F7 | Count stock and post variances; spot-check without posting | [Physical Count](/en/blue/physical-count), [Spot Check](/en/blue/spot-check) |
+| F8 | Value stock with FIFO or weighted average per business unit | [Costing](/en/blue/costing) |
+| F9 | Maintain products, units, vendors, locations, price lists and recipes | [Product](/en/blue/product), [Master Data](/en/blue/master-data), [Vendor Pricelist](/en/blue/vendor-pricelist), [Recipe](/en/blue/recipe) |
+| F10 | Produce templated and scheduled reports and dashboards | [Reporting & Audit](/en/blue/reporting-audit), [Dashboard](/en/blue/dashboard) |
 | F11 | Administer clusters, business units, users, roles and licenses | [Backstage](/en/backstage) |
 
 ### 3.2 Non-Functional Requirements
@@ -241,7 +241,7 @@ Adjacent systems outside this wiki's scope: the Knowledge Base / AI chat (`knowl
 
 ## 7. Where to Go Next
 
-- [Carmen Blue book](/en/inventory) — module-by-module reference for inventory, procurement and costing
-- [Carmen Blue Backstage book](/en/backstage) — clusters, business units, users, RBAC and report templates
-- [Costing](/en/inventory/costing) — how FIFO and weighted-average cost layers are calculated
-- [Access Control](/en/inventory/access-control) — how permissions apply inside a business unit
+- [Carmen BLUE book](/en/blue) — module-by-module reference for inventory, procurement and costing
+- [Carmen BLUE Backstage book](/en/backstage) — clusters, business units, users, RBAC and report templates
+- [Costing](/en/blue/costing) — how FIFO and weighted-average cost layers are calculated
+- [Access Control](/en/blue/access-control) — how permissions apply inside a business unit

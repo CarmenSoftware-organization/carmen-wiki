@@ -2,7 +2,7 @@
 title: Applications — Data Model
 description: The tb_application, tb_application_api and tb_application_bypass_user tables (incl. service-status and app-secret columns), asymmetric read/write shapes, PUT replace semantics, the generated api-catalog, and the schema-only tb_application_role family.
 published: true
-date: 2026-12-02T12:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, applications, data-model
 editor: markdown
 dateCreated: 2026-06-10T12:30:00.000Z
@@ -41,7 +41,7 @@ The registered API client. Schema line 65.
 | `description` | `String?` | Yes | Optional free-text description |
 | `is_active` | `Boolean?` | Yes | Default `true`. Legacy flag: the SPA no longer writes it (`toWritePayload` omits it by design) and the API read model derives it from `status` (`isActiveFor(status)`); the SPA reads it only as a fallback when `status` is absent (`statusOf()`) |
 | `allow_all` | `Boolean?` | Yes | Default `false`; `true` grants every guarded endpoint and makes `tb_application_api` rows irrelevant |
-| `device` | `String @db.VarChar` | No | Default `"web"`; the device class this application identifies as. Free-form at the DB level; the SPA constrains it to `mobile` / `web` / `desktop` / `pos` (`DeviceType` / `DEVICE_OPTIONS`). Read by the backend-gateway app-allowlist (`getDevice(appId)`) to apply device-specific behaviour — e.g. the [GRN mobile draft-only list filter](/en/inventory/good-receive-note/02-business-rules) |
+| `device` | `String @db.VarChar` | No | Default `"web"`; the device class this application identifies as. Free-form at the DB level; the SPA constrains it to `mobile` / `web` / `desktop` / `pos` (`DeviceType` / `DEVICE_OPTIONS`). Read by the backend-gateway app-allowlist (`getDevice(appId)`) to apply device-specific behaviour — e.g. the [GRN mobile draft-only list filter](/en/blue/good-receive-note/02-business-rules) |
 | `status` | `String @db.VarChar` | No | Default `"running"`; one of `running` / `maintenance` / `read_only` / `disabled`. The CHECK constraint lives in the migration, not in Prisma |
 | `status_message` | `String?` | Yes | Text shown to callers/users while not running (SPA caps it at 1000 characters) |
 | `status_until` | `DateTime? @db.Timestamptz(6)` | Yes | Announced "expected back" time; display-only — nothing switches the status back automatically. The service rejects a non-ISO value |

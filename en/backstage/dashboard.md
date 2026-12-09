@@ -2,7 +2,7 @@
 title: Dashboard
 description: The signed-in home hub (/dashboard) — an attention band (expired/expiring subscriptions, pending intakes, BU quota), a recent-activity stream over 6 domains and a Fleet counts rail; no requiredPermission of its own.
 published: true
-date: 2026-12-02T11:08:48.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: backstage/dashboard, carmen-software
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 
 ## 1. Overview
 
-Dashboard is the first screen a signed-in session with platform authority lands on: both [Landing](/en/backstage/landing) and the Login page redirect an already-authenticated session straight to `/dashboard` unconditionally, and — for a session with platform authority — the sidebar's brand mark (logo + "Carmen Blue Backstage" wordmark) links back here from anywhere in the app. A membership-only cluster admin's brand mark instead points at their own cluster's page (`/cluster-admin/:clusterId/cluster`), and `PrivateRoute` bounces that same session straight to `/cluster-admin` if it ever lands on `/dashboard` regardless of how it got there (§5) — the redirect from Landing/Login is unconditional, but arriving here is not the end of the story for every session. Unlike every module screen documented elsewhere in this book, Dashboard reads **across** modules rather than owning one — its whole job is to answer "what needs attention, what changed, and how big is the fleet" without navigating anywhere.
+Dashboard is the first screen a signed-in session with platform authority lands on: both [Landing](/en/backstage/landing) and the Login page redirect an already-authenticated session straight to `/dashboard` unconditionally, and — for a session with platform authority — the sidebar's brand mark (logo + "Carmen BLUE Backstage" wordmark) links back here from anywhere in the app. A membership-only cluster admin's brand mark instead points at their own cluster's page (`/cluster-admin/:clusterId/cluster`), and `PrivateRoute` bounces that same session straight to `/cluster-admin` if it ever lands on `/dashboard` regardless of how it got there (§5) — the redirect from Landing/Login is unconditional, but arriving here is not the end of the story for every session. Unlike every module screen documented elsewhere in this book, Dashboard reads **across** modules rather than owning one — its whole job is to answer "what needs attention, what changed, and how big is the fleet" without navigating anywhere.
 
 Below the page header (which carries an **Updated `<time>`** freshness cue and a **Refresh** button that reloads all three parts), the page has an **Attention band** across the top (§1.1) and two panels under it: a left **Activity Stream** (a merged, filterable, day-grouped timeline of the most recent create/update/publish events across six domains) and a right **Counts Rail** (a sticky card titled **"Fleet"** — renamed from "Estate" — showing each domain's active/total counts, each row linking straight to that domain's list page). All three load independently and fail independently: a slow or erroring domain does not block the other parts, and a domain that fails is now **marked** in place rather than dropped or allowed to blank the whole panel (§2, §3).
 

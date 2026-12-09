@@ -2,7 +2,7 @@
 title: แคตตาล็อกไลเซนส์ (License Catalog)
 description: หน้าจอเดียว สองแท็บ สอง nav row — แคตตาล็อก feature ที่ขายได้ (Features) และโมดูลที่จัดไว้ล่วงหน้า (Modules บนจอ, bundles ในโค้ด) — แต่ละแท็บมีคู่ permission และ feature flag ของตัวเอง
 published: true
-date: 2026-12-02T11:14:10.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, license-catalog
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -10,7 +10,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 # แคตตาล็อกไลเซนส์ (License Catalog)
 
-โมดูล **License Catalog** คือหน้าจอเดียว `LicenseCatalog` ที่ render อยู่หลังสอง route แยกกัน สลับด้วย prop `tab`: `/license-features` (แท็บ **Features**, `FeatureCatalogPanel`) และ `/license-modules` (แท็บ **Modules**, `GroupCatalogPanel`) นี่คือการรวมเอกสาร ไม่ใช่การรวมผลิตภัณฑ์ — สองแท็บนี้ยังถือ nav row, คู่ permission และ feature-flag key ของตัวเองเหมือนเดิมทุกประการ และหน้านี้เอกสารทั้งคู่ไว้เป็นโมดูลเดียวเพราะทั้งสองตอบคำถามเดียวกัน: *Carmen Blue ขายอะไร และจัดแพ็กเกจมันยังไง* **Features** คือแคตตาล็อกดิบของความสามารถที่ขายได้ สร้างจาก permission map แก้ได้แค่ `state` (ขายได้ / ยังขายไม่ได้ / ซ่อน) **Bundles** คือชุดที่จัดไว้ล่วงหน้าโดยผู้ดูแล — ข้าม module ได้อย่างอิสระ — ที่ subscription หยิบไปใช้จริงบนหน้าจอขายของโมดูล [Licenses](/th/backstage/licenses) route ที่สาม `/license-modules/{new,:id/edit}` render component แยกต่างหาก `LicenseFeatureGroupEdit` สำหรับสร้าง/แก้ไขหนึ่งชุด
+โมดูล **License Catalog** คือหน้าจอเดียว `LicenseCatalog` ที่ render อยู่หลังสอง route แยกกัน สลับด้วย prop `tab`: `/license-features` (แท็บ **Features**, `FeatureCatalogPanel`) และ `/license-modules` (แท็บ **Modules**, `GroupCatalogPanel`) นี่คือการรวมเอกสาร ไม่ใช่การรวมผลิตภัณฑ์ — สองแท็บนี้ยังถือ nav row, คู่ permission และ feature-flag key ของตัวเองเหมือนเดิมทุกประการ และหน้านี้เอกสารทั้งคู่ไว้เป็นโมดูลเดียวเพราะทั้งสองตอบคำถามเดียวกัน: *Carmen BLUE ขายอะไร และจัดแพ็กเกจมันยังไง* **Features** คือแคตตาล็อกดิบของความสามารถที่ขายได้ สร้างจาก permission map แก้ได้แค่ `state` (ขายได้ / ยังขายไม่ได้ / ซ่อน) **Bundles** คือชุดที่จัดไว้ล่วงหน้าโดยผู้ดูแล — ข้าม module ได้อย่างอิสระ — ที่ subscription หยิบไปใช้จริงบนหน้าจอขายของโมดูล [Licenses](/th/backstage/licenses) route ที่สาม `/license-modules/{new,:id/edit}` render component แยกต่างหาก `LicenseFeatureGroupEdit` สำหรับสร้าง/แก้ไขหนึ่งชุด
 
 > **เปลี่ยนคำเรียก 2026-10-27:** SPA ตอนนี้เรียก license feature group ว่า **Module** (sidebar "License Modules", แท็บ "Modules", editor "New module") และเรียกราก (root) เดิมของ feature tree ว่า **Feature area** (`../carmen-backstage` commit `e848573c` เปลี่ยนเฉพาะข้อความ i18n) ตาราง, API path, i18n key, ชื่อในโค้ด และค่า `tab: 'bundles'` ของ component ไม่เปลี่ยน หน้านี้และหน้าย่อยจึงยังใช้คำว่า *bundle* / *group* เมื่อหมายถึงโค้ดหรือข้อมูล และใช้ *แท็บ Modules* เมื่อหมายถึงหน้าจอ "Module" ฝั่งขาย (Procurement, Inventory, Recipe, GL, AP, AR, Asset, Income) ก็คือแถว `tb_license_feature_group` หนึ่งแถวพอดี
 
@@ -29,10 +29,10 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 2. บริบททางธุรกิจ
 
-การขาย feature ของ Carmen Blue inventory ให้ business unit หนึ่งเกิดเป็นสองขั้นตอนที่แยกจากกัน และโมดูลนี้เป็นเจ้าของทั้งคู่:
+การขาย feature ของ Carmen BLUE inventory ให้ business unit หนึ่งเกิดเป็นสองขั้นตอนที่แยกจากกัน และโมดูลนี้เป็นเจ้าของทั้งคู่:
 
 1. **ตัดสินว่าอะไรขายได้บ้าง** ทุก route ในผลิตภัณฑ์ผูกกับ permission resource หนึ่งตัว และทุก resource ที่ควร*ขายได้* — ไม่ใช่แค่ควบคุมการเข้าถึง — จะมีแถวคู่กันใน `tb_license_feature` สร้างอัตโนมัติจาก permission map (`permission.route-map.ts` + `seed.permission.data.ts`) ผู้ดูแลแพลตฟอร์มเพิ่ม feature ด้วยมือไม่ได้ คันโยกเดียวที่หน้านี้ให้คือปิดของที่มีอยู่แล้ว (`inactive` — หยุดขายเพิ่ม) หรือปิดสนิท (`hide` — ถอดเมนูออกจากทุกคนที่มีอยู่แล้ว)
-2. **จัดของที่ขายได้ให้เป็นสิ่งที่พนักงานขายหยิบใช้ครั้งเดียว** การติ๊ก feature กว่าร้อยตัวทีละตัวทุกครั้งที่ทำสัญญาใหม่ไม่สเกลและไม่ตรงกับวิธีที่ Carmen Blue ขายจริง — ลูกค้าซื้อแพ็กเกจ ไม่ใช่รายการติ๊ก **Bundles** (`tb_license_feature_group`) คือคำตอบที่ผู้ดูแลจัดเอง: ชุด feature key ที่ตั้งชื่อได้ จัดลำดับได้ ข้าม module ได้อย่างอิสระ ที่ subscription ของโมดูล [Licenses](/th/backstage/licenses) อ้างถึงเป็นก้อนเดียว (`tb_subscription_bu_group`) ไม่ใช่แกะออกมาเป็น feature รายตัวในสัญญา
+2. **จัดของที่ขายได้ให้เป็นสิ่งที่พนักงานขายหยิบใช้ครั้งเดียว** การติ๊ก feature กว่าร้อยตัวทีละตัวทุกครั้งที่ทำสัญญาใหม่ไม่สเกลและไม่ตรงกับวิธีที่ Carmen BLUE ขายจริง — ลูกค้าซื้อแพ็กเกจ ไม่ใช่รายการติ๊ก **Bundles** (`tb_license_feature_group`) คือคำตอบที่ผู้ดูแลจัดเอง: ชุด feature key ที่ตั้งชื่อได้ จัดลำดับได้ ข้าม module ได้อย่างอิสระ ที่ subscription ของโมดูล [Licenses](/th/backstage/licenses) อ้างถึงเป็นก้อนเดียว (`tb_subscription_bu_group`) ไม่ใช่แกะออกมาเป็น feature รายตัวในสัญญา
 
 สองขั้นตอนนี้เป็นบทบาทที่แยกกันโดยตั้งใจ: ตัดสินว่าอะไร*ขายได้* (โมดูลนี้) กับตัดสินว่าลูกค้ารายหนึ่ง*ซื้ออะไรจริง* (โมดูล [Licenses](/th/backstage/licenses)) เป็นงานคนละอย่าง กั้นด้วย permission resource คนละตัวกันโดยสิ้นเชิง
 

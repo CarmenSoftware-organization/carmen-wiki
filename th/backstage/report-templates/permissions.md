@@ -2,7 +2,7 @@
 title: Report Templates — สิทธิ์ (Permissions)
 description: Route guard ตาม permission key, gate Can ภายในหน้า, filter ของ sidebar และข้อยกเว้น bootstrap ของ surface report-templates รวมการเปลี่ยนเป็น Forbidden และการลบโมดูล print-template-mapping
 published: true
-date: 2026-12-02T11:26:26.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, report-templates, permissions
 editor: markdown
 dateCreated: 2026-06-10T17:00:00.000Z
@@ -15,7 +15,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 
 ## 1. ภาพรวม
 
-Report Templates เป็น surface สำหรับ authoring ภายในของ Carmen Blue สำหรับเอกสารที่พิมพ์และส่งออกได้ซึ่ง ship เป็นส่วนหนึ่งของ contract การ customise ของแพลตฟอร์ม เทมเพลตถูกเขียนโดยวิศวกร support ของ Carmen Blue — ไม่ใช่ลูกค้า — ด้วย editor XML/FastReport แบบมีโครงสร้างที่ผูก data source เข้ากับ schema ของ tenant เนื่องจากการเขียนเทมเพลตต้องอาศัยความรู้เชิงปฏิบัติการระดับแพลตฟอร์มและส่งผลโดยตรงต่อสิ่งที่ลูกค้าพิมพ์หรือส่งออกจาก business unit ของตนได้ การเข้าถึงจึงถูกกำกับด้วย model RBAC แบบอิง permission ของแพลตฟอร์ม ([rbac](/th/backstage/rbac)): catalog ฝั่ง backend นิยาม key `report_template.read`, `report_template.create`, `report_template.update` และ `report_template.delete`; role รวม key เหล่านั้นเป็นชุด; และ assignment ผูก role เข้ากับผู้ใช้
+Report Templates เป็น surface สำหรับ authoring ภายในของ Carmen BLUE สำหรับเอกสารที่พิมพ์และส่งออกได้ซึ่ง ship เป็นส่วนหนึ่งของ contract การ customise ของแพลตฟอร์ม เทมเพลตถูกเขียนโดยวิศวกร support ของ Carmen BLUE — ไม่ใช่ลูกค้า — ด้วย editor XML/FastReport แบบมีโครงสร้างที่ผูก data source เข้ากับ schema ของ tenant เนื่องจากการเขียนเทมเพลตต้องอาศัยความรู้เชิงปฏิบัติการระดับแพลตฟอร์มและส่งผลโดยตรงต่อสิ่งที่ลูกค้าพิมพ์หรือส่งออกจาก business unit ของตนได้ การเข้าถึงจึงถูกกำกับด้วย model RBAC แบบอิง permission ของแพลตฟอร์ม ([rbac](/th/backstage/rbac)): catalog ฝั่ง backend นิยาม key `report_template.read`, `report_template.create`, `report_template.update` และ `report_template.delete`; role รวม key เหล่านั้นเป็นชุด; และ assignment ผูก role เข้ากับผู้ใช้
 
 กลไกการ gate มีสามชั้น ทั้งหมด resolve ผ่านเส้นทาง `AuthContext.hasPermission` → `checkPermission` เดียวกัน (อธิบายอัลกอริทึมไว้ใน [rbac permissions](/th/backstage/rbac/permissions) §4) ที่ระดับ route `PrivateRoute` รับ prop `requiredPermission` และ render หน้า `Forbidden` ในตำแหน่งเดิมภายใน shell `<Layout>` ปกติเมื่อการตรวจสอบไม่ผ่าน (เปลี่ยนชื่อจาก component `AccessDenied` แบบ inline เดิม — ดู §5) ที่ระดับ navigation `buildBackstageNav()` ของ `backstageNav.ts` filter sidebar เพื่อให้ผู้ใช้ที่ไม่มี `report_template.read` ไม่มีวันเห็นรายการ Report Templates ที่ระดับ action `<Can permission="report_template.*">` ห่อปุ่มที่แก้ไขข้อมูลบนหน้าจอ report-templates (และตั้งแต่ 2026-07-23 หน้าจอ Form Groups ใหม่ — §7) ต่างจาก gate ของ cluster **ไม่มี gate ของ report-template ตัวใดส่ง `clusterId`** — เทมเพลตรายงานเป็น tenant-global ดังนั้นทุกการตรวจสอบ resolve ผ่าน branch แบบกว้างโดยไม่มีการจำกัดต่อ cluster
 

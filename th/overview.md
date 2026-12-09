@@ -1,8 +1,8 @@
 ---
 title: ภาพรวมระบบ
-description: Carmen Blue คืออะไร ทำไมต้องมี requirement ของระบบ tech stack และ architecture diagram — จุดเริ่มต้นสำหรับนักพัฒนาและทีมทดสอบที่เพิ่งเข้ามา
+description: Carmen BLUE คืออะไร ทำไมต้องมี requirement ของระบบ tech stack และ architecture diagram — จุดเริ่มต้นสำหรับนักพัฒนาและทีมทดสอบที่เพิ่งเข้ามา
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: overview, architecture, landing
 editor: markdown
 dateCreated: 2026-09-23T08:30:00.000Z
@@ -10,31 +10,31 @@ dateCreated: 2026-09-23T08:30:00.000Z
 
 # ภาพรวมระบบ
 
-หน้าเดียวสำหรับทำความเข้าใจระบบก่อนเข้าไปอ่าน [Inventory](/th/inventory) หรือ [Backstage](/th/backstage) book ว่า Carmen Blue ทำอะไร ทำไมต้องมี ต้องตอบ requirement อะไร สร้างด้วยอะไร และแต่ละส่วนเชื่อมกันอย่างไร
+หน้าเดียวสำหรับทำความเข้าใจระบบก่อนเข้าไปอ่าน [Inventory](/th/blue) หรือ [Backstage](/th/backstage) book ว่า Carmen BLUE ทำอะไร ทำไมต้องมี ต้องตอบ requirement อะไร สร้างด้วยอะไร และแต่ละส่วนเชื่อมกันอย่างไร
 
-> **สรุปสั้น** — Carmen Blue เป็น ERP แบบ multi-tenant SaaS ที่ดูแลห่วงโซ่ จัดซื้อ → รับสินค้า → คลัง → ต้นทุน ให้โรงแรมและร้านอาหารในประเทศไทย เบราว์เซอร์คุยกับ **backend gateway** (NestJS) เพียงจุดเดียว ซึ่งกระจายงานไปยัง domain microservices และ Go sidecar services บน PostgreSQL ที่มี **platform schema** หนึ่งชุด และ **tenant schema แยกต่อ business unit**
+> **สรุปสั้น** — Carmen BLUE เป็น ERP แบบ multi-tenant SaaS ที่ดูแลห่วงโซ่ จัดซื้อ → รับสินค้า → คลัง → ต้นทุน ให้โรงแรมและร้านอาหารในประเทศไทย เบราว์เซอร์คุยกับ **backend gateway** (NestJS) เพียงจุดเดียว ซึ่งกระจายงานไปยัง domain microservices และ Go sidecar services บน PostgreSQL ที่มี **platform schema** หนึ่งชุด และ **tenant schema แยกต่อ business unit**
 
-## 1. Carmen Blue คืออะไร
+## 1. Carmen BLUE คืออะไร
 
-Carmen Blue คือ ERP ด้านจัดซื้อถึงคลังสินค้าสำหรับธุรกิจ hospitality — โรงแรม รีสอร์ต และกลุ่มร้านอาหารที่มีหลาย outlet หรือหลาย property ครอบคลุม:
+Carmen BLUE คือ ERP ด้านจัดซื้อถึงคลังสินค้าสำหรับธุรกิจ hospitality — โรงแรม รีสอร์ต และกลุ่มร้านอาหารที่มีหลาย outlet หรือหลาย property ครอบคลุม:
 
 | ด้าน | สิ่งที่ดูแล | Book |
 |------|-----------|------|
-| จัดซื้อ | Purchase request, purchase order, goods received note (GRN), credit note, vendor price list | [Inventory](/th/inventory) |
-| คลังสินค้า | การเคลื่อนไหวสต็อก, store requisition, stock in/out adjustment, physical count, spot check, period close | [Inventory](/th/inventory) |
-| ต้นทุน | Cost layer แบบ FIFO หรือ weighted average เลือกได้ต่อ business unit | [Costing](/th/inventory/costing) |
-| Master data | สินค้า หมวดหมู่ หน่วยและการแปลงหน่วย ผู้ขาย location สูตรอาหาร | [Inventory](/th/inventory) |
-| บัญชี | รากฐาน General Ledger — ผังบัญชี, journal voucher, GL period, งบประมาณ | [General Ledger](/th/inventory/general-ledger) |
-| รายงาน | รายงานจาก template (FastReport `.frx`), dashboard, รายงานตามกำหนดเวลา | [Reporting & Audit](/th/inventory/reporting-audit) |
+| จัดซื้อ | Purchase request, purchase order, goods received note (GRN), credit note, vendor price list | [Inventory](/th/blue) |
+| คลังสินค้า | การเคลื่อนไหวสต็อก, store requisition, stock in/out adjustment, physical count, spot check, period close | [Inventory](/th/blue) |
+| ต้นทุน | Cost layer แบบ FIFO หรือ weighted average เลือกได้ต่อ business unit | [Costing](/th/blue/costing) |
+| Master data | สินค้า หมวดหมู่ หน่วยและการแปลงหน่วย ผู้ขาย location สูตรอาหาร | [Inventory](/th/blue) |
+| บัญชี | รากฐาน General Ledger — ผังบัญชี, journal voucher, GL period, งบประมาณ | [General Ledger](/th/blue/general-ledger) |
+| รายงาน | รายงานจาก template (FastReport `.frx`), dashboard, รายงานตามกำหนดเวลา | [Reporting & Audit](/th/blue/reporting-audit) |
 | ดูแลแพลตฟอร์ม | Cluster, business unit, ผู้ใช้, RBAC, license, report template | [Backstage](/th/backstage) |
 
 สกุลเงินที่ใช้ทั้งระบบคือบาท (฿)
 
 ## 2. ทำไมต้องมีระบบนี้
 
-การจัดซื้อในธุรกิจโรงแรมและร้านอาหารมีปริมาณสูง สินค้าเน่าเสียง่าย และกระจายอยู่หลาย outlet ถ้าไม่มีระบบกลาง แต่ละ property จะซื้อ รับ และนับสต็อกด้วยวิธีของตัวเอง และรู้ต้นทุนอาหารก็ต่อเมื่อปิดเดือนไปแล้ว Carmen Blue มีขึ้นเพื่อปิดช่องว่างนี้
+การจัดซื้อในธุรกิจโรงแรมและร้านอาหารมีปริมาณสูง สินค้าเน่าเสียง่าย และกระจายอยู่หลาย outlet ถ้าไม่มีระบบกลาง แต่ละ property จะซื้อ รับ และนับสต็อกด้วยวิธีของตัวเอง และรู้ต้นทุนอาหารก็ต่อเมื่อปิดเดือนไปแล้ว Carmen BLUE มีขึ้นเพื่อปิดช่องว่างนี้
 
-| ปัญหาทางธุรกิจ | Carmen Blue แก้อย่างไร |
+| ปัญหาทางธุรกิจ | Carmen BLUE แก้อย่างไร |
 |---------------|------------------|
 | การจัดซื้อไม่มีการควบคุม — ใครก็สั่งจากผู้ขายรายไหนก็ได้ ในราคาเท่าไรก็ได้ | Purchase request ต้องผ่าน **workflow** อนุมัติที่ตั้งค่าได้ (stage ใน `tb_workflow`) ก่อนกลายเป็น purchase order และราคาอ้างอิงจาก vendor price list |
 | มองไม่เห็นต้นทุนอาหารและเครื่องดื่มจนกว่าจะปิดเดือน | ทุกการรับและเบิกสร้าง inventory transaction พร้อม **cost layer** จึงรู้มูลค่าสต็อกและต้นทุนทุกครั้งที่มีการเคลื่อนไหว |
@@ -51,16 +51,16 @@ Carmen Blue คือ ERP ด้านจัดซื้อถึงคลัง
 
 | # | Requirement | อ่านต่อที่ |
 |---|-------------|-----------|
-| F1 | สร้าง อนุมัติ ปฏิเสธ และส่งกลับ purchase request ผ่าน workflow หลายขั้น | [Purchase Request](/th/inventory/purchase-request) |
-| F2 | แปลง request ที่อนุมัติแล้วเป็น purchase order และส่งให้ผู้ขาย | [Purchase Order](/th/inventory/purchase-order) |
-| F3 | รับสินค้าตาม PO หรือรับตรง รวมถึง extra (landed) cost | [Good Receive Note](/th/inventory/good-receive-note) |
-| F4 | คืนสินค้าหรือลดยอดเงินอ้างอิง GRN | [Credit Note](/th/inventory/purchase-order/credit-note) |
-| F5 | โอนสต็อกระหว่าง location และเบิกให้ outlet | [Store Requisition](/th/inventory/store-requisition) |
-| F6 | ปรับสต็อกพร้อมระบุประเภทเหตุผล | [Inventory Adjustment](/th/inventory/inventory-adjustment) |
-| F7 | นับสต็อกและลงผลต่าง; spot check โดยไม่ลงรายการ | [Physical Count](/th/inventory/physical-count), [Spot Check](/th/inventory/spot-check) |
-| F8 | ประเมินมูลค่าสต็อกแบบ FIFO หรือ weighted average ต่อ business unit | [Costing](/th/inventory/costing) |
-| F9 | ดูแลสินค้า หน่วย ผู้ขาย location price list และสูตรอาหาร | [Product](/th/inventory/product), [Master Data](/th/inventory/master-data), [Vendor Pricelist](/th/inventory/vendor-pricelist), [Recipe](/th/inventory/recipe) |
-| F10 | ออกรายงานจาก template รายงานตามกำหนดเวลา และ dashboard | [Reporting & Audit](/th/inventory/reporting-audit), [Dashboard](/th/inventory/dashboard) |
+| F1 | สร้าง อนุมัติ ปฏิเสธ และส่งกลับ purchase request ผ่าน workflow หลายขั้น | [Purchase Request](/th/blue/purchase-request) |
+| F2 | แปลง request ที่อนุมัติแล้วเป็น purchase order และส่งให้ผู้ขาย | [Purchase Order](/th/blue/purchase-order) |
+| F3 | รับสินค้าตาม PO หรือรับตรง รวมถึง extra (landed) cost | [Good Receive Note](/th/blue/good-receive-note) |
+| F4 | คืนสินค้าหรือลดยอดเงินอ้างอิง GRN | [Credit Note](/th/blue/purchase-order/credit-note) |
+| F5 | โอนสต็อกระหว่าง location และเบิกให้ outlet | [Store Requisition](/th/blue/store-requisition) |
+| F6 | ปรับสต็อกพร้อมระบุประเภทเหตุผล | [Inventory Adjustment](/th/blue/inventory-adjustment) |
+| F7 | นับสต็อกและลงผลต่าง; spot check โดยไม่ลงรายการ | [Physical Count](/th/blue/physical-count), [Spot Check](/th/blue/spot-check) |
+| F8 | ประเมินมูลค่าสต็อกแบบ FIFO หรือ weighted average ต่อ business unit | [Costing](/th/blue/costing) |
+| F9 | ดูแลสินค้า หน่วย ผู้ขาย location price list และสูตรอาหาร | [Product](/th/blue/product), [Master Data](/th/blue/master-data), [Vendor Pricelist](/th/blue/vendor-pricelist), [Recipe](/th/blue/recipe) |
+| F10 | ออกรายงานจาก template รายงานตามกำหนดเวลา และ dashboard | [Reporting & Audit](/th/blue/reporting-audit), [Dashboard](/th/blue/dashboard) |
 | F11 | ดูแล cluster, business unit, ผู้ใช้, role และ license | [Backstage](/th/backstage) |
 
 ### 3.2 Non-Functional Requirements
@@ -241,7 +241,7 @@ graph LR
 
 ## 7. อ่านต่อ
 
-- [Carmen Blue book](/th/inventory) — คู่มือรายโมดูลของคลังสินค้า จัดซื้อ และต้นทุน
-- [Carmen Blue Backstage book](/th/backstage) — cluster, business unit, ผู้ใช้, RBAC และ report template
-- [Costing](/th/inventory/costing) — วิธีคำนวณ cost layer แบบ FIFO และ weighted average
-- [Access Control](/th/inventory/access-control) — permission ทำงานอย่างไรภายใน business unit
+- [Carmen BLUE book](/th/blue) — คู่มือรายโมดูลของคลังสินค้า จัดซื้อ และต้นทุน
+- [Carmen BLUE Backstage book](/th/backstage) — cluster, business unit, ผู้ใช้, RBAC และ report template
+- [Costing](/th/blue/costing) — วิธีคำนวณ cost layer แบบ FIFO และ weighted average
+- [Access Control](/th/blue/access-control) — permission ทำงานอย่างไรภายใน business unit

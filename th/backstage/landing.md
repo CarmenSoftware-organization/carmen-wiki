@@ -2,7 +2,7 @@
 title: Landing
 description: หน้าการตลาดสาธารณะที่ / — redirect session ที่ authenticated แล้วไปยัง Dashboard และแสดงดัชนีโมดูล "Inside the console" แบบ hardcode ที่คลาดเคลื่อนจาก sidebar จริง
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: backstage/landing, carmen-software
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -21,7 +21,7 @@ Landing คือจุดเริ่มต้นสำหรับผู้ท
 
 สำหรับผู้เยี่ยมชมที่ signed-out จริง ๆ หน้านี้ render:
 
-- **Header** — สัญลักษณ์ "C" + wordmark "Carmen Blue Backstage / Operations console" และปุ่ม **Sign in** ที่ลิงก์ไป `/login`
+- **Header** — สัญลักษณ์ "C" + wordmark "Carmen BLUE Backstage / Operations console" และปุ่ม **Sign in** ที่ลิงก์ไป `/login`
 - **Hero** — หัวข้อชิดซ้าย ("Run the whole operation from one console.") ข้อความวางตำแหน่งหนึ่งประโยค ปุ่ม call-to-action **Sign in** และลิงก์ข้อความ **"See what's new"** ไป `/changelog` (อีก route สาธารณะเต็มรูปแบบเดียว บันทึกไว้ในหน้าของตัวเอง — [Changelog](/th/backstage/changelog))
 - **ดัชนีโมดูล "Inside the console"** — สามกลุ่มของรายการที่ตั้งชื่อ render เป็น list สามคอลัมน์ธรรมดา (ไม่มีลิงก์ — แต่ละรายการเป็นข้อความเฉย ๆ ไม่ใช่ tile ที่ navigate ได้) ดู §3 สำหรับเนื้อหาที่แน่นอนและ §4 สำหรับการเทียบกับ sidebar จริง
 - **Footer** — `VersionStamp` ที่ใช้ร่วมกัน (component เดียวกับที่ footer ของ sidebar และหน้า Login ใช้ ตั้งแต่ `918a3b8a`, 2026-10-07): เวอร์ชันแอป `v<CURRENT_VERSION>` ที่ลิงก์ไป `/changelog`, commit SHA ของ build เมื่อตั้ง `REACT_APP_BUILD_SHA`, และเวอร์ชัน API (`API v<version>`) ที่ดึงจาก `GET /version` สาธารณะของ backend ด้วย `fetch` ธรรมดา (ไม่ต้องมี session จึงใช้ได้บนหน้า signed-out นี้) และถูกละไว้เงียบ ๆ เมื่อการเรียกล้มเหลว จากนั้นเป็น label environment แบบ optional (`REACT_APP_ENV`) บรรทัด copyright และ build-date stamp แบบ optional (`REACT_APP_BUILD_DATE`) มันไม่ได้ใช้ `VersionBadge` เป็น component อีกต่อไป — ตอนนี้ `VersionBadge.tsx` export เฉพาะค่าคงที่ `CURRENT_VERSION` และ `BUILD_SHA` ที่ `VersionStamp` อ่าน

@@ -2,7 +2,7 @@
 title: Cluster — แบบจำลองข้อมูล (Data Model)
 description: Entity ของ cluster, ความสัมพันธ์กับ BU และ user, และโมเดล licence ledger ที่มาแทน cap แบบ static เดิม (max_license_bu/max_license_users)
 published: true
-date: 2026-12-02T12:48:32.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, clusters, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -20,7 +20,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 ## 1. Overview
 
-`tb_cluster` คือ container ระดับ tenant บนสุดใน Carmen Blue ทุก business unit และทุกสมาชิก user ที่ผูกกับ cluster จะอยู่ใต้แถวของ cluster Cluster แทนกลุ่ม business unit ที่ขอใบอนุญาตได้ — โดยทั่วไปคือแบรนด์โรงแรมหนึ่งแบรนด์ กลุ่มโรงแรม หรือนิติบุคคลหนึ่งราย
+`tb_cluster` คือ container ระดับ tenant บนสุดใน Carmen BLUE ทุก business unit และทุกสมาชิก user ที่ผูกกับ cluster จะอยู่ใต้แถวของ cluster Cluster แทนกลุ่ม business unit ที่ขอใบอนุญาตได้ — โดยทั่วไปคือแบรนด์โรงแรมหนึ่งแบรนด์ กลุ่มโรงแรม หรือนิติบุคคลหนึ่งราย
 
 **ระบบ licensing ถูกปรับโครงสร้างระหว่าง 2026-07-29 ถึง 2026-09-04** (Task 2–13 ของฟีเจอร์ licensing, ประวัติใน `../carmen-backstage`) cap แบบ static สองตัวที่หน้านี้ฉบับก่อนหน้าเคยบันทึกเป็นคอลัมน์บน `tb_cluster`/`tb_business_unit` **ไม่มีอยู่อีกแล้ว**:
 

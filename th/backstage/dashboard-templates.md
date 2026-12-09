@@ -2,7 +2,7 @@
 title: Dashboard Templates (เทมเพลตแดชบอร์ด)
 description: เทมเพลต widget แดชบอร์ดที่แพลตฟอร์มจัดการ — widget "system" แบบอ่านอย่างเดียวที่แสดงบนแดชบอร์ดโมดูลของทุก BU และชุด "BU default" ที่มีเวอร์ชันซึ่งเจ้าหน้าที่ deploy เข้าแดชบอร์ดของแต่ละ business unit
 published: true
-date: 2026-12-02T12:40:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, dashboard-templates
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -86,9 +86,9 @@ endpoint เขียนและ deploy ใช้ `BackstagePermissionGuard` �
 
 ตรวจสอบจาก source ไม่ใช่การอนุมาน:
 
-- แค็ตตาล็อก dataset ที่ dialog เทมเพลตเสนอคือตัวที่ micro-data เสิร์ฟที่ `/api/dashboard-lab/datasets` ซึ่งเป็น registry เดียวกับที่ document ใน [Dashboard Dataset](/th/inventory/system-config/dashboard-dataset) และถูกใช้โดยตัวเลือก widget ของ [Dashboard](/th/inventory/dashboard) ของ inventory ([Widget Workspace](/th/inventory/dashboard/widget-workspace))
+- แค็ตตาล็อก dataset ที่ dialog เทมเพลตเสนอคือตัวที่ micro-data เสิร์ฟที่ `/api/dashboard-lab/datasets` ซึ่งเป็น registry เดียวกับที่ document ใน [Dashboard Dataset](/th/blue/system-config/dashboard-dataset) และถูกใช้โดยตัวเลือก widget ของ [Dashboard](/th/blue/dashboard) ของ inventory ([Widget Workspace](/th/blue/dashboard/widget-workspace))
 - เทมเพลต system ถูกเสิร์ฟให้ tenant โดย `GET /api/:bu_code/dashboard-widgets/<module>` (เช่น `/inventory`) โดยแต่ละรายการรวมกับค่า dataset แบบสด (`system-widgets.controller.ts`, `SystemWidgetCache.forBu`)
-- BU default ที่ deploy แล้วลงตาราง tenant `tb_dashboard_bu_widget` ซึ่ง document จากฝั่ง tenant ใน [Reporting Audit: Widget](/th/inventory/reporting-audit/widget) หน้านั้นระบุว่าปัจจุบันไม่มีหน้าจอ inventory ใดอ่าน BU widget; pipeline deploy ที่นี่ก็ยังเขียนมันอยู่
+- BU default ที่ deploy แล้วลงตาราง tenant `tb_dashboard_bu_widget` ซึ่ง document จากฝั่ง tenant ใน [Reporting Audit: Widget](/th/blue/reporting-audit/widget) หน้านั้นระบุว่าปัจจุบันไม่มีหน้าจอ inventory ใดอ่าน BU widget; pipeline deploy ที่นี่ก็ยังเขียนมันอยู่
 
 ## 7. Edge Cases
 

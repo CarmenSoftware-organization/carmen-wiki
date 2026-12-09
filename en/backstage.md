@@ -1,16 +1,16 @@
 ---
-title: Carmen Blue Backstage
-description: Overview of the Carmen Blue Backstage admin product — entry point for the book, organized by the ungrouped Dashboard row and the SPA's own eight sidebar `groupKey` groups (nine sections in total), plus the separate cluster-admin persona.
+title: Carmen BLUE Backstage
+description: Overview of the Carmen BLUE Backstage admin product — entry point for the book, organized by the ungrouped Dashboard row and the SPA's own eight sidebar `groupKey` groups (nine sections in total), plus the separate cluster-admin persona.
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, home
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
 ---
 
-# Carmen Blue Backstage
+# Carmen BLUE Backstage
 
-Reference manual for developers and QA engineers working on the Carmen Blue Backstage admin product — tenancy (clusters, business units and customers), licensing and storage quotas, identity and access, content delivery, analytics, scheduling, platform-wide configuration, and shared databases.
+Reference manual for developers and QA engineers working on the Carmen BLUE Backstage admin product — tenancy (clusters, business units and customers), licensing and storage quotas, identity and access, content delivery, analytics, scheduling, platform-wide configuration, and shared databases.
 
 **Source layout (since 2026-12-04):** Backstage is a small host plus 13 plugins, each in its own `carmen-backstage-plugin-*` repo. Module routes, permission keys and API paths are unchanged, but the screens' source now lives in the plugin repos; [Plugin Architecture](/en/backstage/plugins/architecture) §2 maps every module in this book to its plugin.
 
@@ -119,4 +119,4 @@ Pages that exist outside the sidebar entirely — reached from the login flow, t
 
 - Start with the module's own landing page for an overview
 - Drill into its sub-pages for data models, UI flows, and edge cases
-- See the [global wiki landing](/en/home) for the Inventory book
+- See the [global wiki landing](/en/home) for the Carmen BLUE book

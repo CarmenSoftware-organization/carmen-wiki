@@ -2,7 +2,7 @@
 title: การย้ายเทแนนต์ (Tenant Migrations)
 description: หน้าจอระดับ fleet ที่ตรวจและ apply schema migration (กับ dashboard view) ของฐานข้อมูล tenant ทั่วทุก business unit ดูต้องมี tenant_migration.read เปลี่ยนแปลงต้องมี tenant_migration.apply
 published: true
-date: 2026-12-02T11:50:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, tenant-migrations
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -23,7 +23,7 @@ Tenant Migrations คือคอนโซลระดับ fleet ของแ�
 
 ## 2. บริบททางธุรกิจ
 
-การ deploy ของ Carmen Blue หนึ่งชุดรัน schema ที่ Prisma จัดการหนึ่งชุดต่อหนึ่ง business unit (property/โรงแรม) ทุกชุดใช้ migration history ร่วมกันชุดเดียวที่นิยามไว้ใน package `@repo/prisma-shared-schema-tenant` เดียว เมื่อใดก็ตามที่ package นั้นได้ migration ใหม่ ทุก tenant schema ในทุก cluster ต้องรัน `prisma migrate deploy` ก่อนที่โค้ดแอปพลิเคชันที่สอดคล้องกันจะพึ่งพา column/table ใหม่ได้ — และผู้ให้บริการโรงแรมหนึ่งรายอาจมีหลายสิบ property ที่ rollout คนละจังหวะกัน หากไม่มีมุมมองระดับ fleet operator ต้องเปิดหน้าแก้ไขของแต่ละ BU แล้วเช็คแท็บ Technical ทีละตัว หน้าจอนี้จึงมีไว้เพื่อตอบคำถาม "tenant ตัวไหนตามหลัง และตามหลังแค่ไหน" ในมุมมองเดียว (`FleetSync`, §3.1) และให้ operator ที่ถือ `tenant_migration.apply` (หรือ pipeline CI/CD ผ่าน deploy token, §4.2) ผลักดันทุกตัวไปข้างหน้า — หรือไล่ทั้ง fleet ในครั้งเดียว — โดยไม่ต้องออกจากหน้า
+การ deploy ของ Carmen BLUE หนึ่งชุดรัน schema ที่ Prisma จัดการหนึ่งชุดต่อหนึ่ง business unit (property/โรงแรม) ทุกชุดใช้ migration history ร่วมกันชุดเดียวที่นิยามไว้ใน package `@repo/prisma-shared-schema-tenant` เดียว เมื่อใดก็ตามที่ package นั้นได้ migration ใหม่ ทุก tenant schema ในทุก cluster ต้องรัน `prisma migrate deploy` ก่อนที่โค้ดแอปพลิเคชันที่สอดคล้องกันจะพึ่งพา column/table ใหม่ได้ — และผู้ให้บริการโรงแรมหนึ่งรายอาจมีหลายสิบ property ที่ rollout คนละจังหวะกัน หากไม่มีมุมมองระดับ fleet operator ต้องเปิดหน้าแก้ไขของแต่ละ BU แล้วเช็คแท็บ Technical ทีละตัว หน้าจอนี้จึงมีไว้เพื่อตอบคำถาม "tenant ตัวไหนตามหลัง และตามหลังแค่ไหน" ในมุมมองเดียว (`FleetSync`, §3.1) และให้ operator ที่ถือ `tenant_migration.apply` (หรือ pipeline CI/CD ผ่าน deploy token, §4.2) ผลักดันทุกตัวไปข้างหน้า — หรือไล่ทั้ง fleet ในครั้งเดียว — โดยไม่ต้องออกจากหน้า
 
 ## 3. แนวคิดสำคัญ
 
@@ -138,7 +138,7 @@ schema tenant ของแต่ละ BU ยังมี dashboard view ที�
 
 ### 4.2 การบังคับใช้ฝั่ง backend
 
-ทุก endpoint ระดับ migration อยู่หลัง `TenantMigrationGuard` (`../carmen-turborepo-backend/apps/backend-gateway/src/auth/guards/tenant-migration.guard.ts`) ใช้ครั้งเดียวกับทั้ง controller ผ่าน `@UseGuards(TenantMigrationGuard)` มันบังคับ `TENANT_MIGRATION_API_ENABLED` ก่อน ก่อนการตรวจ credential ใด ๆ ดังนั้นเมื่อ flag ปิดจะ 403 ไม่ว่าใครเรียก จากนั้นต้องการ **หนึ่งใน**: header `x-deploy-token` ที่ตรงกัน (เทียบแบบ constant-time, §3.4; actor ถูกบันทึกเป็น `ci:deploy-token`) หรือ session Keycloak ที่ permission ของ Backstage ซึ่ง route ประกาศไว้ผ่าน `BackstagePermissionGuard` **ที่ scope ระดับ Backstage** — grant ที่ถือเฉพาะ cluster เดียวถูกปฏิเสธ (`Missing backstage permission: <key> (backstage scope required)`) เพราะ route เหล่านี้แตะ BU ใดก็ได้และ `all` key ของ route คือ `tenant_migration.read` สำหรับ `GET :bu_id/status` และ `tenant_migration.apply` สำหรับ `deploy`, `deploy/stream`, `views/apply` และ `resolve` (`tenant-migrations.controller.ts`); super-admin ผ่านทั้งคู่ route ที่ไม่ประกาศ key จะถูกปฏิเสธทันที `applyReason` ของ frontend ("Requires the tenant_migration.apply permission.") เป็นความสะดวกของ UI ที่ตรงกับ ไม่ได้ทดแทน การตรวจฝั่ง server นี้ — ต่างจากช่องว่างที่ยืนยันแล้วของ [SQL Workbench](/th/backstage/sql-workbench) และ [Query Dataset](/th/inventory/system-config/query-dataset) guard ฝั่ง backend ของ tenant-migrations ไม่สามารถเลี่ยงได้ด้วยการเรียก API ตรง ๆ โดยไม่มี key
+ทุก endpoint ระดับ migration อยู่หลัง `TenantMigrationGuard` (`../carmen-turborepo-backend/apps/backend-gateway/src/auth/guards/tenant-migration.guard.ts`) ใช้ครั้งเดียวกับทั้ง controller ผ่าน `@UseGuards(TenantMigrationGuard)` มันบังคับ `TENANT_MIGRATION_API_ENABLED` ก่อน ก่อนการตรวจ credential ใด ๆ ดังนั้นเมื่อ flag ปิดจะ 403 ไม่ว่าใครเรียก จากนั้นต้องการ **หนึ่งใน**: header `x-deploy-token` ที่ตรงกัน (เทียบแบบ constant-time, §3.4; actor ถูกบันทึกเป็น `ci:deploy-token`) หรือ session Keycloak ที่ permission ของ Backstage ซึ่ง route ประกาศไว้ผ่าน `BackstagePermissionGuard` **ที่ scope ระดับ Backstage** — grant ที่ถือเฉพาะ cluster เดียวถูกปฏิเสธ (`Missing backstage permission: <key> (backstage scope required)`) เพราะ route เหล่านี้แตะ BU ใดก็ได้และ `all` key ของ route คือ `tenant_migration.read` สำหรับ `GET :bu_id/status` และ `tenant_migration.apply` สำหรับ `deploy`, `deploy/stream`, `views/apply` และ `resolve` (`tenant-migrations.controller.ts`); super-admin ผ่านทั้งคู่ route ที่ไม่ประกาศ key จะถูกปฏิเสธทันที `applyReason` ของ frontend ("Requires the tenant_migration.apply permission.") เป็นความสะดวกของ UI ที่ตรงกับ ไม่ได้ทดแทน การตรวจฝั่ง server นี้ — ต่างจากช่องว่างที่ยืนยันแล้วของ [SQL Workbench](/th/backstage/sql-workbench) และ [Query Dataset](/th/blue/system-config/query-dataset) guard ฝั่ง backend ของ tenant-migrations ไม่สามารถเลี่ยงได้ด้วยการเรียก API ตรง ๆ โดยไม่มี key
 
 ### 4.3 ยืนยันซ้ำกับ source ปัจจุบัน: comment ที่ล้าสมัย แก้ไขแล้ว
 

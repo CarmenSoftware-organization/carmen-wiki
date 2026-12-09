@@ -2,7 +2,7 @@
 title: Report Template — ข้อกำหนด XML (XML Spec)
 description: โครงสร้าง XML ของ Dialog, Content และ Export (การ map เป็น CSV); element Label/Date/Lookup/Group, Cols/ColSpan และการจับคู่ช่วง From/To
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, report-templates, xml
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -97,7 +97,7 @@ Dialog XML ถูกอ่านโดยสี่ codebase ซึ่งต้�
 
 ### 3.2 การ upload ไฟล์ `.frx`
 
-รายการ upload ที่รับของแท็บ Content คือ `.frx,.xml,.txt` นามสกุล `.frx` คือรูปแบบดั้งเดิมของ FastReport — นิยาม template แบบ XML ที่ใช้ใน Carmen Blue รุ่นก่อนหน้าก่อน report runtime แบบ Go SPA **ไม่แปลงอะไร** ตอน upload: อ่านไฟล์เป็นข้อความ UTF-8 (`FileReader.readAsText`) ส่งเนื้อหาผ่าน `formatXml()` เพื่อเยื้อง และเก็บผลลัพธ์ลง field `content` โดยตรง Go runtime รับผิดชอบการตีความเนื้อหา `.frx`
+รายการ upload ที่รับของแท็บ Content คือ `.frx,.xml,.txt` นามสกุล `.frx` คือรูปแบบดั้งเดิมของ FastReport — นิยาม template แบบ XML ที่ใช้ใน Carmen BLUE รุ่นก่อนหน้าก่อน report runtime แบบ Go SPA **ไม่แปลงอะไร** ตอน upload: อ่านไฟล์เป็นข้อความ UTF-8 (`FileReader.readAsText`) ส่งเนื้อหาผ่าน `formatXml()` เพื่อเยื้อง และเก็บผลลัพธ์ลง field `content` โดยตรง Go runtime รับผิดชอบการตีความเนื้อหา `.frx`
 
 รายการ upload ที่รับของแท็บ Dialog และ Export คือ `.xml,.txt` เท่านั้น — ไม่รับ `.frx` ที่นั่น เพราะ Dialog XML ต้องเป็นไปตามโครงสร้าง root `<Dialog>` และนิยาม FastReport ไม่เป็นเช่นนั้น
 

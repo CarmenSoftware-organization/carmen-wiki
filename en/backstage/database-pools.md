@@ -2,7 +2,7 @@
 title: Database Pools
 description: CRUD registry of shared, platform-managed Postgres connection targets (tb_database_pool) — the single source of tenant database credentials since tb_business_unit.db_connection was physically dropped in favor of database_pool_id + db_schema.
 published: true
-date: 2026-12-02T12:35:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, database-pools
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -23,7 +23,7 @@ This module exists because `tb_business_unit` no longer stores its own database 
 
 ## 2. Business Context
 
-Carmen Blue's inventory data for each business unit lives in its own Postgres **schema**, not a wholly separate database or server — a BU's tenant connection is "which pool" (the shared server) plus "which schema" (`db_schema`, unique to that BU) inside it. Before this module existed, every business unit that happened to share a physical database server still duplicated that server's host/port/username/password on its own row — the same credential, encrypted or not, repeated once per tenant. Centralizing the connection into `tb_database_pool` means a credential rotation, a server migration, or a port change is one edit here, applied to every business unit that references the pool, instead of an edit-and-redeploy per business unit.
+Carmen BLUE's inventory data for each business unit lives in its own Postgres **schema**, not a wholly separate database or server — a BU's tenant connection is "which pool" (the shared server) plus "which schema" (`db_schema`, unique to that BU) inside it. Before this module existed, every business unit that happened to share a physical database server still duplicated that server's host/port/username/password on its own row — the same credential, encrypted or not, repeated once per tenant. Centralizing the connection into `tb_database_pool` means a credential rotation, a server migration, or a port change is one edit here, applied to every business unit that references the pool, instead of an edit-and-redeploy per business unit.
 
 This also concentrates the one place in the platform schema that holds a live database credential. The password is encrypted at rest (`encryptSecret()`/`decryptSecret()`, `../carmen-turborepo-backend/packages/secret-crypto/src/crypto.util.ts`, AES-256-GCM, format `enc:v1:<iv>:<authTag>:<ciphertext>`) under a single environment key, `SECRET_ENCRYPTION_KEY`, that `micro-cluster` (this module's own backend), `micro-business` ([Tenant Migrations](/en/backstage/tenant-migrations)' backend), and `micro-notification` must all be configured with identically — a mismatch fails at **decrypt** time, not write time, so a wrong key surfaces as "cannot connect to tenant database" or "cannot send email" rather than as a config error. Both `apps/micro-cluster/src/libs/config.env.ts:52` and `apps/micro-business/src/libs/config.env.ts:88` declare `SECRET_ENCRYPTION_KEY` as a required, non-empty string (`z.string().min(1, ...)`); `crypto.util.ts`'s own `getKey()` throws immediately if the env var is unset, rather than falling back to any built-in value — checked directly in the source, not inferred from its absence. **No hardcoded default credential or key was found anywhere in this module's own encryption path** — this is a materially different situation from a sibling module in this same nav group, [Backstage Migrations](/en/backstage/backstage-migrations) §3.1, whose deploy-token check does fall back to an empty-string default.
 

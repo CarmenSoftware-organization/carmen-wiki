@@ -2,7 +2,7 @@
 title: Business Unit — Data Model
 description: BU entity, formatting/locale block, database-pool + schema pointer, config array, branding tokens, module activation join, and the per-BU license ledger that replaced the old max_license_users column.
 published: true
-date: 2026-12-02T11:16:51.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, business-units, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -20,7 +20,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 ## 1. Overview
 
-`tb_business_unit` is the operational tenant unit in Carmen Blue — the level at which inventory operations, user assignments, and module activations take place. Every BU belongs to exactly one cluster (via `cluster_id`, a non-nullable FK to `tb_cluster.id`). The cluster is the licensable grouping and billing entity; the BU is the working unit that inventory users log into and that accumulates stock transactions, purchase requests, and store requisitions. The relationship to [clusters](/en/backstage/clusters) is therefore M:1 — many BUs beneath one cluster.
+`tb_business_unit` is the operational tenant unit in Carmen BLUE — the level at which inventory operations, user assignments, and module activations take place. Every BU belongs to exactly one cluster (via `cluster_id`, a non-nullable FK to `tb_cluster.id`). The cluster is the licensable grouping and billing entity; the BU is the working unit that inventory users log into and that accumulates stock transactions, purchase requests, and store requisitions. The relationship to [clusters](/en/backstage/clusters) is therefore M:1 — many BUs beneath one cluster.
 
 Two structural changes landed since the last sync, both confirmed directly against the current Prisma schema and the SPA source that consumes it:
 
@@ -267,7 +267,7 @@ Carried on `tb_business_unit.calculation_method`. Determines the costing method 
 | `fifo` | First-In First-Out method. Issues are costed at the price of the oldest stock layer |
 | `average_per_location` | Moving-average cost kept per storage location (added 2026-09-28). The SPA's Calculation Method `<select>` offers it (label from `common.option.averagePerLocation`) |
 
-The default is `average`. The first two values match the costing methods documented in the Carmen Blue ERP ([calculation-methods](/en/inventory/costing/calculation-methods)).
+The default is `average`. The first two values match the costing methods documented in the Carmen BLUE ERP ([calculation-methods](/en/blue/costing/calculation-methods)).
 
 ## 5. The `config` and `info` JSON columns
 

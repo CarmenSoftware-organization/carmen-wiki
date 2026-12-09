@@ -1,28 +1,28 @@
 ---
-title: Carmen Blue Wiki
-description: เอกสารอ้างอิงสำหรับนักพัฒนาและทีมทดสอบของ Carmen Blue ครอบคลุมทั้ง Inventory และ Backstage book
+title: Carmen BLUE Wiki
+description: เอกสารอ้างอิงสำหรับนักพัฒนาและทีมทดสอบของ Carmen BLUE ครอบคลุมทั้ง Carmen BLUE และ Backstage book
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: home, landing
 editor: markdown
 dateCreated: 2026-05-16T14:00:00.000Z
 ---
 
-# Carmen Blue Wiki
+# Carmen BLUE Wiki
 
-เอกสารอ้างอิงสำหรับนักพัฒนาและทีมทดสอบของผลิตภัณฑ์ Carmen Blue
+เอกสารอ้างอิงสำหรับนักพัฒนาและทีมทดสอบของผลิตภัณฑ์ Carmen BLUE
 
-> **เพิ่งเริ่มกับ Carmen Blue?** เริ่มที่ [ภาพรวมระบบ](/th/overview) — requirement, เหตุผลที่ต้องมีระบบนี้, tech stack และ architecture diagram
+> **เพิ่งเริ่มกับ Carmen BLUE?** เริ่มที่ [ภาพรวมระบบ](/th/overview) — requirement, เหตุผลที่ต้องมีระบบนี้, tech stack และ architecture diagram
 
-## 1. Carmen Blue
+## 1. Carmen BLUE
 
-ระบบ ERP สำหรับธุรกิจโรงแรม — costing, GRN, physical count, spot check, valuation และโมดูลที่เกี่ยวข้อง
+Carmen BLUE แอปพลิเคชัน ERP สำหรับโรงแรม: การจัดซื้อ, คลังสินค้าและต้นทุน, สูตรอาหาร, บัญชีแยกประเภท / AP / AR และสินทรัพย์ถาวร รวมอยู่ในแอปเดียว
 
-[เปิด Inventory book →](/th/inventory)
+[เปิด Carmen BLUE book →](/th/blue)
 
-## 2. Carmen Blue Backstage
+## 2. Carmen BLUE Backstage
 
-คอนโซลผู้ดูแลระบบ — clusters, business units, users, RBAC, licenses และ report templates ที่เป็นรากฐานของทุก Carmen Blue deployment
+คอนโซลผู้ดูแลระบบ — clusters, business units, users, RBAC, licenses และ report templates ที่เป็นรากฐานของทุก Carmen BLUE deployment
 
 [เปิด Backstage book →](/th/backstage)
 
