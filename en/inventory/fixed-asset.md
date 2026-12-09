@@ -1,6 +1,6 @@
 ---
 title: Fixed Asset
-description: Fixed-asset accounting beside inventory — Asset Category master, Asset Register (acquisition and opening-balance documents that create one asset row per unit), monthly Depreciation Run, and the GL settings they post through. Asset Disposal is a workflow type only; no document exists yet.
+description: Fixed-asset accounting beside inventory: Asset Category, Asset Register (one asset row per unit), monthly Depreciation Run and their GL settings. Asset Disposal is a workflow type only, with no document yet.
 published: true
 date: 2026-12-09T12:00:00.000Z
 tags: fixed-asset, accounting, inventory, carmen-software

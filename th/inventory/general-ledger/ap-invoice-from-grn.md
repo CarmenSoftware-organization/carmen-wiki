@@ -1,6 +1,6 @@
 ---
 title: AP Invoice จาก GRN (AP Invoice from GRN)
-description: AP invoice ที่สร้างจากบรรทัด GRN ที่วางบิลได้: การเรียก post-to-AP แยกต่างหากที่เรียกซ้ำได้ (รันอัตโนมัติหลัง save / commit / approve / update), matched_qty, voucher Dr inventory / Dr input VAT / Cr AP, การล็อกแก้ไข GRN และการ export Dr/Cr ภายนอกแยกต่างหาก
+description: AP invoice จากบรรทัด GRN ที่วางบิลได้: post-to-AP ที่เรียกซ้ำได้ (อัตโนมัติหลัง save/commit/approve/update), matched_qty, voucher Dr inventory / Dr input VAT / Cr AP, การล็อกแก้ไข GRN และ export Dr/Cr ภายนอก
 published: true
 date: '2026-12-09T12:00:00.000Z'
 tags: general-ledger, accounts-payable, grn, inventory, carmen-software

@@ -1,6 +1,6 @@
 ---
 title: สินทรัพย์ถาวร (Fixed Asset)
-description: งานบัญชีสินทรัพย์ถาวรที่อยู่ข้างงานคลัง — มาสเตอร์ Asset Category, Asset Register (เอกสารซื้อสินทรัพย์และยอดยกมา สร้างสินทรัพย์หนึ่งแถวต่อหนึ่งชิ้น), Depreciation Run รายเดือน และการตั้งค่า GL ที่ใช้โพสต์ ส่วน Asset Disposal มีแค่ workflow type ยังไม่มีเอกสาร
+description: บัญชีสินทรัพย์ถาวรข้างงานคลัง: Asset Category, Asset Register (หนึ่งแถวต่อหนึ่งชิ้น), Depreciation Run รายเดือน และการตั้งค่า GL ส่วน Asset Disposal มีแค่ workflow type ยังไม่มีเอกสาร
 published: true
 date: 2026-12-09T12:00:00.000Z
 tags: fixed-asset, accounting, inventory, carmen-software

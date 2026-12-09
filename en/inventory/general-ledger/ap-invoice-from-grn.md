@@ -1,6 +1,6 @@
 ---
 title: AP Invoice from GRN
-description: AP invoice built from billable GRN lines: the separate idempotent post-to-AP call (run automatically after save / commit / approve / update), matched_qty, the Dr inventory / Dr input VAT / Cr AP voucher, the GRN edit lock, and the separate external Dr/Cr export.
+description: AP invoice from billable GRN lines: idempotent post-to-AP (auto after save/commit/approve/update), matched_qty, the Dr inventory / Dr input VAT / Cr AP voucher, the GRN edit lock, and the external Dr/Cr export.
 published: true
 date: '2026-12-09T12:00:00.000Z'
 tags: general-ledger, accounts-payable, grn, inventory, carmen-software
