@@ -2,7 +2,7 @@
 title: News
 description: News module overview — markdown announcements with optional image, tags, a draft → published → archived lifecycle, global or per-BU targeting, and bulk publish/archive/delete — authored in the admin SPA and delivered through anonymous public endpoints.
 published: true
-date: 2026-12-02T15:08:23.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: backstage/news, carmen-software
 editor: markdown
 dateCreated: 2026-06-10T13:00:00.000Z
@@ -37,7 +37,7 @@ News exists to communicate operational updates — policy changes, maintenance n
 - **Authoring** (this SPA + `/api/news`): full CRUD, gated by RBAC `news.*` keys for the human and `AppIdGuard` grants for the calling application — but not identically on every route. `POST`/`PUT`/`DELETE` enforce the caller's own `news.create`/`.update`/`.delete` permission server-side (`BackstagePermissionGuard`, added 2026-08-20 — before that fix the API accepted any authenticated, app-id-allowed caller regardless of RBAC). The four `GET` routes (list, detail, tags, summary) deliberately carry no such check: the DB shows the `mobile-app` application holds `news.findAll`/`news.findOne` in its allowlist and serves tenant-level users who have no platform role at all, so adding `news.read` there would lock mobile users out of news entirely — `news.read` stays a "hide the admin menu" key only (see [Permissions](/en/backstage/news/permissions) §1). Authors see every record regardless of status, including drafts and archived rows.
 - **Delivery** (`/api/public/news` + `/api/public/news/:id`): **anonymous** — the controller carries no authentication guard at all. It serves only rows that are `status = published`, not soft-deleted, **and** `published_at <= now()`. With no `bu_id` query parameter only global news returns; with a `bu_id`, global news plus news targeting that BU. A draft, archived, deleted, or future-dated article answers 404 — the same response as an unknown id, so record existence never leaks.
 
-The `published_at <= now()` filter means an author can **schedule** an article by publishing it with a future timestamp via the API (the SPA itself never sends `published_at` — see §3). No in-repo client renders the public feed yet: the Carmen Blue web frontend has no news surface. Treat the public endpoints as the module's delivery contract.
+The `published_at <= now()` filter means an author can **schedule** an article by publishing it with a future timestamp via the API (the SPA itself never sends `published_at` — see §3). No in-repo client renders the public feed yet: the Carmen BLUE web frontend has no news surface. Treat the public endpoints as the module's delivery contract.
 
 ## 3. Key Concepts
 

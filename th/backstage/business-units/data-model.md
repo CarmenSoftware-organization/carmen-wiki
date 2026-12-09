@@ -2,7 +2,7 @@
 title: Business Unit — แบบจำลองข้อมูล (Data Model)
 description: Entity ของ BU, บล็อก formatting/locale, database pool + ตัวชี้ schema, array config, branding token, ตาราง join การเปิดใช้โมดูล และ ledger licence รายต่อ BU ที่มาแทนคอลัมน์ max_license_users เดิม
 published: true
-date: 2026-12-02T12:48:32.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, business-units, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -20,7 +20,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 ## 1. Overview
 
-`tb_business_unit` คือหน่วย tenant ในการปฏิบัติงานของ Carmen Blue — ระดับที่การดำเนินงานสินค้าคงคลัง การมอบหมาย user และการเปิดใช้โมดูลเกิดขึ้น ทุก BU สังกัด cluster เดียวพอดี (ผ่าน `cluster_id` ซึ่งเป็น FK แบบ non-nullable ไป `tb_cluster.id`) Cluster คือกลุ่มที่ขอใบอนุญาตได้และเป็นหน่วยเรียกเก็บเงิน; BU คือหน่วยงานที่ผู้ใช้สินค้าคงคลัง login เข้าไปและสะสมธุรกรรมสต็อก ใบขอซื้อ และใบเบิกคลัง ความสัมพันธ์กับ [clusters](/th/backstage/clusters) จึงเป็น M:1 — BU จำนวนมากภายใต้ cluster เดียว
+`tb_business_unit` คือหน่วย tenant ในการปฏิบัติงานของ Carmen BLUE — ระดับที่การดำเนินงานสินค้าคงคลัง การมอบหมาย user และการเปิดใช้โมดูลเกิดขึ้น ทุก BU สังกัด cluster เดียวพอดี (ผ่าน `cluster_id` ซึ่งเป็น FK แบบ non-nullable ไป `tb_cluster.id`) Cluster คือกลุ่มที่ขอใบอนุญาตได้และเป็นหน่วยเรียกเก็บเงิน; BU คือหน่วยงานที่ผู้ใช้สินค้าคงคลัง login เข้าไปและสะสมธุรกรรมสต็อก ใบขอซื้อ และใบเบิกคลัง ความสัมพันธ์กับ [clusters](/th/backstage/clusters) จึงเป็น M:1 — BU จำนวนมากภายใต้ cluster เดียว
 
 มีการเปลี่ยนแปลงเชิงโครงสร้างสองอย่างตั้งแต่ sync ครั้งก่อน ทั้งสองยืนยันโดยตรงกับ Prisma schema ปัจจุบันและ source ของ SPA ที่ใช้งาน:
 
@@ -267,7 +267,7 @@ tb_business_unit  self-FK  created_by_id, updated_by_id  → tb_user.id  (audit 
 | `fifo` | วิธีเข้าก่อนออกก่อน การเบิกจ่ายคิดต้นทุนตามราคาของ layer สต็อกที่เก่าที่สุด |
 | `average_per_location` | ต้นทุนถัวเฉลี่ยเคลื่อนที่ที่เก็บรายต่อสถานที่จัดเก็บ (เพิ่ม 2026-09-28) `<select>` Calculation Method ของ SPA มีตัวเลือกนี้ (label จาก `common.option.averagePerLocation`) |
 
-ค่าเริ่มต้นคือ `average` สองค่าแรกตรงกับวิธีคิดต้นทุนที่บันทึกไว้ใน Carmen Blue ERP ([calculation-methods](/th/inventory/costing/calculation-methods))
+ค่าเริ่มต้นคือ `average` สองค่าแรกตรงกับวิธีคิดต้นทุนที่บันทึกไว้ใน Carmen BLUE ERP ([calculation-methods](/th/blue/costing/calculation-methods))
 
 ## 5. คอลัมน์ JSON `config` และ `info`
 

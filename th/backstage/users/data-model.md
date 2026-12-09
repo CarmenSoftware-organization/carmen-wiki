@@ -2,7 +2,7 @@
 title: User — แบบจำลองข้อมูล (Data Model)
 description: Entity ของ user, ส่วนขยาย profile, สถานะ และการมอบหมาย BU ต่อ cluster
 published: true
-date: 2026-12-02T12:48:32.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, users, data-model
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -178,7 +178,7 @@ tb_user  self-FK  created_by_id, updated_by_id  (audit relations)
 
 ### `enum_cluster_user_role` — 2 ค่า
 
-อยู่บน `tb_cluster_user.role` ควบคุมสิ่งที่ user ทำได้ภายใน cluster หนึ่ง ๆ เป็นอิสระจากการมอบหมาย RBAC ระดับแพลตฟอร์ม — วิศวกร support ของ Carmen Blue อาจมีสิทธิ์ cluster `admin` ใน cluster หนึ่งและสิทธิ์ cluster `user` ในอีก cluster หนึ่งได้
+อยู่บน `tb_cluster_user.role` ควบคุมสิ่งที่ user ทำได้ภายใน cluster หนึ่ง ๆ เป็นอิสระจากการมอบหมาย RBAC ระดับแพลตฟอร์ม — วิศวกร support ของ Carmen BLUE อาจมีสิทธิ์ cluster `admin` ใน cluster หนึ่งและสิทธิ์ cluster `user` ในอีก cluster หนึ่งได้
 
 | ค่า | ความหมาย |
 | --- | -------- |

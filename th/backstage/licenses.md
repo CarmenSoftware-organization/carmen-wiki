@@ -2,7 +2,7 @@
 title: ไลเซนส์ (Licenses)
 description: License centre — บัญชีโควตา BU ต่อ cluster, ที่นั่งต่อ BU, interface licence (INF) ต่อ BU และ subscription ที่พก feature-group entitlement พร้อมเกณฑ์ใกล้หมดอายุและ redirect เก่าจาก /subscriptions
 published: true
-date: 2026-12-02T11:13:11.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, licenses
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -33,7 +33,7 @@ route ของฟอร์มซื้อทั้งสามแบบใน�
 
 ## 2. บริบททางธุรกิจ
 
-Carmen Blue ขายลูกค้าโรงแรม/ธุรกิจบริการเป็น cluster ของ business unit และความสัมพันธ์เชิงพาณิชย์นั้นมีสี่มิติที่ซื้อแยกจากกันได้:
+Carmen BLUE ขายลูกค้าโรงแรม/ธุรกิจบริการเป็น cluster ของ business unit และความสัมพันธ์เชิงพาณิชย์นั้นมีสี่มิติที่ซื้อแยกจากกันได้:
 
 1. **cluster หนึ่งสร้าง business unit ได้กี่หน่วย** — โควตาระดับ cluster ซื้อเป็นแถว `tb_cluster_license` และถูกใช้โดยหน้าสร้าง/แก้ของ [Clusters](/th/backstage/clusters)
 2. **business unit หนึ่งเติมที่นั่งผู้ใช้ได้กี่ที่** — โควตาระดับ BU ซื้อเป็นแถว `tb_business_unit_license` และถูกใช้โดยแท็บ Users ของ [Business Units](/th/backstage/business-units)

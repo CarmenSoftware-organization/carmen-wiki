@@ -13,9 +13,9 @@ pages:
     label_th: "ภาพรวมระบบ"
 
 books:
-  inventory:
-    label_en: "Carmen Blue"
-    label_th: "Carmen Blue"
+  blue:
+    label_en: "Carmen BLUE"
+    label_th: "Carmen BLUE"
     groups:
       - label_en: "Overview"
         label_th: "ภาพรวม"
@@ -104,8 +104,8 @@ books:
             label_th: "Templates"
 
   backstage:
-    label_en: "Carmen Blue Backstage"
-    label_th: "Carmen Blue Backstage"
+    label_en: "Carmen BLUE Backstage"
+    label_th: "Carmen BLUE Backstage"
     groups:
       # Groups below mirror the SPA's own eight nav-group sections as
       # documented on en/backstage.md (Task 29 rebuild), which in turn mirror

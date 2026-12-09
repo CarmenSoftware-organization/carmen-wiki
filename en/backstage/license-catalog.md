@@ -2,7 +2,7 @@
 title: License Catalog
 description: One screen, two tabs, two nav rows — the sellable feature catalog (Features) and the curated modules sold from it (shown as Modules on screen, called bundles in the code and below) — each with its own permission pair and feature flag.
 published: true
-date: 2026-12-02T11:14:10.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, license-catalog
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -10,7 +10,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 # License Catalog
 
-The **License Catalog** module is one screen, `LicenseCatalog`, rendered behind two separate routes and switched by a `tab` prop: `/license-features` (the **Features** tab, `FeatureCatalogPanel`) and `/license-modules` (the **Modules** tab, `GroupCatalogPanel`). This is a documentation merge, not a product merge — the two tabs kept their own historical nav rows, permission pairs, and feature-flag keys throughout, and this page documents both under one module because they answer one question together: *what does Carmen Blue sell, and how is it packaged?* **Features** is the raw catalog of sellable capabilities, generated from the permission map and editable only for `state` (sellable / not-yet-sellable / hidden). **Bundles** is the admin-curated set of named packages — spanning any features from any part of the catalog — that a subscription actually picks from on the [Licenses](/en/backstage/licenses) module's sales screen. A third route, `/license-modules/{new,:id/edit}`, renders a distinct component, `LicenseFeatureGroupEdit`, for creating and editing one bundle.
+The **License Catalog** module is one screen, `LicenseCatalog`, rendered behind two separate routes and switched by a `tab` prop: `/license-features` (the **Features** tab, `FeatureCatalogPanel`) and `/license-modules` (the **Modules** tab, `GroupCatalogPanel`). This is a documentation merge, not a product merge — the two tabs kept their own historical nav rows, permission pairs, and feature-flag keys throughout, and this page documents both under one module because they answer one question together: *what does Carmen BLUE sell, and how is it packaged?* **Features** is the raw catalog of sellable capabilities, generated from the permission map and editable only for `state` (sellable / not-yet-sellable / hidden). **Bundles** is the admin-curated set of named packages — spanning any features from any part of the catalog — that a subscription actually picks from on the [Licenses](/en/backstage/licenses) module's sales screen. A third route, `/license-modules/{new,:id/edit}`, renders a distinct component, `LicenseFeatureGroupEdit`, for creating and editing one bundle.
 
 > **Wording change, 2026-10-27:** the SPA now calls a license feature group a **Module** (sidebar "License Modules", tab "Modules", editor "New module") and calls the old root of the feature tree a **Feature area** (`../carmen-backstage` commit `e848573c`, i18n text only). Tables, API paths, i18n keys, code names and the component's `tab: 'bundles'` value are unchanged, so this page and its sub-pages keep saying *bundle* / *group* when they mean code or data, and say *Modules tab* when they mean the screen. The sale-side "Module" (Procurement, Inventory, Recipe, GL, AP, AR, Asset, Income) is exactly one `tb_license_feature_group` row.
 
@@ -29,10 +29,10 @@ Both tab routes and both `LicenseFeatureGroupEdit` routes are guarded by `Privat
 
 ## 2. Business Context
 
-Selling Carmen Blue inventory features to a business unit happens in two decoupled steps, and this module owns both of them:
+Selling Carmen BLUE inventory features to a business unit happens in two decoupled steps, and this module owns both of them:
 
 1. **Deciding what is sellable at all.** Every route in the product maps to a permission resource, and every permission resource that should be *sellable* — not just access-controlled — gets a matching row in `tb_license_feature`, generated automatically from the permission map (`permission.route-map.ts` + `seed.permission.data.ts`). A platform admin cannot add a feature by hand; the only lever this screen gives them is turning an existing one off (`inactive` — stop selling new instances of it) or all the way off (`hide` — take the menu away from everyone who already has it).
-2. **Packaging what is sellable into something a salesperson picks from once.** Ticking over a hundred individual feature checkboxes for every new contract does not scale and does not match how Carmen Blue actually sells — customers buy a plan, not a checklist. **Bundles** (`tb_license_feature_group`) are the admin-curated answer: a named, orderable, freely-cross-module set of feature keys that a [Licenses](/en/backstage/licenses) subscription references as a whole (`tb_subscription_bu_group`), not by unpacking it into individual feature rows on the contract.
+2. **Packaging what is sellable into something a salesperson picks from once.** Ticking over a hundred individual feature checkboxes for every new contract does not scale and does not match how Carmen BLUE actually sells — customers buy a plan, not a checklist. **Bundles** (`tb_license_feature_group`) are the admin-curated answer: a named, orderable, freely-cross-module set of feature keys that a [Licenses](/en/backstage/licenses) subscription references as a whole (`tb_subscription_bu_group`), not by unpacking it into individual feature rows on the contract.
 
 The two steps are deliberately separate roles: deciding what *can* be sold (this module) and deciding what a specific customer *did* buy (the [Licenses](/en/backstage/licenses) module) are different jobs, gated by entirely different permission resources.
 

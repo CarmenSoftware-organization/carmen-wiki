@@ -2,7 +2,7 @@
 title: Report Templates — แบบจำลองข้อมูล (Data Model)
 description: tb_report_template และ tb_report_template_version — XML ของ dialog/content/export ชื่อ EN/TH การผูก source ขอบเขต BU และวิธีคิดต้นทุน สวิตช์ run/export template_type is_default เลข revision ที่พิมพ์ และ doc_version
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-06-10T17:00:00.000Z
@@ -20,7 +20,7 @@ dateCreated: 2026-06-10T17:00:00.000Z
 
 ## 1. ภาพรวม
 
-`tb_report_template` คือรายการใน catalogue สำหรับเอกสารที่พิมพ์หรือส่งออกได้หนึ่งรายการใน Carmen Blue แต่ละ row encode นิยามที่สมบูรณ์ของรายงานหนึ่งฉบับ: identity ของมัน (`name`, `report_group`, `template_type`), คอลัมน์ payload XML สองคอลัมน์ (`dialog` และ `content`) ที่ report runtime นำไปใช้, การผูก source ตอน runtime (`source_type`, `source_name`, `source_params`), ฟิลด์ print-layout (`orientation`, `signature_config`), คู่ allow/deny สำหรับขอบเขต BU และ flag วงจรชีวิตมาตรฐานพร้อม audit trio (รวมถึง `doc_version` คอลัมน์ optimistic-lock ทั้งแพลตฟอร์มที่เพิ่มเมื่อ 2026-06-12 — **แก้ไขแล้ว** sync ครั้งก่อนระบุวันที่ผิดเป็น 2026-07-16)
+`tb_report_template` คือรายการใน catalogue สำหรับเอกสารที่พิมพ์หรือส่งออกได้หนึ่งรายการใน Carmen BLUE แต่ละ row encode นิยามที่สมบูรณ์ของรายงานหนึ่งฉบับ: identity ของมัน (`name`, `report_group`, `template_type`), คอลัมน์ payload XML สองคอลัมน์ (`dialog` และ `content`) ที่ report runtime นำไปใช้, การผูก source ตอน runtime (`source_type`, `source_name`, `source_params`), ฟิลด์ print-layout (`orientation`, `signature_config`), คู่ allow/deny สำหรับขอบเขต BU และ flag วงจรชีวิตมาตรฐานพร้อม audit trio (รวมถึง `doc_version` คอลัมน์ optimistic-lock ทั้งแพลตฟอร์มที่เพิ่มเมื่อ 2026-06-12 — **แก้ไขแล้ว** sync ครั้งก่อนระบุวันที่ผิดเป็น 2026-07-16)
 
 เทมเพลตรายงานเป็น tenant-global — ไม่ scope ต่อ cluster และไม่มี FK ไป `tb_cluster` คอลัมน์ขอบเขต BU (`allow_business_unit`, `deny_business_unit`) เป็นรายการกรองแบบ opt-in ที่จำกัดว่า business unit ใดมองเห็นเทมเพลตได้; มันไม่ได้ผูก row เข้ากับ cluster ใดเป็นการเฉพาะ จุดนี้ทำให้ surface ของ report-templates ต่างจากหน้า [clusters](/th/backstage/clusters) และ [business-units](/th/backstage/business-units) ซึ่ง document ลำดับชั้น cluster/BU ไว้ BU code ที่อ้างอิงในรายการเหล่านี้ตรงกับค่า `tb_business_unit.code` แต่ไม่มี FK constraint — การอ้างอิงเป็น convention ระดับ application
 

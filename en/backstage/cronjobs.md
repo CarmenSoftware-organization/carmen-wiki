@@ -2,7 +2,7 @@
 title: Scheduled Jobs
 description: The platform's scheduling console over the shared "CRONJOBS"."Cronjob" table — six console job types (ten in the worker), who runs them (../micro-cronjobs), and exactly where a failed run becomes visible.
 published: true
-date: 2026-12-02T11:32:30.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, cronjobs
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -17,7 +17,7 @@ dateCreated: '2026-09-05T18:14:07.000Z'
 
 ## 1. Overview
 
-**Scheduled Jobs** is the platform's window onto every scheduled background job in Carmen Blue — one list (`CronJobManagement.tsx`, read in full) and one create/edit form (`CronJobEdit.tsx`, read in full), both reached under `/cronjobs`. The screen itself does nothing but read and write rows; the work each row describes — sending a report, refreshing a dashboard, deleting old telemetry — is carried out entirely by a separate Go service, **`../micro-cronjobs`**, polling the same database table this console edits. Understanding this module means understanding both halves: what the console lets an operator configure, and what the worker actually does with that configuration once saved — including, critically, where a run that failed becomes visible to someone testing it.
+**Scheduled Jobs** is the platform's window onto every scheduled background job in Carmen BLUE — one list (`CronJobManagement.tsx`, read in full) and one create/edit form (`CronJobEdit.tsx`, read in full), both reached under `/cronjobs`. The screen itself does nothing but read and write rows; the work each row describes — sending a report, refreshing a dashboard, deleting old telemetry — is carried out entirely by a separate Go service, **`../micro-cronjobs`**, polling the same database table this console edits. Understanding this module means understanding both halves: what the console lets an operator configure, and what the worker actually does with that configuration once saved — including, critically, where a run that failed becomes visible to someone testing it.
 
 The console proxies through `backend-gateway`'s `BackstageCronjobsController` / `BackstageCronjobsService` (`../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_cronjobs/`), which in turn calls `micro-cronjobs`'s own REST API (`CRONJOB_SERVICE_URL`) over plain HTTP. `micro-cronjobs` has no login, no session, no API key of its own — the gateway controller's own doc comment states this outright: it "is the only thing standing between a browser and a service that will delete any job for anyone," and `CRONJOB_SERVICE_URL` must never be exposed to the frontend. Every permission check a tester can observe from the browser happens at the gateway, not in the worker.
 

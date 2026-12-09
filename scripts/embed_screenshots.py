@@ -21,13 +21,17 @@ ASSETS = ROOT / "assets" / "screenshots"
 LOCALES = ("en", "th")
 # The backstage book was named platform until 2026-10-29; its asset URLs moved to /screenshots/backstage/ on 2026-12-02.
 URL_PREFIX = {"inventory": "/screenshots", "backstage": "/screenshots/backstage"}
+# On-disk asset folder -> wiki page folder. The Carmen BLUE book moved from <loc>/inventory/ to
+# <loc>/blue/ on 2026-12-09; its PNGs stay in assets/screenshots/inventory/ (the carmen-frontend-e2e
+# capture writes there by default) and its Wiki.js URLs stay /screenshots/<module>/.
+PAGE_BOOK = {"inventory": "blue"}
 SKIP_NAME = re.compile(r"(data-model|business-rules|test-scenarios|user-flow|permissions)")
 SKIP_PAGES = {
-    "inventory/costing", "inventory/costing/calculation-methods",
-    "inventory/general-ledger/gl-posting", "inventory/system-config/doc-version",
+    "blue/costing", "blue/costing/calculation-methods",
+    "blue/general-ledger/gl-posting", "blue/system-config/doc-version",
     "backstage/users/lifecycle", "backstage/report-templates/xml-spec",
-    # No screen in Carmen Blue: the SQL Workbench UI moved to the Platform SPA on 2026-07-09.
-    "inventory/system-config/query-dataset",
+    # No screen in Carmen BLUE: the SQL Workbench UI moved to the Platform SPA on 2026-07-09.
+    "blue/system-config/query-dataset",
 }
 # Suffixes that mark a second image of the same page: detail/edit screen, create form.
 VARIANTS = {"detail", "form"}
@@ -40,6 +44,7 @@ def page_exists(rel: str) -> bool:
 
 def resolve(book: str, module: str, stem: str) -> tuple[str, str | None] | None:
     """Map an image to (page_rel, variant); page_rel is '<book>/<module>[/<slug>]'."""
+    book = PAGE_BOOK.get(book, book)
     if "--" in stem:  # role-suffixed catalog shot, never embedded
         return None
     if stem == "index" or stem.startswith("index-"):

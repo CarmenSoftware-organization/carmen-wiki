@@ -3,7 +3,7 @@
 
 Bypasses git storage (used when the server's git pull is wedged). Reads
 WIKI_API_URL / WIKI_API_TOKEN from scripts/.env. Maps each file
-<locale>/inventory/<rest>.md -> (locale, path="inventory/<rest>") and
+<locale>/<book>/<rest>.md -> (locale, path="<book>/<rest>") and
 updates the matching page's content/title/description/tags from its
 frontmatter — or creates the page if no existing id is found for that
 locale+path.

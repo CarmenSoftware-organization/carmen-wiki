@@ -2,7 +2,7 @@
 title: Report Template — Data Model
 description: tb_report_template and tb_report_template_version: dialog/content/export XML, EN/TH names, source binding, BU and costing-method scope, run/export switches, template_type, is_default, printed revision and doc_version.
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-05-19T18:30:00.000Z
@@ -20,7 +20,7 @@ dateCreated: 2026-05-19T18:30:00.000Z
 
 ## 1. Overview
 
-`tb_report_template` is the catalogue entry for one printable or exportable document in Carmen Blue. Each row encodes the complete definition of a report: its identity (`name`, `report_group`, `template_type`), two XML payload columns (`dialog` and `content`) consumed by the report runtime, the runtime source binding (`source_type`, `source_name`, `source_params`), print-layout fields (`orientation`, `signature_config`), a BU-scope allow/deny pair, and the standard lifecycle flags and audit trio (including `doc_version`, the platform-wide optimistic-lock column added 2026-06-12 — **corrected**, an earlier sync misdated this 2026-07-16).
+`tb_report_template` is the catalogue entry for one printable or exportable document in Carmen BLUE. Each row encodes the complete definition of a report: its identity (`name`, `report_group`, `template_type`), two XML payload columns (`dialog` and `content`) consumed by the report runtime, the runtime source binding (`source_type`, `source_name`, `source_params`), print-layout fields (`orientation`, `signature_config`), a BU-scope allow/deny pair, and the standard lifecycle flags and audit trio (including `doc_version`, the platform-wide optimistic-lock column added 2026-06-12 — **corrected**, an earlier sync misdated this 2026-07-16).
 
 Report templates are tenant-global — they are not cluster-scoped and carry no FK to `tb_cluster`. The BU-scope columns (`allow_business_unit`, `deny_business_unit`) are opt-in filtering lists that restrict which business units a template is visible to; they do not bind the row to any particular cluster. This distinguishes the report-templates surface from the [clusters](/en/backstage/clusters) and [business-units](/en/backstage/business-units) pages, which document the cluster/BU hierarchy. BU codes referenced in these lists correspond to `tb_business_unit.code` values, but there is no FK constraint — the reference is an application-layer convention.
 

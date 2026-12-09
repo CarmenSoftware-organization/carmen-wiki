@@ -2,7 +2,7 @@
 title: Applications — แบบจำลองข้อมูล (Data Model)
 description: ตาราง tb_application, tb_application_api, tb_application_bypass_user (รวมคอลัมน์สถานะบริการและ app-secret), shape read/write ไม่สมมาตร, replace ของ PUT, api-catalog และ tb_application_role
 published: true
-date: 2026-12-02T12:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, applications, data-model
 editor: markdown
 dateCreated: 2026-06-10T15:15:00.000Z
@@ -51,7 +51,7 @@ API client ที่ลงทะเบียน Schema บรรทัด 65
 | `secret_rotated_at` / `secret_rotated_by_id` | `DateTime?` / `String? @db.Uuid` | Yes | การ generate/rotate ล่าสุด (API คืน `secret_rotated_by_name`) |
 | `secret_previous_ciphertext` / `secret_previous_expires_at` | `String?` / `DateTime?` | Yes | secret ก่อน rotation ที่ยังถูกรับจนถึงเวลาหมดอายุ (24 ชม. หลัง rotation, `APP_SECRET_GRACE_MS`); read model ทิ้งเวลาหมดอายุที่ผ่านไปแล้ว |
 | `allow_all` | `Boolean?` | Yes | Default `false`; `true` มอบทุก endpoint ที่ถูก guard และทำให้ row ของ `tb_application_api` ไม่มีความหมาย |
-| `device` | `String @db.VarChar` | No | Default `"web"`; คลาสของอุปกรณ์ที่ application นี้ระบุตัวตนเป็น รูปแบบอิสระที่ระดับ DB; SPA จำกัดค่าไว้ที่ `mobile` / `web` / `desktop` / `pos` (`DeviceType` / `DEVICE_OPTIONS`) อ่านโดย app-allowlist ของ backend-gateway (`getDevice(appId)`) เพื่อใช้พฤติกรรมเฉพาะอุปกรณ์ — เช่น [filter รายการ draft-only ของ GRN บน mobile](/th/inventory/good-receive-note/02-business-rules) |
+| `device` | `String @db.VarChar` | No | Default `"web"`; คลาสของอุปกรณ์ที่ application นี้ระบุตัวตนเป็น รูปแบบอิสระที่ระดับ DB; SPA จำกัดค่าไว้ที่ `mobile` / `web` / `desktop` / `pos` (`DeviceType` / `DEVICE_OPTIONS`) อ่านโดย app-allowlist ของ backend-gateway (`getDevice(appId)`) เพื่อใช้พฤติกรรมเฉพาะอุปกรณ์ — เช่น [filter รายการ draft-only ของ GRN บน mobile](/th/blue/good-receive-note/02-business-rules) |
 | `doc_version` | `Int` | No | Default `0`; token optimistic-concurrency เพิ่มทั้ง platform schema (35 ตาราง) เมื่อ 2026-06-12 (`8e53bbe`) `ApplicationEdit` ส่งค่านี้กลับไปทุกครั้งที่ `POST`/`PUT`; การเขียนที่ล้าหลังจะถูกปฏิเสธด้วย `409` และ SPA โหลด record ใหม่พร้อม toast แจ้ง conflict แทนที่จะเขียนทับแบบเงียบ ๆ |
 | `created_at` | `DateTime? @db.Timestamptz(6)` | Yes | Audit: เวลาสร้าง row, default `now()` |
 | `created_by_id` | `String? @db.Uuid` | Yes | Audit: user id ของผู้สร้าง (FK ไป `tb_user`) |

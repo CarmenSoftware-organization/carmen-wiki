@@ -2,7 +2,7 @@
 title: Landing
 description: The public marketing page at / — redirects an authenticated session straight to Dashboard, and shows a hardcoded module index that has drifted from the real sidebar.
 published: true
-date: 2026-10-29T05:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: backstage/landing, carmen-software
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -21,7 +21,7 @@ Landing is the signed-out entry point at `/` — a single static marketing page 
 
 For a genuinely signed-out visitor, the page renders:
 
-- **Header** — a "C" mark + "Carmen Blue Backstage / Operations console" wordmark, and a **Sign in** button linking to `/login`.
+- **Header** — a "C" mark + "Carmen BLUE Backstage / Operations console" wordmark, and a **Sign in** button linking to `/login`.
 - **Hero** — a left-aligned headline ("Run the whole operation from one console."), one sentence of positioning copy, a **Sign in** call-to-action button, and a **"See what's new"** text link to `/changelog` (the one other fully public route, documented on its own page — [Changelog](/en/backstage/changelog)).
 - **"Inside the console" module index** — three groups of named items rendered as a plain three-column list (no links — each item is inert text, not a navigable tile). See §3 for the exact contents and §4 for how they compare to the real sidebar.
 - **Footer** — the shared `VersionStamp` (the same component the sidebar footer and the Login page use; since `918a3b8a`, 2026-10-07): the app version `v<CURRENT_VERSION>` linking to `/changelog`, the build commit SHA when `REACT_APP_BUILD_SHA` is set, and the API version (`API v<version>`) fetched from the backend's public `GET /version` with a plain `fetch` (no session needed, so it works on this signed-out page) and silently omitted when the call fails; then an optional environment label (`REACT_APP_ENV`), a copyright line, and an optional build-date stamp (`REACT_APP_BUILD_DATE`). It no longer uses `VersionBadge` as a component — `VersionBadge.tsx` now only exports the `CURRENT_VERSION` and `BUILD_SHA` constants that `VersionStamp` reads.

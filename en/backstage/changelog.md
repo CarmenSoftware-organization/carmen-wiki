@@ -2,7 +2,7 @@
 title: Changelog
 description: The platform's versioned changelog — a JSON-sourced, public /changelog page (now searchable) reached via a version badge in the sidebar and on the landing page.
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: backstage, changelog, versioning, carmen-software
 editor: markdown
 dateCreated: 2026-06-09T00:00:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-06-09T00:00:00.000Z
 
 ## 1. What & Who
 
-The Changelog is a versioned, **public** record of what shipped in the Carmen Blue Backstage admin product. A single JSON file (`src/data/changelog.json`) is the source of truth; the React app imports it statically (no runtime fetch) to render the `/changelog` page, and a Node script regenerates a human-readable `CHANGELOG.md` (Keep a Changelog format) at the repo root. `CHANGELOG.md` is **never hand-edited** — edit the JSON.
+The Changelog is a versioned, **public** record of what shipped in the Carmen BLUE Backstage admin product. A single JSON file (`src/data/changelog.json`) is the source of truth; the React app imports it statically (no runtime fetch) to render the `/changelog` page, and a Node script regenerates a human-readable `CHANGELOG.md` (Keep a Changelog format) at the repo root. `CHANGELOG.md` is **never hand-edited** — edit the JSON.
 
 **Authored by** developers (under the `unreleased` buffer as they work). **Read by** anyone — the page is public.
 

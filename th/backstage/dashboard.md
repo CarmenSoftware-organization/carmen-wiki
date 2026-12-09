@@ -2,7 +2,7 @@
 title: Dashboard
 description: หน้า home hub ของผู้ใช้ที่ signed-in (/dashboard) — แถบสิ่งที่ต้องดูแล (subscription หมดอายุ/ใกล้หมด, intake ที่รอ, โควตา BU), activity stream รวม 6 โดเมน และแถบจำนวน Fleet ไม่มี requiredPermission ของตัวเอง
 published: true
-date: 2026-12-02T11:08:48.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: backstage/dashboard, carmen-software
 editor: markdown
 dateCreated: 2026-07-29T09:46:00.000Z
@@ -17,7 +17,7 @@ dateCreated: 2026-07-29T09:46:00.000Z
 
 ## 1. ภาพรวม
 
-Dashboard คือหน้าจอแรกที่ session ที่มี platform authority และ signed-in ไปถึง: ทั้ง [Landing](/th/backstage/landing) และหน้า Login จะ redirect session ที่ authenticated อยู่แล้วไปยัง `/dashboard` แบบไม่มีเงื่อนไข และ — สำหรับ session ที่มี platform authority — สัญลักษณ์แบรนด์ของ sidebar (โลโก้ + wordmark "Carmen Blue Backstage") ลิงก์กลับมาที่นี่จากทุกที่ในแอป สัญลักษณ์แบรนด์ของ cluster admin แบบ membership-only กลับชี้ไปที่หน้าคลัสเตอร์ของตัวเอง (`/cluster-admin/:clusterId/cluster`) แทน และ `PrivateRoute` จะส่ง session เดียวกันนั้นไปที่ `/cluster-admin` ทันทีถ้ามาถึง `/dashboard` ไม่ว่าจะมาทางไหน (§5) — การ redirect จาก Landing/Login ไม่มีเงื่อนไขก็จริง แต่การมาถึงที่นี่ไม่ใช่จุดจบของเรื่องสำหรับทุก session ต่างจากทุกหน้าจอโมดูลที่บันทึกไว้ในที่อื่นของ book นี้ Dashboard อ่านข้าม module แทนที่จะเป็นเจ้าของ module ใดโมดูลหนึ่ง — หน้าที่ทั้งหมดของมันคือตอบคำถาม "อะไรต้องดูแล อะไรเปลี่ยนไปบ้าง และ fleet ใหญ่แค่ไหน" โดยไม่ต้อง navigate ไปไหนเลย
+Dashboard คือหน้าจอแรกที่ session ที่มี platform authority และ signed-in ไปถึง: ทั้ง [Landing](/th/backstage/landing) และหน้า Login จะ redirect session ที่ authenticated อยู่แล้วไปยัง `/dashboard` แบบไม่มีเงื่อนไข และ — สำหรับ session ที่มี platform authority — สัญลักษณ์แบรนด์ของ sidebar (โลโก้ + wordmark "Carmen BLUE Backstage") ลิงก์กลับมาที่นี่จากทุกที่ในแอป สัญลักษณ์แบรนด์ของ cluster admin แบบ membership-only กลับชี้ไปที่หน้าคลัสเตอร์ของตัวเอง (`/cluster-admin/:clusterId/cluster`) แทน และ `PrivateRoute` จะส่ง session เดียวกันนั้นไปที่ `/cluster-admin` ทันทีถ้ามาถึง `/dashboard` ไม่ว่าจะมาทางไหน (§5) — การ redirect จาก Landing/Login ไม่มีเงื่อนไขก็จริง แต่การมาถึงที่นี่ไม่ใช่จุดจบของเรื่องสำหรับทุก session ต่างจากทุกหน้าจอโมดูลที่บันทึกไว้ในที่อื่นของ book นี้ Dashboard อ่านข้าม module แทนที่จะเป็นเจ้าของ module ใดโมดูลหนึ่ง — หน้าที่ทั้งหมดของมันคือตอบคำถาม "อะไรต้องดูแล อะไรเปลี่ยนไปบ้าง และ fleet ใหญ่แค่ไหน" โดยไม่ต้อง navigate ไปไหนเลย
 
 ใต้ header ของหน้า (ซึ่งมีเวลา **Updated `<time>`** บอกความสดของข้อมูล และปุ่ม **Refresh** ที่โหลดทั้งสามส่วนใหม่) หน้านี้มี **Attention band** อยู่บนสุด (§1.1) และสองส่วนใต้มัน: **Activity Stream** ทางซ้าย (timeline รวม, filter ได้, จัดกลุ่มตามวัน ของ event ล่าสุด create/update/publish ทั่ว 6 โดเมน) และ **Counts Rail** ทางขวา (การ์ดแบบ sticky ชื่อ **"Fleet"** — เปลี่ยนจาก "Estate" — แสดงจำนวน active/total ของแต่ละโดเมน แต่ละแถวลิงก์ตรงไปหน้ารายการของโดเมนนั้น) ทั้งสามส่วนโหลดอิสระและ fail อิสระต่อกัน: โดเมนที่ช้าหรือ error ไม่บล็อกส่วนอื่น และโดเมนที่ล้มเหลวตอนนี้จะถูก**ทำเครื่องหมาย**ไว้ในที่ แทนที่จะหายไปหรือทำให้ทั้งส่วนว่างเปล่า (§2, §3)
 

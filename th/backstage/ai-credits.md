@@ -2,7 +2,7 @@
 title: เครดิต AI (AI Credits)
 description: เครดิต AI ราย BU — โควตารายเดือนที่อยู่บน subscription บวกใบ top-up (AIC) ที่ไม่หมดอายุ ใช้โดยฟีเจอร์ OCR ซ่อนไว้โดยค่าเริ่มต้นหลัง flag license_ai_credit และไม่มีแถวเมนูของตัวเอง
 published: true
-date: 2026-12-02T12:12:54.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, ai-credits
 editor: markdown
 dateCreated: 2026-12-02T12:12:54.000Z
@@ -31,7 +31,7 @@ dateCreated: 2026-12-02T12:12:54.000Z
 
 ## 2. บริบททางธุรกิจ
 
-ฟีเจอร์ OCR ใน Carmen Blue (`ocr_grn_po_match`, `ocr_ap_invoice`, `ocr_payment_reconcile`) มีต้นทุนต่อหน้า เครดิตทำให้การขายกำหนดได้ว่าแต่ละ BU ใช้ได้เท่าไร: สิทธิ์รายเดือนที่มากับ subscription บวก top-up ครั้งเดียวสำหรับเดือนที่ใช้มาก spec การออกแบบ: `../carmen-backstage/docs/superpowers/specs/2026-11-19-ai-credit-license-design.md`
+ฟีเจอร์ OCR ใน Carmen BLUE (`ocr_grn_po_match`, `ocr_ap_invoice`, `ocr_payment_reconcile`) มีต้นทุนต่อหน้า เครดิตทำให้การขายกำหนดได้ว่าแต่ละ BU ใช้ได้เท่าไร: สิทธิ์รายเดือนที่มากับ subscription บวก top-up ครั้งเดียวสำหรับเดือนที่ใช้มาก spec การออกแบบ: `../carmen-backstage/docs/superpowers/specs/2026-11-19-ai-credit-license-design.md`
 
 ## 3. แนวคิดสำคัญ
 

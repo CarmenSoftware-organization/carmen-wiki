@@ -2,7 +2,7 @@
 title: Dashboard Templates — Data Model
 description: ตารางฝั่ง backstage ที่อยู่เบื้องหลังเทมเพลตแดชบอร์ด (tb_dashboard_widget_template, tb_dashboard_bu_default_version), enum ที่ใช้ และ row deploy ฝั่ง tenant ที่บันทึกสิ่งที่ business unit ได้รับ
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, dashboard-templates, data-model
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -67,7 +67,7 @@ migration ที่สร้างตารางยัง insert system widget 
 
 ### 2.3 อ้างอิง: row deploy ฝั่ง tenant
 
-`tb_dashboard_bu_widget_deploy` (tenant schema, `packages/prisma-shared-schema-tenant`): `id Int @id @default(1)`, `deployed_version Int`, `deployed_at`, `deployed_by_id`, `customized_at`, `customized_by_id` หนึ่ง row ต่อ tenant (CHECK `id = 1`) ดูแลโดย micro-data: การ deploy ตั้ง `deployed_version`/`deployed_at`/`deployed_by_id` และล้างฟิลด์ customized; การที่ BU admin แก้ board ของ BU ด้วยมือจะตั้ง `customized_at` (`DeployMarkCustomized`, `micro-data/db/widget_repo.go:119`) BU ที่มี BU widget อยู่แล้วก่อนมีระบบ deploy ถูก backfill เป็น customized ด้วย `deployed_version = 0` (tenant migration 131) ตัว widget เองเป็น row ของ `tb_dashboard_bu_widget`; ดู [Reporting Audit: Widget](/th/inventory/reporting-audit/widget)
+`tb_dashboard_bu_widget_deploy` (tenant schema, `packages/prisma-shared-schema-tenant`): `id Int @id @default(1)`, `deployed_version Int`, `deployed_at`, `deployed_by_id`, `customized_at`, `customized_by_id` หนึ่ง row ต่อ tenant (CHECK `id = 1`) ดูแลโดย micro-data: การ deploy ตั้ง `deployed_version`/`deployed_at`/`deployed_by_id` และล้างฟิลด์ customized; การที่ BU admin แก้ board ของ BU ด้วยมือจะตั้ง `customized_at` (`DeployMarkCustomized`, `micro-data/db/widget_repo.go:119`) BU ที่มี BU widget อยู่แล้วก่อนมีระบบ deploy ถูก backfill เป็น customized ด้วย `deployed_version = 0` (tenant migration 131) ตัว widget เองเป็น row ของ `tb_dashboard_bu_widget`; ดู [Reporting Audit: Widget](/th/blue/reporting-audit/widget)
 
 ## 3. ความสัมพันธ์
 

@@ -2,7 +2,7 @@
 title: Storage Usage — แบบจำลองข้อมูล (Data Model)
 description: tb_business_unit_storage_usage (ราย BU และชนิด — ที่ใช้ โควตา ขั้น exceeded_at ธง) tb_business_unit_storage_quota (exempt และ note) tb_storage_reclaim_job คีย์ config storage_quota และ endpoint ของ storage
 published: true
-date: 2026-12-02T12:10:57.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, storage-usage, data-model
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -71,7 +71,7 @@ dateCreated: 2026-12-02T12:10:57.000Z
 | `PUT /api-system/business-units/:id/storage-quota` | `storage_quota.manage` | ตั้ง `exempt` / `note` เท่านั้น |
 | `POST /api-system/business-units/:id/storage-quota/measure` | `storage_quota.manage` | วัด BU หนึ่งทันที |
 | `POST`, `GET /api-system/business-units/:id/storage-quota/reclaim` | manage / read | เริ่ม / อ่าน reclaim job |
-| `GET`, `POST measure` `/api/:bu_code/storage-usage` | แอปของ BU | ผลวัดของ tenant เอง (Carmen Blue) |
+| `GET`, `POST measure` `/api/:bu_code/storage-usage` | แอปของ BU | ผลวัดของ tenant เอง (Carmen BLUE) |
 | `GET /api/internal/storage/bu-codes`, `POST /api/internal/storage/measure` | `InternalJobGuard` | เรียกโดย cron job `storage_measure` |
 
 ## 5. รหัส error

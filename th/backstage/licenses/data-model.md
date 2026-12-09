@@ -2,7 +2,7 @@
 title: ไลเซนส์ — โมเดลข้อมูล (Data Model)
 description: บัญชี BU-quota, ที่นั่ง, interface (INF) และ subscription พร้อม view และกติกาการนับ, enum kind ของกลุ่ม, และเกณฑ์ใกล้หมดอายุที่ตั้งค่าได้สี่ค่า
 published: true
-date: 2026-12-02T11:11:27.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, licenses, data-model
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -320,7 +320,7 @@ REST surface ที่ service ของโมดูลนี้ใช้:
 | `POST/PATCH/DELETE /api-system/business-units/:buId/storage-licenses[/:id]` | ออก / แก้ (เฉพาะใบที่มีผลอยู่) / ลบ storage licence | ทั้งสามต้องมี `subscription.manage`; แก้ใบที่ถูกแทนที่แล้วจะได้ `409 STORAGE_LICENSE_NOT_IN_FORCE` |
 | `GET /api-system/backstage/storage-licenses[/summary,/:id]` | รายการ storage licence ทั้ง fleet, ยอดสรุป (`in_force`, `replaced`, `bus_without_license`) และใบเดียวตาม id | ไม่มี `@RequireBackstagePermission`; ขอบเขตอ่านจาก `readableClusterScope()` |
 | `GET /api-system/backstage/expiry-thresholds` | จำนวนวันตั้งค่าได้สี่ค่า (§6) | ไม่ต้องมีสิทธิ์ |
-| `GET /api/license` (inventory gateway ไม่ใช่ `/api-system`) | ผู้บริโภคของทั้งหมดข้างบน: `state`, `end_date`, `features[]`, `hidden_features[]`, `expired_features[]` ของ BU — กลุ่ม INF ถูก union เข้า `features[]` เฉพาะเมื่อสัญญาหลัก `active` (§2.4) | Bearer + `x-app-id`; ไม่มี RBAC ตั้งแต่ `feat(user)!` (2026-09) ข้อมูล licence **ไม่อยู่บน `GET /api/user/profile` อีกต่อไป** — ดูเล่ม Inventory |
+| `GET /api/license` (inventory gateway ไม่ใช่ `/api-system`) | ผู้บริโภคของทั้งหมดข้างบน: `state`, `end_date`, `features[]`, `hidden_features[]`, `expired_features[]` ของ BU — กลุ่ม INF ถูก union เข้า `features[]` เฉพาะเมื่อสัญญาหลัก `active` (§2.4) | Bearer + `x-app-id`; ไม่มี RBAC ตั้งแต่ `feat(user)!` (2026-09) ข้อมูล licence **ไม่อยู่บน `GET /api/user/profile` อีกต่อไป** — ดูเล่ม Carmen BLUE |
 
 **หลัก (แหล่งความจริง):**
 - `../carmen-turborepo-backend/packages/prisma-shared-schema-backstage/prisma/schema.prisma` — `tb_subscription` (558), `enum_subscription_status` (939), `enum_license_feature_group_kind` (962), `tb_business_unit_license` (1395), `tb_business_unit_interface_license` (1429), `tb_cluster_license` (1463), `tb_license_number_retired` (1513), `tb_license_feature` (1540), `tb_subscription_bu` (1583), `tb_license_feature_group` (1284, `kind` ที่ 1308), `tb_subscription_bu_group` (1667)

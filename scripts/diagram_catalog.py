@@ -299,7 +299,7 @@ def module_for(rel):
 
 def suggest_page(module, dtype, wiki_root):
     stem = PAGE_BY_TYPE.get(dtype, "03-user-flow")
-    if (wiki_root / "en" / "inventory" / module / f"{stem}.md").is_file():
+    if (wiki_root / "en" / "blue" / module / f"{stem}.md").is_file():
         return f"{module}/{stem}"
     return f"{module}/(choose)"
 
@@ -438,7 +438,7 @@ def render(rows, out_path):
 def check_parity(wiki_root, baseline):
     known = set(baseline.read_text(encoding="utf-8").splitlines()) if baseline else set()
     en_root = wiki_root / "en"
-    pages = [en_root / "inventory.md"] + sorted((en_root / "inventory").rglob("*.md"))
+    pages = [en_root / "blue.md"] + sorted((en_root / "blue").rglob("*.md"))
     new = []
     for en in pages:
         if not en.is_file():

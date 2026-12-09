@@ -17,10 +17,10 @@ err() { echo "FAIL: $*"; fail=1; }
 persona_pages() { # <locale> [module...]
   local loc="$1"; shift
   if [ $# -eq 0 ]; then
-    find "$loc/inventory" -mindepth 2 -maxdepth 2 \( -name '03-user-flow-*.md' -o -name '04-test-scenarios-*.md' \) | sort
+    find "$loc/blue" -mindepth 2 -maxdepth 2 \( -name '03-user-flow-*.md' -o -name '04-test-scenarios-*.md' \) | sort
   else
     for m in "$@"; do
-      find "$loc/inventory/$m" -maxdepth 1 \( -name '03-user-flow-*.md' -o -name '04-test-scenarios-*.md' \) | sort
+      find "$loc/blue/$m" -maxdepth 1 \( -name '03-user-flow-*.md' -o -name '04-test-scenarios-*.md' \) | sort
     done
   fi
 }
@@ -44,7 +44,7 @@ case "$mode" in en|th) ;; *) echo "usage: $0 <en|th|parity> [module ...]"; exit 
 loc="$mode"
 
 # Central page
-central="$loc/inventory/test-accounts.md"
+central="$loc/blue/test-accounts.md"
 if [ ! -f "$central" ]; then
   err "$central missing"
 else
@@ -56,7 +56,7 @@ fi
 # No passwords; no aliased legacy emails
 for f in $(grep -rlE '(^|[^0-9])12345678([^0-9]|$)' en th 2>/dev/null); do err "password string in $f"; done
 legacy='(purchase|admin|requestor|hod|fc|gm|owner|storemanager|budget)@blueledgers\.com'
-if [ $# -eq 0 ]; then scope=("$loc"); else scope=(); for m in "$@"; do scope+=("$loc/inventory/$m" "$loc/inventory/$m.md"); done; fi
+if [ $# -eq 0 ]; then scope=("$loc"); else scope=(); for m in "$@"; do scope+=("$loc/blue/$m" "$loc/blue/$m.md"); done; fi
 for f in $(grep -rlE "$legacy" "${scope[@]}" 2>/dev/null); do err "aliased legacy email in $f"; done
 
 # Legacy markers must not sit inside a code span (they would corrupt expected values)
@@ -71,8 +71,8 @@ done
 for f in $(persona_pages "$loc" "$@"); do
   n=$(login_line "$f" | wc -l | tr -d ' ')
   [ "$n" -eq 1 ] || { err "$f has $n Login-as lines"; continue; }
-  login_line "$f" | grep -q "(/$loc/inventory/test-accounts)" \
-    || err "$f Login-as line lacks link /$loc/inventory/test-accounts"
+  login_line "$f" | grep -q "(/$loc/blue/test-accounts)" \
+    || err "$f Login-as line lacks link /$loc/blue/test-accounts"
   # With an At-a-Glance blockquote: line sits inside it, after a bare ">".
   # Without one (correction pages): line is its own blockquote between the H1 and the first "## ".
   awk -v F="$f" '

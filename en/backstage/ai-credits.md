@@ -2,7 +2,7 @@
 title: AI Credits
 description: Per-BU AI credit — a monthly quota carried on subscriptions plus non-expiring top-up licences (AIC), spent by OCR features. Hidden by default behind the license_ai_credit flag; no menu row of its own.
 published: true
-date: 2026-12-02T12:12:54.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, ai-credits
 editor: markdown
 dateCreated: 2026-12-02T12:12:54.000Z
@@ -31,7 +31,7 @@ There is no AI Credits page or menu row. The module shows up as five surfaces, a
 
 ## 2. Business Context
 
-OCR features in Carmen Blue (`ocr_grn_po_match`, `ocr_ap_invoice`, `ocr_payment_reconcile`) cost money per page. Credits let the sale decide how much each BU may use: a recurring monthly allowance bundled with the subscription, plus one-off top-ups for heavy months. Design spec: `../carmen-backstage/docs/superpowers/specs/2026-11-19-ai-credit-license-design.md`.
+OCR features in Carmen BLUE (`ocr_grn_po_match`, `ocr_ap_invoice`, `ocr_payment_reconcile`) cost money per page. Credits let the sale decide how much each BU may use: a recurring monthly allowance bundled with the subscription, plus one-off top-ups for heavy months. Design spec: `../carmen-backstage/docs/superpowers/specs/2026-11-19-ai-credit-license-design.md`.
 
 ## 3. Key Concepts
 

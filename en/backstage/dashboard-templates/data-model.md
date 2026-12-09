@@ -2,7 +2,7 @@
 title: Dashboard Templates — Data Model
 description: The backstage tables behind dashboard templates (tb_dashboard_widget_template, tb_dashboard_bu_default_version), the enums they use, and the tenant-side deploy row that records what a business unit received.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-09T13:00:00.000Z
 tags: book/backstage, dashboard-templates, data-model
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -67,7 +67,7 @@ There is exactly one counter for the whole set, not one per module. Editing a si
 
 ### 2.3 Referenced: tenant deploy row
 
-`tb_dashboard_bu_widget_deploy` (tenant schema, `packages/prisma-shared-schema-tenant`): `id Int @id @default(1)`, `deployed_version Int`, `deployed_at`, `deployed_by_id`, `customized_at`, `customized_by_id`. Single row per tenant (CHECK `id = 1`). Maintained by micro-data: a deploy sets `deployed_version`/`deployed_at`/`deployed_by_id` and clears the customized fields; a manual edit of the BU board by a BU admin sets `customized_at` (`DeployMarkCustomized`, `micro-data/db/widget_repo.go:119`). A BU that already had BU widgets before the deploy system existed was backfilled as customized with `deployed_version = 0` (tenant migration 131). The widgets themselves are rows of `tb_dashboard_bu_widget`; see [Reporting Audit: Widget](/en/inventory/reporting-audit/widget).
+`tb_dashboard_bu_widget_deploy` (tenant schema, `packages/prisma-shared-schema-tenant`): `id Int @id @default(1)`, `deployed_version Int`, `deployed_at`, `deployed_by_id`, `customized_at`, `customized_by_id`. Single row per tenant (CHECK `id = 1`). Maintained by micro-data: a deploy sets `deployed_version`/`deployed_at`/`deployed_by_id` and clears the customized fields; a manual edit of the BU board by a BU admin sets `customized_at` (`DeployMarkCustomized`, `micro-data/db/widget_repo.go:119`). A BU that already had BU widgets before the deploy system existed was backfilled as customized with `deployed_version = 0` (tenant migration 131). The widgets themselves are rows of `tb_dashboard_bu_widget`; see [Reporting Audit: Widget](/en/blue/reporting-audit/widget).
 
 ## 3. Relationships
 
