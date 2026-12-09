@@ -2,7 +2,7 @@
 title: Backstage Roles — Permissions
 description: Route-guard matrix for the whole SPA, how route/sidebar/in-page gates compose, the permission-resolution algorithm, and edge cases for testers.
 published: true
-date: 2026-12-02T10:57:17.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, rbac, permissions
 editor: markdown
 dateCreated: 2026-06-10T12:00:00.000Z
@@ -32,6 +32,7 @@ Two routes are authenticated-only with no key requirement: `/dashboard` and `/pr
 | `/backstage/roles/:id/edit` | `RoleEdit` | `backstage_role.update` (`feature="backstage_roles"`) | The header **Edit** button is `<Can permission="backstage_role.update">` |
 | `/backstage/category-permissions` | `PermissionCatalog` | **None** — a bare `<PrivateRoute>` with no `requiredPermission`/`feature`; any authenticated platform user can open the route. The page's `GET /api-system/backstage/permissions` call is itself enforced server-side on `backstage_role.read` (`RequireBackstagePermission`), so a session lacking that key reaches the page but the catalog fetch 403s | None (read-only screen) |
 | `/backstage/super-admins` | `SuperAdminManagement` | `requireSuperAdmin` (`feature="super_admins"`) | None — only super admins ever reach the page |
+| `/backstage/plugins` | `PluginManagement` | `requireSuperAdmin`, **no `feature` key** and no permission key (a core page, not part of any plugin) | None — only super admins reach it; see [Plugins](/en/backstage/plugins) |
 | `/backstage/user-backstage` | `UserBackstageManagement` | `user_backstage.read` (`feature="user_backstage"`) | None |
 | `/backstage/user-backstage/:userId` | `UserBackstageEdit` | `user_backstage.read` | `<Can permission="user_backstage.manage">` on Add Role, the add-role form, and per-row Remove |
 
@@ -47,7 +48,7 @@ Two routes are authenticated-only with no key requirement: `/dashboard` and `/pr
 | `/tenant-migrations` | `tenant_migration.read` (`feature="tenant_migrations"`) | Standalone fleet-wide migration overview, its own top-level module with its own `tenant_migration` resource (it no longer reuses `cluster.*`); documented in full at [Tenant Migrations](/en/backstage/tenant-migrations) |
 | `/tenant-seeds` | `tenant_seed.read` (`feature="tenant_seeds"`) | New since the last sync; a nav sub-row under Business Units (`parentPath: '/business-units'`), gated by its own `tenant_seed` resource rather than `cluster.*` (`App.tsx:280-282`, `backstageNav.ts:18`) |
 | `/dashboard-templates` | `dashboard_template.read` (`feature="dashboard_templates"`) | New since the last sync; Content group (`App.tsx:384-386`, `backstageNav.ts:30`) |
-| `/purchase-request-ai-providers` | `ai_provider.read` (`feature="ai_providers"`) | New since the last sync; `/ai-providers` redirects here (`App.tsx:392-400`, `backstageNav.ts:57`) |
+| `/ai-purchase-request-price-finder` | `ai_purchase_request_price_finder.read` (`feature="ai_purchase_request_price_finder"`) | Renamed 2026-12-07 from `/purchase-request-ai-providers` and `ai_provider.read`; both old routes (and `/ai-providers`) redirect here, declared in the plugin's `plugin.ts`. Roles keep their grants because role→permission links are by UUID |
 | `/users` | `user.read` / `user.create` / `user.update` | Distinct from `user_backstage.*`, which gates role assignment, not user CRUD |
 | `/customers` | `customer.read` / `customer.manage` / `customer.read` (`feature="customers"`) | New 2026-11; Organization group. The edit route opens on `.read`; saving needs `customer.manage`. The gateway checks both keys backstage-wide. See [Customers](/en/backstage/customers) |
 | `/licenses/storage/new`, `/licenses/storage/:id/edit` | `subscription.manage` / `subscription.read` (`feature="licenses"`) | New 2026-11; the storage licence form inside the Licenses module. The edit route opens on `.read`; writes need `subscription.manage` |

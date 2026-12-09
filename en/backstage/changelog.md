@@ -2,7 +2,7 @@
 title: Changelog
 description: The platform's versioned changelog — a JSON-sourced, public /changelog page (now searchable) reached via a version badge in the sidebar and on the landing page.
 published: true
-date: 2026-12-02T15:08:23.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: backstage, changelog, versioning, carmen-software
 editor: markdown
 dateCreated: 2026-06-09T00:00:00.000Z
@@ -65,8 +65,10 @@ A search box (only rendered when the changelog has any entries at all) filters b
 - **Public-path note:** if a route-guard refactor changes how public paths are listed, `/changelog` must stay allowlisted or the page will redirect to sign-in.
 - **Search is category/entry-text matching only** — it does not match dates, so searching a date string (e.g. `2026-06-01`) will not surface that version.
 
-## 6. Notable product removals
+## 6. Notable product removals and renames
 
 Not every removal from the product gets an `unreleased`/`versions` entry in `changelog.json` — `src/data/changelog.json` has never used the `Removed` category at all, so the item below is not on the live `/changelog` page. Recorded here instead, since other Platform pages cross-reference it:
 
 - **Print Template Mapping** — the screens, service, routes, and permission keys for the Print Template Mapping module were removed from the product on **2026-07-24** (carmen-backstage commit `de11377`; the backend-gateway proxy and the `print_template_mapping.*` permission-catalog rows were removed the day before, 2026-07-23, carmen-turborepo-backend commit `c135bb21e`). The `template_type` field on `tb_report_template` plus the standalone [Form Groups](/en/backstage/report-form-groups) module now serve the same need — a separate schema migration, `20260723120000_print_form_default` (2026-07-23), added `template_type`/`is_default` and dropped `tb_print_template_mapping`.
+- **AI Providers → AI Purchase Request Price Finder** — renamed **2026-12-07** (carmen-backstage `92a7cc29`, `f37935cc`; carmen-turborepo-backend `d4b8c1420`). Route `/ai-purchase-request-price-finder` (old `/purchase-request-ai-providers` and `/ai-providers` redirect), plugin id and feature key `ai_purchase_request_price_finder`, permission resource `ai_provider` → `ai_purchase_request_price_finder` (migration `20261207120000_rename_ai_provider_permission_to_ai_purchase_request_price_finder`). The UI text, the API path `/api-system/ai-providers` and the table `tb_ai_provider` did not change. Not in `changelog.json` (its `unreleased` buffer was empty at `7b1605d9`). See [AI Purchase Request Price Finder](/en/backstage/ai-purchase-request-price-finder).
+- **Plugin architecture** — on **2026-12-04** Backstage became a host plus 13 plugin repos (carmen-backstage `3b8128b2`), with signed runtime plugins and the Plugins page following on 2026-12-07 (`56a789cf`, `435378fe`). Also absent from `changelog.json`. See [Plugins](/en/backstage/plugins).

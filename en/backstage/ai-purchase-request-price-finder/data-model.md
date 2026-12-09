@@ -1,9 +1,9 @@
 ---
-title: AI Providers — Data Model
+title: AI Purchase Request Price Finder — Data Model
 description: The tb_ai_provider table in the backstage schema - columns, indexes, the six seeded providers, and how a business unit's Ask AI override in tb_application_config combines with it.
 published: true
-date: 2026-10-29T03:30:00.000Z
-tags: book/backstage, ai-providers, data-model
+date: 2026-12-09T12:00:00.000Z
+tags: book/backstage, ai-purchase-request-price-finder, data-model
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
 ---
@@ -90,4 +90,4 @@ No divergences detected against the SPA `AiProvider` interface (`src/types/index
 - Primary: `packages/prisma-shared-schema-backstage/prisma/schema.prisma`, migration `20261027120000_add_ai_provider`.
 - Secondary: `../carmen-backstage/src/types/index.ts` (`AiProvider`, `AiProviderInput`).
 - Code: `apps/micro-cluster/src/cluster/ai-provider/ai-provider.service.ts`; `apps/backend-gateway/src/config/config_ask-ai/ask-ai-resolve.ts`.
-- Siblings: [AI Providers](/en/backstage/ai-providers), [UI Screens](/en/backstage/ai-providers/ui-screens).
+- Siblings: [AI Purchase Request Price Finder](/en/backstage/ai-purchase-request-price-finder), [UI Screens](/en/backstage/ai-purchase-request-price-finder/ui-screens).

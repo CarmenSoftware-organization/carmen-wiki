@@ -2,7 +2,7 @@
 title: Report Template — ข้อกำหนด XML (XML Spec)
 description: โครงสร้าง XML ของ Dialog, Content และ Export (การ map เป็น CSV); element Label/Date/Lookup/Group, Cols/ColSpan และการจับคู่ช่วง From/To
 published: true
-date: 2026-12-04T02:30:00.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, xml
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -107,7 +107,7 @@ Dialog XML ถูกอ่านโดยสี่ codebase ซึ่งต้�
 
 ### 3.4 เนื้อหา Carmen Report Designer (เพิ่ม 2026-11)
 
-§3.1–3.3 อธิบายเนื้อหา **FastReport** (`template_format = "fastreport"`) template ที่สร้างเป็น **Carmen Report Designer** (`template_format = "carmen_report_designer"`) เก็บเนื้อหารูปแบบที่สองในคอลัมน์เดียวกัน: XML `<CarmenReport>` (หรือ JSON ของ designer แบบเก่าที่มี array `bands`) ที่สร้างโดย designer แบบภาพ ไม่ใช่พิมพ์ด้วยมือ ต่างจากเนื้อหา FastReport SPA parse มัน — ด้วย parser ของ designer เอง — และปฏิเสธการบันทึกเนื้อหาที่อ่านไม่ได้ โดยรายงานบรรทัดและคอลัมน์ backend ตรวจว่าเนื้อหาตรงกับรูปแบบของ template (`REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH`) Layout ชนิด element และการ render อยู่ที่ [Report Designer](/th/backstage/report-templates/report-designer) §4–5 ส่วนความสามารถของ designer และพฤติกรรมการพิมพ์อยู่ที่ §6–7
+§3.1–3.3 อธิบายเนื้อหา **FastReport** (`template_format = "fastreport"`) template ที่สร้างเป็น **Carmen Report Designer** (`template_format = "carmen_report_designer"`) เก็บเนื้อหารูปแบบที่สองในคอลัมน์เดียวกัน: XML `<CarmenReport>` (หรือ JSON ของ designer แบบเก่าที่มี array `bands`) ที่สร้างโดย designer แบบภาพ ไม่ใช่พิมพ์ด้วยมือ ต่างจากเนื้อหา FastReport SPA parse มัน — ด้วย parser ของ designer เอง — และปฏิเสธการบันทึกเนื้อหาที่อ่านไม่ได้ โดยรายงานบรรทัดและคอลัมน์ backend ตรวจว่าเนื้อหาตรงกับรูปแบบของ template (`REPORT_TEMPLATE_CONTENT_FORMAT_MISMATCH`) Layout ชนิด element และการ render อยู่ที่ [Report Designer](/th/backstage/report-templates/report-designer) §4–5 ส่วนความสามารถของ designer และพฤติกรรมการพิมพ์อยู่ที่ §6–7 ค่าตั้งรายอย่างของ element ที่เพิ่ม 2026-12-04 เก็บเป็น key `<Extra>` (`growToBottom`, `shiftMode`) และสำหรับ chart เก็บ `categoryField` กับ `valueField` / `aggregate` ต่อ series ในข้อมูลของ chart renderer รุ่นเก่าเพิกเฉยต่อค่าเหล่านี้ ([Report Designer](/th/backstage/report-templates/report-designer) §6.7)
 
 ## 4. Export XML
 

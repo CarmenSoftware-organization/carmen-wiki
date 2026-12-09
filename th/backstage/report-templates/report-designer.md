@@ -1,8 +1,8 @@
 ---
 title: Report Template — ตัวออกแบบรายงาน (Report Designer)
-description: Carmen Report Designer — template_format และการล็อก, overlay ของ designer, XML CarmenReport, ความสามารถในการแก้ไข (แผง Check, ค่าตั้ง band, การส่งออก), พฤติกรรมการพิมพ์ของ engine, QR ลิงก์และตราแก้ไข
+description: Carmen Report Designer — การล็อก template_format, overlay ของ designer, XML CarmenReport, การแก้ไข (แผง Check, ค่าตั้ง band/element, การผูกข้อมูล chart), การพิมพ์ของ engine, PDF และ Excel ฝั่ง server, QR ลิงก์และตราแก้ไข
 published: true
-date: 2026-12-04T02:30:00.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, report-designer
 editor: markdown
 dateCreated: 2026-12-02T12:19:10.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-12-02T12:19:10.000Z
 # Report Template — Report Designer
 
 > **At a Glance**
-> **รูปแบบ:** `fastreport` (XML `.frx`) · `carmen_report_designer` (XML `<CarmenReport>`) — คอลัมน์ `template_format` เลือกตอนสร้างแล้วล็อก &nbsp;·&nbsp; **Editor:** `CarmenReportDesignerOverlay` เต็มจอ โหลดแบบ lazy จาก `src/carmenReportDesigner/` (engine TypeScript ล้วน) &nbsp;·&nbsp; **Data source:** `POST api-system/report-templates/designer-sources?bu_code=` (`report_template.read`) &nbsp;·&nbsp; **Render:** micro-report → Node CLI `report-render` → PDF บน micro-file
+> **รูปแบบ:** `fastreport` (XML `.frx`) · `carmen_report_designer` (XML `<CarmenReport>`) — คอลัมน์ `template_format` เลือกตอนสร้างแล้วล็อก &nbsp;·&nbsp; **Editor:** `CarmenReportDesignerOverlay` เต็มจอ โหลดแบบ lazy จาก `carmenReportDesigner/` (engine TypeScript ล้วน; อยู่ใน **plugin reporting** ตั้งแต่ 2026-12-04 คือ `../carmen-backstage-plugin-reporting/carmenReportDesigner/` mount ที่ `src/plugins/reporting/carmenReportDesigner/`; ก่อนหน้านั้นคือ `src/carmenReportDesigner/`) &nbsp;·&nbsp; **Data source:** `POST api-system/report-templates/designer-sources?bu_code=` (`report_template.read`) &nbsp;·&nbsp; **Render:** micro-report → Node CLI `report-render` → PDF บน micro-file
 
 ## 1. ภาพรวม
 
@@ -84,7 +84,7 @@ fastreport             รับทุกอย่างที่ไม่ใช
 | แยกเส้นทาง | `IsDesigner()` ของเทมเพลตส่งไป renderer ของ designer แทน FastReport |
 | ข้อมูล | list template: แถวจาก query ไปที่ source `role="main"` พารามิเตอร์: `Param.<control ใน dialog>` บวก `Report.QrLink`, `Report.Revision` (§7.1) และคีย์ BU 13 ตัว — `BU.Code`, `BU.Name`, `BU.HotelName`, `BU.HotelAddress`, `BU.HotelTel`, `BU.HotelEmail`, `BU.CompanyName`, `BU.CompanyAddress`, `BU.CompanyTel`, `BU.CompanyEmail`, `BU.TaxNo`, `BU.BranchNo`, `BU.Logo` (data URI) |
 | Renderer | Node CLI `report-render` (`REPORT_RENDER_BIN`) time zone ของ BU หรือ Asia/Bangkok, locale `th`, ฟอนต์จากแคตตาล็อก 9 family (§6.4) |
-| ผลลัพธ์ | PDF เก็บบน micro-file ลิงก์ใช้ได้ 1 ชั่วโมง ไฟล์เก็บ 720 ชั่วโมง |
+| ผลลัพธ์ | PDF เก็บบน micro-file ลิงก์ใช้ได้ 1 ชั่วโมง ไฟล์เก็บ 720 ชั่วโมง **Excel (เฉพาะเทมเพลต list ตั้งแต่ 2026-12-04):** CLI ตัวเดียวกันรันด้วย `--format xlsx` และคืนไบต์ของ workbook ใน response (ไม่ผ่าน micro-file) ดู §6.6 |
 | ข้อมูลของ designer | `POST /api/:buCode/report/designer-sources` (gateway ของ Backstage เป็น proxy) คืน source ที่ designer ใช้ตอนเปิด |
 
 | Error | HTTP | เมื่อไร |
@@ -159,9 +159,29 @@ Ctrl/⌘+X ตัด, Ctrl/⌘+A เลือกทุก element ในหน�
 | Export Excel (data only) | ชีต "Data": แถวของ data band โดยหัวคอลัมน์มาจาก header band ที่ตรงคอลัมน์ที่สุด ตัวเลขยาว ๆ ยังเป็นข้อความ ข้อความเงินอย่าง `฿1,234.50` หรือ `1,234.50 บาท` อ่านเป็นตัวเลข |
 | Export CSV | แถวของ data band, UTF-8 มี BOM, ขึ้นบรรทัดแบบ CRLF ช่องที่ขึ้นต้นด้วย `=`, `+`, `-` หรือ `@` ถูกกันไม่ให้กลายเป็นสูตร |
 
-Excel และ CSV มีเฉพาะในเบราว์เซอร์ micro-report และ CLI `report-render` ยังส่งออกได้แค่ PDF
+**Excel ฝั่ง server (เพิ่ม 2026-12-04, carmen-backstage `d92e805a`, micro-report `2dda42e`, backend `d7fcd7893`)** `report-render <report> <data.json> -o out.xlsx --format xlsx` เขียน workbook สองชีต: layout ของรายงาน (`addLayoutSheet` ตาราง layout เดียวกับ Export Excel ในเบราว์เซอร์) และข้อมูล (`addDataSheet`) ไม่อ่านฟอนต์ และชื่อชีตมาจากข้อความ locale ของ CLI (`excelLayoutSheet`, `excelDataSheet`) `--format` รับแค่ `pdf` (ค่าเริ่มต้น) หรือ `xlsx`
 
-## 7. พฤติกรรมของ engine และการพิมพ์ (เพิ่ม 2026-12-02 → 2026-12-03)
+| ชั้น | Endpoint | พฤติกรรม |
+|---|---|---|
+| Backstage gateway | `POST /api/:bu_code/reports/export-excel` body `{ template_id, filters }` | ส่งไบต์จาก micro-report ต่อโดยไม่แปลง ตั้ง `Content-Disposition`, `X-Row-Count` และ `Access-Control-Expose-Headers: Content-Disposition, X-Row-Count` เพื่อให้ SPA ข้าม origin อ่านได้ ชื่อไฟล์สำรอง `export.xlsx` 400 เมื่อ export เทมเพลตไม่ได้ |
+| micro-report | `POST /api/:buCode/report/export-excel` | `ExportExcel`: โหลดเทมเพลต **เฉพาะเทมเพลต list ของ Carmen Report Designer** (`IsDesigner()` และ `template_type = list` ไม่เช่นนั้น `ErrExcelNotSupported` → 400) ต้องมี **`allow_run`** (ไม่ใช่ `allow_export` และไม่ต้องมี Export XML เทมเพลตที่ปิด run ตอบ `REPORT_TEMPLATE_UNAVAILABLE` `run_disabled` ตามปกติ) สร้างแถวและพารามิเตอร์เหมือนการพิมพ์ PDF แล้ว render ด้วย format `xlsx` และตรวจว่าผลลัพธ์ขึ้นต้นด้วย zip magic `PK\x03\x04` ชื่อไฟล์ `<slug>_<yyyyMMdd_HHmmss ICT>.xlsx` header `X-Row-Count` = จำนวนแถวหลัก |
+| รายการเทมเพลต | `has_excel` ต่อเทมเพลต | `true` สำหรับเทมเพลต list แบบ designer ที่เปิด `allow_run` เพื่อให้ client แสดงปุ่มได้ |
+
+Excel ของเทมเพลต **form**, เทมเพลต FastReport หรือเทมเพลตที่ปิด `allow_run` ไม่มีฝั่ง server การ deploy ต้อง build `report-render` ที่ vendor ใน micro-report ใหม่จาก `d92e805a` ขึ้นไป (micro-report `25f6c3c`) binary เก่าไม่รับ `--format`
+
+### 6.7 ค่าตั้งของ element ที่เพิ่ม 2026-12-04
+
+| ค่าตั้ง (แผง property) | ใช้กับ | พฤติกรรม |
+|---|---|---|
+| **Grow to band bottom** (`growToBottom`, `<Extra>`; FastReport `GrowToBottom`) | element ทุกชนิด | เมื่อ band ขยาย (ข้อความของข้างเคียงขึ้นบรรทัดใหม่) element จะถูกยืดลงถึงความสูงของ band ที่จัดวางแล้ว cell ในแถวเดียวกันจึงสูงเท่ากัน element ที่ถึงขอบล่างอยู่แล้วไม่เปลี่ยน เมื่อ band ถูกแบ่งข้ามหน้า แต่ละส่วนจะปรับ cell ที่ยืดให้พอดีความสูงของส่วนนั้น cell ที่เริ่มต่ำกว่าส่วนนั้นคงความสูงเดิม |
+| **Move down when above grows** (`shiftMode`, `<Extra>`; FastReport `ShiftMode`) | element ทุกชนิด | `Always` (ค่าเริ่มต้น เมื่อไม่ตั้ง): เลื่อนลงตามการขยายของ element ที่อยู่เหนือ `Never`: อยู่ที่เดิมตามที่ออกแบบ `Only when directly below` (`whenOverlapped`): เลื่อนเฉพาะเมื่อซ้อนทับ element ที่ขยายในแนวนอน ใช้กับ element ที่เริ่มต่ำกว่าขอบล่างเดิมของ element ที่ขยาย |
+| **ขอบของ conditional format** | element ข้อความและ rectangle | conditional format ตั้งขอบรายด้านได้ (บน / ล่าง / ซ้าย / ขวา, style และสี; "none" เอาขอบนั้นออกเพื่อให้เห็นขอบของ element เอง) ด้านที่ format ไม่ตั้งคงขอบของ element เอง format หลังชนะ เฉพาะข้อความและ rectangle ที่พิมพ์ขอบ จึงมีแถวนี้เฉพาะสองชนิดนี้ |
+| **ตาราง cell** vertical align, ขอบ, word wrap | cell ของตาราง | PDF อ่านค่าเหล่านี้แล้ว vertical align `top` / `bottom` / กลาง (ค่าเริ่มต้น) ขอบของ cell วาดทับเส้น grid word wrap ค่าเริ่มต้น **เปิด** เมื่อไม่ตั้ง และมีแต่ `false` ที่ระบุชัดเท่านั้นที่ให้ข้อความอยู่บรรทัดเดียว preview และแผงตรงกัน (สวิตช์ค่าเริ่มต้นแสดงเปิด cell ใหม่สร้างด้วยค่าเปิด) |
+| **การผูกข้อมูลของ chart** | chart | **Category field** แปลงแต่ละค่าที่ไม่ซ้ำของฟิลด์ (ตามลำดับที่ปรากฏครั้งแรก) เป็นหนึ่ง category ทุก series มี **Value field** และ **Aggregate** (Sum, Count, Average, Min, Max; ไม่ตั้ง = Sum) category field ว่าง = ข้อมูลคงที่แบบเดิม แก้เป็น **Categories** และ **Values** คั่นด้วยจุลภาค เพิ่มและลบ series ได้ (เหลืออย่างน้อยหนึ่ง) aggregate ตามความหมายของ Sum / Avg / Min / Max / Count ใน formula engine: `Count` ที่ไม่มี value field นับแถว ถ้ามีนับค่าที่ไม่ใช่ null ค่าที่ไม่ใช่ตัวเลขถูกข้าม bucket ว่างเป็น 0 |
+
+`growToBottom` และ `shiftMode` เก็บเป็น key `<Extra>` `report-render` รุ่นเก่าจึงเพิกเฉยแทนที่จะล้มเหลว chart จะ "ผูก" เมื่อตั้ง `categoryField` และอย่างน้อยหนึ่ง series มี value field หรือเป็น count engine ผูกจากแถวของ data band ก่อนวาด ทั้งใน micro-report ด้วย (carmen-backstage `229021e2`, `fc5ac046`, `971e088d`)
+
+## 7. พฤติกรรมของ engine และการพิมพ์ (เพิ่ม 2026-12-02 → 2026-12-04)
 
 ทั้งหมดนี้อยู่ใน engine ที่ใช้ร่วมกัน จึงมีผลทั้งกับ preview ของ designer และกับการพิมพ์ผ่าน micro-report เมื่อ micro-report นำ `report-render` ที่ build ใหม่มาใช้แล้ว (micro-report `0d68f08`…`c798120`)
 
@@ -170,10 +190,12 @@ Excel และ CSV มีเฉพาะในเบราว์เซอร์
 | หลาย data band | data band ทุกตัวพิมพ์ตามลำดับ band แต่ละตัววน source ของตัวเอง group header เป็นของ data band ตัวถัดลงไป ส่วน group footer และ detail band เป็นของ data band ก่อนหน้า `RowNumber` / `AbsRowNumber` นับในแถวของแต่ละ band report footer เห็นแถวของ data band แรก data band ที่ผูก source ที่ template ไม่ได้ประกาศจะถูกข้าม |
 | group ซ้อนหลายชั้น | `groupExpression` ที่ไม่ซ้ำกันแต่ละตัวคือหนึ่งชั้น เรียงตามลำดับ band มี header และ footer ต่อชั้น คีย์ group และคีย์เรียงเป็นชื่อ field หรือ `=สูตร` ได้ |
 | หลายคอลัมน์ | data, detail และ group band ไหลเป็นคอลัมน์ band อื่นเต็มความกว้าง |
-| ตาราง | แตกข้ามหน้าที่ขอบแถวและพิมพ์แถวหัวซ้ำ cell ยังไม่อ่าน vertical align, กรอบ และการตัดคำ |
-| Conditional format | ใช้สีพื้น, สีฟอนต์, ตัวหนา, ตัวเอน และขีดเส้นใต้ กรอบเก็บไว้แต่ไม่วาด |
+| ตาราง | แตกข้ามหน้าที่ขอบแถวและพิมพ์แถวหัวซ้ำ cell พิมพ์ vertical align, กรอบ และการตัดคำ (ตั้งแต่ 2026-12-04, §6.7) |
+| Conditional format | ใช้สีพื้น, สีฟอนต์, ตัวหนา, ตัวเอน, ขีดเส้นใต้ และตั้งแต่ 2026-12-04 รวมกรอบรายด้าน (element ข้อความและ rectangle; §6.7) |
 | การวาด | vertical align, ขีดเส้นใต้ และกรอบของข้อความ; การหมุน; สี่เหลี่ยมมุมมน; เส้นประ/จุด; image fit (contain / cover / fill); ระดับแก้ผิดของ QR L/M/Q/H |
 | Subreport | รายงานลูกพิมพ์หนึ่งครั้งต่อแถวของ parent และต่อหน้าถัดไปที่ขอบแถวของลูก ลึกได้ชั้นเดียว (subreport ซ้อนพิมพ์ว่าง) ไม่เกิน 5000 แถวต่อ instance ("N more rows not printed") micro-report ใส่ template และแถวของลูกไว้ใต้ `__subreports` ใน `data.json` |
+| การปัดเศษ | `Round`, `Format` และ number mask ปัดครึ่ง **ออกจากศูนย์** หลังลดค่าเหลือ 15 หลักนัยสำคัญก่อน เหมือน .NET Framework และ Excel: `1.005` → `1.01`, `-2.5` → `-3` (แค่ `toFixed` พิมพ์ `1.00`) ค่าขนาด 1e15 ขึ้นไปและค่าที่ไม่ finite กลับไปใช้ `toFixed` (carmen-backstage `2b88cc36`) |
+| ผลรวม | `Sum`, `Avg` และ `RunningSum` (formula engine, renderer, chart และ crosstab) บวกแบบ `decimal` ของ C#: ลดแต่ละค่าเหลือ 15 หลักนัยสำคัญแล้วบวกเป็นจำนวนเต็มของตำแหน่งทศนิยมที่เล็กที่สุด `0.1 + 0.2` จึงได้ `0.3` พอดี และ `5.10 + -5.10` ได้ `0` พอดี (เงื่อนไขอย่าง `Sum(...) == 0` เป็นจริง) ค่ารูปแบบ exponent, ทศนิยมเกิน 9 ตำแหน่ง หรือผลรวมเกิน 2^53 กลับไปบวกแบบ float (carmen-backstage `40d62eff`) |
 | Overlay | วาดทุกหน้า กึ่งกลาง ย่อให้พอดี ตามค่า opacity ที่ตั้ง |
 | ฟังก์ชันวันที่ | `Now`, `Today`, `Date(y,m,d)`, `ToDate(text, mask?)`, `Year` / `Month` / `Day` / `Hour` / `Minute` / `Second` / `DayOfWeek`, `AddDays` / `AddMonths` / `AddYears`, `DateDiff` วันที่ในฟังก์ชันข้อความพิมพ์เป็นข้อความวันที่ การ `+` / `-` กับวันที่ได้ค่าว่าง (ใช้ `AddDays` / `DateDiff` แทน) |
 | Mask วันที่ | `yyyy yy bbbb bb` (`bbbb` = ปีพุทธศักราช), `MMMM MMM MM M dddd ddd dd d HH H hh h mm ss tt`; `[th]` / `[en]` เลือกภาษาของชื่อเดือน ชื่อวัน และ AM/PM; `'…'` เป็นข้อความตรงตัว; วันที่เกินช่วงถูกปฏิเสธ |
@@ -212,6 +234,12 @@ Excel และ CSV มีเฉพาะในเบราว์เซอร์
 | Format แบบ Currency / Percent / Custom | mask ตัวเลข (th-TH เมื่อ `UseLocale`) |
 | Mask วันที่ | คงแบบ th-TH (`yyyy` → `bbbb`, ชื่อเดือนและวันภาษาไทย) |
 | `KeepTogether` ของ GroupHeader, `CanShrink`, `PrintOnBottom` ของ ReportSummary | ค่าตั้งใน §6.3 |
+| `DataHeaderBand` ที่ `KeepWithData="true"` | group header ได้ `keepTogether` จึงไม่ถูกทิ้งไว้โดดเดี่ยวที่ท้ายหน้า |
+| `ShiftMode` (`Never`, `WhenOverlapped`) และ `GrowToBottom` | ค่าตั้งของ element ใน §6.7 |
+| ฟิลด์ตัวเลขข้าง `+` (print service ส่ง NUMERIC ของ Postgres เป็นข้อความ) | ห่อด้วย `ToNumber` `[X.NetAmt] + [X.Discount]` จึงบวกกันแทนการต่อข้อความ เว้นแต่อีกข้างเป็นข้อความ |
+| คอลัมน์จำนวนเต็ม, `[Row#]`, count และ Sum/Min/Max ของคอลัมน์จำนวนเต็ม | ถือเป็นจำนวนเต็ม: ต่อกับข้อความแล้วพิมพ์ไม่มีศูนย์ทศนิยม, `ToString()` เป็นข้อความธรรมดา และคอลัมน์จำนวนเต็มข้าง `+` ถูกห่อด้วย `ToNumber` |
+| `<Total Name="Sum_X"` / `"Group_X"` ที่ `Expression="0"` ซึ่ง micro-report เขียนทับเป็นผลรวมของคอลัมน์ X | เชื่อเป็นผลรวมที่แน่นอนเมื่อ X เป็นคอลัมน์ของ main source, `Sum_` อยู่ใน report summary และ `Group_` อยู่ใน group footer เดียว ไม่เช่นนั้นยังเตือน |
+| number mask บนฟิลด์ตัวเลข, `ToLower` / `ToUpper` / `Trim` บนข้อความ และคำแปลใดที่ผลต่างจาก C# ไม่ได้ | แปลเงียบ ๆ: เป็นบันทึก **info** ไม่ใช่บันทึก "Check it" (จัดประเภทตามชนิดของ operand ไม่ใช่ตามข้อความสูตร) |
 | คำเตือนของตัวแปลง | เขียนลง `report.reviewNotes` และแสดงในแผง Check |
 
 ที่ยังไม่แปลง: object Table, Barcode, Matrix และ Subreport, `StartNewPage` ของ data band และ method วันที่ของ C#
@@ -227,14 +255,20 @@ Excel และ CSV มีเฉพาะในเบราว์เซอร์
 | สำเนา v2 ที่แปลงก่อน 2026-12-03 | ไม่มี QR และตราแก้ไข และไม่มี Shrink to Fit, Can shrink หรือ Keep group together จาก FRX ต้องแปลงใหม่หรือตั้งค่าเอง |
 | Subreport ที่เลือกแค่ report | ไม่พิมพ์อะไรจนกว่าจะตั้งทั้ง master field และ child field |
 | Subreport ซ้อนใน subreport | ตัวในพิมพ์ว่าง |
-| ต้องการ Excel หรือ CSV จากการพิมพ์ฝั่ง server | ยังไม่มี micro-report render ได้แค่ PDF |
+| ต้องการ Excel จากการพิมพ์ฝั่ง server | ใช้ได้กับเทมเพลต **list** แบบ designer ที่เปิด `allow_run` (§6.6) เทมเพลต form, FastReport และเทมเพลตที่ปิด run ถูกปฏิเสธ (400 / `run_disabled`) |
+| ต้องการ CSV จากเทมเพลต designer ฝั่ง server | designer ไม่มี: CSV คือเส้นทาง Export XML แยกต่างหาก (`allow_export` + Export XML) และการส่งออก CSV ในเบราว์เซอร์ |
+| ส่งออก Excel บน server ที่ `report-render` เก่า | ยังไม่ได้ตรวจกับ binary เก่า: มันเก่ากว่า `--format` จึงคาดว่า run จะล้มเหลว (ข้อผิดพลาด render, §5 `REPORT_RENDER_FAILED`) ให้ deploy micro-report ใหม่พร้อม CLI ที่ vendor ใหม่ |
+| ผลรวมที่เหลือเศษ float (เช่น `0.30000000000000004`) | ไม่เกิดกับ `Sum` / `Avg` / `RunningSum` อีก: บวกแบบทศนิยม (§7) |
 | หลาย data band กับการส่งออกแบบ data only | คอลัมน์มาจาก data band แรก แถวของ band อื่นถูกจัดลงคอลัมน์เหล่านั้น |
 
 ## 9. แหล่งข้อมูลอ้างอิง
 
+- **หมายเหตุ path (แยก plugin 2026-12-04):** path ใน bullet ถัดไปที่ขึ้นต้น `src/pages/`, `src/utils/` หรือ `src/carmenReportDesigner/` ตอนนี้คือ `pages/`, `utils/` และ `carmenReportDesigner/` ภายใน `../carmen-backstage-plugin-reporting/` ([Plugin Architecture](/th/backstage/plugins/architecture) §7) สคริปต์ของ host (`scripts/build-report-render.ts`, `scripts/check-report-engine.ts`) ยังอยู่ใน carmen-backstage path ของไฟล์ที่ไม่ได้ระบุที่นี่ยังไม่ได้ตรวจซ้ำหลังย้าย
 - `../carmen-backstage/src/pages/ReportTemplateEdit.tsx`, `src/pages/reportTemplates/{CarmenReportDesignerOverlay,templateFormat}.tsx`, `src/utils/designerReport.ts`, `src/carmenReportDesigner/` (engine, `convert/frx`, `cli/report-render.ts`, `utils/{validateReport,formulaCatalog,exportGrid}.ts`, `engine/{params,subreports,fontFamilies,overlay}.ts`, `lib/components/PropertyPanel/{BandConditions,TextEditorDialog,SubreportProperties}.tsx`)
 - `../carmen-backstage/docs/report-designer/fastreport-gap-matrix.md` (เทียบความสามารถกับ FastReport ทีละข้อ ตรวจซ้ำ 2026-12-03)
 - `../carmen-backstage/docs/superpowers/specs/2026-11-30-report-designer-xml-format-design.md`, `2026-11-30-report-designer-in-tree-design.md`, `designer-preview-sample-data-design.md` และ spec ของ 2026-12-02 / 2026-12-03 (`report-qr-revision`, `report-excel-layout-csv`, `report-validate-panel`, `report-expression-tree`, `report-band-conditions-ui`, `report-shrink-bottom-keepgroup`, `report-text-auto-shrink`, `report-engine-date-functions`, `report-designer-honest-settings`)
 - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/report-template/` (`contentMatchesFormat`, `SNAPSHOT_FIELDS`); migration `20261130100000_report_template_format`
 - `../micro-report/` — การแยกเส้นทาง render ของ designer, `designer-sources`, `service/designer_params.go` (`reportParams`), `service/designer_render.go`, `service/template_report_revision.go` (`revisionStamp`), `report-render/` ที่ vendor ไว้
 - [Report Templates](/th/backstage/report-templates), [Data Model](/th/backstage/report-templates/data-model), [XML Spec](/th/backstage/report-templates/xml-spec), [UI Screens](/th/backstage/report-templates/ui-screens)
+- การเปลี่ยนแปลง Excel และการปัดเศษ/ผลรวม: carmen-backstage `d92e805a`, `2b88cc36`, `40d62eff`; ค่าตั้ง element `0b17e686`, `8350e44a`, `d99eb3b8`, `4fd072da`, `e4311588`, `ba016042`; ตัวแปลง FRX `e8a37418`, `e05dee86`, `028ce734`, `d982265e`, `4b7c1af8`, `42d199b3`, `4d8ff9a4`; gap matrix `docs/report-designer/fastreport-gap-matrix.md` (`95670030`)
+- micro-report `controller/report_controller.go` (`exportExcel`), `service/designer_render.go` (`ExportExcel`, `designerListInput`), `service/render/designer_renderer.go` (`FormatXLSX`); backend gateway `apps/backend-gateway/src/application/reports/reports.{controller,service}.ts` (`export-excel`, commit `d7fcd7893`)

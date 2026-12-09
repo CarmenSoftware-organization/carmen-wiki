@@ -2,7 +2,7 @@
 title: Report Template — Data Model
 description: tb_report_template and tb_report_template_version: dialog/content/export XML, EN/TH names, source binding, BU and costing-method scope, run/export switches, template_type, is_default, printed revision and doc_version.
 published: true
-date: 2026-12-02T12:19:10.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, data-model
 editor: markdown
 dateCreated: 2026-05-19T18:30:00.000Z
@@ -62,7 +62,7 @@ One row per report or print template. The field table below follows the Prisma d
 | `calculation_methods` | `enum_calculation_method[]` | No | `[]` | Costing methods the template supports: `average`, `fifo`, `average_per_location`. Empty = supports every method. micro-report refuses a run for a business unit whose method is not listed (`calculation_method_unsupported`); form templates are exempt. The SPA clears it for `template_type = "form"` |
 | **— Run / export switches —** | | | | |
 | `allow_run` | `Boolean` | No | `true` | Shows the Run Report button. The interactive run of a `list` template is refused when `false` (micro-report `run_disabled`); schedules are not affected (only the web caller is checked). Not sent for form templates |
-| `allow_export` | `Boolean` | No | `false` | Shows the Export data button; micro-report refuses the export endpoint when `false` (`export_disabled`). `has_export` in the BU template list is true only when `allow_export` is on **and** `export_xml` is non-blank |
+| `allow_export` | `Boolean` | No | `false` | Shows the Export data button; micro-report refuses the export endpoint when `false` (`export_disabled`). `has_export` in the BU template list is true only when `allow_export` is on **and** `export_xml` is non-blank. Excel export of a designer list template is a separate path and is gated by `allow_run`, not `allow_export`: the list's `has_excel` is true for `template_format = carmen_report_designer`, `template_type = list` and `allow_run` on ([Report Designer](/en/backstage/report-templates/report-designer) §6.6) |
 | **— Lifecycle —** | | | | |
 | `is_standard` | `Boolean` | No | `true` | Marks the template as a standard (system-provided) template. Standard templates are typically read-only for end operators |
 | `is_default` | `Boolean` | No | `false` | **New 2026-07-23.** Meaningful only for `template_type = "form"`: the one live template per `report_group` used when a business unit hasn't chosen one. Enforced by the partial unique index below, not just application logic — this is the column that absorbed `tb_print_template_mapping.is_default` when that table was dropped |

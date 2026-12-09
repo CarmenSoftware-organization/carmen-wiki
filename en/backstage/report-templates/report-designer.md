@@ -1,8 +1,8 @@
 ---
 title: Report Template — Report Designer
-description: The Carmen Report Designer — template_format and its lock, the designer overlay, CarmenReport XML, editing features (Check panel, band settings, exports), engine print behaviour, QR link and revision stamp.
+description: The Carmen Report Designer — template_format lock, designer overlay, CarmenReport XML, editing features (Check panel, band/element settings, chart binding), engine print behaviour, server-side PDF and Excel, QR link and revision.
 published: true
-date: 2026-12-04T02:30:00.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, report-designer
 editor: markdown
 dateCreated: 2026-12-02T12:19:10.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-12-02T12:19:10.000Z
 # Report Template — Report Designer
 
 > **At a Glance**
-> **Formats:** `fastreport` (`.frx` XML) · `carmen_report_designer` (`<CarmenReport>` XML) — column `template_format`, chosen on create, then locked &nbsp;·&nbsp; **Editor:** full-screen `CarmenReportDesignerOverlay`, lazy-loaded from `src/carmenReportDesigner/` (pure TypeScript engine) &nbsp;·&nbsp; **Data sources:** `POST api-system/report-templates/designer-sources?bu_code=` (`report_template.read`) &nbsp;·&nbsp; **Render:** micro-report → `report-render` Node CLI → PDF on micro-file
+> **Formats:** `fastreport` (`.frx` XML) · `carmen_report_designer` (`<CarmenReport>` XML) — column `template_format`, chosen on create, then locked &nbsp;·&nbsp; **Editor:** full-screen `CarmenReportDesignerOverlay`, lazy-loaded from `carmenReportDesigner/` (pure TypeScript engine; inside the **reporting plugin** since 2026-12-04, `../carmen-backstage-plugin-reporting/carmenReportDesigner/`, mounted at `src/plugins/reporting/carmenReportDesigner/`; earlier `src/carmenReportDesigner/`) &nbsp;·&nbsp; **Data sources:** `POST api-system/report-templates/designer-sources?bu_code=` (`report_template.read`) &nbsp;·&nbsp; **Render:** micro-report → `report-render` Node CLI → PDF on micro-file
 
 ## 1. Overview
 
@@ -84,7 +84,7 @@ See [XML Spec §3.4](/en/backstage/report-templates/xml-spec) for how this sits 
 | Dispatch | `IsDesigner()` on the template routes it to the designer renderer instead of FastReport |
 | Data | List templates: query rows go to the `role="main"` source. Parameters: `Param.<dialog control>` plus `Report.QrLink`, `Report.Revision` (§7.1), and 13 BU keys — `BU.Code`, `BU.Name`, `BU.HotelName`, `BU.HotelAddress`, `BU.HotelTel`, `BU.HotelEmail`, `BU.CompanyName`, `BU.CompanyAddress`, `BU.CompanyTel`, `BU.CompanyEmail`, `BU.TaxNo`, `BU.BranchNo`, `BU.Logo` (data URI) |
 | Renderer | `report-render` Node CLI (`REPORT_RENDER_BIN`), time zone the BU's or Asia/Bangkok, locale `th`, fonts from the 9-family catalogue (§6.4) |
-| Output | PDF stored on micro-file; link valid 1 h, file kept 720 h |
+| Output | PDF stored on micro-file; link valid 1 h, file kept 720 h. **Excel (list templates only, since 2026-12-04):** the same CLI run with `--format xlsx` returns the workbook bytes in the response (no micro-file); see §6.6 |
 | Designer data | `POST /api/:buCode/report/designer-sources` (proxied by the Backstage gateway) returns the sources the designer opens with |
 
 | Error | HTTP | When |
@@ -159,9 +159,29 @@ Ctrl/⌘+X cuts, Ctrl/⌘+A selects every element on the open page, and the arro
 | Export Excel (data only) | Sheet "Data": data-band rows with headers taken from the best-aligned header band. Long digit strings stay text. Currency text such as `฿1,234.50` or `1,234.50 บาท` is read as a number |
 | Export CSV | Data-band rows, UTF-8 with BOM, CRLF line ends. Cells starting with `=`, `+`, `-` or `@` are guarded against formula injection |
 
-Excel and CSV exist only in the browser. micro-report and the `report-render` CLI still produce PDF only.
+**Server-side Excel (added 2026-12-04, carmen-backstage `d92e805a`, micro-report `2dda42e`, backend `d7fcd7893`).** `report-render <report> <data.json> -o out.xlsx --format xlsx` writes a workbook with two sheets, the report layout (`addLayoutSheet`, the same layout grid as the browser's Export Excel) and the data (`addDataSheet`). It reads no fonts, and the sheet names come from the CLI's locale strings (`excelLayoutSheet`, `excelDataSheet`). `--format` accepts only `pdf` (default) or `xlsx`.
 
-## 7. Engine and print behaviour (added 2026-12-02 → 2026-12-03)
+| Layer | Endpoint | Behaviour |
+|---|---|---|
+| Backstage gateway | `POST /api/:bu_code/reports/export-excel` body `{ template_id, filters }` | Passes the bytes through untouched from micro-report; sets `Content-Disposition`, `X-Row-Count` and `Access-Control-Expose-Headers: Content-Disposition, X-Row-Count` so a cross-origin SPA can read them. Fallback file name `export.xlsx`. 400 when the template cannot be exported |
+| micro-report | `POST /api/:buCode/report/export-excel` | `ExportExcel`: loads the template, **only a Carmen Report Designer list template** (`IsDesigner()` and `template_type = list`, else `ErrExcelNotSupported` → 400), requires **`allow_run`** (not `allow_export`, and no Export XML is needed; a run-disabled template answers the usual `REPORT_TEMPLATE_UNAVAILABLE` `run_disabled`), builds the same rows and parameters as a PDF print, renders with format `xlsx`, checks the output starts with the zip magic `PK\x03\x04`. File name `<slug>_<yyyyMMdd_HHmmss ICT>.xlsx`, header `X-Row-Count` = number of main rows |
+| Template list | `has_excel` per template | `true` for designer list templates with `allow_run` on, so a client can show the button |
+
+Excel for a **form** template, a FastReport template, or a template with `allow_run` off is not available server-side. A deploy needs micro-report's vendored `report-render` rebuilt from `d92e805a` or later (micro-report `25f6c3c`); an older binary rejects `--format`.
+
+### 6.7 Element settings added 2026-12-04
+
+| Setting (property panel) | Applies to | Behaviour |
+|---|---|---|
+| **Grow to band bottom** (`growToBottom`, `<Extra>`; FastReport `GrowToBottom`) | Any element | When the band grows (a neighbour's text wraps), the element is stretched down to the band's laid-out height, so cells of one row keep one height. An element already reaching the bottom is unchanged. When a band is split across pages each part fits its stretched cells to that part's height; a cell that starts below the part keeps its own height |
+| **Move down when above grows** (`shiftMode`, `<Extra>`; FastReport `ShiftMode`) | Any element | `Always` (default, unset): moves down with growth of an element above it. `Never`: stays where designed. `Only when directly below` (`whenOverlapped`): moves only if it overlaps the grown element horizontally. Applies to elements that started below the grown element's old bottom |
+| **Conditional format borders** | Text and rectangle elements | A conditional format now sets a border per edge (top / bottom / left / right, style and colour, "none" removes the edge so the element's own one shows). An edge a format leaves unset keeps the element's own; later formats win. Only text and rectangle print borders, so only they get the rows |
+| **Table cell** vertical align, borders, word wrap | Table cells | The PDF now honours them. Vertical align `top` / `bottom` / middle (default); the cell's own borders are drawn over the grid line; word wrap defaults to **on** when unset and only an explicit `false` keeps text on its own lines. The preview and the panel match (the default switch shows on, new cells are created with it on) |
+| **Chart data binding** | Chart | **Category field** turns each distinct value of a field (first appearance order) into a category; every series has a **Value field** and an **Aggregate** (Sum, Count, Average, Min, Max; unset = Sum). Blank category field = the old fixed data, edited as comma-separated **Categories** and **Values**. Series can be added and removed (at least one stays). Aggregates follow the formula engine's Sum / Avg / Min / Max / Count: `Count` with no value field counts rows, with one counts non-null values; non-numeric values are skipped; an empty bucket is 0 |
+
+Both `growToBottom` and `shiftMode` are stored as `<Extra>` keys, so an older `report-render` ignores them. A chart is "bound" when `categoryField` is set and at least one series has a value field or counts; the engine binds it from the data band's rows before drawing, in micro-report as well (carmen-backstage `229021e2`, `fc5ac046`, `971e088d`).
+
+## 7. Engine and print behaviour (added 2026-12-02 → 2026-12-04)
 
 These run in the shared engine, so they apply to the designer preview and to micro-report prints once micro-report vendors a rebuilt `report-render` (micro-report `0d68f08`…`c798120`).
 
@@ -170,10 +190,12 @@ These run in the shared engine, so they apply to the designer preview and to mic
 | Multiple data bands | Every data band prints, in band order, each over its own source. A group header belongs to the next data band below it; group footers and detail bands belong to the data band before them. `RowNumber` / `AbsRowNumber` count within each band's own rows. The report footer sees the first data band's rows. A data band bound to a source the template does not declare is ignored |
 | Nested groups | Each distinct `groupExpression` is one level, in band order, with a header and footer per level. Group and sort keys can be field names or `=formulas` |
 | Multi-column | Data, detail and group bands flow into columns; other bands span the full width |
-| Tables | Split across pages at row boundaries and repeat the header row. Cells still ignore vertical align, borders and word wrap |
-| Conditional formats | Apply background, font colour, bold, italic and underline. Borders are stored but not drawn |
+| Tables | Split across pages at row boundaries and repeat the header row. Cells print vertical align, borders and word wrap (since 2026-12-04, §6.7) |
+| Conditional formats | Apply background, font colour, bold, italic, underline and, since 2026-12-04, borders per edge (text and rectangle elements; §6.7) |
 | Drawing | Text vertical align, underline and borders; rotation; rounded rectangles; dashed/dotted lines; image fit (contain / cover / fill); QR error level L/M/Q/H |
 | Subreports | The child report prints once per parent row and continues on the next page at child-row boundaries. One level only (a nested subreport prints empty). At most 5000 rows per instance ("N more rows not printed"). micro-report puts child templates and rows under `__subreports` in `data.json` |
+| Rounding | `Round`, `Format` and number masks round a half **away from zero** after first reducing the value to 15 significant digits, like .NET Framework and Excel: `1.005` → `1.01`, `-2.5` → `-3` (`toFixed` alone printed `1.00`). Magnitudes of 1e15 and above, and non-finite values, fall back to `toFixed` (carmen-backstage `2b88cc36`) |
+| Sums | `Sum`, `Avg` and `RunningSum` (formula engine, renderer, chart and crosstab) add like C# `decimal`: each value reduced to 15 significant digits, then summed as whole numbers of the smallest decimal place, so `0.1 + 0.2` is exactly `0.3` and `5.10 + -5.10` is exactly `0` (a condition such as `Sum(...) == 0` holds). Values in exponent form, more than 9 decimals, or a total past 2^53 fall back to float addition (carmen-backstage `40d62eff`) |
 | Overlay | Drawn on every page, centred, scaled to fit, at the set opacity |
 | Date functions | `Now`, `Today`, `Date(y,m,d)`, `ToDate(text, mask?)`, `Year` / `Month` / `Day` / `Hour` / `Minute` / `Second` / `DayOfWeek`, `AddDays` / `AddMonths` / `AddYears`, `DateDiff`. Dates inside text functions print as date text; `+` / `-` on dates gives blank (use `AddDays` / `DateDiff`) |
 | Date masks | `yyyy yy bbbb bb` (`bbbb` = Buddhist year), `MMMM MMM MM M dddd ddd dd d HH H hh h mm ss tt`; `[th]` / `[en]` picks the language of month, day and AM/PM names; `'…'` is literal text; out-of-range dates are rejected |
@@ -212,6 +234,12 @@ FastReport prints get a record QR code and a revision stamp injected by micro-re
 | Currency / Percent / Custom formats | Number masks (th-TH when `UseLocale`) |
 | Date masks | Kept th-TH (`yyyy` → `bbbb`, Thai month and day names) |
 | GroupHeader `KeepTogether`, `CanShrink`, ReportSummary `PrintOnBottom` | The settings in §6.3 |
+| `DataHeaderBand` with `KeepWithData="true"` | The group header gets `keepTogether`, so the header is not left alone at the foot of a page |
+| `ShiftMode` (`Never`, `WhenOverlapped`) and `GrowToBottom` | The element settings in §6.7 |
+| Number field next to `+` (the print service sends Postgres NUMERIC as text) | Wrapped in `ToNumber`, so `[X.NetAmt] + [X.Discount]` adds instead of joining text, unless the other side is text |
+| Integer columns, `[Row#]`, counts and Sum/Min/Max of an integer column | Typed as whole numbers: joined to text they print without decimal zeros, `ToString()` is plain text, and integer columns beside `+` are wrapped in `ToNumber` |
+| `<Total Name="Sum_X"` / `"Group_X"` with `Expression="0"` that micro-report rewrites to a sum of column X | Trusted as an exact total when X is a main-source column, `Sum_` is in the report summary and `Group_` in the only group footer; otherwise it still warns |
+| Number mask on a number field, `ToLower` / `ToUpper` / `Trim` on text, any translation that cannot differ from C# | Translated quietly: an **info** note, not a "Check it" review note (classified by operand type, not formula text) |
 | Converter warnings | Written to `report.reviewNotes` and listed in the Check panel |
 
 Still not converted: Table, Barcode, Matrix and Subreport objects, data-band `StartNewPage`, and C# date methods.
@@ -227,14 +255,20 @@ Still not converted: Table, Barcode, Matrix and Subreport objects, data-band `St
 | v2 copy converted before 2026-12-03 | Has no QR or revision stamp, and no Shrink to Fit, Can shrink or Keep group together from its FRX. Re-convert it or add the settings by hand |
 | Subreport with only a report picked | Prints nothing until both master and child fields are set |
 | Subreport inside a subreport | The inner one prints empty |
-| A server print needs Excel or CSV | Not available; micro-report renders PDF only |
+| A server print needs Excel | Available for designer **list** templates with `allow_run` on (§6.6). Form templates, FastReport templates and run-disabled templates are refused (400 / `run_disabled`) |
+| A server print needs CSV from a designer template | Not from the designer: CSV is the separate Export XML path (`allow_export` + Export XML), and the browser's own CSV export |
+| Excel export on a server with an old `report-render` | Not verified against an old binary: it predates `--format`, so the run is expected to fail (a render error, §5 `REPORT_RENDER_FAILED`). Redeploy micro-report with the vendored CLI rebuilt |
+| Total that sums to a float residue (for example `0.30000000000000004`) | No longer occurs for `Sum` / `Avg` / `RunningSum`; they add as decimals (§7) |
 | Several data bands, data-only export | Columns come from the first data band; rows of the other bands are fitted into those columns |
 
 ## 9. References
 
-- `../carmen-backstage/src/pages/ReportTemplateEdit.tsx`, `src/pages/reportTemplates/{CarmenReportDesignerOverlay,templateFormat}.tsx`, `src/utils/designerReport.ts`, `src/carmenReportDesigner/` (engine, `convert/frx`, `cli/report-render.ts`, `utils/{validateReport,formulaCatalog,exportGrid}.ts`, `engine/{params,subreports,fontFamilies,overlay}.ts`, `lib/components/PropertyPanel/{BandConditions,TextEditorDialog,SubreportProperties}.tsx`)
+- **Path note (2026-12-04 plugin split):** the paths in the next bullet that start `src/pages/`, `src/utils/` or `src/carmenReportDesigner/` are now `pages/`, `utils/` and `carmenReportDesigner/` inside `../carmen-backstage-plugin-reporting/` ([Plugin Architecture](/en/backstage/plugins/architecture) §7). Host scripts (`scripts/build-report-render.ts`, `scripts/check-report-engine.ts`) stay in carmen-backstage. Paths for files not named here were not re-checked after the move.
+- `../carmen-backstage/src/pages/ReportTemplateEdit.tsx`, `src/pages/reportTemplates/{CarmenReportDesignerOverlay,templateFormat}.tsx`, `src/utils/designerReport.ts`, `src/carmenReportDesigner/` (engine, `convert/frx`, `cli/report-render.ts`, `utils/{validateReport,formulaCatalog,exportGrid,formulaEngine}.ts`, `engine/chartData.ts`, `engine/pdf/table.ts`, `engine/{params,subreports,fontFamilies,overlay}.ts`, `lib/components/PropertyPanel/{BandConditions,TextEditorDialog,SubreportProperties}.tsx`)
 - `../carmen-backstage/docs/report-designer/fastreport-gap-matrix.md` (feature-by-feature comparison with FastReport, rechecked 2026-12-03)
 - `../carmen-backstage/docs/superpowers/specs/2026-11-30-report-designer-xml-format-design.md`, `2026-11-30-report-designer-in-tree-design.md`, `designer-preview-sample-data-design.md`, and the 2026-12-02 / 2026-12-03 specs (`report-qr-revision`, `report-excel-layout-csv`, `report-validate-panel`, `report-expression-tree`, `report-band-conditions-ui`, `report-shrink-bottom-keepgroup`, `report-text-auto-shrink`, `report-engine-date-functions`, `report-designer-honest-settings`)
 - `../carmen-turborepo-backend/apps/micro-cluster/src/cluster/report-template/` (`contentMatchesFormat`, `SNAPSHOT_FIELDS`); migration `20261130100000_report_template_format`
 - `../micro-report/` — designer render dispatch, `designer-sources`, `service/designer_params.go` (`reportParams`), `service/designer_render.go`, `service/template_report_revision.go` (`revisionStamp`), vendored `report-render/`
 - [Report Templates](/en/backstage/report-templates), [Data Model](/en/backstage/report-templates/data-model), [XML Spec](/en/backstage/report-templates/xml-spec), [UI Screens](/en/backstage/report-templates/ui-screens)
+- Excel and rounding/sum changes: carmen-backstage `d92e805a`, `2b88cc36`, `40d62eff`; element settings `0b17e686`, `8350e44a`, `d99eb3b8`, `4fd072da`, `e4311588`, `ba016042`; FRX converter `e8a37418`, `e05dee86`, `028ce734`, `d982265e`, `4b7c1af8`, `42d199b3`, `4d8ff9a4`; gap matrix `docs/report-designer/fastreport-gap-matrix.md` (`95670030`).
+- micro-report `controller/report_controller.go` (`exportExcel`), `service/designer_render.go` (`ExportExcel`, `designerListInput`), `service/render/designer_renderer.go` (`FormatXLSX`); backend gateway `apps/backend-gateway/src/application/reports/reports.{controller,service}.ts` (`export-excel`, commit `d7fcd7893`).
