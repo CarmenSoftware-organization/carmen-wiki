@@ -2,7 +2,7 @@
 title: แฟล็กฟีเจอร์ (Feature Flags)
 description: หน้าเดียวที่ตั้งการมองเห็นของทุกฟีเจอร์ (active/inactive/hide) ทั้ง Backstage และ Cluster-admin — ตั้งใจไม่มี feature key ของตัวเอง เพราะสวิตช์ที่ปิดตัวเองได้จะเปิดกลับไม่ได้
 published: true
-date: 2026-12-02T11:01:28.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, feature-flags
 editor: markdown
 dateCreated: '2026-09-05T18:14:07.000Z'
@@ -51,7 +51,7 @@ filter ของ `buildBackstageNav()` เอง (`backstageNav.ts:91-98`) ค�
 
 ทั้ง 35 คีย์ที่ `FEATURE_CATALOG` นิยามไว้ เมนูที่แต่ละตัวควบคุม และ console ที่มันสังกัด (รายละเอียดระดับฟิลด์เต็ม ๆ — `groupKey`, สถานะ default — อยู่ที่[หน้า data model](/th/backstage/feature-flags/data-model) §3):
 
-**Backstage console (31 คีย์)** — `clusters`, `business_units`, `tenant_migrations`, `tenant_seeds`, `tenant_imports`, `users`, `customers` (Organization); `licenses`, `license_feature_groups`, `license_features`, `license_intakes`, `license_ai_credit`, `license_storage_quota` (License Management); `report_templates`, `report_form_groups`, `dashboard_templates`, `news`, `broadcasts` (Content); `ai_providers` (AI); `usage_analytics`, `activity_events` (Analytics); `cronjobs` (Scheduling); `applications`, `email_settings`, `backstage_config`, `backstage_roles`, `super_admins`, `user_backstage` (Backstage); `backstage_migrations`, `sql_workbench`, `database_pools` (Database) โดย `sql_workbench` คุมแถว DB Objects (`/db-objects`) ด้วย
+**Backstage console (31 คีย์)** — `clusters`, `business_units`, `tenant_migrations`, `tenant_seeds`, `tenant_imports`, `users`, `customers` (Organization); `licenses`, `license_feature_groups`, `license_features`, `license_intakes`, `license_ai_credit`, `license_storage_quota` (License Management); `report_templates`, `report_form_groups`, `dashboard_templates`, `news`, `broadcasts` (Content); `ai_purchase_request_price_finder` (AI; เดิม `ai_providers` จนถึง 2026-12-07); `usage_analytics`, `activity_events` (Analytics); `cronjobs` (Scheduling); `applications`, `email_settings`, `backstage_config`, `backstage_roles`, `super_admins`, `user_backstage` (Backstage); `backstage_migrations`, `sql_workbench`, `database_pools` (Database) โดย `sql_workbench` คุมแถว DB Objects (`/db-objects`) ด้วย
 
 **เพิ่มตั้งแต่ 2026-10-27:** `customers` และ `license_intakes` (ค่าเริ่มต้น `active` ทั้งคู่ แต่ละตัวคุมแถวเมนูใหม่ของตัวเอง) และอีกสองคีย์ที่**ไม่ได้**คุมแถวเมนูหรือ route ใดเลย `license_ai_credit` คุมการ์ด แท็บ และฟิลด์ AI credit ที่กระจายอยู่หลายหน้า `license_storage_quota` คุมเฉพาะส่วนโควตา DB ของ storage licence (เพดาน, %, แถบ, แหล่งโควตา) ขนาด DB ที่ใช้ไปยังแสดงอยู่ ทั้งสองตัวมีค่าเริ่มต้นเป็น **`hide`** ตามที่เจ้าของสั่งเมื่อ 2026-11-19 ซึ่งเป็นข้อยกเว้นของกฎเดิม "ทุกตัวเริ่มต้นเป็น `active`" สำหรับ `license_storage_quota` นั้น `useDbQuotaOn()` ถือว่า `inactive` เท่ากับ `hide` มีเพียง `active` ที่เปิดโควตา DB
 
@@ -101,6 +101,7 @@ filter ของ `buildBackstageNav()` เอง (`backstageNav.ts:91-98`) ค�
 
 - [Backstage Config](/th/backstage/backstage-config) และ[data model](/th/backstage/backstage-config/data-model) ของมัน — ตาราง `tb_backstage_config` ที่ใช้ร่วมกันซึ่งแถวของคีย์นี้อาศัยอยู่ รวมถึงกลไกฝั่งเขียนแบบทั่วไป (การตรวจสอบ, คอลัมน์ `doc_version` ที่ไม่ถูกบังคับใช้, การแข่งกันของแถวซ้ำที่ยังไม่ถูกลบ) ที่โมดูลนี้สืบทอดมาโดยไม่เปลี่ยนแปลง
 - [Backstage Roles](/th/backstage/rbac) — permission catalog ที่ `feature_flag.manage` และ role bundle ที่ seed ไว้ทั้งสี่ตัวใน §4.1 ถูกนิยามและดูได้แบบเต็ม
+- [Plugins](/th/backstage/plugins) — สวิตช์เปิด/ปิดอีกตัว plugin ถูกเปิดหรือปิดทั้งตัวที่หน้านั้น (หลัง reload) ส่วนหน้านี้สลับรายฟีเจอร์ภายใน plugin (`active` / `inactive` / `hide`) ทั้งสองหน้าเป็นของ core และไม่มี feature key จึงไม่มีหน้าไหนซ่อนตัวเองได้
 - ทุกโมดูลอื่นในวิกินี้ — แต่ละหน้าระบุ feature key ที่ gate แถวเมนูของตัวเอง หน้านี้คือจุดที่ผู้อ่านจะได้เรียนรู้ว่าการตั้งคีย์นั้นเป็น `active`/`inactive`/`hide` ทำอะไรจริง ๆ
 
 ## 6. แหล่งอ้างอิง

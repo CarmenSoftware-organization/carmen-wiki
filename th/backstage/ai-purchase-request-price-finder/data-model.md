@@ -1,9 +1,9 @@
 ---
-title: AI Providers — Data Model
+title: AI Purchase Request Price Finder — Data Model
 description: ตาราง tb_ai_provider ใน backstage schema — คอลัมน์, index, provider หกรายการที่ seed ไว้ และวิธีที่ override Ask AI ของ business unit ใน tb_application_config ทำงานร่วมกับตารางนี้
 published: true
-date: 2026-10-29T03:30:00.000Z
-tags: book/backstage, ai-providers, data-model
+date: 2026-12-09T12:00:00.000Z
+tags: book/backstage, ai-purchase-request-price-finder, data-model
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
 ---
@@ -90,4 +90,4 @@ route ทั่วไป `/api/config/:bu_code/:key` ปฏิเสธ key `ask
 - หลัก: `packages/prisma-shared-schema-backstage/prisma/schema.prisma`, migration `20261027120000_add_ai_provider`
 - รอง: `../carmen-backstage/src/types/index.ts` (`AiProvider`, `AiProviderInput`)
 - โค้ด: `apps/micro-cluster/src/cluster/ai-provider/ai-provider.service.ts`; `apps/backend-gateway/src/config/config_ask-ai/ask-ai-resolve.ts`
-- หน้าข้างเคียง: [AI Providers](/th/backstage/ai-providers), [UI Screens](/th/backstage/ai-providers/ui-screens)
+- หน้าข้างเคียง: [AI Purchase Request Price Finder](/th/backstage/ai-purchase-request-price-finder), [UI Screens](/th/backstage/ai-purchase-request-price-finder/ui-screens)

@@ -2,7 +2,7 @@
 title: Carmen Blue Backstage
 description: Overview of the Carmen Blue Backstage admin product — entry point for the book, organized by the ungrouped Dashboard row and the SPA's own eight sidebar `groupKey` groups (nine sections in total), plus the separate cluster-admin persona.
 published: true
-date: 2026-12-02T12:20:15.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, home
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -11,6 +11,8 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 # Carmen Blue Backstage
 
 Reference manual for developers and QA engineers working on the Carmen Blue Backstage admin product — tenancy (clusters, business units and customers), licensing and storage quotas, identity and access, content delivery, analytics, scheduling, platform-wide configuration, and shared databases.
+
+**Source layout (since 2026-12-04):** Backstage is a small host plus 13 plugins, each in its own `carmen-backstage-plugin-*` repo. Module routes, permission keys and API paths are unchanged, but the screens' source now lives in the plugin repos; [Plugin Architecture](/en/backstage/plugins/architecture) §2 maps every module in this book to its plugin.
 
 The module list below reads top to bottom in the same order as the sidebar a reader just came from: the ungrouped Dashboard row, then the eight `groupKey` groups the SPA itself builds its navigation from (`../carmen-backstage/src/components/nav/backstageNav.ts`) — nine sections in total — then a final section for the cluster-admin console: a separate persona with its own nav file, not a tenth menu group.
 
@@ -78,12 +80,13 @@ The sidebar's own top row — ungrouped, above every `groupKey` group, and reach
 | [Backstage Users](/en/backstage/user-backstage) | Assigns RBAC platform roles — platform-wide or per-cluster — to existing user accounts |
 | [Super Admins](/en/backstage/super-admins) | The platform's god-mode allowlist — an add/remove roster of users who bypass every permission check |
 | [Feature Flags](/en/backstage/feature-flags) | The single screen that sets every feature's visibility (active/inactive/hide) across both the Platform and Cluster-admin consoles |
+| [Plugins](/en/backstage/plugins) | Super-admin screen to upload signed plugin zips and turn whole plugins on or off, plus the [host + 13 plugins architecture](/en/backstage/plugins/architecture) and a plugin → module map |
 
 ## 8. AI
 
 | Module | What it covers |
 |---|---|
-| [AI Providers](/en/backstage/ai-providers) | Catalog of "Ask AI" providers with the default prompt and link template the Purchase Request page uses |
+| [AI Purchase Request Price Finder](/en/backstage/ai-purchase-request-price-finder) | Catalog of "Ask AI" providers (the plugin formerly named AI Providers) with the default prompt and link template the Purchase Request page uses |
 
 ## 9. Database
 

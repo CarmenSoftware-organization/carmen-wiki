@@ -1,9 +1,9 @@
 ---
-title: AI Providers — UI Screens
-description: Walkthrough of the AI Providers list and its create/edit dialog - columns, responsive behaviour, the form sections, validation hints, delete confirmation and what is not persisted.
+title: AI Purchase Request Price Finder — UI Screens
+description: Walkthrough of the AI Purchase Request Price Finder (AI Providers) list and its create/edit dialog - columns, responsive behaviour, the form sections, validation hints, delete confirmation and what is not persisted.
 published: true
-date: 2026-10-29T03:30:00.000Z
-tags: book/backstage, ai-providers, ui-screens
+date: 2026-12-09T12:00:00.000Z
+tags: book/backstage, ai-purchase-request-price-finder, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
 ---
@@ -11,13 +11,13 @@ dateCreated: 2026-10-27T00:00:00.000Z
 # AI Providers — UI Screens
 
 > **At a Glance**
-> **Screens:** 1 list page + 1 dialog (create and edit share it) + 1 delete confirm &nbsp;·&nbsp; **Edit layout:** single scrolling dialog, four sections &nbsp;·&nbsp; **Dialogs:** `AiProviderEditDialog`, `ConfirmDialog` &nbsp;·&nbsp; **Access:** `ai_provider.read` to see; create/update/delete per button &nbsp;·&nbsp; **Persisted UI state:** none
+> **Screens:** 1 list page + 1 dialog (create and edit share it) + 1 delete confirm &nbsp;·&nbsp; **Edit layout:** single scrolling dialog, four sections &nbsp;·&nbsp; **Dialogs:** `AiProviderEditDialog`, `ConfirmDialog` &nbsp;·&nbsp; **Access:** `ai_purchase_request_price_finder.read` to see; create/update/delete per button &nbsp;·&nbsp; **Persisted UI state:** none
 
 ## 1. Overview
 
-The module is one page, `AiProviderManagement` at `/purchase-request-ai-providers`, wrapped in the usual `Layout` + `PageHeader`. There is **no search box, no filter panel, no pagination and no sort control**: the catalog is small, always loaded in full and ordered by `sort_order`. Creating and editing happen in `AiProviderEditDialog`; there are no `/new` or `/:id/edit` routes. Page title is `nav.aiProviders` ("Purchase Request AI Providers"), subtitle "Changes apply to every business unit."
+The module is one page, `AiProviderManagement` at `/ai-purchase-request-price-finder`, wrapped in the usual `Layout` + `PageHeader`. There is **no search box, no filter panel, no pagination and no sort control**: the catalog is small, always loaded in full and ordered by `sort_order`. Creating and editing happen in `AiProviderEditDialog`; there are no `/new` or `/:id/edit` routes. Page title is `nav.aiProviders` ("Purchase Request AI Providers"), subtitle "Changes apply to every business unit."
 
-## 2. `AiProviderManagement` (`/purchase-request-ai-providers`)
+## 2. `AiProviderManagement` (`/ai-purchase-request-price-finder`)
 
 ### 2.1 Layout
 
@@ -35,11 +35,11 @@ A single `Card` with a table (`TableSkeleton` while the first load runs; `ListEm
 
 ### 2.2 Header actions
 
-"Add provider" opens the dialog in create mode. Rendered only for `ai_provider.create`.
+"Add provider" opens the dialog in create mode. Rendered only for `ai_purchase_request_price_finder.create`.
 
 ### 2.3 Row actions
 
-Edit (pencil) opens the dialog with the row; Delete (trash) opens the confirm dialog. Gated by `ai_provider.update` and `ai_provider.delete` respectively. Both are disabled while a reload is running.
+Edit (pencil) opens the dialog with the row; Delete (trash) opens the confirm dialog. Gated by `ai_purchase_request_price_finder.update` and `ai_purchase_request_price_finder.delete` respectively. Both are disabled while a reload is running.
 
 ### 2.4 Delete confirmation
 
@@ -88,6 +88,6 @@ None. The page writes no `localStorage` keys, and the dialog resets every field 
 
 ## 7. References
 
-- `../carmen-backstage/src/pages/AiProviderManagement.tsx` (list), `src/pages/aiProviders/AiProviderEditDialog.tsx` (dialog; `CODE_RE`, `ICON_KEYS`, `PROMPT_MAX` at the top), `src/services/aiProviderService.ts`.
-- i18n keys: `pages.aiProviders.*` in `src/i18n/en.ts`.
-- Siblings: [AI Providers](/en/backstage/ai-providers), [Data Model](/en/backstage/ai-providers/data-model).
+- Plugin repo `../carmen-backstage-plugin-ai-purchase-request-price-finder/` (mounted at `../carmen-backstage/src/plugins/aiPurchaseRequestPriceFinder/`; these files lived under `../carmen-backstage/src/` before 2026-12-04): `pages/AiProviderManagement.tsx` (list), `pages/aiProviders/AiProviderEditDialog.tsx` (dialog; `CODE_RE`, `ICON_KEYS`, `PROMPT_MAX` at the top), `services/aiProviderService.ts`.
+- i18n keys: `pages.aiProviders.*` in the plugin's `i18n/en.ts`; the heading and sidebar label still come from the core keys `nav.aiProviders` / `nav.aiProvidersShort` in `../carmen-backstage/src/i18n/en.ts`.
+- Siblings: [AI Purchase Request Price Finder](/en/backstage/ai-purchase-request-price-finder), [Data Model](/en/backstage/ai-purchase-request-price-finder/data-model).

@@ -1,19 +1,21 @@
 ---
-title: AI Providers (ผู้ให้บริการ AI)
+title: AI Purchase Request Price Finder (ผู้ให้บริการ AI)
 description: แค็ตตาล็อกระดับแพลตฟอร์มของผู้ให้บริการ "Ask AI" (Claude, ChatGPT, Gemini ฯลฯ) พร้อม prompt เริ่มต้นและ link template ที่หน้า Purchase Request ใช้ แก้ไขได้จากหน้ารายการเดียวที่ใช้ dialog
 published: true
-date: 2026-12-02T12:40:00.000Z
-tags: book/backstage, ai-providers
+date: 2026-12-09T12:00:00.000Z
+tags: book/backstage, ai-purchase-request-price-finder
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
 ---
 
-# AI Providers (ผู้ให้บริการ AI)
+# AI Purchase Request Price Finder (ผู้ให้บริการ AI)
 
-โมดูล **AI Providers** คือแค็ตตาล็อกที่แพลตฟอร์มเป็นเจ้าของ ซึ่งอยู่เบื้องหลังปุ่ม "Ask AI" บนหน้า Purchase Request แต่ละ row คือผู้ช่วยภายนอกหนึ่งราย (Claude, ChatGPT, Gemini, DeepSeek, Grok, Google Search): ชื่อที่แสดง, ไอคอน, URL ที่ปุ่มเปิด และ **default prompt** ที่ถูกส่งหรือคัดลอกไป แค็ตตาล็อกนี้เคย hard-code อยู่ใน inventory frontend; migration `20261027120000_add_ai_provider` ย้ายมาไว้ใน `tb_ai_provider` และ seed ค่าเริ่มต้นหกรายการ เจ้าหน้าที่แพลตฟอร์มแก้ที่นี่ครั้งเดียวแล้วมีผลกับทุก business unit ขณะที่แต่ละ BU ยังเลือกเปิด/ปิด provider และ override prompt ฝั่งตัวเองได้
+> **เปลี่ยนชื่อเมื่อ 2026-12-07** โมดูลนี้เคยชื่อ **AI Providers** (route `/purchase-request-ai-providers` แล้วก่อนหน้านั้น `/ai-providers`) ตอนนี้ plugin ชื่อ **AI Purchase Request Price Finder**: route ใหม่ `/ai-purchase-request-price-finder`, plugin id และ feature key `ai_purchase_request_price_finder`, permission resource `ai_purchase_request_price_finder` (carmen-backstage `92a7cc29`, `f37935cc`; carmen-turborepo-backend `d4b8c1420`) **ข้อความบน UI ไม่เปลี่ยน**: แถวใน sidebar ยังเขียนว่า "Purchase Request" และหัวข้อหน้าเป็น "Purchase Request AI Providers" ส่วน API path `/api-system/ai-providers` และตาราง `tb_ai_provider` ยังใช้ชื่อเดิม ตอนนี้โมดูลนี้เป็น plugin ([Plugins](/th/backstage/plugins/architecture) §3)
+
+โมดูล **AI Purchase Request Price Finder** คือแค็ตตาล็อกที่แพลตฟอร์มเป็นเจ้าของ ซึ่งอยู่เบื้องหลังปุ่ม "Ask AI" บนหน้า Purchase Request แต่ละ row คือผู้ช่วยภายนอกหนึ่งราย (Claude, ChatGPT, Gemini, DeepSeek, Grok, Google Search): ชื่อที่แสดง, ไอคอน, URL ที่ปุ่มเปิด และ **default prompt** ที่ถูกส่งหรือคัดลอกไป แค็ตตาล็อกนี้เคย hard-code อยู่ใน inventory frontend; migration `20261027120000_add_ai_provider` ย้ายมาไว้ใน `tb_ai_provider` และ seed ค่าเริ่มต้นหกรายการ เจ้าหน้าที่แพลตฟอร์มแก้ที่นี่ครั้งเดียวแล้วมีผลกับทุก business unit ขณะที่แต่ละ BU ยังเลือกเปิด/ปิด provider และ override prompt ฝั่งตัวเองได้
 
 > **At a Glance**
-> **หน้าจอ:** `AiProviderManagement` (+ `AiProviderEditDialog`) &nbsp;·&nbsp; **Route:** `/purchase-request-ai-providers` (`/ai-providers` เดิม redirect มาที่นี่, `App.tsx:400`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.ai`, `permission: 'ai_provider.read'`, `feature: 'ai_providers'` (`backstageNav.ts:57`) &nbsp;·&nbsp; **Permission key:** `ai_provider.read` / `.create` / `.update` / `.delete` &nbsp;·&nbsp; **API:** `/api-system/ai-providers` &nbsp;·&nbsp; **ตาราง:** `tb_ai_provider` &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §7) ไม่ครอบคลุมการเพิ่ม แก้ไข หรือลบ
+> **หน้าจอ:** `AiProviderManagement` (+ `AiProviderEditDialog`) &nbsp;·&nbsp; **Route:** `/ai-purchase-request-price-finder` (`/purchase-request-ai-providers` และ `/ai-providers` เดิม redirect มาที่นี่ ประกาศใน `redirects` ของ manifest `plugin.ts`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.ai`, `permission: 'ai_purchase_request_price_finder.read'`, `feature: 'ai_purchase_request_price_finder'` (แถว nav ใน `plugin.ts` ของ plugin, order 10) &nbsp;·&nbsp; **Permission key:** `ai_purchase_request_price_finder.read` / `.create` / `.update` / `.delete` &nbsp;·&nbsp; **API:** `/api-system/ai-providers` &nbsp;·&nbsp; **ตาราง:** `tb_ai_provider` &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §7) ไม่ครอบคลุมการเพิ่ม แก้ไข หรือลบ
 
 ## 1. ภาพรวม
 
@@ -37,7 +39,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 
 ### 3.1 ฟิลด์ของ provider
 
-ตารางเต็มอยู่ใน [Data Model](/th/backstage/ai-providers/data-model) โดยสรุป: `code` (key ที่เปลี่ยนไม่ได้), `label`, ไอคอนแบบเลือกได้ (`icon_key` จากรายการปิด **หรือ** `icon_url` โดย URL ชนะ), `url_template`, `default_prompt`, `is_active`, `default_enabled_for_bu`, `sort_order`
+ตารางเต็มอยู่ใน [Data Model](/th/backstage/ai-purchase-request-price-finder/data-model) โดยสรุป: `code` (key ที่เปลี่ยนไม่ได้), `label`, ไอคอนแบบเลือกได้ (`icon_key` จากรายการปิด **หรือ** `icon_url` โดย URL ชนะ), `url_template`, `default_prompt`, `is_active`, `default_enabled_for_bu`, `sort_order`
 
 ### 3.2 Validation (ฝั่ง server)
 
@@ -64,15 +66,15 @@ Gate เป็นเรื่อง RBAC มาตรฐานของ backstag
 
 | ที่ไหน | การตรวจสอบ |
 |---|---|
-| Route + sidebar | `ai_provider.read` บวก feature flag `ai_providers` (สถานะเริ่มต้น `active`, `featureFlags.ts:66`) |
-| ปุ่ม "Add provider" | `<Can permission="ai_provider.create">` |
-| Edit / Delete ของแถว | `<Can permission="ai_provider.update">` / `ai_provider.delete` |
-| API อ่าน | `ai_provider.read` ผ่าน `BackstagePermissionGuard` |
+| Route + sidebar | `ai_purchase_request_price_finder.read` บวก feature flag `ai_purchase_request_price_finder` (สถานะเริ่มต้น `active` ประกาศใน `features` ของ plugin) flag เดิมชื่อ `ai_providers` จนถึง 2026-12-07; migration backend `20261207120000_rename_ai_provider_permission_to_ai_purchase_request_price_finder` ย้าย key ที่เก็บไว้ในแมป `feature_flags` เพื่อให้ค่าที่ผู้ดูแลตั้งไว้ตามไปด้วย |
+| ปุ่ม "Add provider" | `<Can permission="ai_purchase_request_price_finder.create">` |
+| Edit / Delete ของแถว | `<Can permission="ai_purchase_request_price_finder.update">` / `ai_purchase_request_price_finder.delete` |
+| API อ่าน | `ai_purchase_request_price_finder.read` ผ่าน `BackstagePermissionGuard` |
 | API create / update / delete | write key **บวก** `BackstageWidePermissionGuard` ซึ่งปฏิเสธ grant ที่จำกัดใน cluster: ผ่านได้เฉพาะ super-admin หรือ grant ระดับ backstage ทั้งระบบ (`backstage-wide-permission.guard.ts`) |
 
 การตรวจฝั่ง SPA ทั้งหมดส่ง `BACKSTAGE_SCOPED_RECORD` เพราะ record นี้ไม่ได้อยู่ใน cluster ใด
 
-**Role เริ่มต้น** (`seed.backstage-role-permission.data.ts`): Backstage Admin ถือ `ai_provider.*`; Support Manager และ Support Staff ถือแค่ `ai_provider.read` (เห็นรายการแต่ไม่เห็นปุ่ม); Security Officer ไม่ถือเลยและเจอ `<Forbidden>` ที่ route
+**Role เริ่มต้น** (`seed.backstage-role-permission.data.ts`): Backstage Admin ถือ `ai_purchase_request_price_finder.*`; Support Manager และ Support Staff ถือแค่ `ai_purchase_request_price_finder.read` (เห็นรายการแต่ไม่เห็นปุ่ม); Security Officer ไม่ถือเลยและเจอ `<Forbidden>` ที่ route
 
 ## 5. Edge Cases
 
@@ -85,17 +87,20 @@ Gate เป็นเรื่อง RBAC มาตรฐานของ backstag
 | ตั้งทั้ง `icon_url` และ `icon_key` | แสดง `icon_url`; `icon_key` ยังเก็บไว้ใน row |
 | ตั้ง `is_active` เป็น false | provider หายจากเมนูของทุก BU และจากหน้าตั้งค่า BU; override ของ BU ที่เก็บไว้ยังอยู่ |
 | Delete | Soft delete (`deleted_at`, `deleted_by_id`); row ไม่แสดงในรายการอีก |
+| Deploy backend ก่อน migration เปลี่ยนชื่อ permission หรือ deploy SPA ก่อน backend | SPA ขอ `ai_purchase_request_price_finder.read` ขณะที่แค็ตตาล็อกยังเป็น `ai_provider.read` (หรือกลับกัน) หน้าจึงได้ 403 migration ต้องรันก่อน permission seeder ไม่เช่นนั้น seeder จะสร้างชุดที่สองและทิ้งแถวเก่าเป็น orphan ที่ role ยังผูกอยู่ role ผูก permission ด้วย UUID จึงไม่มี role ไหนเสียสิทธิ์หลังเปลี่ยนชื่อ |
+| บุ๊กมาร์กเก่า | `/purchase-request-ai-providers` และ `/ai-providers` redirect ไป route ใหม่ |
 
 ## 6. หน้าย่อย
 
-- [Data Model](/th/backstage/ai-providers/data-model) - คอลัมน์ของ `tb_ai_provider`, index, row ที่ seed, รูปร่าง override ของ BU
-- [UI Screens](/th/backstage/ai-providers/ui-screens) - คอลัมน์ของรายการ, ส่วนต่าง ๆ ของ dialog แก้ไข, การยืนยันการลบ, พฤติกรรม responsive
+- [Data Model](/th/backstage/ai-purchase-request-price-finder/data-model) - คอลัมน์ของ `tb_ai_provider`, index, row ที่ seed, รูปร่าง override ของ BU
+- [UI Screens](/th/backstage/ai-purchase-request-price-finder/ui-screens) - คอลัมน์ของรายการ, ส่วนต่าง ๆ ของ dialog แก้ไข, การยืนยันการลบ, พฤติกรรม responsive
 
 ## 7. แหล่งอ้างอิง
 
-- SPA: `../carmen-backstage/src/pages/AiProviderManagement.tsx`, `src/pages/aiProviders/AiProviderEditDialog.tsx`, `src/services/aiProviderService.ts`, `src/types/index.ts` (`AiProvider`, บรรทัด 2154)
+- SPA (repo ของ plugin `../carmen-backstage-plugin-ai-purchase-request-price-finder/` mount ที่ `src/plugins/aiPurchaseRequestPriceFinder/`; ก่อน 2026-12-04 ไฟล์เหล่านี้อยู่ใต้ `../carmen-backstage/src/`): `pages/AiProviderManagement.tsx`, `pages/aiProviders/AiProviderEditDialog.tsx`, `services/aiProviderService.ts`, manifest `plugin.ts` (id, route, redirects, nav, feature) type `AiProvider` ยังอยู่ใน host `../carmen-backstage/src/types/index.ts` และ plugin อ่านผ่าน `@carmen/backstage-plugin-sdk/types`
 - Gateway: `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_ai-providers/backstage_ai-providers.controller.ts` (`@Controller('api-system/ai-providers')`, บรรทัด 39)
 - Micro-service: `apps/micro-cluster/src/cluster/ai-provider/{ai-provider.service.ts,ai-provider.validation.ts}`
 - Schema: `packages/prisma-shared-schema-backstage/prisma/schema.prisma` (`model tb_ai_provider`) และ migration `20261027120000_add_ai_provider`
 - ที่เกี่ยวข้อง: [Business Units](/th/backstage/business-units), [Feature Flags](/th/backstage/feature-flags)
-- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (เพิ่มใน carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — smoke แบบอ่านอย่างเดียวสามเคส (TC-AIP-010001–TC-AIP-010003): หน้า render หัวข้อ "Purchase Request AI Providers", sidebar มีลิงก์ไป `/purchase-request-ai-providers` และ label ของ provider จาก `GET /api-system/ai-providers` (10 ตัวแรก) แสดงอยู่ครบ guard แบบอ่านอย่างเดียวยกเลิกการเขียนทุกครั้ง จึงไม่มีการกดปุ่มที่ทำงานจริง
+- `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.ts` (เพิ่มใน carmen-backstage-e2e `b3d56a4`, HEAD `3170834`) — smoke แบบอ่านอย่างเดียวสามเคส (TC-AIP-010001–TC-AIP-010003): หน้า render หัวข้อ "Purchase Request AI Providers", sidebar มีลิงก์ไปยัง route และ label ของ provider จาก `GET /api-system/ai-providers` (10 ตัวแรก) แสดงอยู่ครบ guard แบบอ่านอย่างเดียวยกเลิกการเขียนทุกครั้ง จึงไม่มีการกดปุ่มที่ทำงานจริง
+  **ล้าสมัยตั้งแต่เปลี่ยนชื่อ (ตรวจ 2026-12-09):** spec ยังใช้ route `/purchase-request-ai-providers` และ assertion ของ sidebar `a[href="/purchase-request-ai-providers"]` แต่ลิงก์ใน sidebar ตอนนี้ชี้ไป `/ai-purchase-request-price-finder` เคสหัวข้อและข้อมูลยังผ่านเพราะ redirect ส่วนเคส sidebar จะไม่ผ่าน repo e2e ไม่ได้แก้จาก wiki

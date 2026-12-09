@@ -36,7 +36,7 @@ counted" below for method and the arithmetic reconciliation.
 | Applications | 12 | 12 | 0 | 0 | 100% |
 | Broadcasts | 12 | 12 | 0 | 0 | 100% |
 | News | 10 | 10 | 0 | 0 | 100% |
-| Report Templates | 25 | 25 | 0 | 0 | 100% |
+| Report Templates | 30 | 30 | 0 | 0 | 100% |
 | Dashboard Templates | 7 | 7 | 0 | 0 | 100% |
 | Licenses | 17 | 17 | 0 | 0 | 100% |
 | License Catalog | 10 | 10 | 0 | 0 | 100% |
@@ -45,7 +45,8 @@ counted" below for method and the arithmetic reconciliation.
 | Email Settings | 6 | 6 | 0 | 0 | 100% |
 | User Platform | 6 | 6 | 0 | 0 | 100% |
 | Feature Flags | 7 | 7 | 0 | 0 | 100% |
-| AI Providers | 6 | 6 | 0 | 0 | 100% |
+| AI Purchase Request Price Finder (was AI Providers) | 6 | 6 | 0 | 0 | 100% |
+| Plugins | 8 | 8 | 0 | 0 | 100% |
 | Tenant Migrations | 10 | 10 | 0 | 0 | 100% |
 | Tenant Seed | 7 | 7 | 0 | 0 | 100% |
 | Tenant Imports | 7 | 7 | 0 | 0 | 100% |
@@ -57,7 +58,7 @@ counted" below for method and the arithmetic reconciliation.
 | Storage Usage | 9 | 9 | 0 | 0 | 100% |
 | AI Credits | 8 | 8 | 0 | 0 | 100% |
 | DB Objects | 9 | 9 | 0 | 0 | 100% |
-| **Table A subtotal** | **286** | **286** | **0** | **0** | **100%** |
+| **Table A subtotal** | **299** | **299** | **0** | **0** | **100%** |
 | **Table B — landing-only modules** | | | | | |
 | Platform Migrations | 7 | 7 | 0 | 0 | 100% |
 | Report Form Groups | 6 | 6 | 0 | 0 | 100% |
@@ -71,7 +72,7 @@ counted" below for method and the arithmetic reconciliation.
 | Profile | 5 | 5 | 0 | 0 | 100% |
 | SQL Workbench | 7 | 7 | 0 | 0 | 100% |
 | **Table C subtotal** | **23** | **23** | **0** | **0** | **100%** |
-| **Project total** | **336** | **336** | **0** | **0** | **100%** |
+| **Project total** | **349** | **349** | **0** | **0** | **100%** |
 
 **Read the 100% figures above as a full enumeration, checked on a sample:**
 every one of the 211 rows was enumerated from the current pages and given a
@@ -82,7 +83,7 @@ that all 211 rows were individually re-verified this pass. See "Depth of
 verification" under "How this was counted," immediately below, for the exact
 file list and what "checked at header level" did and did not confirm.
 
-Arithmetic check: 286 + 27 + 23 = **336** (2026-12-02; was 219 + 27 + 21 = 267 on 2026-10-27, 175 + 26 + 18 = 219 after the 2026-09-22 update and 167 + 26 + 18 = 211 before it), matching the "Project total" row; each
+Arithmetic check: 299 + 27 + 23 = **349** (2026-12-09; was 286 + 27 + 23 = 336 on 2026-12-02; was 219 + 27 + 21 = 267 on 2026-10-27, 175 + 26 + 18 = 219 after the 2026-09-22 update and 167 + 26 + 18 = 211 before it), matching the "Project total" row; each
 module's own Done+Partial+Not-yet also sums to its own Sub-processes count. No
 `print-template-mapping` row appears anywhere in this file — the module was
 deleted from the product on 2026-07-24 (`de11377`) and its wiki page removed in
@@ -155,6 +156,10 @@ Per-module summary:
 - **Code findings logged in the progress log, not wiki gaps:** console `CronJobType` lists 6 of the worker's 10 types; `/customers` route lacks `widePermission` while its API is backstage-wide; `/storage-usage` has no feature key; two e2e smoke specs have skip guards on retired keys; external license-intake contract doc is stale.
 
 Verification depth: new-module rows were mapped to section headings read from the pages on disk; every Doc link was machine-checked. The pages' content was not re-read in full for this file — the review and spot-check rounds in the progress log are the content evidence. The "19 of 74 files read in full" caveat from 2026-09-06 still applies to every row neither re-synced nor spot-checked since.
+
+### 2026-12-09 incremental update (carmen-backstage `7b1605d9`, carmen-turborepo-backend `6979c2c4b`, micro-report `08765cb`)
+
+Not a re-enumeration; follows `.specs/resync-2026-12-09-backstage-progress.md`. Table A 286 → 299 (new module Plugins +8, Report Templates +5), project total 336 → 349. The AI Providers module was renamed (slug `ai-purchase-request-price-finder`; row counts unchanged). Applications rows are unchanged; its catalog count moved to 1,268 keys / 198 modules. No screenshot recapture this round; Plugins has no screenshot.
 
 ### How this was counted
 
@@ -249,7 +254,7 @@ Verification depth: new-module rows were mapped to section headings read from th
 | landing | `/` | `Landing` | none — public route | none | `landing` |
 | profile | `/profile` (shared with `/cluster-admin/:clusterId/profile`) | `Profile` | none — acts on the caller's own account | none | `profile` |
 | changelog | `/changelog` | `Changelog` | none — public route | none | `changelog` |
-| ai-providers | `/purchase-request-ai-providers` (old `/ai-providers` redirects) | `AiProviderManagement`, `AiProviderEditDialog` | `ai_provider.read`/`.create`/`.update`/`.delete` | `ai_providers` | none |
+| ai-purchase-request-price-finder (was ai-providers) | `/ai-purchase-request-price-finder` (old `/purchase-request-ai-providers` and `/ai-providers` redirect) | `AiProviderManagement`, `AiProviderEditDialog` (plugin repo) | `ai_purchase_request_price_finder.read`/`.create`/`.update`/`.delete` | `ai_purchase_request_price_finder` | none (e2e still uses the old route) |
 | dashboard-templates | `/dashboard-templates` (System / BU default / Deploy tabs) | `TemplateListPanel`, `TemplateEditDialog`, `DeployPanel` | `dashboard_template.read`/`.create`/`.update`/`.delete`/`.deploy` | see page | none |
 | customers | `/customers`, `/customers/new`, `/customers/:id/edit` | `CustomerManagement`, `CustomerEdit` | `customer.read` (nav, edit) / `customer.manage` (`/new`); no `widePermission` on the route, backstage-wide on the API | `customers` | smoke only (`backstage-pages`) |
 | license-intakes | `/license-intakes`, `/license-intakes/:id` | `LicenseIntakeManagement`, `LicenseIntakeDetail` | `subscription.read` (nav) + `subscription.approve` (confirm / reject) | `license_intakes` | smoke only (`backstage-pages`) |
@@ -427,6 +432,11 @@ following an August notification redesign.
 | 23 | Printed revision — `revision_major`/`revision_minor`, `revision_bump` (none / minor / major) on update and restore, `Rev.` on the versions sheet, footer `Rev. major.minor` (B20) | ✅ | ✅ | — | ✅ Done | [DM §2.3](/en/backstage/report-templates/data-model), [UI §5.3](/en/backstage/report-templates/ui-screens) |
 | 24 | Duplicate dialog and **Convert to Carmen Report** (row action, toolbar bulk convert; foreign "X v2" name = conflict) (B21) | — | ✅ | ✅ | ✅ Done | [UI §5.6, §5.7](/en/backstage/report-templates/ui-screens) |
 | 25 | BU scope as one mode (`all` / `only` / `except`) + creatable report-group combobox for list templates; format column, filter and CSV (B21) | ✅ | ✅ | — | ✅ Done | [UI §4.2](/en/backstage/report-templates/ui-screens), [UI §2.2](/en/backstage/report-templates/ui-screens) |
+| 26 | Server-side Excel export of designer list templates (`report-render --format xlsx`, micro-report `export-excel`, gateway proxy, `has_excel`, gated by `allow_run`) (2026-12-09 round) | ✅ | — | — | ✅ Done | [Designer §6.6](/en/backstage/report-templates/report-designer), [DM §2.1](/en/backstage/report-templates/data-model) |
+| 27 | Element settings: Grow to band bottom, Shift mode, conditional-format borders, table cell vertical align / borders / word wrap | — | ✅ | — | ✅ Done | [Designer §6.7](/en/backstage/report-templates/report-designer) |
+| 28 | Chart data binding (category field, per-series value field and aggregate, fixed-data fallback) | ✅ | ✅ | — | ✅ Done | [Designer §6.7](/en/backstage/report-templates/report-designer) |
+| 29 | Engine numerics: rounding half away from zero, decimal-exact Sum / Avg / RunningSum | — | — | — | ✅ Done | [Designer §7](/en/backstage/report-templates/report-designer) |
+| 30 | FRX converter 2026-12-04 fixes (KeepWithData, ToNumber on `+`, integer typing, print-service zero totals, quiet translations) | — | ✅ | — | ✅ Done | [Designer §7.2](/en/backstage/report-templates/report-designer), [UI §5.7](/en/backstage/report-templates/ui-screens) |
 
 ### 25. Dashboard Templates — `en/backstage/dashboard-templates/{data-model,lifecycle,ui-screens}.md`
 
@@ -545,18 +555,20 @@ Section numbers 25–27 are append-only IDs (numbers 1–24 stay stable for cros
 | 6 | Edge cases (last-write-wins on the whole map; fail-open on fetch failure) | ✅ | — | — | ✅ Done | [DM §6](/en/backstage/feature-flags/data-model) |
 | 7 | Flags are no longer purely frontend: the gateway reads `license_storage_quota` (`DB_QUOTA_FLAG_KEY`), so the DB quota is unlimited unless the flag is `active` (B4) | ✅ | — | — | ✅ Done | [Landing §4.3](/en/backstage/feature-flags), [DM §3](/en/backstage/feature-flags/data-model) |
 
-### 26. AI Providers — `en/backstage/ai-providers/{data-model,ui-screens}.md`
+### 26. AI Purchase Request Price Finder (was AI Providers) — `en/backstage/ai-purchase-request-price-finder/{data-model,ui-screens}.md`
+
+Renamed 2026-12-09 (route `/ai-purchase-request-price-finder`, permission and feature key `ai_purchase_request_price_finder`; see `.specs/resync-2026-12-09-backstage-progress.md`). Row 6 below reads `ai_purchase_request_price_finder.*`.
 
 New 2026-10-27 (nav group `navGroup.ai`, after the Backstage group). Numbered 26 as an append-only ID; see the note under section 25.
 
 | # | Sub-process | DM | UI | PERM | Status | Doc link |
 |---|-------------|----|----|------|--------|----------|
-| 1 | List screen `AiProviderManagement` — columns (Provider / Opens / Default prompt / Status / Business units / Order), inactive rows shown, no search/paging | ✅ | ✅ | — | ✅ Done | [UI §2](/en/backstage/ai-providers/ui-screens) |
-| 2 | Create / edit dialog `AiProviderEditDialog` (identity, link, default prompt with `{items}` token, availability toggles; `code` create-only; `doc_version` conflict handling) | ✅ | ✅ | ✅ | ✅ Done | [UI §3–4](/en/backstage/ai-providers/ui-screens), [Landing §3.3](/en/backstage/ai-providers) |
-| 3 | Validation and the `{query}` placeholder rules (https-only, `{query}` only after first `?`/`#`, 4000-char prompt; pre-filled vs copy-to-paste) | ✅ | ✅ | — | ✅ Done | [Landing §1, §3.2](/en/backstage/ai-providers) |
-| 4 | Delete (soft delete, global effect; per-BU settings kept but ignored; code reusable after delete) | ✅ | ✅ | ✅ | ✅ Done | [UI §2.4](/en/backstage/ai-providers/ui-screens), [Landing §5](/en/backstage/ai-providers) |
-| 5 | BU override resolution (`tb_application_config` key `ask_ai`; visible = active AND override.enabled ?? default_enabled_for_bu; prompt = override or default) | ✅ | — | — | ✅ Done | [DM §2.2](/en/backstage/ai-providers/data-model), [Landing §2](/en/backstage/ai-providers) |
-| 6 | Permission gates (`ai_provider.*`; writes need backstage-wide grant; default roles) | — | ✅ | ✅ | ✅ Done | [Landing §4](/en/backstage/ai-providers) |
+| 1 | List screen `AiProviderManagement` — columns (Provider / Opens / Default prompt / Status / Business units / Order), inactive rows shown, no search/paging | ✅ | ✅ | — | ✅ Done | [UI §2](/en/backstage/ai-purchase-request-price-finder/ui-screens) |
+| 2 | Create / edit dialog `AiProviderEditDialog` (identity, link, default prompt with `{items}` token, availability toggles; `code` create-only; `doc_version` conflict handling) | ✅ | ✅ | ✅ | ✅ Done | [UI §3–4](/en/backstage/ai-purchase-request-price-finder/ui-screens), [Landing §3.3](/en/backstage/ai-purchase-request-price-finder) |
+| 3 | Validation and the `{query}` placeholder rules (https-only, `{query}` only after first `?`/`#`, 4000-char prompt; pre-filled vs copy-to-paste) | ✅ | ✅ | — | ✅ Done | [Landing §1, §3.2](/en/backstage/ai-purchase-request-price-finder) |
+| 4 | Delete (soft delete, global effect; per-BU settings kept but ignored; code reusable after delete) | ✅ | ✅ | ✅ | ✅ Done | [UI §2.4](/en/backstage/ai-purchase-request-price-finder/ui-screens), [Landing §5](/en/backstage/ai-purchase-request-price-finder) |
+| 5 | BU override resolution (`tb_application_config` key `ask_ai`; visible = active AND override.enabled ?? default_enabled_for_bu; prompt = override or default) | ✅ | — | — | ✅ Done | [DM §2.2](/en/backstage/ai-purchase-request-price-finder/data-model), [Landing §2](/en/backstage/ai-purchase-request-price-finder) |
+| 6 | Permission gates (`ai_purchase_request_price_finder.*`; writes need backstage-wide grant; default roles) | — | ✅ | ✅ | ✅ Done | [Landing §4](/en/backstage/ai-purchase-request-price-finder) |
 
 
 ### 16. Tenant Migrations — `en/backstage/tenant-migrations/data-model.md`
@@ -718,7 +730,22 @@ New 2026-12-02 (B25; Database group, route gated `sql_workbench.read`, feature `
 | 8 | Endpoints `api-system/db-objects` and the SQL Workbench apply routes | ✅ | — | ✅ | ✅ Done | [DM §4](/en/backstage/db-objects/data-model) |
 | 9 | Permission matrix (`db_object.read` / `.manage` / `.approve`, `sql_workbench.manage` to apply), gate mismatch, seeded grants | — | — | ✅ | ✅ Done | [PERM §2–4](/en/backstage/db-objects/permissions) |
 
-**Table A subtotal: 286 sub-processes, 286 Done, 0 Partial, 0 Not yet** (2026-12-02; was 219 on 2026-10-27, 175 on 2026-09-22 — the stale "167" here pre-dated that update).
+**Table A subtotal: 299 sub-processes, 299 Done, 0 Partial, 0 Not yet** (2026-12-09: +5 Report Templates rows, +8 Plugins rows; was 286 on 2026-12-02; was 219 on 2026-10-27, 175 on 2026-09-22 — the stale "167" here pre-dated that update).
+
+### 33. Plugins — `en/backstage/plugins/{architecture,data-model}.md` + landing
+
+New 2026-12-09 (Backstage group, route `/backstage/plugins`, `requireSuperAdmin`, no feature key). Numbered 33 as an append-only ID.
+
+| # | Sub-process | DM | UI | PERM | Status | Doc link |
+|---|-------------|----|----|------|--------|----------|
+| 1 | Plugins list: rows, Active / Inactive and Loaded / Not loaded yet / Failed badges, host range and shared-module count | — | ✅ | — | ✅ Done | [Landing §2](/en/backstage/plugins) |
+| 2 | Upload a signed zip: install as inactive, upgrade keeps status, same or lower version refused, 20 MB cap | ✅ | ✅ | — | ✅ Done | [Landing §2, §4](/en/backstage/plugins), [DM §2–3](/en/backstage/plugins/data-model) |
+| 3 | Turn on / off (confirm, `doc_version`, reload) and delete (only when inactive) | ✅ | ✅ | — | ✅ Done | [Landing §2](/en/backstage/plugins), [DM §2](/en/backstage/plugins/data-model) |
+| 4 | Failure card, bundled-mode note, debug sheet; boot never crashes on a bad plugin | — | ✅ | — | ✅ Done | [Landing §2, §4](/en/backstage/plugins) |
+| 5 | Gating: super admin only; public `/active` and `/files` routes; `plugin.*` api_names | — | — | ✅ | ✅ Done | [Landing §3](/en/backstage/plugins), [Applications](/en/backstage/applications) |
+| 6 | Package format, `plugin.json`, Ed25519 signature and the verification rules | ✅ | — | — | ✅ Done | [DM §4–6](/en/backstage/plugins/data-model) |
+| 7 | `tb_backstage_plugin` and the REST API | ✅ | — | ✅ | ✅ Done | [DM §2–3](/en/backstage/plugins/data-model) |
+| 8 | Host + 13 plugins architecture: plugin → module map, manifest, SDK, bundled vs runtime, submodule workflow, source-path move | — | — | — | ✅ Done | [Architecture §2–7](/en/backstage/plugins/architecture) |
 
 ## Table B — Landing-only modules (no sub-page folder)
 

@@ -2,7 +2,7 @@
 title: Carmen Blue Backstage
 description: ภาพรวมผลิตภัณฑ์ Carmen Blue Backstage admin — จุดเริ่มต้นของ book จัดตามแถว Dashboard บวกแปดกลุ่ม groupKey ของ sidebar (รวมเก้าส่วน) บวก persona cluster-admin แยกต่างหาก
 published: true
-date: 2026-12-02T12:20:15.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, home
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -13,6 +13,8 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 คู่มืออ้างอิงสำหรับนักพัฒนาและ QA engineer ที่ทำงานกับ Carmen Blue Backstage admin — tenancy (cluster, business unit และลูกค้า), การจัดการไลเซนส์และโควตาพื้นที่จัดเก็บ, identity และการเข้าถึง, การส่งมอบเนื้อหา, การวิเคราะห์, การจัดตารางเวลา, การตั้งค่าระดับแพลตฟอร์ม และฐานข้อมูลที่ใช้ร่วมกัน
 
 รายการโมดูลด้านล่างเรียงจากบนลงล่างตามลำดับเดียวกับ sidebar ที่ผู้อ่านเพิ่งมาจาก: แถว Dashboard ที่ไม่อยู่ในกลุ่มใดก่อน ตามด้วยแปดกลุ่ม `groupKey` ที่ตัว SPA ใช้สร้าง navigation ของตัวเอง (`../carmen-backstage/src/components/nav/backstageNav.ts`) — รวมเป็นเก้าส่วน — ตามด้วยส่วนสุดท้ายสำหรับคอนโซล cluster-admin — persona แยกต่างหากที่มี nav file เป็นของตัวเอง ไม่ใช่กลุ่มเมนูที่สิบ
+
+**โครงสร้างซอร์ส (ตั้งแต่ 2026-12-04):** Backstage เป็น host ขนาดเล็กกับ plugin 13 ตัว แต่ละตัวอยู่ใน repo `carmen-backstage-plugin-*` ของตัวเอง route, permission key และ API path ของแต่ละโมดูลไม่เปลี่ยน แต่ซอร์สของหน้าจอย้ายไปอยู่ใน repo ของ plugin; [Plugin Architecture](/th/backstage/plugins/architecture) §2 จับคู่ทุกโมดูลในวิกินี้กับ plugin ของมัน
 
 ## 1. Dashboard
 
@@ -78,12 +80,13 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 | [Backstage Users](/th/backstage/user-backstage) | มอบ role แบบ RBAC — ทั้งแพลตฟอร์มหรือเฉพาะ cluster — ให้บัญชีผู้ใช้ที่มีอยู่แล้ว |
 | [Super Admins](/th/backstage/super-admins) | บัญชีดำ god-mode ของแพลตฟอร์ม — ทะเบียน add/remove ของผู้ใช้ที่ bypass ทุกการตรวจสอบ permission |
 | [Feature Flags](/th/backstage/feature-flags) | หน้าเดียวที่ตั้งค่าการมองเห็นของทุกฟีเจอร์ (active/inactive/hide) ทั้งฝั่ง Backstage และ Cluster-admin |
+| [Plugins](/th/backstage/plugins) | หน้า super admin สำหรับอัปโหลด zip ของ plugin ที่เซ็นแล้วและเปิด/ปิดทั้ง plugin พร้อม[สถาปัตยกรรม host + plugin 13 ตัว](/th/backstage/plugins/architecture)และตารางจับคู่ plugin → โมดูล |
 
 ## 8. AI
 
 | โมดูล | ครอบคลุมเรื่อง |
 |---|---|
-| [AI Providers](/th/backstage/ai-providers) | แค็ตตาล็อกผู้ให้บริการ "Ask AI" พร้อม prompt เริ่มต้นและ link template ที่หน้า Purchase Request ใช้ |
+| [AI Purchase Request Price Finder](/th/backstage/ai-purchase-request-price-finder) | แค็ตตาล็อกผู้ให้บริการ "Ask AI" (plugin ที่เดิมชื่อ AI Providers) พร้อม prompt เริ่มต้นและ link template ที่หน้า Purchase Request ใช้ |
 
 ## 9. Database
 

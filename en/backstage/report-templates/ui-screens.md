@@ -2,7 +2,7 @@
 title: Report Template — UI Screens
 description: Report templates list (filters, CSV, backup/import, duplicate, convert to Carmen Report) and the two-pane edit form: EN/TH identity, BU scope mode, group combobox, XML tabs, Minor/Major revision on save, versions.
 published: true
-date: 2026-12-04T02:30:00.000Z
+date: 2026-12-09T12:00:00.000Z
 tags: book/backstage, report-templates, ui
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -297,6 +297,8 @@ Backups are written by `buildBackup` (`utils/reportTemplateBackup.ts`): `{ forma
 Switching users over from the original to the v2 copy is a manual step done template by template; the run never changes or deactivates the original.
 
 Since 2026-12-03 the converter also places a record QR code and a revision stamp in each copy, and stores its warnings for the designer's Check panel ([Report Designer](/en/backstage/report-templates/report-designer) §6.2, §7.1–7.2). Copies made before then lack both; convert them again or add them by hand.
+
+Since 2026-12-04 the converter also maps `ShiftMode` and `GrowToBottom`, keeps a data header with its first row (`KeepWithData`), adds number fields with `+` instead of joining text, types integer columns as whole numbers, trusts the `Sum_` / `Group_` zero totals the print service rewrites, and writes translations that cannot differ from C# (number masks on number fields, `ToLower` / `ToUpper` / `Trim` on text) as **info** notes instead of review notes, so the **Download issues CSV** and the Check panel carry fewer "Check it" rows for the same FRX (carmen-backstage `e8a37418`, `e05dee86`, `028ce734`, `d982265e`, `4b7c1af8`, `42d199b3`, `4d8ff9a4`; [Report Designer](/en/backstage/report-templates/report-designer) §7.2).
 
 ## 6. Persisted UI state
 
