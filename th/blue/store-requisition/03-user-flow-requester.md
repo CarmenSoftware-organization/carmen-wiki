@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — User Flow — Requester
 description: flow ของ Requester ในโมดูล store-requisition — ระบุความต้องการสต๊อก ตั้งและ submit SR
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: store-requisition, user-flow, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -62,7 +62,7 @@ Requester มีสิทธิ์แก้เต็มที่ `draft` แล�
 **จุดเข้า:** สามเส้นทางในการสร้าง draft
 
 - **โมดูล SR → New** — เลือก workflow, สถานที่ต้นทาง และสถานที่ปลายทาง (lookup ปลายทางตัดต้นทางที่เลือกออก); label ประเภทการเคลื่อนย้ายอัปเดตจาก `location_type` ของปลายทาง; **Add Item** เปิดใช้เมื่อตั้ง workflow + สถานที่ทั้งสองแล้ว
-- **Duplicate** — จากส่วนหัวโหมด view ของ SR ที่บันทึกแล้ว (`/new?duplicate_id=<id>`): ส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้า ฟอร์ม dirty ตั้งแต่ต้น และการบันทึกสร้าง draft ใหม่
+- **Duplicate** — จากส่วนหัวโหมด view ของ SR ที่บันทึกแล้ว (`/new?duplicate_id=<id>`): ส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้า ฟอร์ม dirty ตั้งแต่ต้น และการบันทึกสร้าง draft ใหม่ **แก้ 2026-12-15 (FE `25a328b6`):** ช่องคลัง From / To ของใบที่ทำซ้ำเคยขึ้น **Select Location** ทั้งที่ฟอร์มมี id คลังจากใบต้นทางแล้ว กรณีคลังอยู่หลังหน้าแรกของ lookup user-locations หรือเป็นคลังที่ผู้ใช้ไม่ได้ผูกไว้ ตอนนี้ช่องคลังใช้ป้ายชื่อจากใบต้นทาง (`sr-form.tsx`, `(storeRequisition ?? duplicateFrom)`) แบบเดียวกับที่ `fd387c51` แก้ไว้สำหรับการเปิดใบเดิม
 - **Stock Replenishment wizard** — `POST .../stock-replenishment/sr` สร้าง draft หนึ่งใบต่อคู่ `(source, destination)`; requester หาเจอในหน้า list และดำเนินต่อจาก step 7
 - **แก้ SR ที่ถูกส่งกลับ (send-back จาก approver)** — approver route เอกสารกลับมาขั้น requester พร้อม `review_message` ต่อบรรทัด; requester เข้าขั้น workflow เดียวกับที่ตนเริ่ม แก้ปริมาณ / โน้ต และ resubmit
 

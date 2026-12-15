@@ -2,7 +2,7 @@
 title: Notification
 description: Notification fan-out after the 2026-08 redesign — personal rows (doc_type + event), system/BU broadcasts with lazy per-user read state, the internal NotifyInput bridge, and BU-scoped platform news with a publish lifecycle.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: reporting-audit, notification, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **Owner:** Workflow runtime + micro-cronjobs/micro-report (writes) · Backstage admin (broadcasts `broadcast.send`, news) · BU admin (per-BU `tb_notification_template` for email/in-app copy) &nbsp;·&nbsp; **Tables (platform):** `tb_notification` (personal) + `tb_broadcast_notification` / `tb_user_broadcast_action` (broadcast) + `tb_news` &nbsp;·&nbsp; **Gone:** `tb_message_format` (dropped 2026-08-11) &nbsp;·&nbsp; **Used by:** every workflow stage transition, comments, scheduled-report delivery, platform bulletins.
 
 ![Notification screen](/screenshots/reporting-audit/notification.png)
+
+> **Re-verified 2026-12-15 (BE `058e3930e`):** new mobile push plumbing. The gateway has `POST` / `DELETE /api/user/device-token` for the mobile app to register and remove its FCM token, the Backstage schema has a new table `tb_user_device_token` (§5.7), and `packages/notification-contract` 3.1.0 adds the RPC commands `notifications.device-token.register` / `.unregister`. The micro-notification side (storing the token, sending the push) lives in the separate `micro-notification` repo and was not checked in this pass. No web-frontend caller exists.
 
 ## Implementation status (re-verified 2026-10-27)
 
@@ -64,6 +66,7 @@ All live in the **Backstage schema** because notifications cross BU boundaries a
 | Post a platform bulletin | Backstage admin → News | Defaults to `status = draft` — **not** visible publicly until explicitly set to `published`; can be scoped to specific BUs via `business_unit_ids` |
 | Schedule a notification | Set `scheduled_at` in `NotifyInput` | Dispatcher fires when the schedule passes; `pushed_at` records delivery |
 | Notify from another service | `POST /api/internal/notifications` | `NotifyInput` envelope (§5.6); used by micro-cronjobs report fires and micro-report |
+| Register / remove a phone for push (2026-12-15) | Mobile app, after login / on logout | `POST /api/user/device-token` `{ token, platform: "ios" \| "android" }` → `{ id }`; `DELETE /api/user/device-token` `{ token }` → `{ count }`. Keycloak bearer token and `x-app-id` header required. `user_id` is taken only from the bearer token, never from the body, so nobody can register their device as someone else. An empty `token` is a 400; no token is a 401; deleting an unknown token still succeeds (`device-token.controller.ts`) |
 
 ## 3. Validation & Errors
 
@@ -180,6 +183,20 @@ NotifyInput {
 ```
 
 `kind = users` writes one `tb_notification` per id; `business_unit` / `all_users` write one `tb_broadcast_notification` with `scope = business_unit` / `system`. Keys from the wrong branch are rejected. Exposed to non-NestJS callers as `POST /api/internal/notifications` (`internal-notification.controller.ts`, 201 on success) — used by micro-cronjobs for report-ready notices and by micro-report (`pkg/notify/client.go`, HTTP RPC `POST /rpc` `{ pattern, data }` with `x-internal-token`).
+
+### 5.7 `tb_user_device_token` (Backstage schema, added 2026-12-15)
+
+One row per mobile device (FCM registration token); one user can have several devices. Migration `20261215100000_add_user_device_token` (hand-written, idempotent), `prisma-shared-schema-backstage` 1.1.0.
+
+| Field | Prisma Type | Nullable | Description |
+| --- | --- | --- | --- |
+| `id` | `String @db.Uuid` | No | Primary key, `gen_random_uuid()`. |
+| `user_id` | `String @db.Uuid` | No | FK → `tb_user.id`, `ON DELETE CASCADE`: deleting the user removes their devices. |
+| `token` | `String` (text) | No | FCM registration token. Unique (`user_device_token_token_u`): one token = one device. |
+| `platform` | `enum_device_platform` | No | `ios` / `android`. |
+| `last_seen_at` / `created_at` / `updated_at` | `DateTime? @db.Timestamptz(6)` | Yes | Default `now()`. |
+
+**Indexes:** unique `token`; `user_id` (`user_device_token_user_id_idx`, the lookup when pushing). Per the API description, sending the same token again just refreshes it, and if another user logs in on the same device the row moves to that user. The unique `token` index allows this, but the upsert itself is in micro-notification and was not verified here.
 
 ## 6. Business Rules
 

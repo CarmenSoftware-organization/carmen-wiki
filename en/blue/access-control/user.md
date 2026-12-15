@@ -2,7 +2,7 @@
 title: User
 description: Core user account with profile and login-session tables — the identity behind every audit column. Passwords in Keycloak; email verification + partial unique indexes since 2026-08; access edited via PATCH /api/config/:bu_code/users/:id.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: access-control, user, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -54,6 +54,7 @@ The entity is split across three platform tables: `tb_user` (account), `tb_user_
 | Deactivate account | Set `is_active = false` | Login blocked here even if Keycloak still issues tokens (server validates `is_active`) |
 | Force logout | Delete `tb_user_login_session` rows | Or wait for `expired_on` to lapse |
 | Soft-delete user | Set `deleted_at` | FK targets remain valid for historical audit |
+| Delete a user who is a workflow approver (2026-12-15) | `/system-admin/user` → row **Delete** → **Delete User** confirmation | Before deleting, the screen calls `GET …/workflows/assignees/:user_id`. If the user is the only assignee of any workflow stage, the **Someone has to take these approvals over** dialog asks for a successor per stage, then sends one `POST …/handover` and returns to the **Delete User** confirmation (FE `fa5a5430`). Details: [system-config/workflow](/en/blue/system-config/workflow) §4 |
 
 ## 3. Validation & Errors
 

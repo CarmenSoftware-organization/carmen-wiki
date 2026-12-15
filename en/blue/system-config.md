@@ -2,7 +2,7 @@
 title: System Configuration
 description: Document-flow and inventory-period configuration — workflow, inventory period, running codes, email profiles/templates and dimension are real screens; menu is schema-only; query-dataset UI is Platform-side. Re-verified 2026-10-27; Ask AI page added.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -108,5 +108,14 @@ Sysadmin. Workflow definition may be delegated to a Workflow Administrator perso
 | `enum_workflow_type` += `asset_register`, `asset_disposal`: workflow pages, Disposal routing on net book value / proceeds / original cost, one active per BU | 2026-12-03 | BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b` | [workflow](/en/blue/system-config/workflow) |
 | User edit: header checkbox ticks every shown location | 2026-12-03 | FE `c1566eb5` | [user-location](/en/blue/access-control/user-location) |
 | Asset Category config screen (`/config/asset-category`, real API, permission `accounting.config.asset`) and the Fixed Asset module (Asset Register, Depreciation Run, asset GL settings) | 2026-12-04 | BE `0c8feb338`, `164e918a9`, `b200beafd`, `cd9ded2f3`; FE `41bd82f9`, `c544e9b9`, `e0a5bc70` | [fixed-asset](/en/blue/fixed-asset) |
+| Workflow: removing a user's last stage asks for a successor first — user delete opens a handover dialog (`GET …/assignees/:user_id` → `POST …/handover`), the Stages tab asks before the last assignee is removed | 2026-12-15 | FE `fa5a5430` | [workflow](/en/blue/system-config/workflow), [user](/en/blue/access-control/user) |
+| Activity sheet: an `other` row shows its description as the title instead of "Other" | 2026-12-15 | FE `ce804725` | [activity](/en/blue/reporting-audit/activity) |
+| Mobile push: `POST` / `DELETE /api/user/device-token`, table `tb_user_device_token`, notification-contract 3.1.0 | 2026-12-15 | BE `058e3930e` | [notification](/en/blue/reporting-audit/notification) |
+| Price list view mode: **Preferred** column after **Total**, as in edit mode | 2026-12-15 | FE `86db194f` | [vendor-pricelist](/en/blue/vendor-pricelist) |
+| Store requisition: a duplicated SR shows the source From / To locations instead of **Select Location** | 2026-12-15 | FE `25a328b6` | [store-requisition](/en/blue/store-requisition) |
+| PO and GRN: **Budgets** tab | 2026-12-15 | BE `72063ef58`; FE `2746651c` | [purchase-order](/en/blue/purchase-order), [good-receive-note](/en/blue/good-receive-note) |
+| PO: **Mark as sent** (Approved → Sent/Printed); new permission `procurement.purchase_order.send` gates email send and mark sent | 2026-12-14 | BE `32916a639`; FE `a4967acf`, `29a42214` | [purchase-order](/en/blue/purchase-order), [permission](/en/blue/access-control/permission) |
+| PR: the approver's **Save** keeps per-line decisions as a draft | 2026-12-11 | FE `d6a6ba09` | [purchase-request](/en/blue/purchase-request) |
+| GRN OCR: the delivery-note scan accepts HEIC (converted to JPG on the backend) | 2026-12-15 | BE `c71996564`, `1b5d3c078`, `6a39bbdb2`; FE `bc2ed92a` | [good-receive-note](/en/blue/good-receive-note) |
 
 Not covered by any page in this module (out of scope for the Carmen BLUE book, noted for completeness): the Platform-side cron-job registry (`platform/cronjobs/*` in Bruno, `micro-cronjobs` jobs `activity_rollup`, `activity_retention`, `gl_run_due`, `notifyAt` + `notifyDayOffset` columns, `docVersion` + audit, internal-token middleware — 2026-07-30 → 2026-09-21).

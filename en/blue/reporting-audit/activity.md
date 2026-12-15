@@ -2,7 +2,7 @@
 title: Activity
 description: Tenant-wide activity log — every state change as a row with actor, entity, before/after snapshot, IP and user agent; read via /system-admin/activity-log and, since 2026-08, a per-record Activity sheet on every list and detail page.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: reporting-audit, activity, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -52,6 +52,13 @@ changes: {
 ```
 
 A create has no `old_data` and a delete has no `new_data`, so every field of the one existing snapshot is reported as the change. The sheet needs only the entity id (UUIDs do not collide across tables); the child-table headings are derived from the `entity_type` returned on each row. The same timeline component is reused for workflow history so both sheets read alike on a document page.
+
+**Row titles (2026-12-15, FE `ce804725`).** A row's title comes from `ACTION_TITLE_KEY` (the `history.*` translations) when the action has an entry there. An action without an entry used to show the humanized action name, so every `other` row read just "Other". Since 2026-12-15 an `other` row uses its `description` as the title (`otherTitleOf`, `activity-sheet.tsx`). Other unmapped actions still show the humanized name, and an `other` row with an empty description still shows "Other". This works because every backend writer of `other` into the tenant `tb_activity` stores a readable sentence, not the generated "update on tb_xxx (uuid)" text. (The SQL Workbench also writes `other` rows for apply / drop, but into `CARMEN_SYSTEM.tb_activity` with `entity_type = db_object`, which this sheet does not read.)
+
+| Writer | `entity_type` | `description` = sheet title |
+|---|---|---|
+| `purchase-order.service.ts` (mark as sent) | `purchase_order` | "Marked as sent to vendor" |
+| `gl-posting.service.ts` (scheduled posting failed) | `gl_jv` | "Scheduled posting failed; voucher returned to draft" |
 
 ## 2. Common Tasks
 

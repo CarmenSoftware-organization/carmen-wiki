@@ -2,7 +2,7 @@
 title: ระบบและการตั้งค่า (System Configuration)
 description: การตั้งค่าการไหลของเอกสารและช่วงงวดสินค้าคงคลัง — workflow, inventory period, running code, email, interface, Ask AI และ dimension เป็นหน้าจอจริง; menu เป็น schema เท่านั้น
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: system-config, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -108,5 +108,14 @@ Sysadmin การนิยามเวิร์กโฟลว์อาจม�
 | `enum_workflow_type` += `asset_register`, `asset_disposal`: หน้าเวิร์กโฟลว์, routing ของ Disposal ตามมูลค่าตามบัญชี / รายได้จากการจำหน่าย / ราคาทุนเดิม, เปิดใช้ได้เส้นเดียวต่อ BU | 2026-12-03 | BE `cde626c82`, `b09ec73d4`; FE `c603a942`, `d66c580b` | [workflow](/th/blue/system-config/workflow) |
 | แก้ผู้ใช้: checkbox ที่หัวคอลัมน์ติ๊กทุก location ที่แสดงอยู่ | 2026-12-03 | FE `c1566eb5` | [user-location](/th/blue/access-control/user-location) |
 | หน้า config Asset Category (`/config/asset-category` ใช้ API จริง สิทธิ์ `accounting.config.asset`) และโมดูล Fixed Asset (Asset Register, Depreciation Run, ตั้งค่า GL ของสินทรัพย์) | 2026-12-04 | BE `0c8feb338`, `164e918a9`, `b200beafd`, `cd9ded2f3`; FE `41bd82f9`, `c544e9b9`, `e0a5bc70` | [fixed-asset](/th/blue/fixed-asset) |
+| Workflow: เอาผู้ใช้ออกจาก stage ที่เขาถือคนเดียวต้องหาคนรับช่วงก่อน — ลบผู้ใช้เปิดกล่องส่งมอบ (`GET …/assignees/:user_id` → `POST …/handover`) และแท็บ Stages ถามก่อนเอา assignee คนสุดท้ายออก | 2026-12-15 | FE `fa5a5430` | [workflow](/th/blue/system-config/workflow), [user](/th/blue/access-control/user) |
+| Activity sheet: แถว `other` ใช้ description เป็นหัวข้อแทนคำว่า "Other" | 2026-12-15 | FE `ce804725` | [activity](/th/blue/reporting-audit/activity) |
+| Push มือถือ: `POST` / `DELETE /api/user/device-token` ตาราง `tb_user_device_token` และ notification-contract 3.1.0 | 2026-12-15 | BE `058e3930e` | [notification](/th/blue/reporting-audit/notification) |
+| Price list โหมดดู: มีคอลัมน์ **Preferred** ต่อจาก **Total** เหมือนโหมดแก้ไข | 2026-12-15 | FE `86db194f` | [vendor-pricelist](/th/blue/vendor-pricelist) |
+| Store requisition: ใบที่ทำซ้ำแสดงคลัง From / To ของใบต้นทาง ไม่ขึ้น **Select Location** | 2026-12-15 | FE `25a328b6` | [store-requisition](/th/blue/store-requisition) |
+| PO และ GRN: แท็บ **Budgets** | 2026-12-15 | BE `72063ef58`; FE `2746651c` | [purchase-order](/th/blue/purchase-order), [good-receive-note](/th/blue/good-receive-note) |
+| PO: ปุ่ม **Mark as sent** (Approved → Sent/Printed) และสิทธิ์ใหม่ `procurement.purchase_order.send` คุมการส่งอีเมลและ mark sent | 2026-12-14 | BE `32916a639`; FE `a4967acf`, `29a42214` | [purchase-order](/th/blue/purchase-order), [permission](/th/blue/access-control/permission) |
+| PR: **Save** ของผู้อนุมัติเก็บคำตัดสินรายบรรทัดเป็นร่าง | 2026-12-11 | FE `d6a6ba09` | [purchase-request](/th/blue/purchase-request) |
+| GRN OCR: สแกนใบส่งของรับไฟล์ HEIC (backend แปลงเป็น JPG) | 2026-12-15 | BE `c71996564`, `1b5d3c078`, `6a39bbdb2`; FE `bc2ed92a` | [good-receive-note](/th/blue/good-receive-note) |
 
 ไม่ครอบคลุมโดยหน้าใดในโมดูลนี้ (นอกขอบเขตของเล่ม Carmen BLUE บันทึกไว้เพื่อความครบถ้วน): registry cron-job ฝั่ง Platform (`platform/cronjobs/*` ใน Bruno, job ของ `micro-cronjobs` `activity_rollup`, `activity_retention`, `gl_run_due`, คอลัมน์ `notifyAt` + `notifyDayOffset`, `docVersion` + audit, middleware internal-token — 2026-07-30 → 2026-09-21).
