@@ -1,8 +1,8 @@
 ---
 title: Report Template — Report Designer
-description: The Carmen Report Designer — template_format lock, designer overlay, CarmenReport XML, editing features (Check panel, band/element settings, chart binding), engine print behaviour, server-side PDF and Excel, QR link and revision.
+description: The Carmen Report Designer — template_format lock, designer overlay, CarmenReport XML, editing features (schema-driven property panel, Check panel, band/element settings, chart binding), engine print behaviour, server-side PDF and Excel, QR and revision.
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, report-templates, report-designer
 editor: markdown
 dateCreated: 2026-12-02T12:19:10.000Z
@@ -93,7 +93,7 @@ See [XML Spec §3.4](/en/backstage/report-templates/xml-spec) for how this sits 
 | `REPORT_TEMPLATE_INVALID` | 422 | Content cannot be parsed as designer content |
 | `REPORT_RENDER_FAILED` | 502 | The renderer exited with an error |
 
-## 6. Designer editing features (added 2026-12-02 → 2026-12-03)
+## 6. Designer editing features (added 2026-12-02 → 2026-12-09)
 
 ### 6.1 Text and the Edit text dialog
 
@@ -175,15 +175,93 @@ Excel for a **form** template, a FastReport template, or a template with `allow_
 |---|---|---|
 | **Grow to band bottom** (`growToBottom`, `<Extra>`; FastReport `GrowToBottom`) | Any element | When the band grows (a neighbour's text wraps), the element is stretched down to the band's laid-out height, so cells of one row keep one height. An element already reaching the bottom is unchanged. When a band is split across pages each part fits its stretched cells to that part's height; a cell that starts below the part keeps its own height |
 | **Move down when above grows** (`shiftMode`, `<Extra>`; FastReport `ShiftMode`) | Any element | `Always` (default, unset): moves down with growth of an element above it. `Never`: stays where designed. `Only when directly below` (`whenOverlapped`): moves only if it overlaps the grown element horizontally. Applies to elements that started below the grown element's old bottom |
-| **Conditional format borders** | Text and rectangle elements | A conditional format now sets a border per edge (top / bottom / left / right, style and colour, "none" removes the edge so the element's own one shows). An edge a format leaves unset keeps the element's own; later formats win. Only text and rectangle print borders, so only they get the rows |
+| **Conditional format borders** | Text and rectangle elements | A conditional format now sets a border per edge (top / bottom / left / right, style, colour and, since reporting 1.1.0, width; "none" removes the edge so the element's own one shows). An edge a format leaves unset keeps the element's own; later formats win. Only text and rectangle print borders, so only they get the rows |
 | **Table cell** vertical align, borders, word wrap | Table cells | The PDF now honours them. Vertical align `top` / `bottom` / middle (default); the cell's own borders are drawn over the grid line; word wrap defaults to **on** when unset and only an explicit `false` keeps text on its own lines. The preview and the panel match (the default switch shows on, new cells are created with it on) |
 | **Chart data binding** | Chart | **Category field** turns each distinct value of a field (first appearance order) into a category; every series has a **Value field** and an **Aggregate** (Sum, Count, Average, Min, Max; unset = Sum). Blank category field = the old fixed data, edited as comma-separated **Categories** and **Values**. Series can be added and removed (at least one stays). Aggregates follow the formula engine's Sum / Avg / Min / Max / Count: `Count` with no value field counts rows, with one counts non-null values; non-numeric values are skipped; an empty bucket is 0 |
 
 Both `growToBottom` and `shiftMode` are stored as `<Extra>` keys, so an older `report-render` ignores them. A chart is "bound" when `categoryField` is set and at least one series has a value field or counts; the engine binds it from the data band's rows before drawing, in micro-report as well (carmen-backstage `229021e2`, `fc5ac046`, `971e088d`).
 
+### 6.8 Schema-driven property panel (reporting 1.1.0–1.1.1, 2026-12-09)
+
+**Why it changed.** On templates converted from FastReport, users reported that values went "missing" in the property panel. An audit on 2026-12-09 found no save/load loss: unknown keys round-trip through `<Extra>`. What was missing were **controls**: each element type's panel was hand-written, so a property the converter writes or the engine reads could have no row. Reporting 1.1.0 (plugin PRs #2–#4) replaced the hand-written panels with a **property schema** rendered by one generic renderer. 1.1.1 fixed the side labels and segmented buttons that clipped "Bottom". The report model, XML format, engine and FRX converter did not change, so a template that is opened and saved without edits stays byte-identical.
+
+#### 6.8.1 What the user sees
+
+| Area | Behaviour |
+|---|---|
+| Sections | Fixed order: **Basic**, **Layout**, **Text**, **Font**, **Appearance**, **Border**, **Padding**, **Data**, **Behavior**. A section with no rows for the element is not shown. The bespoke sections (chart, table and cell, subreport) and **Conditional Format** follow |
+| Rows added for FRX gaps | **Print On** (`printOn`, a check list of band types; "Print only in these band types. Leave all unchecked to print everywhere."), **Auto Size** on text (`autoSize`), border **width** per edge (text, table cell, conditional format), per-side **Borders** on rectangles ("Per-side borders; overrides Border colour/width."), **Line Width** (`lineWidth`, px), a data field picker on barcode and QR code, QR **size** |
+| Values outside a list | A stored value that is not one of a select's options (for example a barcode format such as `QR` from FRX) is shown as an extra option, so opening the panel never rewrites it |
+| Units | Lengths (position, size, padding) follow the ruler unit and show it as a suffix; other numbers show `px`, `pt`, `°` or `%` |
+| Help | Every row label has one line of help text (EN and TH) as its tooltip. The search box matches label **and** help text |
+| Layout | Label column 38% (at least 96 px), long labels wrap. Wide rows (Text, Border, Padding, Print On) put the label on its own line. Below 280 px panel width, every row stacks label above editor |
+| Collapsed sections | Remembered per section while the designer is open, also across selection changes. Not saved in the report |
+| Several elements selected | Only rows that every selected element type has are shown. A value that differs between elements shows `—` ("Mixed"). An edit writes to every selected element as **one** undo step and changes only the edited field, so changing font size on three texts keeps each one's family, bold and colour. Composite editors (borders, padding) show mixed per side. The ƒ (expression) buttons, the Edit text dialog, the bespoke sections and Conditional Format are hidden |
+| Band rows | Shown only for band types they apply to: group expression on group header and group footer; data source, filter and sort on the data band; Print on bottom on the report footer; Keep group together on the group header. Other band rows show on every band |
+| Borders | Picking a style on an absent edge creates it with width 1 and black. After that, changing style, width or colour writes only that field (before 1.1.0 a style change reset width to 1 and colour to black). Style `none` removes the edge; width and colour are disabled on an absent edge |
+| Defaults | An optional property shows its default when absent; choosing the default removes the key again, and a number editor that was focused but not changed writes nothing |
+
+**Undo.** Element edits coalesce: a new undo snapshot starts when the selection changes or after a pause of 1 s or more, so typing a number is one step. Switch, select, segmented and check-box picks are always their own step. An action that writes nothing records no step. Band edits follow the same 1 s rule per band and field set. Data source changes are not in undo history (same as add and remove).
+
+**Data sources (Data tab).** JSON, API and database sources now have an **Edit** button after they are added. The inline form edits the name, plus URL and GET/POST for an API source, or connection string and SQL query for a database source. **Save**, or Enter in a one-line field, saves (Enter is ignored while a Thai or other IME is composing), Escape cancels. An empty name shows "Name is required", a name another source uses shows "Another source already uses this name". A rename shows "Expressions that use the old name must be updated": expressions are **not** rewritten. Changing the URL, method, connection string or query fetches the field list again.
+
+**Chart fixed data.** Comma-separated values that are not numbers show "Not a number: …" under the input and are not stored. Before 1.1.0 they were stored as 0.
+
+#### 6.8.2 Where the schema lives (developer)
+
+```
+carmen-backstage-plugin-reporting/carmenReportDesigner/lib/components/PropertyPanel/
+  schema/types.ts          PropDef, EditorKind, SectionId, SECTION_ORDER, Coverage<T>, NotInPanel
+  schema/common.ts         rows every element has (name, x, y, width, height, rotation,
+                           visible, locked, growToBottom, shiftMode, printOn)
+  schema/<type>.ts         one Coverage per element type: text, rectangle, line, image, barcode,
+                           qrcode, crosstab, chart, table, subreport
+  schema/index.ts          schemaFor(type) = common rows + type rows
+  schema/editors.tsx       one editor per EditorKind
+  schema/SchemaSections.tsx  renders the rows as sections, computes mixed values
+  schema/multi.ts          sharedDefs (multi-select), valueOf (mixed check)
+  schema/borders.ts        bordersWrites (the border rules above)
+  bandApplies.ts           BAND_PROP_APPLIES (band row -> band types)
+  ElementProperties.tsx    schema sections, then bespoke editors, then Conditional Format
+  PropertyPanel.tsx        snapshotForElements / editBand (undo bursts)
+carmenReportDesigner/store/designerState.ts   updateElements(ids, writes), propSectionOpen
+carmenReportDesigner/utils/pathWrite.ts        getPath / setPath on dotted paths
+carmenReportDesigner/i18n/{en,th}.ts           props.<label> and props.<help> strings
+```
+
+A row is one `PropDef`:
+
+```
+PropDef {
+  key       dotted path into the element, e.g. "font.size", "padding.top"
+            (also the expressions key when bind is set)
+  label     i18n key under props        help   i18n key under props (tooltip)
+  section   basic | layout | text | font | appearance | border | padding | data | behavior
+  editor    text | textarea | number | length | color | switch | select | segmented
+            | field | fontFamily | bandTypes | padding | borders
+  unit?     ruler | px | pt | deg | pct
+  options?  [{ value, label }]          bind?   show the ƒ expression button
+  showIf?   (element) -> boolean        optional? + default?   absent <-> default
+  min? max? step?                       wide?   label on its own line
+}
+Coverage<T> = for every key of the element type: PropDef[] or { notInPanel: "reason" }
+```
+
+**Adding a property to an element type:**
+
+1. Add the field to the element interface. `bun run typecheck` now fails until the type's `Coverage` in `schema/<type>.ts` names the key, because `Coverage<T>` maps every key of the type.
+2. In `schema/<type>.ts` give the key one or more `PropDef`s, or `{ notInPanel: "reason" }` when it is edited elsewhere (for example `zOrder` by the arrange commands, `expressions` by the ƒ buttons, `chartData` and `tableData` by bespoke editors).
+3. Add the `label` and `help` strings to `carmenReportDesigner/i18n/en.ts` and `th.ts` (the designer's own catalog, not the plugin's `i18n/`).
+4. Use `optional: true` with a `default` when an absent key must stay absent, so existing templates stay byte-identical.
+5. A new write path must go through `snapshotForElements` in `PropertyPanel.tsx`, never call `pushHistory` itself. Writes are `{ path, value }` pairs applied per element by `updateElements`, never a whole sub-object copied from the first element.
+
+Bespoke editors kept outside the schema: chart type and series (`ChartProperties`), table and cell (`TableProperties`, `CellProperties`), subreport report picker, master/child fields and parameters (`SubreportProperties`), Conditional Format (`ElementProperties`), band conditions (`BandConditions`), detail band binding, and data sources (`DataSourcePanel`). Band rows are not in the schema either; they are filtered by `BAND_PROP_APPLIES`. Search is still the DOM pass in `propGridFilter.ts`, now also matching each row's help text.
+
+**Not in the panel by design:** editors for `Report.parameters`, `styles` and `variables`. The converter writes them empty and the engine does not read them for printing (parameter values come from the Dialog XML `Param.*` and `BU.*`).
+
 ## 7. Engine and print behaviour (added 2026-12-02 → 2026-12-04)
 
-These run in the shared engine, so they apply to the designer preview and to micro-report prints once micro-report vendors a rebuilt `report-render` (micro-report `0d68f08`…`c798120`).
+These run in the shared engine, so they apply to the designer preview and to micro-report prints once micro-report vendors a rebuilt `report-render` (micro-report `0d68f08`…`c798120`). (2026-12-15) The reporting 1.1.0–1.2.0 releases changed no engine, converter or CLI file, so §7 is unchanged and micro-report needs no new `report-render` for them.
 
 | Feature | Behaviour |
 |---|---|
@@ -260,6 +338,10 @@ Still not converted: Table, Barcode, Matrix and Subreport objects, data-band `St
 | Excel export on a server with an old `report-render` | Not verified against an old binary: it predates `--format`, so the run is expected to fail (a render error, §5 `REPORT_RENDER_FAILED`). Redeploy micro-report with the vendored CLI rebuilt |
 | Total that sums to a float residue (for example `0.30000000000000004`) | No longer occurs for `Sum` / `Avg` / `RunningSum`; they add as decimals (§7) |
 | Several data bands, data-only export | Columns come from the first data band; rows of the other bands are fitted into those columns |
+| Converted FRX template where a value "disappeared" in the panel | Before reporting 1.1.0 the value was in the file but had no row (for example `lineWidth`, border width, rectangle `borders`, `printOn`, `autoSize`, barcode/QR data field). Since 1.1.0 every element key has a row or a documented `notInPanel` reason (§6.8) |
+| Data source renamed in the Data tab | Expressions that use the old name are not rewritten; the form says so. Fix them by hand or with the Check panel (§6.2) |
+| Elements of different types selected | Only the rows all of them share are editable; chart, table, subreport and Conditional Format sections and the ƒ buttons are hidden until one element is selected |
+| Non-number in a chart's fixed Values | Shown as "Not a number: …" and not saved (before 1.1.0 it was saved as 0) |
 
 ## 9. References
 
@@ -271,4 +353,5 @@ Still not converted: Table, Barcode, Matrix and Subreport objects, data-band `St
 - `../micro-report/` — designer render dispatch, `designer-sources`, `service/designer_params.go` (`reportParams`), `service/designer_render.go`, `service/template_report_revision.go` (`revisionStamp`), vendored `report-render/`
 - [Report Templates](/en/backstage/report-templates), [Data Model](/en/backstage/report-templates/data-model), [XML Spec](/en/backstage/report-templates/xml-spec), [UI Screens](/en/backstage/report-templates/ui-screens)
 - Excel and rounding/sum changes: carmen-backstage `d92e805a`, `2b88cc36`, `40d62eff`; element settings `0b17e686`, `8350e44a`, `d99eb3b8`, `4fd072da`, `e4311588`, `ba016042`; FRX converter `e8a37418`, `e05dee86`, `028ce734`, `d982265e`, `4b7c1af8`, `42d199b3`, `4d8ff9a4`; gap matrix `docs/report-designer/fastreport-gap-matrix.md` (`95670030`).
+- Property panel (2026-12-15): `../carmen-backstage-plugin-reporting/carmenReportDesigner/lib/components/PropertyPanel/` (`schema/`, `bandApplies.ts`, `ElementProperties.tsx`, `PropertyPanel.tsx`, `DataSourcePanel.tsx`, `ChartProperties.tsx`, `chartData.ts`, `PropertyPanel.css`), `store/designerState.ts`, `utils/pathWrite.ts`, `i18n/{en,th}.ts`, read at reporting `52aaa4a` (1.2.0; property panel in 1.1.0 `6cf837c`, 1.1.1 `cdd84a8`). Design and plans: `../carmen-backstage/docs/superpowers/specs/2026-12-09-report-property-panel-schema-design.md`, `docs/superpowers/plans/2026-12-09-report-property-panel-schema-pr{1,2,3}.md` (carmen-backstage `65b0d9c2`, `28909f0e`, `8989ccd0`, `f4e59574`).
 - micro-report `controller/report_controller.go` (`exportExcel`), `service/designer_render.go` (`ExportExcel`, `designerListInput`), `service/render/designer_renderer.go` (`FormatXLSX`); backend gateway `apps/backend-gateway/src/application/reports/reports.{controller,service}.ts` (`export-excel`, commit `d7fcd7893`).

@@ -2,7 +2,7 @@
 title: Plugins (ปลั๊กอิน)
 description: หน้า Plugins สำหรับ super admin (/backstage/plugins) — อัปโหลด plugin .zip ที่เซ็นแล้ว เปิดหรือปิดทั้ง plugin และลบ — พร้อมโครงสร้าง host + plugin ที่อยู่เบื้องหลัง
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, plugins
 editor: markdown
 dateCreated: 2026-12-09T12:00:00.000Z
@@ -10,7 +10,7 @@ dateCreated: 2026-12-09T12:00:00.000Z
 
 # Plugins (ปลั๊กอิน)
 
-โมดูล **Plugins** คือหน้าเดียว `PluginManagement` ที่ `/backstage/plugins` ซึ่ง super admin ใช้ติดตั้ง สลับสถานะ และลบแพ็กเกจฟีเจอร์ที่ประกอบเป็น Backstage ตั้งแต่ 2026-12-04 Backstage ถูกแยกเป็น **host** ขนาดเล็ก (shell, auth, guard, design system, i18n) กับ **plugin 13 ตัว** แต่ละตัวมี repo ของตัวเองและ mount เป็น git submodule ใน production plugin ไม่ได้ถูก compile รวมกับ host แต่เป็นไฟล์ `.zip` ที่เซ็นแล้ว อัปโหลดที่หน้านี้และโหลดในเบราว์เซอร์ตอนบูต คล้ายกับ plugin ของ WordPress
+โมดูล **Plugins** คือหน้าเดียว `PluginManagement` ที่ `/backstage/plugins` ซึ่ง super admin ใช้ติดตั้ง สลับสถานะ และลบแพ็กเกจฟีเจอร์ที่ประกอบเป็น Backstage ตั้งแต่ 2026-12-04 Backstage ถูกแยกเป็น **host** ขนาดเล็ก (shell, auth, guard, design system, i18n) กับ **plugin 15 ตัว** (13 ตัวจนถึง 2026-12-09 ซึ่งแยก Dashboard Templates และ Storage Usage ออกมา) แต่ละตัวมี repo ของตัวเองและ mount เป็น git submodule ใน production plugin ไม่ได้ถูก compile รวมกับ host แต่เป็นไฟล์ `.zip` ที่เซ็นแล้ว อัปโหลดที่หน้านี้และโหลดในเบราว์เซอร์ตอนบูต คล้ายกับ plugin ของ WordPress
 
 > **At a Glance**
 > **Component:** `PluginManagement` &nbsp;·&nbsp; **Route:** `/backstage/plugins` &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.backstage`, label `nav.plugins` ("Plugins"), `superAdminOnly`, order 75 (ต่อจาก Feature Flags), **ไม่มี key `feature` และไม่มี permission key** &nbsp;·&nbsp; **Gate:** `<PrivateRoute requireSuperAdmin>` ใน `App.tsx` ของ host; API ใช้ `BackstageSuperAdminGuard` &nbsp;·&nbsp; **API:** `/api-system/plugins` &nbsp;·&nbsp; **ตาราง:** `tb_backstage_plugin` &nbsp;·&nbsp; **เป็นของ core ไม่ใช่ plugin:** เพราะเป็นทางเดียวที่จะเปิด plugin กลับ &nbsp;·&nbsp; **หน้าย่อย:** 2 &nbsp;·&nbsp; **ที่มา:** carmen-backstage `435378fe` (หน้า), `56a789cf` (loader), carmen-turborepo-backend `90964dfdf` (API)
@@ -67,7 +67,7 @@ api_name `plugin.*` (`findActive`, `findAll`, `install`, `updateStatus`, `delete
 | plugin build สำหรับ host หรือ SDK คนละช่วง | boot ปฏิเสธและแถวแสดงในการ์ด failure (incompatible); host ไม่ crash |
 | ไฟล์ core ที่ plugin เคยใช้ถูกเปลี่ยนชื่อ (เฉพาะ plugin แบบ legacy) | plugin โหลดไม่ขึ้นตอนบูตและถูกข้าม plugin ที่ใช้ SDK ปลอดภัย: มีเพียง export ของ SDK ที่เป็นสัญญา |
 | ดึงรายการจาก backend ไม่ได้ตอนบูต | บันทึก failure `*` หนึ่งรายการ และ host บูตโดย **ไม่มีเมนูของ plugin** จนกว่ารายการจะโหลดได้ |
-| สลับ DEV จาก `bundled` เป็น `runtime` (`DEV_PLUGIN_MODE`) ก่อนอัปโหลดและเปิดครบทุก plugin | DEV บูตโดยไม่มีเมนู plugin ต้องอัปโหลดและเปิดครบ 13 ตัวก่อน |
+| สลับ DEV จาก `bundled` เป็น `runtime` (`DEV_PLUGIN_MODE`) ก่อนอัปโหลดและเปิดครบทุก plugin | DEV บูตโดยไม่มีเมนู plugin ต้องอัปโหลดและเปิดครบ 15 ตัวก่อน |
 | แถว plugin ที่ active ในโหมด `bundled` | ไม่มี badge การโหลด (badge นี้มีเฉพาะ runtime) |
 
 ## 5. หน้าย่อย

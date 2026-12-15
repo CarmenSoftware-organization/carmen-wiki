@@ -2,7 +2,7 @@
 title: Storage Usage
 description: The fleet view of every business unit's database and attachment usage against its quota — warning steps, grace and growth blocking, Measure all, and where the quota comes from (storage licence or config default).
 published: true
-date: 2026-12-02T12:10:57.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, storage-usage
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-12-02T12:10:57.000Z
 **Storage Usage** lists every business unit's last measured database size and attachment size against its quota, fullest first. It is the fleet-wide companion to the per-BU **Storage quota** card on the business-unit Licenses tab. Measurements are stored, not live: a nightly cron job measures every BU, and staff with `storage_quota.manage` can re-measure the whole fleet on demand.
 
 > **At a Glance**
-> **Screen:** `StorageUsageList` (`/storage-usage`) &nbsp;·&nbsp; **Nav:** License Management group, `permission: 'storage_quota.read'`, `widePermission`, **no feature flag** &nbsp;·&nbsp; **Keys:** `storage_quota.read` (view), `storage_quota.manage` (Measure all) — both backstage-wide &nbsp;·&nbsp; **API:** `GET /api-system/storage-usage` · `POST|GET /api-system/storage-usage/measure-all` &nbsp;·&nbsp; **Tables:** `tb_business_unit_storage_usage`, `tb_business_unit_storage_quota`
+> **Screen:** `StorageUsageList` (`/storage-usage`) &nbsp;·&nbsp; **Plugin:** `storage_usage` 1.0.0, repo `carmen-backstage-plugin-storage-usage`, mounted at `src/plugins/storageUsage/` (split from Licensing 1.1.0 on 2026-12-09, carmen-backstage `e16b1c0a`; route, nav row and keys unchanged) &nbsp;·&nbsp; **Nav:** License Management group, `permission: 'storage_quota.read'`, `widePermission`, **no feature flag** &nbsp;·&nbsp; **Keys:** `storage_quota.read` (view), `storage_quota.manage` (Measure all) — both backstage-wide &nbsp;·&nbsp; **API:** `GET /api-system/storage-usage` · `POST|GET /api-system/storage-usage/measure-all` &nbsp;·&nbsp; **Tables:** `tb_business_unit_storage_usage`, `tb_business_unit_storage_quota`
 
 ## 1. Overview
 
@@ -92,7 +92,7 @@ E2E cover: `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.
 
 ## 7. References
 
-- `../carmen-backstage/src/pages/licenses/StorageUsageList.tsx`, `src/pages/clusterAdmin/businessUnitForm/{BuStorageQuotaCard,StorageMeter}.tsx`, `src/services/storageQuotaService.ts`, `src/utils/storageQuota.ts`
+- `../carmen-backstage-plugin-storage-usage/pages/StorageUsageList.tsx` (since 2026-12-09, unchanged code; head `d86beec`. 2026-12-04 → 2026-12-09 `pages/licenses/StorageUsageList.tsx` in the licensing plugin, before that `src/pages/licenses/` in carmen-backstage). The BU card is `components/BuStorageQuotaCard.tsx` in `../carmen-backstage-plugin-organization/`; `StorageMeter.tsx` is in the host `src/shared/tenancy/clusterAdmin/businessUnitForm/`; `src/services/storageQuotaService.ts` and `src/utils/storageQuota.ts` stay in the host (re-checked 2026-12-15 at `1da8e493`)
 - `../carmen-turborepo-backend/apps/backend-gateway/src/storage-quota/{storage-quota.service,storage-step,storage-quota-system.controller}.ts`
 - `../carmen-backstage/docs/superpowers/specs/2026-11-03-storage-quota-license-design.md`
 - Re-checked against `carmen-backstage` `d0ee59d1` and `carmen-turborepo-backend` `0439c1646` (2026-12-02).

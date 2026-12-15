@@ -2,7 +2,7 @@
 title: Plugins
 description: The super-admin Plugins page (/backstage/plugins) — upload a signed plugin .zip, turn a whole plugin on or off, delete it — and the host + plugin split that sits behind it.
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, plugins
 editor: markdown
 dateCreated: 2026-12-09T12:00:00.000Z
@@ -10,7 +10,7 @@ dateCreated: 2026-12-09T12:00:00.000Z
 
 # Plugins
 
-The **Plugins** module is one screen, `PluginManagement` at `/backstage/plugins`, where a super admin installs, switches and removes the feature packages Backstage is built from. Since 2026-12-04 Backstage is a small **host** (shell, auth, guards, design system, i18n) plus **13 plugins**, each in its own repo and mounted as a git submodule. In production the plugins are not compiled into the host: they are signed `.zip` files uploaded here and loaded in the browser at boot, in the manner of WordPress plugins.
+The **Plugins** module is one screen, `PluginManagement` at `/backstage/plugins`, where a super admin installs, switches and removes the feature packages Backstage is built from. Since 2026-12-04 Backstage is a small **host** (shell, auth, guards, design system, i18n) plus **15 plugins** (13 until 2026-12-09, when Dashboard Templates and Storage Usage were split out), each in its own repo and mounted as a git submodule. In production the plugins are not compiled into the host: they are signed `.zip` files uploaded here and loaded in the browser at boot, in the manner of WordPress plugins.
 
 > **At a Glance**
 > **Component:** `PluginManagement` &nbsp;·&nbsp; **Route:** `/backstage/plugins` &nbsp;·&nbsp; **Nav:** group `navGroup.backstage`, label `nav.plugins` ("Plugins"), `superAdminOnly`, order 75 (right after Feature Flags), **no `feature` key and no permission key** &nbsp;·&nbsp; **Gate:** `<PrivateRoute requireSuperAdmin>` in the host `App.tsx`; the API uses `BackstageSuperAdminGuard` &nbsp;·&nbsp; **API:** `/api-system/plugins` &nbsp;·&nbsp; **Table:** `tb_backstage_plugin` &nbsp;·&nbsp; **Core, not a plugin:** it is the only way to turn a plugin back on &nbsp;·&nbsp; **Sub-pages:** 2 &nbsp;·&nbsp; **Source:** carmen-backstage `435378fe` (page), `56a789cf` (loader), carmen-turborepo-backend `90964dfdf` (API)
@@ -67,7 +67,7 @@ The `plugin.*` api_names (`findActive`, `findAll`, `install`, `updateStatus`, `d
 | Plugin built for another host or SDK range | Boot refuses it and the row shows in the failure card (incompatible); the host does not crash |
 | A core file a plugin used was renamed (legacy plugins only) | The plugin fails to load at boot and is skipped. Plugins on the SDK are protected: only SDK exports are a contract |
 | Backend list fetch fails at boot | One failure `*` is recorded and the host boots with **no plugin menus** until the list loads |
-| Switching DEV from `bundled` to `runtime` (`DEV_PLUGIN_MODE`) before every plugin is uploaded and turned on | DEV boots with no plugin menus. Upload and activate all 13 first |
+| Switching DEV from `bundled` to `runtime` (`DEV_PLUGIN_MODE`) before every plugin is uploaded and turned on | DEV boots with no plugin menus. Upload and activate all 15 first |
 | Active plugin row in `bundled` mode | No load badge (the badge is runtime-only) |
 
 ## 5. Sub-pages

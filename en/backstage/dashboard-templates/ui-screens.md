@@ -2,7 +2,7 @@
 title: Dashboard Templates — UI Screens
 description: The Dashboard Templates page tab by tab - System and BU default widget lists, the add/edit widget dialog, reorder arrows, and the Deploy tab with its overwrite confirmation.
 published: true
-date: 2026-12-02T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, dashboard-templates, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -102,6 +102,6 @@ Module selection, selection checkboxes and deploy mode reset on tab switch or re
 
 ## 8. References
 
-- `../carmen-backstage/src/pages/DashboardTemplateManagement.tsx`, `src/pages/dashboardTemplates/{TemplateListPanel,TemplateEditDialog,DeployPanel,OverwriteConfirmDialog,DatasetParamFields}.tsx`, `modules.ts`, `reorderItems.ts`, `deployRowState.ts`.
+- `../carmen-backstage-plugin-dashboard-templates/pages/DashboardTemplateManagement.tsx`, `pages/dashboardTemplates/{TemplateListPanel,TemplateEditDialog,DeployPanel,OverwriteConfirmDialog,DatasetParamFields}.tsx`, `modules.ts`, `reorderItems.ts`, `deployRowState.ts` (own plugin since 2026-12-09; earlier `src/pages/` in carmen-backstage, then the reporting plugin).
 - i18n: `pages.dashboardTemplates.*`.
 - Siblings: [Dashboard Templates](/en/backstage/dashboard-templates), [Lifecycle](/en/backstage/dashboard-templates/lifecycle).

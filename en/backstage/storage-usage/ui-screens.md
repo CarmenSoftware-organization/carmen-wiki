@@ -2,7 +2,7 @@
 title: Storage Usage — UI Screens
 description: StorageUsageList — fleet total cards, the five-tile summary band, the per-BU table with usage bars, Quota from and Status badges, Measure all with progress polling, and the CSV export.
 published: true
-date: 2026-12-02T12:25:10.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, storage-usage, ui-screens
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -62,6 +62,6 @@ Recaptured in the Backstage screenshot pass.
 
 ## 8. References
 
-- `../carmen-backstage/src/pages/licenses/StorageUsageList.tsx`, `src/pages/clusterAdmin/businessUnitForm/StorageMeter.tsx`, `src/services/storageQuotaService.ts`
+- `../carmen-backstage-plugin-storage-usage/pages/StorageUsageList.tsx` (own plugin since 2026-12-09; earlier `src/pages/licenses/` in carmen-backstage, then the licensing plugin), host `src/shared/tenancy/clusterAdmin/businessUnitForm/StorageMeter.tsx`, host `src/services/storageQuotaService.ts`
 - `../carmen-backstage/src/i18n/en.ts` — `pages.storageQuota.*`
 - [Storage Usage](/en/backstage/storage-usage), [Data Model](/en/backstage/storage-usage/data-model)

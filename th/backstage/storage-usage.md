@@ -2,7 +2,7 @@
 title: การใช้พื้นที่จัดเก็บ (Storage Usage)
 description: มุมมองทั้ง fleet ของการใช้พื้นที่ฐานข้อมูลและไฟล์แนบของทุก business unit เทียบกับโควตา — ขั้นการเตือน ช่วงผ่อนผันและการบล็อก Measure all และที่มาของโควตา (ใบ storage หรือค่าเริ่มต้นใน config)
 published: true
-date: 2026-12-02T12:10:57.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, storage-usage
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -13,7 +13,7 @@ dateCreated: 2026-12-02T12:10:57.000Z
 **Storage Usage** แสดงขนาดฐานข้อมูลและขนาดไฟล์แนบที่วัดล่าสุดของทุก business unit เทียบกับโควตา เรียงจากที่เต็มที่สุดก่อน เป็นคู่ระดับ fleet ของการ์ด **Storage quota** ในแท็บ Licenses ของหน้า business unit ค่าที่แสดงเป็นผลวัดที่เก็บไว้ ไม่ใช่ค่าสด cron job วัดทุก BU ทุกคืน และเจ้าหน้าที่ที่มี `storage_quota.manage` สั่งวัดทั้ง fleet ใหม่ได้ทันที
 
 > **At a Glance**
-> **หน้าจอ:** `StorageUsageList` (`/storage-usage`) &nbsp;·&nbsp; **Nav:** กลุ่ม License Management, `permission: 'storage_quota.read'`, `widePermission`, **ไม่มี feature flag** &nbsp;·&nbsp; **คีย์:** `storage_quota.read` (ดู), `storage_quota.manage` (Measure all) — ทั้งสองต้องเป็นระดับ backstage ทั้งระบบ &nbsp;·&nbsp; **API:** `GET /api-system/storage-usage` · `POST|GET /api-system/storage-usage/measure-all` &nbsp;·&nbsp; **ตาราง:** `tb_business_unit_storage_usage`, `tb_business_unit_storage_quota`
+> **หน้าจอ:** `StorageUsageList` (`/storage-usage`) &nbsp;·&nbsp; **Plugin:** `storage_usage` 1.0.0, repo `carmen-backstage-plugin-storage-usage` mount ที่ `src/plugins/storageUsage/` (แยกจาก Licensing 1.1.0 เมื่อ 2026-12-09, carmen-backstage `e16b1c0a`; route, แถว nav และคีย์ไม่เปลี่ยน) &nbsp;·&nbsp; **Nav:** กลุ่ม License Management, `permission: 'storage_quota.read'`, `widePermission`, **ไม่มี feature flag** &nbsp;·&nbsp; **คีย์:** `storage_quota.read` (ดู), `storage_quota.manage` (Measure all) — ทั้งสองต้องเป็นระดับ backstage ทั้งระบบ &nbsp;·&nbsp; **API:** `GET /api-system/storage-usage` · `POST|GET /api-system/storage-usage/measure-all` &nbsp;·&nbsp; **ตาราง:** `tb_business_unit_storage_usage`, `tb_business_unit_storage_quota`
 
 ## 1. ภาพรวม
 
@@ -92,7 +92,7 @@ E2E: `../carmen-backstage-e2e/tests/backstage-pages/backstage-pages-smoke.spec.t
 
 ## 7. แหล่งข้อมูลอ้างอิง
 
-- `../carmen-backstage/src/pages/licenses/StorageUsageList.tsx`, `src/pages/clusterAdmin/businessUnitForm/{BuStorageQuotaCard,StorageMeter}.tsx`, `src/services/storageQuotaService.ts`, `src/utils/storageQuota.ts`
+- `../carmen-backstage-plugin-storage-usage/pages/StorageUsageList.tsx` (ตั้งแต่ 2026-12-09 โค้ดไม่เปลี่ยน; head `d86beec` ระหว่าง 2026-12-04 ถึง 2026-12-09 คือ `pages/licenses/StorageUsageList.tsx` ใน plugin licensing ก่อนหน้านั้น `src/pages/licenses/` ใน carmen-backstage) การ์ดของ BU คือ `components/BuStorageQuotaCard.tsx` ใน `../carmen-backstage-plugin-organization/`; `StorageMeter.tsx` อยู่ใน host ที่ `src/shared/tenancy/clusterAdmin/businessUnitForm/`; `src/services/storageQuotaService.ts` และ `src/utils/storageQuota.ts` ยังอยู่ใน host (ตรวจใหม่ 2026-12-15 ที่ `1da8e493`)
 - `../carmen-turborepo-backend/apps/backend-gateway/src/storage-quota/{storage-quota.service,storage-step,storage-quota-system.controller}.ts`
 - `../carmen-backstage/docs/superpowers/specs/2026-11-03-storage-quota-license-design.md`
 - ตรวจซ้ำกับ `carmen-backstage` `d0ee59d1` และ `carmen-turborepo-backend` `0439c1646` (2026-12-02)

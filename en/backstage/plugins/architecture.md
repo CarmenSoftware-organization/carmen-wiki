@@ -1,8 +1,8 @@
 ---
 title: Plugins — Plugin Architecture
-description: How Backstage is split into a host and 13 plugin repos (git submodules), which plugin owns which module of this book, the manifest, the plugin SDK, the bundled and runtime modes, and where each module's source code now lives.
+description: How Backstage is split into a host and 15 plugin repos (git submodules), which plugin owns which module of this book, the manifest, the plugin SDK, the bundled and runtime modes, and where each module's source code now lives.
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, plugins, architecture
 editor: markdown
 dateCreated: 2026-12-09T12:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-12-09T12:00:00.000Z
 # Plugins — Plugin Architecture
 
 > **At a Glance**
-> **Host:** `carmen-backstage` (shell, auth, route guards, design system, i18n core, Dashboard, Feature Flags, Plugins, Profile, Landing, Changelog, Login) &nbsp;·&nbsp; **Plugins:** 13, each `CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted at `src/plugins/<folder>` as a git submodule &nbsp;·&nbsp; **Introduced:** `3b8128b2` (2026-12-04), repos renamed `4ff2dcb4`, SDK `c0f42da4` / `3c538375`, runtime mode `56a789cf` &nbsp;·&nbsp; **Plugin → host contract:** only `@carmen/backstage-plugin-sdk` &nbsp;·&nbsp; **Landing page:** [Plugins](/en/backstage/plugins)
+> **Host:** `carmen-backstage` (shell, auth, route guards, design system, i18n core, Dashboard, Feature Flags, Plugins, Profile, Landing, Changelog, Login) &nbsp;·&nbsp; **Plugins:** 15 (13 until 2026-12-09, when Dashboard Templates and Storage Usage became their own plugins, `1837f720`, `e16b1c0a`), each `CarmenSoftware-organization/carmen-backstage-plugin-<slug>`, mounted at `src/plugins/<folder>` as a git submodule &nbsp;·&nbsp; **Introduced:** `3b8128b2` (2026-12-04), repos renamed `4ff2dcb4`, SDK `c0f42da4` / `3c538375`, runtime mode `56a789cf` &nbsp;·&nbsp; **Plugin → host contract:** only `@carmen/backstage-plugin-sdk` &nbsp;·&nbsp; **Landing page:** [Plugins](/en/backstage/plugins)
 
 ## 1. Why it matters to a reader of this book
 
@@ -30,15 +30,17 @@ graph LR
 
 ## 2. Which plugin holds which module
 
-Pins are the submodule commits recorded in carmen-backstage `7b1605d9` (`git ls-tree origin/main src/plugins/`). Versions are the `version` field of each `plugin.ts`.
+Pins are the submodule commits recorded in carmen-backstage `1da8e493` (`git ls-tree origin/main src/plugins/`, re-read 2026-12-15). Versions are the `version` field of each `plugin.ts`.
 
 | Plugin id (`plugin.ts`) | Repo `carmen-backstage-plugin-…` | Folder in host | Version | Modules in this book | Routes |
 |---|---|---|---|---|---|
 | `organization` | `organization` | `organization` | 1.0.1 | [Clusters](/en/backstage/clusters), [Business Units](/en/backstage/business-units), [Customers](/en/backstage/customers) | `/clusters*`, `/business-units*`, `/customers*` |
 | `tenant_ops` | `tenant-ops` | `tenantOps` | 1.0.1 | [Tenant Migrations](/en/backstage/tenant-migrations), [Tenant Seed](/en/backstage/tenant-seed), [Tenant Imports](/en/backstage/tenant-imports) | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
 | `users_access` | `users-access` | `usersAccess` | 1.0.1 | [Users](/en/backstage/users), [Backstage Roles](/en/backstage/rbac) (incl. the permission catalog), [Super Admins](/en/backstage/super-admins), [Backstage Users](/en/backstage/user-backstage) | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
-| `licensing` | `licensing` | `licensing` | 1.0.1 | [Licenses](/en/backstage/licenses), [License Catalog](/en/backstage/license-catalog), [License Intakes](/en/backstage/license-intakes), [Storage Usage](/en/backstage/storage-usage), [AI Credits](/en/backstage/ai-credits) (cards inside the license pages) | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
-| `reporting` | `reporting` | `reporting` | 1.0.1 | [Report Templates](/en/backstage/report-templates), [Form Groups](/en/backstage/report-form-groups), [Dashboard Templates](/en/backstage/dashboard-templates) | `/report-templates*`, `/report-form-groups`, `/dashboard-templates`, plus the Carmen Report Designer (`carmenReportDesigner/` inside the plugin: engine, FRX converter, `report-render` CLI source) |
+| `licensing` | `licensing` | `licensing` | 1.1.0 | [Licenses](/en/backstage/licenses), [License Catalog](/en/backstage/license-catalog), [License Intakes](/en/backstage/license-intakes), [AI Credits](/en/backstage/ai-credits) (cards inside the license pages) | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*` |
+| `storage_usage` | `storage-usage` | `storageUsage` | 1.0.0 | [Storage Usage](/en/backstage/storage-usage) (split from licensing 1.1.0 on 2026-12-09) | `/storage-usage` |
+| `reporting` | `reporting` | `reporting` | 1.2.0 | [Report Templates](/en/backstage/report-templates), [Form Groups](/en/backstage/report-form-groups) | `/report-templates*`, `/report-form-groups`, plus the Carmen Report Designer (`carmenReportDesigner/` inside the plugin: engine, FRX converter, `report-render` CLI source) |
+| `dashboard_templates` | `dashboard-templates` | `dashboardTemplates` | 1.0.0 | [Dashboard Templates](/en/backstage/dashboard-templates) (split from reporting 1.2.0 on 2026-12-09) | `/dashboard-templates` |
 | `communications` | `communications` | `communications` | 1.0.1 | [News](/en/backstage/news), [Broadcasts](/en/backstage/broadcasts), [Email Settings](/en/backstage/email-settings) | `/news*`, `/broadcasts*`, `/backstage/email-settings` |
 | `analytics` | `analytics` | `analytics` | 1.0.1 | [Usage Analytics](/en/backstage/usage-analytics), [Activity Events](/en/backstage/activity-events) | `/analytics`, `/activity-events` |
 | `scheduling` | `scheduling` | `scheduling` | 1.0.1 | [Scheduled Jobs](/en/backstage/cronjobs) | `/cronjobs*` |
@@ -50,7 +52,9 @@ Pins are the submodule commits recorded in carmen-backstage `7b1605d9` (`git ls-
 
 **Stays in the host** (no plugin): [Dashboard](/en/backstage/dashboard), [Feature Flags](/en/backstage/feature-flags), [Plugins](/en/backstage/plugins), [Profile](/en/backstage/profile), [Landing](/en/backstage/landing), [Changelog](/en/backstage/changelog), Login / auth callback, the 403 / 404 / Coming soon pages. Code that Organization, Licensing and Cluster Admin all use (BU and licence widgets and hooks) lives in the host `src/shared/tenancy/`, reached through the SDK `/tenancy` subpath.
 
-**Not obvious:** `/storage-usage` carries no `feature` key in the licensing manifest; `/backstage/category-permissions` and `/backstage/super-admins` belong to `users_access`; `/subscriptions/:id/edit` and `/license-feature-groups/*` are legacy-bookmark routes (`guard: 'public'`, rendered through redirect components) kept by licensing, next to its own `/subscriptions` → `/licenses` redirect.
+**Split on 2026-12-09 (2026-12-15):** Dashboard Templates left `reporting` (1.2.0) and Storage Usage left `licensing` (1.1.0). Each new plugin kept the route, nav row (group and `order`), permission key and, for Dashboard Templates, the feature key `dashboard_templates`, so sidebar position and saved feature states do not change. The page code was moved without edits. Storage Usage ships no `i18n`: its strings (`pages.storageQuota.*`, `nav.storageUsage`) are core strings shared with the BU storage card.
+
+**Not obvious:** `/storage-usage` carries no `feature` key in the storage-usage manifest; `/backstage/category-permissions` and `/backstage/super-admins` belong to `users_access`; `/subscriptions/:id/edit` and `/license-feature-groups/*` are legacy-bookmark routes (`guard: 'public'`, rendered through redirect components) kept by licensing, next to its own `/subscriptions` → `/licenses` redirect.
 
 ### 2.1 Sidebar placement
 
@@ -80,7 +84,7 @@ BackstagePlugin {
 
 ## 4. The SDK contract
 
-A plugin imports the host **only** through `@carmen/backstage-plugin-sdk` and its subpaths, npm packages and its own files. ESLint rule `carmen/plugin-sdk-only` and the zip build both fail on a host import by path. All 13 plugins are on the SDK (`scripts/plugins/sdk-legacy.json` is empty).
+A plugin imports the host **only** through `@carmen/backstage-plugin-sdk` and its subpaths, npm packages and its own files. ESLint rule `carmen/plugin-sdk-only` and the zip build both fail on a host import by path. All 15 plugins are on the SDK (`scripts/plugins/sdk-legacy.json` is empty).
 
 | Subpath | Holds |
 |---|---|
@@ -147,10 +151,12 @@ Line numbers cited in older pages (for example `backstageNav.ts:57`, `App.tsx:40
 | A plugin needs a host module the SDK does not export | Add it to `src/sdk/<sub>.ts` and bump the SDK minor; a path import is blocked by lint and the zip build |
 | Feature in `features[]` but no nav row | Allowed (for example `license_ai_credit`, `license_storage_quota` gate cards, not menus) |
 | Plugin turned off while a user is signed in | Their menu changes only after their next reload |
+| Production still runs Reporting older than 1.2.0 or Licensing older than 1.1.0, and the new Dashboard Templates or Storage Usage zip is uploaded first | Both plugins claim `/dashboard-templates` or `/storage-usage`, so the new one is refused as a duplicate route. Upload Reporting 1.2.0 / Licensing 1.1.0 **first**, then the new plugin (plugin READMEs) |
+| Reporting 1.2.0 or Licensing 1.1.0 installed without the new plugin | The page is gone from the sidebar and its URL falls to the host catch-all `NotFound` page until Dashboard Templates 1.0.0 / Storage Usage 1.0.0 is uploaded and turned on |
 
 ## 9. References
 
 - `../carmen-backstage/src/plugins/README.md` (installed table, rules, lifecycle), `docs/OVERVIEW.md` (Plugins section, source tree), `docs/runtime-plugins.md`, `docs/plugin-sdk.md`, `docs/plugin-signing-setup.md`, `.gitmodules`.
 - `../carmen-backstage/src/plugins/{registry,boot,bundled,orderRows,types,translations}.ts`, `src/components/nav/backstageNav.ts` (core rows and `NAV_GROUP_ORDER`), `src/constants/featureFlags.ts` (`getFeatureCatalog`, `CATALOG_GROUP_ORDER`), `src/sdk/`.
-- Each plugin's `plugin.ts` in `../carmen-backstage-plugin-*/` at origin/main (read 2026-12-09); pins from `git ls-tree origin/main src/plugins/` at carmen-backstage `7b1605d9`.
+- Each plugin's `plugin.ts` in `../carmen-backstage-plugin-*/` at origin/main (read 2026-12-09; reporting `52aaa4a`, licensing `7a9da65`, dashboard-templates `08ff901` and storage-usage `d86beec` re-read 2026-12-15); pins from `git ls-tree origin/main src/plugins/` at carmen-backstage `1da8e493`. Split commits: carmen-backstage `1837f720` (Dashboard Templates), `e16b1c0a` (Storage Usage); reporting `482832c`, licensing PR #2.
 - Related: [Plugins](/en/backstage/plugins), [Plugins Data Model](/en/backstage/plugins/data-model), [Feature Flags](/en/backstage/feature-flags), [Report Designer](/en/backstage/report-templates/report-designer).

@@ -2,7 +2,7 @@
 title: Dashboard Templates — Lifecycle
 description: การทำงานกับเทมเพลตแดชบอร์ด — create, edit, reorder, delete พร้อมผลข้างเคียงด้านเวอร์ชันและ cache รวมถึงการตรวจสถานะ BU-default และ flow การ deploy ที่รวมการจัดการ 409/422
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, dashboard-templates, lifecycle
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -98,5 +98,5 @@ micro-data POST /api/dashboard/bu-widgets/deploy?bu_code&user_id
 - Gateway: `.../backstage/backstage_dashboard-templates/{backstage_dashboard-templates.service.ts,dashboard-template-deploy.service.ts,deploy-status-of.ts,micro-data-template.client.ts}`, deploy controller `api-system/dashboard-templates/deploy` (`:target_bu_code/status` บรรทัด 50, `:target_bu_code` บรรทัด 85)
 - Micro-cluster: `.../dashboard-template/{dashboard-template.service.ts,dashboard-template-version.ts,dashboard-template-title.ts}`
 - Micro-data: `service/bu_widget_deploy.go`, `db/widget_repo.go`
-- SPA: `src/pages/dashboardTemplates/DeployPanel.tsx`
+- SPA: `pages/dashboardTemplates/DeployPanel.tsx` ใน `../carmen-backstage-plugin-dashboard-templates/` (ตั้งแต่ 2026-12-09; ก่อนหน้านั้น `src/pages/dashboardTemplates/` ใน carmen-backstage)
 - หน้าข้างเคียง: [Dashboard Templates](/th/backstage/dashboard-templates), [Data Model](/th/backstage/dashboard-templates/data-model), [UI Screens](/th/backstage/dashboard-templates/ui-screens)

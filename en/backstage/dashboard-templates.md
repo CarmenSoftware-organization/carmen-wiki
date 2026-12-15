@@ -2,7 +2,7 @@
 title: Dashboard Templates
 description: Platform-managed dashboard widget templates - read-only "system" widgets shown on every BU's module dashboards and a versioned "BU default" set that staff deploy into each business unit's own dashboard.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, dashboard-templates
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -18,7 +18,7 @@ The **Dashboard Templates** module lets platform staff decide which dashboard wi
 | **BU default** (`bu_default`) | The BU's own editable widget board (`tb_dashboard_bu_widget`), including the main `/dashboard` page | **Copied** into the BU's tenant database by an explicit **Deploy** action, tracked against a single global version number |
 
 > **At a Glance**
-> **Screen:** `DashboardTemplateManagement` with tabs System / BU default / Deploy &nbsp;·&nbsp; **Route:** `/dashboard-templates` (`?tab=system|bu_default|deploy`) &nbsp;·&nbsp; **Nav:** group `navGroup.content`, `permission: 'dashboard_template.read'`, `feature: 'dashboard_templates'` (`backstageNav.ts:30`) &nbsp;·&nbsp; **Permission keys:** `dashboard_template.read` / `.create` / `.update` / `.delete` / `.deploy` &nbsp;·&nbsp; **API:** `/api-system/dashboard-templates[/...]` &nbsp;·&nbsp; **Tables:** `tb_dashboard_widget_template`, `tb_dashboard_bu_default_version` &nbsp;·&nbsp; **Sub-pages:** 3 &nbsp;·&nbsp; **e2e suite:** read-only smoke only (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §9); no create, edit or deploy coverage
+> **Screen:** `DashboardTemplateManagement` with tabs System / BU default / Deploy &nbsp;·&nbsp; **Route:** `/dashboard-templates` (`?tab=system|bu_default|deploy`) &nbsp;·&nbsp; **Nav:** group `navGroup.content`, `permission: 'dashboard_template.read'`, `feature: 'dashboard_templates'`, `order: 30` (since 2026-12-09 in the Dashboard Templates plugin's `plugin.ts`) &nbsp;·&nbsp; **Plugin:** `dashboard_templates` 1.0.0, repo `carmen-backstage-plugin-dashboard-templates`, mounted at `src/plugins/dashboardTemplates/` (split from Reporting 1.2.0, carmen-backstage `1837f720`) &nbsp;·&nbsp; **Permission keys:** `dashboard_template.read` / `.create` / `.update` / `.delete` / `.deploy` &nbsp;·&nbsp; **API:** `/api-system/dashboard-templates[/...]` &nbsp;·&nbsp; **Tables:** `tb_dashboard_widget_template`, `tb_dashboard_bu_default_version` &nbsp;·&nbsp; **Sub-pages:** 3 &nbsp;·&nbsp; **e2e suite:** read-only smoke only (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §9); no create, edit or deploy coverage
 
 ## 1. Overview
 
@@ -109,7 +109,7 @@ Verified in source, not inferred:
 
 ## 9. References
 
-- SPA: `../carmen-backstage/src/pages/DashboardTemplateManagement.tsx`, `src/pages/dashboardTemplates/*`, `src/services/dashboardTemplateService.ts`, `src/types/index.ts` (`DashboardTemplate`, line 2010).
+- SPA (since 2026-12-09, unchanged code): `../carmen-backstage-plugin-dashboard-templates/pages/DashboardTemplateManagement.tsx`, `pages/dashboardTemplates/*`, `services/dashboardTemplateService.ts`, `i18n/{en,th}.ts`, `plugin.ts` (head `08ff901`). From 2026-12-04 to 2026-12-09 the same files were in `../carmen-backstage-plugin-reporting/`, before that in `../carmen-backstage/src/pages/` and `src/services/`. Types stay in the host: `../carmen-backstage/src/types/index.ts` (`DashboardTemplate`).
 - Gateway: `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_dashboard-templates/` (`api-system/dashboard-templates`, deploy under `api-system/dashboard-templates/deploy`).
 - Micro-cluster: `apps/micro-cluster/src/cluster/dashboard-template/`. Micro-data: `micro-data/service/bu_widget_deploy.go`.
 - Related: [Report Templates](/en/backstage/report-templates) (the other "Content" group module), [Feature Flags](/en/backstage/feature-flags).

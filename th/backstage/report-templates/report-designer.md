@@ -1,8 +1,8 @@
 ---
 title: Report Template — ตัวออกแบบรายงาน (Report Designer)
-description: Carmen Report Designer — การล็อก template_format, overlay ของ designer, XML CarmenReport, การแก้ไข (แผง Check, ค่าตั้ง band/element, การผูกข้อมูล chart), การพิมพ์ของ engine, PDF และ Excel ฝั่ง server, QR ลิงก์และตราแก้ไข
+description: Carmen Report Designer — การล็อก template_format, overlay ของ designer, XML CarmenReport, การแก้ไข (แผง property ที่ขับด้วย schema, แผง Check, ค่าตั้ง band/element, การผูกข้อมูล chart), การพิมพ์ของ engine, PDF และ Excel ฝั่ง server, QR ลิงก์และตราแก้ไข
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, report-templates, report-designer
 editor: markdown
 dateCreated: 2026-12-02T12:19:10.000Z
@@ -93,7 +93,7 @@ fastreport             รับทุกอย่างที่ไม่ใช
 | `REPORT_TEMPLATE_INVALID` | 422 | parse เนื้อหาเป็นเนื้อหา designer ไม่ได้ |
 | `REPORT_RENDER_FAILED` | 502 | renderer จบด้วย error |
 
-## 6. ความสามารถในการแก้ไขของ designer (เพิ่ม 2026-12-02 → 2026-12-03)
+## 6. ความสามารถในการแก้ไขของ designer (เพิ่ม 2026-12-02 → 2026-12-09)
 
 ### 6.1 ข้อความและ dialog Edit text
 
@@ -175,15 +175,93 @@ Excel ของเทมเพลต **form**, เทมเพลต FastReport 
 |---|---|---|
 | **Grow to band bottom** (`growToBottom`, `<Extra>`; FastReport `GrowToBottom`) | element ทุกชนิด | เมื่อ band ขยาย (ข้อความของข้างเคียงขึ้นบรรทัดใหม่) element จะถูกยืดลงถึงความสูงของ band ที่จัดวางแล้ว cell ในแถวเดียวกันจึงสูงเท่ากัน element ที่ถึงขอบล่างอยู่แล้วไม่เปลี่ยน เมื่อ band ถูกแบ่งข้ามหน้า แต่ละส่วนจะปรับ cell ที่ยืดให้พอดีความสูงของส่วนนั้น cell ที่เริ่มต่ำกว่าส่วนนั้นคงความสูงเดิม |
 | **Move down when above grows** (`shiftMode`, `<Extra>`; FastReport `ShiftMode`) | element ทุกชนิด | `Always` (ค่าเริ่มต้น เมื่อไม่ตั้ง): เลื่อนลงตามการขยายของ element ที่อยู่เหนือ `Never`: อยู่ที่เดิมตามที่ออกแบบ `Only when directly below` (`whenOverlapped`): เลื่อนเฉพาะเมื่อซ้อนทับ element ที่ขยายในแนวนอน ใช้กับ element ที่เริ่มต่ำกว่าขอบล่างเดิมของ element ที่ขยาย |
-| **ขอบของ conditional format** | element ข้อความและ rectangle | conditional format ตั้งขอบรายด้านได้ (บน / ล่าง / ซ้าย / ขวา, style และสี; "none" เอาขอบนั้นออกเพื่อให้เห็นขอบของ element เอง) ด้านที่ format ไม่ตั้งคงขอบของ element เอง format หลังชนะ เฉพาะข้อความและ rectangle ที่พิมพ์ขอบ จึงมีแถวนี้เฉพาะสองชนิดนี้ |
+| **ขอบของ conditional format** | element ข้อความและ rectangle | conditional format ตั้งขอบรายด้านได้ (บน / ล่าง / ซ้าย / ขวา, style, สี และตั้งแต่ reporting 1.1.0 ความหนา; "none" เอาขอบนั้นออกเพื่อให้เห็นขอบของ element เอง) ด้านที่ format ไม่ตั้งคงขอบของ element เอง format หลังชนะ เฉพาะข้อความและ rectangle ที่พิมพ์ขอบ จึงมีแถวนี้เฉพาะสองชนิดนี้ |
 | **ตาราง cell** vertical align, ขอบ, word wrap | cell ของตาราง | PDF อ่านค่าเหล่านี้แล้ว vertical align `top` / `bottom` / กลาง (ค่าเริ่มต้น) ขอบของ cell วาดทับเส้น grid word wrap ค่าเริ่มต้น **เปิด** เมื่อไม่ตั้ง และมีแต่ `false` ที่ระบุชัดเท่านั้นที่ให้ข้อความอยู่บรรทัดเดียว preview และแผงตรงกัน (สวิตช์ค่าเริ่มต้นแสดงเปิด cell ใหม่สร้างด้วยค่าเปิด) |
 | **การผูกข้อมูลของ chart** | chart | **Category field** แปลงแต่ละค่าที่ไม่ซ้ำของฟิลด์ (ตามลำดับที่ปรากฏครั้งแรก) เป็นหนึ่ง category ทุก series มี **Value field** และ **Aggregate** (Sum, Count, Average, Min, Max; ไม่ตั้ง = Sum) category field ว่าง = ข้อมูลคงที่แบบเดิม แก้เป็น **Categories** และ **Values** คั่นด้วยจุลภาค เพิ่มและลบ series ได้ (เหลืออย่างน้อยหนึ่ง) aggregate ตามความหมายของ Sum / Avg / Min / Max / Count ใน formula engine: `Count` ที่ไม่มี value field นับแถว ถ้ามีนับค่าที่ไม่ใช่ null ค่าที่ไม่ใช่ตัวเลขถูกข้าม bucket ว่างเป็น 0 |
 
 `growToBottom` และ `shiftMode` เก็บเป็น key `<Extra>` `report-render` รุ่นเก่าจึงเพิกเฉยแทนที่จะล้มเหลว chart จะ "ผูก" เมื่อตั้ง `categoryField` และอย่างน้อยหนึ่ง series มี value field หรือเป็น count engine ผูกจากแถวของ data band ก่อนวาด ทั้งใน micro-report ด้วย (carmen-backstage `229021e2`, `fc5ac046`, `971e088d`)
 
+### 6.8 แผง property ที่ขับด้วย schema (reporting 1.1.0–1.1.1, 2026-12-09)
+
+**ทำไมถึงเปลี่ยน** ผู้ใช้ที่ทำงานกับ template ที่แปลงมาจาก FastReport รายงานว่าค่าบางค่า "หายไป" จากแผง property การตรวจเมื่อ 2026-12-09 พบว่าไม่มีข้อมูลหายตอน save/load: key ที่ไม่รู้จักวนกลับครบผ่าน `<Extra>` สิ่งที่ขาดคือ **ช่องควบคุม**: แผงของ element แต่ละชนิดเขียนด้วยมือ property ที่ตัวแปลงเขียนหรือ engine อ่านจึงอาจไม่มีแถวให้เห็น Reporting 1.1.0 (plugin PR #2–#4) แทนแผงที่เขียนด้วยมือด้วย **property schema** ที่ render ด้วย renderer ตัวเดียว ส่วน 1.1.1 แก้ป้ายด้านและปุ่ม segmented ที่ตัดคำ "Bottom" model ของรายงาน รูปแบบ XML, engine และตัวแปลง FRX ไม่เปลี่ยน template ที่เปิดแล้วบันทึกโดยไม่แก้จึงได้ไฟล์เหมือนเดิมทุกไบต์
+
+#### 6.8.1 สิ่งที่ผู้ใช้เห็น
+
+| ส่วน | พฤติกรรม |
+|---|---|
+| Section | ลำดับคงที่: **Basic**, **Layout**, **Text**, **Font**, **Appearance**, **Border**, **Padding**, **Data**, **Behavior** (ภาษาไทย: พื้นฐาน, เลย์เอาต์, ข้อความ, …) section ที่ไม่มีแถวสำหรับ element นั้นไม่แสดง ตามด้วย section เฉพาะ (chart, table และ cell, subreport) และ **Conditional Format** |
+| แถวที่เพิ่มเพื่อปิดช่องว่างจาก FRX | **Print On** (`printOn` รายการ checkbox ของชนิด band: "Print only in these band types. Leave all unchecked to print everywhere."), **Auto Size** ของข้อความ (`autoSize`), **ความหนา** ขอบรายด้าน (ข้อความ, cell ของตาราง, conditional format), **Borders** รายด้านของ rectangle ("Per-side borders; overrides Border colour/width."), **Line Width** (`lineWidth`, px), ตัวเลือก data field ของ barcode และ QR code, **ขนาด** ของ QR |
+| ค่าที่ไม่อยู่ในรายการ | ค่าที่บันทึกไว้แต่ไม่ใช่ตัวเลือกของ select (เช่นรูปแบบ barcode `QR` จาก FRX) แสดงเป็นตัวเลือกเพิ่ม การเปิดแผงจึงไม่เขียนทับค่า |
+| หน่วย | ความยาว (ตำแหน่ง ขนาด padding) ใช้หน่วยของไม้บรรทัดและแสดงเป็นท้ายช่อง ตัวเลขอื่นแสดง `px`, `pt`, `°` หรือ `%` |
+| คำอธิบาย | ป้ายของทุกแถวมีคำอธิบายหนึ่งบรรทัด (EN และ TH) เป็น tooltip ช่องค้นหาจับทั้งป้าย **และ** คำอธิบาย |
+| การจัดวาง | คอลัมน์ป้าย 38% (อย่างน้อย 96 px) ป้ายยาวตัดขึ้นบรรทัดใหม่ แถวกว้าง (Text, Border, Padding, Print On) วางป้ายไว้บรรทัดของตัวเอง เมื่อแผงแคบกว่า 280 px ทุกแถวจะวางป้ายไว้เหนือช่องแก้ไข |
+| Section ที่ย่อไว้ | จำแยกตาม section ตลอดเวลาที่ designer เปิดอยู่ แม้เปลี่ยน selection ไม่บันทึกลงรายงาน |
+| เลือกหลาย element | แสดงเฉพาะแถวที่ element ทุกชนิดที่เลือกมีร่วมกัน ค่าที่ต่างกันแสดง `—` ("Mixed" / "หลายค่า") การแก้หนึ่งครั้งเขียนลงทุก element ที่เลือกเป็น undo **หนึ่ง** ขั้น และเปลี่ยนเฉพาะฟิลด์ที่แก้ เช่นเปลี่ยนขนาดฟอนต์ของข้อความสามตัวแล้วแต่ละตัวยังคง family, ตัวหนา และสีของตัวเอง ช่องแก้แบบรวม (borders, padding) แสดงค่าผสมแยกรายด้าน ปุ่ม ƒ (expression), dialog Edit text, section เฉพาะ และ Conditional Format ถูกซ่อน |
+| แถวของ band | แสดงเฉพาะกับชนิด band ที่ใช้ได้: group expression ที่ group header และ group footer; data source, filter และ sort ที่ data band; Print on bottom ที่ report footer; Keep group together ที่ group header แถวอื่นของ band แสดงทุก band |
+| ขอบ | เลือก style ให้ด้านที่ยังไม่มีขอบจะสร้างด้านนั้นด้วยความหนา 1 และสีดำ หลังจากนั้นการเปลี่ยน style ความหนา หรือสีจะเขียนเฉพาะฟิลด์นั้น (ก่อน 1.1.0 การเปลี่ยน style รีเซ็ตความหนาเป็น 1 และสีเป็นดำ) style `none` ลบด้านนั้น ช่องความหนาและสีปิดไว้เมื่อด้านนั้นไม่มีขอบ |
+| ค่าเริ่มต้น | property ที่เป็น optional แสดงค่าเริ่มต้นเมื่อไม่มี key การเลือกค่าเริ่มต้นจะลบ key ออกอีกครั้ง และช่องตัวเลขที่ถูก focus แต่ไม่ได้แก้จะไม่เขียนอะไร |
+
+**Undo** การแก้ element จะรวมกัน: snapshot ใหม่เริ่มเมื่อ selection เปลี่ยนหรือหยุดไป 1 วินาทีขึ้นไป การพิมพ์ตัวเลขจึงเป็นหนึ่งขั้น การเลือกจาก switch, select, segmented และ checkbox เป็นขั้นของตัวเองเสมอ การกระทำที่ไม่ได้เขียนอะไรไม่สร้างขั้น การแก้ band ใช้กฎ 1 วินาทีเดียวกันต่อ band และชุดฟิลด์ การเปลี่ยน data source ไม่อยู่ในประวัติ undo (เหมือนการเพิ่มและลบ)
+
+**Data source (แท็บ Data)** source แบบ JSON, API และ database มีปุ่ม **Edit** หลังเพิ่มแล้ว ฟอร์มในบรรทัดแก้ชื่อได้ รวมถึง URL และ GET/POST ของ API หรือ connection string และ SQL query ของ database **Save** หรือ Enter ในช่องบรรทัดเดียวเพื่อบันทึก (Enter ไม่ทำงานระหว่างที่ IME ภาษาไทยหรือภาษาอื่นกำลังประกอบคำ) Escape เพื่อยกเลิก ชื่อว่างแสดง "Name is required" ("ต้องระบุชื่อ") ชื่อที่ source อื่นใช้อยู่แสดง "Another source already uses this name" การเปลี่ยนชื่อแสดง "Expressions that use the old name must be updated" ("นิพจน์ที่อ้างชื่อเดิมต้องแก้ตามด้วย"): expression **ไม่ถูก**เขียนใหม่ให้ การเปลี่ยน URL, method, connection string หรือ query จะดึงรายการฟิลด์ใหม่
+
+**ข้อมูลคงที่ของ chart** ค่าที่คั่นด้วยจุลภาคแต่ไม่ใช่ตัวเลขแสดง "Not a number: …" ("ไม่ใช่ตัวเลข: …") ใต้ช่องและไม่ถูกบันทึก ก่อน 1.1.0 ค่าเหล่านี้ถูกบันทึกเป็น 0
+
+#### 6.8.2 schema อยู่ที่ไหน (สำหรับนักพัฒนา)
+
+```
+carmen-backstage-plugin-reporting/carmenReportDesigner/lib/components/PropertyPanel/
+  schema/types.ts          PropDef, EditorKind, SectionId, SECTION_ORDER, Coverage<T>, NotInPanel
+  schema/common.ts         แถวที่ทุก element มี (name, x, y, width, height, rotation,
+                           visible, locked, growToBottom, shiftMode, printOn)
+  schema/<type>.ts         Coverage หนึ่งชุดต่อชนิด element: text, rectangle, line, image, barcode,
+                           qrcode, crosstab, chart, table, subreport
+  schema/index.ts          schemaFor(type) = แถว common + แถวของชนิด
+  schema/editors.tsx       editor หนึ่งตัวต่อ EditorKind
+  schema/SchemaSections.tsx  render แถวเป็น section และคำนวณค่าผสม
+  schema/multi.ts          sharedDefs (หลาย element), valueOf (ตรวจค่าผสม)
+  schema/borders.ts        bordersWrites (กฎของขอบข้างบน)
+  bandApplies.ts           BAND_PROP_APPLIES (แถวของ band -> ชนิด band)
+  ElementProperties.tsx    section จาก schema, ตามด้วย editor เฉพาะ, แล้ว Conditional Format
+  PropertyPanel.tsx        snapshotForElements / editBand (การรวม undo)
+carmenReportDesigner/store/designerState.ts   updateElements(ids, writes), propSectionOpen
+carmenReportDesigner/utils/pathWrite.ts        getPath / setPath บน path แบบจุด
+carmenReportDesigner/i18n/{en,th}.ts           ข้อความ props.<label> และ props.<help>
+```
+
+หนึ่งแถวคือหนึ่ง `PropDef`:
+
+```
+PropDef {
+  key       path แบบจุดเข้าไปใน element เช่น "font.size", "padding.top"
+            (เป็น key ของ expressions ด้วยเมื่อมี bind)
+  label     key i18n ใต้ props         help   key i18n ใต้ props (tooltip)
+  section   basic | layout | text | font | appearance | border | padding | data | behavior
+  editor    text | textarea | number | length | color | switch | select | segmented
+            | field | fontFamily | bandTypes | padding | borders
+  unit?     ruler | px | pt | deg | pct
+  options?  [{ value, label }]          bind?   แสดงปุ่ม ƒ ของ expression
+  showIf?   (element) -> boolean        optional? + default?   ไม่มี key <-> ค่าเริ่มต้น
+  min? max? step?                       wide?   ป้ายอยู่บรรทัดของตัวเอง
+}
+Coverage<T> = ทุก key ของชนิด element: PropDef[] หรือ { notInPanel: "เหตุผล" }
+```
+
+**การเพิ่ม property ให้ชนิด element:**
+
+1. เพิ่มฟิลด์ใน interface ของ element แล้ว `bun run typecheck` จะ fail จนกว่า `Coverage` ของชนิดนั้นใน `schema/<type>.ts` จะระบุ key นั้น เพราะ `Coverage<T>` map ทุก key ของชนิด
+2. ใน `schema/<type>.ts` ให้ key นั้นมี `PropDef` อย่างน้อยหนึ่งตัว หรือ `{ notInPanel: "เหตุผล" }` เมื่อแก้ที่อื่น (เช่น `zOrder` แก้ด้วยคำสั่ง arrange, `expressions` แก้ด้วยปุ่ม ƒ, `chartData` และ `tableData` แก้ด้วย editor เฉพาะ)
+3. เพิ่มข้อความ `label` และ `help` ใน `carmenReportDesigner/i18n/en.ts` และ `th.ts` (catalog ของ designer เอง ไม่ใช่ `i18n/` ของ plugin)
+4. ใช้ `optional: true` คู่กับ `default` เมื่อ key ที่ไม่มีต้องยังคงไม่มี template เดิมจะได้เหมือนเดิมทุกไบต์
+5. ทางเขียนใหม่ต้องผ่าน `snapshotForElements` ใน `PropertyPanel.tsx` ห้ามเรียก `pushHistory` เอง การเขียนเป็นคู่ `{ path, value }` ที่ `updateElements` นำไปใช้กับแต่ละ element ห้ามส่ง sub-object ทั้งก้อนที่คัดลอกจาก element ตัวแรก
+
+editor เฉพาะที่ยังอยู่นอก schema: ชนิดและ series ของ chart (`ChartProperties`), table และ cell (`TableProperties`, `CellProperties`), ตัวเลือกรายงาน, master/child field และพารามิเตอร์ของ subreport (`SubreportProperties`), Conditional Format (`ElementProperties`), เงื่อนไขของ band (`BandConditions`), การผูก detail band และ data source (`DataSourcePanel`) แถวของ band ก็ไม่อยู่ใน schema แต่กรองด้วย `BAND_PROP_APPLIES` การค้นหายังเป็นการกรอง DOM ใน `propGridFilter.ts` ซึ่งตอนนี้จับคำอธิบายของแต่ละแถวด้วย
+
+**ไม่มีในแผงโดยตั้งใจ:** editor ของ `Report.parameters`, `styles` และ `variables` ตัวแปลงเขียนค่าว่างและ engine ไม่ได้อ่านตอนพิมพ์ (ค่าพารามิเตอร์มาจาก `Param.*` ของ Dialog XML และ `BU.*`)
+
 ## 7. พฤติกรรมของ engine และการพิมพ์ (เพิ่ม 2026-12-02 → 2026-12-04)
 
-ทั้งหมดนี้อยู่ใน engine ที่ใช้ร่วมกัน จึงมีผลทั้งกับ preview ของ designer และกับการพิมพ์ผ่าน micro-report เมื่อ micro-report นำ `report-render` ที่ build ใหม่มาใช้แล้ว (micro-report `0d68f08`…`c798120`)
+ทั้งหมดนี้อยู่ใน engine ที่ใช้ร่วมกัน จึงมีผลทั้งกับ preview ของ designer และกับการพิมพ์ผ่าน micro-report เมื่อ micro-report นำ `report-render` ที่ build ใหม่มาใช้แล้ว (micro-report `0d68f08`…`c798120`) (2026-12-15) reporting 1.1.0–1.2.0 ไม่ได้แก้ไฟล์ของ engine ตัวแปลง หรือ CLI เลย §7 จึงไม่เปลี่ยน และ micro-report ไม่ต้องใช้ `report-render` ใหม่สำหรับรุ่นเหล่านี้
 
 | ความสามารถ | พฤติกรรม |
 |---|---|
@@ -260,6 +338,10 @@ Excel ของเทมเพลต **form**, เทมเพลต FastReport 
 | ส่งออก Excel บน server ที่ `report-render` เก่า | ยังไม่ได้ตรวจกับ binary เก่า: มันเก่ากว่า `--format` จึงคาดว่า run จะล้มเหลว (ข้อผิดพลาด render, §5 `REPORT_RENDER_FAILED`) ให้ deploy micro-report ใหม่พร้อม CLI ที่ vendor ใหม่ |
 | ผลรวมที่เหลือเศษ float (เช่น `0.30000000000000004`) | ไม่เกิดกับ `Sum` / `Avg` / `RunningSum` อีก: บวกแบบทศนิยม (§7) |
 | หลาย data band กับการส่งออกแบบ data only | คอลัมน์มาจาก data band แรก แถวของ band อื่นถูกจัดลงคอลัมน์เหล่านั้น |
+| template ที่แปลงจาก FRX แล้วค่า "หายไป" ในแผง | ก่อน reporting 1.1.0 ค่ายังอยู่ในไฟล์แต่ไม่มีแถวให้เห็น (เช่น `lineWidth`, ความหนาขอบ, `borders` ของ rectangle, `printOn`, `autoSize`, data field ของ barcode/QR) ตั้งแต่ 1.1.0 ทุก key ของ element มีแถวหรือมีเหตุผล `notInPanel` ระบุไว้ (§6.8) |
+| เปลี่ยนชื่อ data source ในแท็บ Data | expression ที่ใช้ชื่อเดิมไม่ถูกเขียนใหม่ ฟอร์มบอกไว้ ต้องแก้เองหรือใช้แผง Check (§6.2) |
+| เลือก element ต่างชนิดพร้อมกัน | แก้ได้เฉพาะแถวที่ทุกตัวมีร่วมกัน section ของ chart, table, subreport และ Conditional Format รวมถึงปุ่ม ƒ ถูกซ่อนจนกว่าจะเลือก element ตัวเดียว |
+| ค่าที่ไม่ใช่ตัวเลขใน Values คงที่ของ chart | แสดง "Not a number: …" และไม่บันทึก (ก่อน 1.1.0 บันทึกเป็น 0) |
 
 ## 9. แหล่งข้อมูลอ้างอิง
 
@@ -271,4 +353,5 @@ Excel ของเทมเพลต **form**, เทมเพลต FastReport 
 - `../micro-report/` — การแยกเส้นทาง render ของ designer, `designer-sources`, `service/designer_params.go` (`reportParams`), `service/designer_render.go`, `service/template_report_revision.go` (`revisionStamp`), `report-render/` ที่ vendor ไว้
 - [Report Templates](/th/backstage/report-templates), [Data Model](/th/backstage/report-templates/data-model), [XML Spec](/th/backstage/report-templates/xml-spec), [UI Screens](/th/backstage/report-templates/ui-screens)
 - การเปลี่ยนแปลง Excel และการปัดเศษ/ผลรวม: carmen-backstage `d92e805a`, `2b88cc36`, `40d62eff`; ค่าตั้ง element `0b17e686`, `8350e44a`, `d99eb3b8`, `4fd072da`, `e4311588`, `ba016042`; ตัวแปลง FRX `e8a37418`, `e05dee86`, `028ce734`, `d982265e`, `4b7c1af8`, `42d199b3`, `4d8ff9a4`; gap matrix `docs/report-designer/fastreport-gap-matrix.md` (`95670030`)
+- แผง property (2026-12-15): `../carmen-backstage-plugin-reporting/carmenReportDesigner/lib/components/PropertyPanel/` (`schema/`, `bandApplies.ts`, `ElementProperties.tsx`, `PropertyPanel.tsx`, `DataSourcePanel.tsx`, `ChartProperties.tsx`, `chartData.ts`, `PropertyPanel.css`), `store/designerState.ts`, `utils/pathWrite.ts`, `i18n/{en,th}.ts` อ่านที่ reporting `52aaa4a` (1.2.0; แผง property อยู่ใน 1.1.0 `6cf837c`, 1.1.1 `cdd84a8`) design และแผน: `../carmen-backstage/docs/superpowers/specs/2026-12-09-report-property-panel-schema-design.md`, `docs/superpowers/plans/2026-12-09-report-property-panel-schema-pr{1,2,3}.md` (carmen-backstage `65b0d9c2`, `28909f0e`, `8989ccd0`, `f4e59574`)
 - micro-report `controller/report_controller.go` (`exportExcel`), `service/designer_render.go` (`ExportExcel`, `designerListInput`), `service/render/designer_renderer.go` (`FormatXLSX`); backend gateway `apps/backend-gateway/src/application/reports/reports.{controller,service}.ts` (`export-excel`, commit `d7fcd7893`)

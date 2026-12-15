@@ -1,8 +1,8 @@
 ---
 title: Plugins — Plugin Architecture (สถาปัตยกรรม plugin)
-description: Backstage ถูกแยกเป็น host กับ repo plugin 13 ตัว (git submodule) อย่างไร plugin ไหนถือโมดูลไหนของวิกินี้ manifest, plugin SDK, โหมด bundled และ runtime และซอร์สของแต่ละโมดูลอยู่ที่ไหนตอนนี้
+description: Backstage ถูกแยกเป็น host กับ repo plugin 15 ตัว (git submodule) อย่างไร plugin ไหนถือโมดูลไหนของวิกินี้ manifest, plugin SDK, โหมด bundled และ runtime และซอร์สของแต่ละโมดูลอยู่ที่ไหนตอนนี้
 published: true
-date: 2026-12-09T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, plugins, architecture
 editor: markdown
 dateCreated: 2026-12-09T12:00:00.000Z
@@ -11,7 +11,7 @@ dateCreated: 2026-12-09T12:00:00.000Z
 # Plugins — Plugin Architecture (สถาปัตยกรรม plugin)
 
 > **At a Glance**
-> **Host:** `carmen-backstage` (shell, auth, route guard, design system, i18n หลัก, Dashboard, Feature Flags, Plugins, Profile, Landing, Changelog, Login) &nbsp;·&nbsp; **Plugin:** 13 ตัว แต่ละตัวคือ `CarmenSoftware-organization/carmen-backstage-plugin-<slug>` mount ที่ `src/plugins/<folder>` เป็น git submodule &nbsp;·&nbsp; **เริ่มเมื่อ:** `3b8128b2` (2026-12-04), เปลี่ยนชื่อ repo `4ff2dcb4`, SDK `c0f42da4` / `3c538375`, โหมด runtime `56a789cf` &nbsp;·&nbsp; **สัญญา plugin → host:** ผ่าน `@carmen/backstage-plugin-sdk` เท่านั้น &nbsp;·&nbsp; **หน้าหลัก:** [Plugins](/th/backstage/plugins)
+> **Host:** `carmen-backstage` (shell, auth, route guard, design system, i18n หลัก, Dashboard, Feature Flags, Plugins, Profile, Landing, Changelog, Login) &nbsp;·&nbsp; **Plugin:** 15 ตัว (13 ตัวจนถึง 2026-12-09 ซึ่ง Dashboard Templates และ Storage Usage แยกออกเป็น plugin ของตัวเอง `1837f720`, `e16b1c0a`) แต่ละตัวคือ `CarmenSoftware-organization/carmen-backstage-plugin-<slug>` mount ที่ `src/plugins/<folder>` เป็น git submodule &nbsp;·&nbsp; **เริ่มเมื่อ:** `3b8128b2` (2026-12-04), เปลี่ยนชื่อ repo `4ff2dcb4`, SDK `c0f42da4` / `3c538375`, โหมด runtime `56a789cf` &nbsp;·&nbsp; **สัญญา plugin → host:** ผ่าน `@carmen/backstage-plugin-sdk` เท่านั้น &nbsp;·&nbsp; **หน้าหลัก:** [Plugins](/th/backstage/plugins)
 
 ## 1. ทำไมผู้อ่านวิกินี้ต้องรู้
 
@@ -30,15 +30,17 @@ graph LR
 
 ## 2. plugin ไหนถือโมดูลไหน
 
-pin คือ commit ของ submodule ที่บันทึกใน carmen-backstage `7b1605d9` (`git ls-tree origin/main src/plugins/`) version คือฟิลด์ `version` ของ `plugin.ts` แต่ละตัว
+pin คือ commit ของ submodule ที่บันทึกใน carmen-backstage `1da8e493` (`git ls-tree origin/main src/plugins/` อ่านใหม่เมื่อ 2026-12-15) version คือฟิลด์ `version` ของ `plugin.ts` แต่ละตัว
 
 | Plugin id (`plugin.ts`) | Repo `carmen-backstage-plugin-…` | โฟลเดอร์ใน host | Version | โมดูลในวิกินี้ | Routes |
 |---|---|---|---|---|---|
 | `organization` | `organization` | `organization` | 1.0.1 | [Clusters](/th/backstage/clusters), [Business Units](/th/backstage/business-units), [Customers](/th/backstage/customers) | `/clusters*`, `/business-units*`, `/customers*` |
 | `tenant_ops` | `tenant-ops` | `tenantOps` | 1.0.1 | [Tenant Migrations](/th/backstage/tenant-migrations), [Tenant Seed](/th/backstage/tenant-seed), [Tenant Imports](/th/backstage/tenant-imports) | `/tenant-migrations`, `/tenant-seeds`, `/tenant-imports` |
 | `users_access` | `users-access` | `usersAccess` | 1.0.1 | [Users](/th/backstage/users), [Backstage Roles](/th/backstage/rbac) (รวม permission catalog), [Super Admins](/th/backstage/super-admins), [Backstage Users](/th/backstage/user-backstage) | `/users*`, `/backstage/roles*`, `/backstage/category-permissions`, `/backstage/super-admins`, `/backstage/user-backstage*` |
-| `licensing` | `licensing` | `licensing` | 1.0.1 | [Licenses](/th/backstage/licenses), [License Catalog](/th/backstage/license-catalog), [License Intakes](/th/backstage/license-intakes), [Storage Usage](/th/backstage/storage-usage), [AI Credits](/th/backstage/ai-credits) (การ์ดภายในหน้า license) | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*`, `/storage-usage` |
-| `reporting` | `reporting` | `reporting` | 1.0.1 | [Report Templates](/th/backstage/report-templates), [Form Groups](/th/backstage/report-form-groups), [Dashboard Templates](/th/backstage/dashboard-templates) | `/report-templates*`, `/report-form-groups`, `/dashboard-templates` พร้อม Carmen Report Designer (`carmenReportDesigner/` ภายใน plugin: engine, ตัวแปลง FRX, ซอร์สของ CLI `report-render`) |
+| `licensing` | `licensing` | `licensing` | 1.1.0 | [Licenses](/th/backstage/licenses), [License Catalog](/th/backstage/license-catalog), [License Intakes](/th/backstage/license-intakes), [AI Credits](/th/backstage/ai-credits) (การ์ดภายในหน้า license) | `/licenses*`, `/license-modules*`, `/license-features`, `/license-intakes*` |
+| `storage_usage` | `storage-usage` | `storageUsage` | 1.0.0 | [Storage Usage](/th/backstage/storage-usage) (แยกจาก licensing 1.1.0 เมื่อ 2026-12-09) | `/storage-usage` |
+| `reporting` | `reporting` | `reporting` | 1.2.0 | [Report Templates](/th/backstage/report-templates), [Form Groups](/th/backstage/report-form-groups) | `/report-templates*`, `/report-form-groups` พร้อม Carmen Report Designer (`carmenReportDesigner/` ภายใน plugin: engine, ตัวแปลง FRX, ซอร์สของ CLI `report-render`) |
+| `dashboard_templates` | `dashboard-templates` | `dashboardTemplates` | 1.0.0 | [Dashboard Templates](/th/backstage/dashboard-templates) (แยกจาก reporting 1.2.0 เมื่อ 2026-12-09) | `/dashboard-templates` |
 | `communications` | `communications` | `communications` | 1.0.1 | [News](/th/backstage/news), [Broadcasts](/th/backstage/broadcasts), [Email Settings](/th/backstage/email-settings) | `/news*`, `/broadcasts*`, `/backstage/email-settings` |
 | `analytics` | `analytics` | `analytics` | 1.0.1 | [Usage Analytics](/th/backstage/usage-analytics), [Activity Events](/th/backstage/activity-events) | `/analytics`, `/activity-events` |
 | `scheduling` | `scheduling` | `scheduling` | 1.0.1 | [Scheduled Jobs](/th/backstage/cronjobs) | `/cronjobs*` |
@@ -50,7 +52,9 @@ pin คือ commit ของ submodule ที่บันทึกใน carme
 
 **ยังอยู่ใน host** (ไม่ใช่ plugin): [Dashboard](/th/backstage/dashboard), [Feature Flags](/th/backstage/feature-flags), [Plugins](/th/backstage/plugins), [Profile](/th/backstage/profile), [Landing](/th/backstage/landing), [Changelog](/th/backstage/changelog), Login / auth callback, หน้า 403 / 404 / Coming soon โค้ดที่ Organization, Licensing และ Cluster Admin ใช้ร่วมกัน (widget และ hook ของ BU และ licence) อยู่ใน `src/shared/tenancy/` ของ host และเรียกผ่าน subpath `/tenancy` ของ SDK
 
-**ที่ไม่ชัดเจน:** `/storage-usage` ไม่มี key `feature` ใน manifest ของ licensing; `/backstage/category-permissions` และ `/backstage/super-admins` เป็นของ `users_access`; `/subscriptions/:id/edit` และ `/license-feature-groups/*` เป็น route สำหรับบุ๊กมาร์กเก่า (`guard: 'public'` เรนเดอร์ผ่าน component ที่ redirect) ที่ licensing เก็บไว้ ข้างๆ redirect `/subscriptions` → `/licenses` ของตัวเอง
+**แยกเมื่อ 2026-12-09 (2026-12-15):** Dashboard Templates ออกจาก `reporting` (1.2.0) และ Storage Usage ออกจาก `licensing` (1.1.0) plugin ใหม่แต่ละตัวคง route, แถว nav (กลุ่มและ `order`), permission key และสำหรับ Dashboard Templates คือ feature key `dashboard_templates` ไว้เหมือนเดิม ตำแหน่งใน sidebar และสถานะ feature ที่บันทึกไว้จึงไม่เปลี่ยน โค้ดหน้าจอถูกย้ายโดยไม่แก้ไข Storage Usage ไม่มี `i18n` ของตัวเอง: ข้อความ (`pages.storageQuota.*`, `nav.storageUsage`) เป็นข้อความของ core ที่ใช้ร่วมกับการ์ด storage ของ BU
+
+**ที่ไม่ชัดเจน:** `/storage-usage` ไม่มี key `feature` ใน manifest ของ storage-usage; `/backstage/category-permissions` และ `/backstage/super-admins` เป็นของ `users_access`; `/subscriptions/:id/edit` และ `/license-feature-groups/*` เป็น route สำหรับบุ๊กมาร์กเก่า (`guard: 'public'` เรนเดอร์ผ่าน component ที่ redirect) ที่ licensing เก็บไว้ ข้างๆ redirect `/subscriptions` → `/licenses` ของตัวเอง
 
 ### 2.1 ตำแหน่งใน sidebar
 
@@ -80,7 +84,7 @@ BackstagePlugin {
 
 ## 4. สัญญา SDK
 
-plugin import host **ผ่าน** `@carmen/backstage-plugin-sdk` และ subpath ของมัน, npm package และไฟล์ของตัวเองเท่านั้น ESLint rule `carmen/plugin-sdk-only` และ build zip จะ fail เมื่อ import ไฟล์ host ด้วย path ทั้ง 13 plugin ใช้ SDK แล้ว (`scripts/plugins/sdk-legacy.json` ว่าง)
+plugin import host **ผ่าน** `@carmen/backstage-plugin-sdk` และ subpath ของมัน, npm package และไฟล์ของตัวเองเท่านั้น ESLint rule `carmen/plugin-sdk-only` และ build zip จะ fail เมื่อ import ไฟล์ host ด้วย path ทั้ง 15 plugin ใช้ SDK แล้ว (`scripts/plugins/sdk-legacy.json` ว่าง)
 
 | Subpath | มีอะไร |
 |---|---|
@@ -147,10 +151,12 @@ feature keys: no longer in src/constants/featureFlags.ts -> each plugin's plugin
 | plugin ต้องใช้ module ของ host ที่ SDK ไม่ export | เพิ่มใน `src/sdk/<sub>.ts` และเพิ่ม minor ของ SDK; การ import ด้วย path ถูก lint และ build zip บล็อก |
 | มีใน `features[]` แต่ไม่มีแถว nav | ทำได้ (เช่น `license_ai_credit`, `license_storage_quota` คุมการ์ด ไม่ใช่เมนู) |
 | ปิด plugin ขณะผู้ใช้ sign-in อยู่ | เมนูของเขาเปลี่ยนหลัง reload ครั้งถัดไปเท่านั้น |
+| production ยังใช้ Reporting ก่อน 1.2.0 หรือ Licensing ก่อน 1.1.0 แล้วอัปโหลด zip ของ Dashboard Templates หรือ Storage Usage ตัวใหม่ก่อน | ทั้งสอง plugin อ้าง `/dashboard-templates` หรือ `/storage-usage` ตัวใหม่จึงถูกปฏิเสธเพราะ route ซ้ำ ต้องอัปโหลด Reporting 1.2.0 / Licensing 1.1.0 **ก่อน** แล้วจึงอัปโหลด plugin ใหม่ (README ของ plugin) |
+| ติดตั้ง Reporting 1.2.0 หรือ Licensing 1.1.0 โดยไม่มี plugin ใหม่ | หน้านั้นหายจาก sidebar และ URL ตกไปที่หน้า `NotFound` (catch-all ของ host) จนกว่าจะอัปโหลดและเปิด Dashboard Templates 1.0.0 / Storage Usage 1.0.0 |
 
 ## 9. แหล่งอ้างอิง
 
 - `../carmen-backstage/src/plugins/README.md` (ตาราง installed, กฎ, lifecycle), `docs/OVERVIEW.md` (หัวข้อ Plugins, source tree), `docs/runtime-plugins.md`, `docs/plugin-sdk.md`, `docs/plugin-signing-setup.md`, `.gitmodules`
 - `../carmen-backstage/src/plugins/{registry,boot,bundled,orderRows,types,translations}.ts`, `src/components/nav/backstageNav.ts` (แถวของ core และ `NAV_GROUP_ORDER`), `src/constants/featureFlags.ts` (`getFeatureCatalog`, `CATALOG_GROUP_ORDER`), `src/sdk/`
-- `plugin.ts` ของแต่ละ plugin ใน `../carmen-backstage-plugin-*/` ที่ origin/main (อ่านเมื่อ 2026-12-09); pin จาก `git ls-tree origin/main src/plugins/` ที่ carmen-backstage `7b1605d9`
+- `plugin.ts` ของแต่ละ plugin ใน `../carmen-backstage-plugin-*/` ที่ origin/main (อ่านเมื่อ 2026-12-09; reporting `52aaa4a`, licensing `7a9da65`, dashboard-templates `08ff901` และ storage-usage `d86beec` อ่านใหม่เมื่อ 2026-12-15); pin จาก `git ls-tree origin/main src/plugins/` ที่ carmen-backstage `1da8e493` commit ที่แยก: carmen-backstage `1837f720` (Dashboard Templates), `e16b1c0a` (Storage Usage); reporting `482832c`, licensing PR #2
 - ที่เกี่ยวข้อง: [Plugins](/th/backstage/plugins), [Plugins Data Model](/th/backstage/plugins/data-model), [Feature Flags](/th/backstage/feature-flags), [Report Designer](/th/backstage/report-templates/report-designer)
