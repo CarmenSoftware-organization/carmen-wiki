@@ -2,7 +2,7 @@
 title: Carmen BLUE Backstage
 description: ภาพรวมผลิตภัณฑ์ Carmen BLUE Backstage admin — จุดเริ่มต้นของ book จัดตามแถว Dashboard บวกแปดกลุ่ม groupKey ของ sidebar (รวมเก้าส่วน) บวก persona cluster-admin แยกต่างหาก
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, home
 editor: markdown
 dateCreated: '2026-05-19T00:00:00.000Z'
@@ -14,7 +14,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 
 รายการโมดูลด้านล่างเรียงจากบนลงล่างตามลำดับเดียวกับ sidebar ที่ผู้อ่านเพิ่งมาจาก: แถว Dashboard ที่ไม่อยู่ในกลุ่มใดก่อน ตามด้วยแปดกลุ่ม `groupKey` ที่ตัว SPA ใช้สร้าง navigation ของตัวเอง (`../carmen-backstage/src/components/nav/backstageNav.ts`) — รวมเป็นเก้าส่วน — ตามด้วยส่วนสุดท้ายสำหรับคอนโซล cluster-admin — persona แยกต่างหากที่มี nav file เป็นของตัวเอง ไม่ใช่กลุ่มเมนูที่สิบ
 
-**โครงสร้างซอร์ส (ตั้งแต่ 2026-12-04):** Backstage เป็น host ขนาดเล็กกับ plugin 13 ตัว แต่ละตัวอยู่ใน repo `carmen-backstage-plugin-*` ของตัวเอง route, permission key และ API path ของแต่ละโมดูลไม่เปลี่ยน แต่ซอร์สของหน้าจอย้ายไปอยู่ใน repo ของ plugin; [Plugin Architecture](/th/backstage/plugins/architecture) §2 จับคู่ทุกโมดูลในวิกินี้กับ plugin ของมัน
+**โครงสร้างซอร์ส (ตั้งแต่ 2026-12-04):** Backstage เป็น host ขนาดเล็กกับ plugin 15 ตัว (13 ตัวจนถึง 2026-12-09 ซึ่ง Dashboard Templates และ Storage Usage แยกเป็น plugin ของตัวเอง) แต่ละตัวอยู่ใน repo `carmen-backstage-plugin-*` ของตัวเอง route, permission key และ API path ของแต่ละโมดูลไม่เปลี่ยน แต่ซอร์สของหน้าจอย้ายไปอยู่ใน repo ของ plugin; [Plugin Architecture](/th/backstage/plugins/architecture) §2 จับคู่ทุกโมดูลในวิกินี้กับ plugin ของมัน
 
 ## 1. Dashboard
 
@@ -80,7 +80,7 @@ dateCreated: '2026-05-19T00:00:00.000Z'
 | [Backstage Users](/th/backstage/user-backstage) | มอบ role แบบ RBAC — ทั้งแพลตฟอร์มหรือเฉพาะ cluster — ให้บัญชีผู้ใช้ที่มีอยู่แล้ว |
 | [Super Admins](/th/backstage/super-admins) | บัญชีดำ god-mode ของแพลตฟอร์ม — ทะเบียน add/remove ของผู้ใช้ที่ bypass ทุกการตรวจสอบ permission |
 | [Feature Flags](/th/backstage/feature-flags) | หน้าเดียวที่ตั้งค่าการมองเห็นของทุกฟีเจอร์ (active/inactive/hide) ทั้งฝั่ง Backstage และ Cluster-admin |
-| [Plugins](/th/backstage/plugins) | หน้า super admin สำหรับอัปโหลด zip ของ plugin ที่เซ็นแล้วและเปิด/ปิดทั้ง plugin พร้อม[สถาปัตยกรรม host + plugin 13 ตัว](/th/backstage/plugins/architecture)และตารางจับคู่ plugin → โมดูล |
+| [Plugins](/th/backstage/plugins) | หน้า super admin สำหรับอัปโหลด zip ของ plugin ที่เซ็นแล้วและเปิด/ปิดทั้ง plugin พร้อม[สถาปัตยกรรม host + plugin 15 ตัว](/th/backstage/plugins/architecture)และตารางจับคู่ plugin → โมดูล |
 
 ## 8. AI
 

@@ -2,7 +2,7 @@
 title: Dashboard Templates — UI Screens
 description: หน้า Dashboard Templates ทีละแท็บ — รายการ widget ของ System และ BU default, dialog เพิ่ม/แก้ไข widget, ลูกศรจัดลำดับ และแท็บ Deploy พร้อมการยืนยัน overwrite
 published: true
-date: 2026-12-02T12:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, dashboard-templates, ui-screens
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -102,6 +102,6 @@ dialog เดียวกันที่โหลดค่าจาก row `kind
 
 ## 8. แหล่งอ้างอิง
 
-- `../carmen-backstage/src/pages/DashboardTemplateManagement.tsx`, `src/pages/dashboardTemplates/{TemplateListPanel,TemplateEditDialog,DeployPanel,OverwriteConfirmDialog,DatasetParamFields}.tsx`, `modules.ts`, `reorderItems.ts`, `deployRowState.ts`
+- `../carmen-backstage-plugin-dashboard-templates/pages/DashboardTemplateManagement.tsx`, `pages/dashboardTemplates/{TemplateListPanel,TemplateEditDialog,DeployPanel,OverwriteConfirmDialog,DatasetParamFields}.tsx`, `modules.ts`, `reorderItems.ts`, `deployRowState.ts` (plugin ของตัวเองตั้งแต่ 2026-12-09; ก่อนหน้านั้นอยู่ที่ `src/pages/` ของ carmen-backstage แล้วจึงอยู่ใน plugin reporting)
 - i18n: `pages.dashboardTemplates.*`
 - หน้าข้างเคียง: [Dashboard Templates](/th/backstage/dashboard-templates), [Lifecycle](/th/backstage/dashboard-templates/lifecycle)

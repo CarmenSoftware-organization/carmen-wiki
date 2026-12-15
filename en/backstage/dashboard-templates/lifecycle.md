@@ -2,7 +2,7 @@
 title: Dashboard Templates — Lifecycle
 description: Operations on dashboard templates - create, edit, reorder, delete with their version-bump and cache side effects, plus the BU-default status check and the deploy flow including 409/422 handling.
 published: true
-date: 2026-10-29T03:30:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, dashboard-templates, lifecycle
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -98,5 +98,5 @@ Snapshot consistency matters: version and widgets are read in one `RepeatableRea
 - Gateway: `.../backstage/backstage_dashboard-templates/{backstage_dashboard-templates.service.ts,dashboard-template-deploy.service.ts,deploy-status-of.ts,micro-data-template.client.ts}`, deploy controller `api-system/dashboard-templates/deploy` (`:target_bu_code/status` line 50, `:target_bu_code` line 85).
 - Micro-cluster: `.../dashboard-template/{dashboard-template.service.ts,dashboard-template-version.ts,dashboard-template-title.ts}`.
 - Micro-data: `service/bu_widget_deploy.go`, `db/widget_repo.go`.
-- SPA: `src/pages/dashboardTemplates/DeployPanel.tsx`.
+- SPA: `pages/dashboardTemplates/DeployPanel.tsx` in `../carmen-backstage-plugin-dashboard-templates/` (since 2026-12-09; earlier `src/pages/dashboardTemplates/` in carmen-backstage).
 - Siblings: [Dashboard Templates](/en/backstage/dashboard-templates), [Data Model](/en/backstage/dashboard-templates/data-model), [UI Screens](/en/backstage/dashboard-templates/ui-screens).

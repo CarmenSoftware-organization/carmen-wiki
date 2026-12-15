@@ -2,7 +2,7 @@
 title: Storage Usage — หน้าจอ UI (UI Screens)
 description: StorageUsageList — การ์ดยอดรวมทั้ง fleet แถบสรุปห้าช่อง ตารางราย BU พร้อมแถบการใช้ Quota from และ badge สถานะ Measure all ที่ poll ความคืบหน้า และการส่งออก CSV
 published: true
-date: 2026-12-02T12:25:10.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, storage-usage, ui-screens
 editor: markdown
 dateCreated: 2026-12-02T12:10:57.000Z
@@ -62,6 +62,6 @@ dateCreated: 2026-12-02T12:10:57.000Z
 
 ## 8. แหล่งข้อมูลอ้างอิง
 
-- `../carmen-backstage/src/pages/licenses/StorageUsageList.tsx`, `src/pages/clusterAdmin/businessUnitForm/StorageMeter.tsx`, `src/services/storageQuotaService.ts`
+- `../carmen-backstage-plugin-storage-usage/pages/StorageUsageList.tsx` (plugin ของตัวเองตั้งแต่ 2026-12-09; ก่อนหน้านั้น `src/pages/licenses/` ใน carmen-backstage แล้วจึงอยู่ใน plugin licensing), `src/shared/tenancy/clusterAdmin/businessUnitForm/StorageMeter.tsx` ของ host, `src/services/storageQuotaService.ts` ของ host
 - `../carmen-backstage/src/i18n/en.ts` — `pages.storageQuota.*`
 - [Storage Usage](/th/backstage/storage-usage), [Data Model](/th/backstage/storage-usage/data-model)

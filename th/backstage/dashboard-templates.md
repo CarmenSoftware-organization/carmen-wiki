@@ -2,7 +2,7 @@
 title: Dashboard Templates (เทมเพลตแดชบอร์ด)
 description: เทมเพลต widget แดชบอร์ดที่แพลตฟอร์มจัดการ — widget "system" แบบอ่านอย่างเดียวที่แสดงบนแดชบอร์ดโมดูลของทุก BU และชุด "BU default" ที่มีเวอร์ชันซึ่งเจ้าหน้าที่ deploy เข้าแดชบอร์ดของแต่ละ business unit
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: book/backstage, dashboard-templates
 editor: markdown
 dateCreated: 2026-10-27T00:00:00.000Z
@@ -18,7 +18,7 @@ dateCreated: 2026-10-27T00:00:00.000Z
 | **BU default** (`bu_default`) | board widget ของ BU เองที่แก้ไขได้ (`tb_dashboard_bu_widget`) รวมถึงหน้า `/dashboard` หลัก | ถูก**คัดลอก**เข้าฐานข้อมูล tenant ของ BU ด้วย action **Deploy** ที่สั่งชัดเจน และติดตามเทียบกับหมายเลขเวอร์ชันส่วนกลางหนึ่งค่า |
 
 > **At a Glance**
-> **หน้าจอ:** `DashboardTemplateManagement` พร้อมแท็บ System / BU default / Deploy &nbsp;·&nbsp; **Route:** `/dashboard-templates` (`?tab=system|bu_default|deploy`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.content`, `permission: 'dashboard_template.read'`, `feature: 'dashboard_templates'` (`backstageNav.ts:30`) &nbsp;·&nbsp; **Permission key:** `dashboard_template.read` / `.create` / `.update` / `.delete` / `.deploy` &nbsp;·&nbsp; **API:** `/api-system/dashboard-templates[/...]` &nbsp;·&nbsp; **ตาราง:** `tb_dashboard_widget_template`, `tb_dashboard_bu_default_version` &nbsp;·&nbsp; **หน้าย่อย:** 3 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §9) ไม่ครอบคลุมการสร้าง แก้ไข หรือ deploy
+> **หน้าจอ:** `DashboardTemplateManagement` พร้อมแท็บ System / BU default / Deploy &nbsp;·&nbsp; **Route:** `/dashboard-templates` (`?tab=system|bu_default|deploy`) &nbsp;·&nbsp; **Nav:** กลุ่ม `navGroup.content`, `permission: 'dashboard_template.read'`, `feature: 'dashboard_templates'`, `order: 30` (ตั้งแต่ 2026-12-09 อยู่ใน `plugin.ts` ของ plugin Dashboard Templates) &nbsp;·&nbsp; **Plugin:** `dashboard_templates` 1.0.0, repo `carmen-backstage-plugin-dashboard-templates` mount ที่ `src/plugins/dashboardTemplates/` (แยกจาก Reporting 1.2.0, carmen-backstage `1837f720`) &nbsp;·&nbsp; **Permission key:** `dashboard_template.read` / `.create` / `.update` / `.delete` / `.deploy` &nbsp;·&nbsp; **API:** `/api-system/dashboard-templates[/...]` &nbsp;·&nbsp; **ตาราง:** `tb_dashboard_widget_template`, `tb_dashboard_bu_default_version` &nbsp;·&nbsp; **หน้าย่อย:** 3 &nbsp;·&nbsp; **e2e suite:** มีแค่ smoke แบบอ่านอย่างเดียว (`tests/backstage-pages/backstage-pages-smoke.spec.ts`, §9) ไม่ครอบคลุมการสร้าง แก้ไข หรือ deploy
 
 ## 1. ภาพรวม
 
@@ -109,7 +109,7 @@ endpoint เขียนและ deploy ใช้ `BackstagePermissionGuard` �
 
 ## 9. แหล่งอ้างอิง
 
-- SPA: `../carmen-backstage/src/pages/DashboardTemplateManagement.tsx`, `src/pages/dashboardTemplates/*`, `src/services/dashboardTemplateService.ts`, `src/types/index.ts` (`DashboardTemplate`, บรรทัด 2010)
+- SPA (ตั้งแต่ 2026-12-09 โค้ดไม่เปลี่ยน): `../carmen-backstage-plugin-dashboard-templates/pages/DashboardTemplateManagement.tsx`, `pages/dashboardTemplates/*`, `services/dashboardTemplateService.ts`, `i18n/{en,th}.ts`, `plugin.ts` (head `08ff901`) ระหว่าง 2026-12-04 ถึง 2026-12-09 ไฟล์ชุดเดียวกันอยู่ใน `../carmen-backstage-plugin-reporting/` ก่อนหน้านั้นอยู่ใน `../carmen-backstage/src/pages/` และ `src/services/` type ยังอยู่ใน host: `../carmen-backstage/src/types/index.ts` (`DashboardTemplate`)
 - Gateway: `../carmen-turborepo-backend/apps/backend-gateway/src/backstage/backstage_dashboard-templates/` (`api-system/dashboard-templates`, deploy ใต้ `api-system/dashboard-templates/deploy`)
 - Micro-cluster: `apps/micro-cluster/src/cluster/dashboard-template/` Micro-data: `micro-data/service/bu_widget_deploy.go`
 - ที่เกี่ยวข้อง: [Report Templates](/th/backstage/report-templates) (โมดูลอีกตัวในกลุ่ม "Content"), [Feature Flags](/th/backstage/feature-flags)
