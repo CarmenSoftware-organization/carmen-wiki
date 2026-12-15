@@ -55,7 +55,7 @@ A create has no `old_data` and a delete has no `new_data`, so every field of the
 
 **Row titles (2026-12-15, FE `ce804725`).** A row's title comes from `ACTION_TITLE_KEY` (the `history.*` translations) when the action has an entry there. An action without an entry used to show the humanized action name, so every `other` row read just "Other". Since 2026-12-15 an `other` row uses its `description` as the title (`otherTitleOf`, `activity-sheet.tsx`). Other unmapped actions still show the humanized name, and an `other` row with an empty description still shows "Other". This works because every backend writer of `other` into the tenant `tb_activity` stores a readable sentence, not the generated "update on tb_xxx (uuid)" text. (The SQL Workbench also writes `other` rows for apply / drop, but into `CARMEN_SYSTEM.tb_activity` with `entity_type = db_object`, which this sheet does not read.)
 
-| Writer | `entity_type` | `description` = sheet title |
+| Writer | `entity_type` | Sheet title (`description`) |
 |---|---|---|
 | `purchase-order.service.ts` (mark as sent) | `purchase_order` | "Marked as sent to vendor" |
 | `gl-posting.service.ts` (scheduled posting failed) | `gl_jv` | "Scheduled posting failed; voucher returned to draft" |

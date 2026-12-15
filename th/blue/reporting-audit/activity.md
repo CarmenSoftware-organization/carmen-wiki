@@ -55,7 +55,7 @@ changes: {
 
 **หัวข้อของแต่ละแถว (2026-12-15, FE `ce804725`)** หัวข้อของแถวมาจาก `ACTION_TITLE_KEY` (คำแปล `history.*`) เมื่อ action นั้นมีรายการอยู่ action ที่ไม่มีรายการเคยแสดงชื่อ action แบบ humanize แถว `other` ทุกแถวจึงขึ้นแค่ "Other" ตั้งแต่ 2026-12-15 แถว `other` ใช้ `description` เป็นหัวข้อ (`otherTitleOf`, `activity-sheet.tsx`) action อื่นที่ไม่มีรายการยังแสดงชื่อแบบ humanize และแถว `other` ที่ description ว่างยังขึ้น "Other" วิธีนี้ใช้ได้เพราะทุกจุดฝั่ง backend ที่เขียน `other` ลง `tb_activity` ของ tenant เก็บประโยคที่อ่านรู้เรื่อง ไม่ใช่ข้อความอัตโนมัติ "update on tb_xxx (uuid)" (SQL Workbench ก็เขียนแถว `other` ตอน apply / drop แต่เขียนลง `CARMEN_SYSTEM.tb_activity` ด้วย `entity_type = db_object` ซึ่ง sheet นี้ไม่ได้อ่าน)
 
-| จุดที่เขียน | `entity_type` | `description` = หัวข้อใน sheet |
+| จุดที่เขียน | `entity_type` | หัวข้อใน sheet (`description`) |
 |---|---|---|
 | `purchase-order.service.ts` (mark as sent) | `purchase_order` | "Marked as sent to vendor" |
 | `gl-posting.service.ts` (ตั้งเวลา post ไม่สำเร็จ) | `gl_jv` | "Scheduled posting failed; voucher returned to draft" |
