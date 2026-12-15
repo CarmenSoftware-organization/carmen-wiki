@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow
 description: Document lifecycle and persona-specific flow files for purchase-order.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: purchase-order, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -62,8 +62,8 @@ stateDiagram-v2
 | `draft` / `in_progress` / `approved` / `sent_or_print` | cancel | `closed` | Whoever holds the action (no role gate beyond authentication) | Withdraws the commitment; every line's `cancelled_qty = order_qty − received_qty` (`cancel()`). Not available from `partial`. |
 | `in_progress` | approve (this stage, not final) | `in_progress` | Current-stage approver | Approver is in `user_action.execute[]` for `workflow_current_stage`; `last_action` becomes `approved`; stage cursor advances. Authorization to act is purely `user_action.execute[]` membership — no amount threshold gates *who* may approve. Which stage comes next, however, can itself be amount-driven: the workflow's `routing_rules` may skip or jump stages based on `total_amount` (`PO_AUTH_004`). |
 | `in_progress` | approve (final stage) | `approved` | Whoever holds the workflow's final stage | `isFinalApproval` from `buildApproveWorkflow`; `approval_date` set; `workflow_history` gains a `completed` entry. **Nothing is transmitted** — the PO is now receivable and emailable, but the vendor has not seen it. |
-| `approved` | send email to vendor | `sent_or_print` | Whoever opens the **Send to vendor** dialog (`po-send-email-dialog.tsx`; no role gate) | `POST .../:id/send-email` `{ profile_id, to[], cc[], subject, body, attach_pdf }` through a BU email profile; optional PDF rendered by micro-report; `tb_activity` `email_sent` logged for every attempt; status moves only when the SMTP hand-off reports `sent: true`. Allowed again from `sent_or_print` / `partial` / `closed` / `completed` (re-send), where it just logs. |
-| `approved` | mark sent (print / fax / phone) | `sent_or_print` | API caller (`POST .../:id/mark-sent`; no React button yet) | "Only approved orders can be marked as sent."; `tb_activity` "Marked as sent to vendor". |
+| `approved` | send email to vendor | `sent_or_print` | Whoever opens the **Send to vendor** dialog (`po-send-email-dialog.tsx`) — since 2026-12-14 only holders of `procurement.purchase_order.send` (button hidden otherwise, `403` from the API) | `POST .../:id/send-email` `{ profile_id, to[], cc[], subject, body, attach_pdf }` through a BU email profile; optional PDF rendered by micro-report; `tb_activity` `email_sent` logged for every attempt; status moves only when the SMTP hand-off reports `sent: true`. Allowed again from `sent_or_print` / `partial` / `closed` / `completed` (re-send), where it just logs. |
+| `approved` | mark sent (print / fax / phone) | `sent_or_print` | Holder of `procurement.purchase_order.send` via the header's **Mark as sent** button (2026-12-14) or `POST .../:id/mark-sent` | "Only approved orders can be marked as sent."; `tb_activity` "Marked as sent to vendor". |
 | `in_progress` | send-back / review | `in_progress` (unchanged) | Any approver on the chain | Resets `workflow_current_stage` to an earlier stage (e.g. back to the creator); `po_status` does not change. Optional reason recorded as a comment. |
 | `in_progress` | reject | `voided` | Any approver on the chain | Direct, terminal transition — no intermediate state. |
 | `{in_progress, approved, sent_or_print, partial}` | close | `closed` | Any authenticated user (the React header shows **Close** on `approved` / `sent_or_print` when `canClose`, `po-header.tsx` L188-199); no role gate in `closePO()` | Vendor cannot supply the outstanding quantity; remaining open qty (`> 0`) is written to `cancelled_qty`; buyer notified. |

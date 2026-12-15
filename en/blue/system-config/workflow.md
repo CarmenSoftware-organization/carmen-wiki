@@ -2,7 +2,7 @@
 title: Workflow
 description: Multi-stage approval workflows for PR / PO / SR and the JV, AP, AR and Asset types: stages, actions, recipients, SLA, routing rules, product scope; one active per BU for AP/AR/Asset; type fixed at creation.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: system-config, workflow, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ![Workflow screen](/screenshots/system-config/workflow.png)
 
 ![Workflow detail screen](/screenshots/system-config/workflow-detail.png)
+
+> **Re-verified 2026-12-15 (FE `fa5a5430`; the backend endpoints are unchanged):** the frontend now asks for a successor before a stage would be left with no approver. It does this in two places: deleting a user on **System Admin → User**, and removing the last assignee of a stage on the **Stages** tab. The handover endpoints, previously Bruno-only, now have a screen. See the handover and Assigned Users rows in §2, the new error row in §3 and "Successor prompts" in §4.
 
 ## Implementation status (re-verified 2026-12-04)
 
@@ -74,13 +76,13 @@ Workflows are *typed*: an SR workflow cannot attach to a PR. Typing is via `enum
 |---|---|---|
 | Create a new workflow | Workflows → *(document type)* → **New** (`/system-admin/workflow/new`, `wf-new-form.tsx`) | Pick `workflow_type`; build stages; the type page you came from is pre-selected |
 | Edit a stage | `/system-admin/workflow/:id` → click the stage in the rail (`wf-stage-list.tsx`, `wf-stages.tsx`, `wf-stage-detail.tsx`) | Drag-reorder in the rail; per stage set SLA, stage `role`, `creator_access`, actions, recipients, hidden fields, signature |
-| Assign users to a stage | Stage → **Assigned Users** (`wf-stage-users.tsx`) | User records (`user_id`, name, email, department); empty list at non-HOD approve stage = anyone with the stage role |
+| Assign users to a stage | Stage → **Assigned Users** (`wf-stage-users.tsx`) | User records (`user_id`, name, email, department); empty list at non-HOD approve stage = anyone with the stage role. **Since 2026-12-15** removing the last assignee of a non-HOD stage (one row, or the header toggle that removes every shown user) opens a dialog that asks for a replacement first (`wf-last-assignee-dialog.tsx`; see §4) |
 | Mark a stage as HoD gate | Toggle `is_hod = true` | Routes to document's department HoD; ignores `assigned_users` |
 | Choose which stages print a signature | Stage → **Show signature** | At most **5** signature stages per workflow (`wf-signature-limit.ts` `MAX_SIGNATURES`); PO workflows can additionally `inherit_signature_from_pr` (FE `409fcc81`) |
 | Add a routing rule | **Routing** tab (`wf-routing.tsx`) | `trigger_stage` + condition on `total_amount`, `department` or `category` (`eq`/`lt`/`gt`/`lte`/`gte`/`between`) → go to a `target_stage` later in the chain (`SKIP_STAGE` / `NEXT_STAGE` is derived) |
 | Scope the workflow to products | **Products** tab (`wf-products.tsx`, table view since `53a4b0ee`, coverage bar since `b6e3818a`) | Stored as `data.products: string[]` (ids only, `ff2b55db`); used by the location picker (below) |
 | Check whether a workflow can be edited | Opening `/system-admin/workflow/:id` calls `GET …/workflows/:id/edit-availability` (`use-wf-availability.ts`) | Returns `can_edit`, `can_edit_stages`, `can_delete`, `blocked_reason`, `documents{draft,in_progress,done,total}`; the header shows the counts (`613e649c`) and `wf-structure-lock-notice.tsx` explains a lock |
-| Hand a leaver's stages to someone else | `GET …/workflows/assignees/:target_user_id` then `POST …/workflows/assignees/:target_user_id/handover` | Lists every stage the user is named in, whether they hold it alone, and the `in_progress` count per stage; handover replaces them in the listed stages **and re-stamps the documents already waiting there** in one call (BE `4fecf678f`, `00ffaaeba`); no FE screen for this yet — Bruno only |
+| Hand a leaver's stages to someone else | `GET …/workflows/assignees/:target_user_id` then `POST …/workflows/assignees/:target_user_id/handover` | Lists every stage the user is named in, whether they hold it alone, and the `in_progress` count per stage; handover replaces them in the listed stages **and re-stamps the documents already waiting there** in one call (BE `4fecf678f`, `00ffaaeba`). **FE screen since 2026-12-15** (`fa5a5430`): deleting a user on `/system-admin/user` calls the impact endpoint first and, when the user is the only assignee of any stage, opens the **Someone has to take these approvals over** dialog instead of deleting (see §4) |
 | Find where a product can be used under a workflow | `GET …/workflows/:workflow_id/products/:product_id/locations` | Intersection of `data.products`, `tb_product_location`, and the caller's `tb_location_user` rows; 404 for an unknown workflow, `[]` for every other empty case (BE `383fc4ca4`, `ec3f10704`) |
 | Clone for a new variant | Row action **Duplicate** (`wf-row-actions.tsx`) or the **Duplicate** button on the detail header (`wf-header.tsx:151`), which opens the copy | Standard migration path for breaking changes |
 | Retire an old version | Set `is_active = false` (row toggle) | New documents pick from `is_active = true` only |
@@ -96,6 +98,7 @@ Workflows are *typed*: an SR workflow cannot attach to a PR. Typing is via `enum
 | `WORKFLOW_HAS_IN_PROGRESS_DOCUMENTS` on delete | Any document `in_progress` on this workflow (`delete()` `:1554-1571`) | Inactivate instead |
 | Cannot delete workflow | Referenced by non-completed documents | Clone + inactivate the old version |
 | Approver sees masked prices | `hide_fields.price_per_unit = true` at active stage | Expected — adjust stage if unintended |
+| `WORKFLOW_STAGE_WOULD_HAVE_NO_ACTOR` (422) on save or handover | The change would leave a stage with nobody able to act while documents are waiting there: "Stage {stage} would be left with nobody able to act on it, and {in_progress} document(s) are waiting there" (`workflows.service.ts` `firstPlanWithoutActor`, checked in `update` and `planHandoverRestamps`) | Name a replacement. Since 2026-12-15 the Stages tab and the user-delete flow ask for one before the request is sent, so this should only appear through the API |
 | HoD route fails | No HoD configured for document's department | Configure HoD on [master-data/department](/en/blue/master-data/department) |
 
 ## 4. Edge Cases
@@ -103,6 +106,10 @@ Workflows are *typed*: an SR workflow cannot attach to a PR. Typing is via `enum
 - **Versioning.** Editing a live workflow does NOT retroactively change in-flight documents — runtime reads stage list as it was at attach-time. Breaking changes: clone under a new name.
 - **In-flight documents lock the skeleton, not the form (2026-09-02, BE `b1bcb1e98`; FE `8cac942d`).** `getEditAvailability` returns `can_edit: true` always, `can_edit_stages: !(in_progress > 0)`, `blocked_reason: WORKFLOW_STAGE_CHANGE_BLOCKED` when locked (`workflows.service.ts:830-880`). The status columns differ per type — PR `pr_status`, PO `po_status`, SR `doc_status` — and only `draft` / `in_progress` are named; everything else counts as `done` (`countDocumentsByStatus` `:892`). A prior FE version (`c60430ea`, 2026-09-01) refused to enter edit mode at all; that was relaxed a day later.
 - **Handover re-stamps waiting documents.** `POST …/assignees/:user_id/handover` applies all replacements in one call precisely so a half-applied handover cannot happen; it also rewrites `user_action` on documents already waiting at those stages (Bruno `POST-handover-assignee-config-workflows.bru`). Stages whose actors come from a department HOD or a whole department are not listed by the impact endpoint because losing one person does not empty them.
+- **Successor prompts (2026-12-15, FE `fa5a5430`).** A stage with no approver leaves the documents waiting there stuck with no error shown to anyone: every user gets `view_only` and the approve button simply disappears. The frontend now catches the two ways to cause this.
+  - **Deleting a user** (`user-component.tsx`). Delete → **Delete User** confirmation → on confirm the screen waits for a current answer from `GET …/workflows/assignees/:user_id` (it refetches if the data is still loading or stale). If any stage has `is_sole_assignee = true`, the delete dialog closes and **Someone has to take these approvals over** opens instead (`wf-handover-dialog.tsx`). It lists those stages, the ones with the most waiting documents first ("{count} waiting"), each with a **Choose who takes over** picker. The picker offers every user of the BU except the leaver (`useUserAll`), not only the rows on the current, possibly filtered, table page. **Hand over** is enabled only when every stage has a pick, and sends one `POST …/assignees/:user_id/handover` with all replacements. On success the toast reads "Approvals handed over" and the **Delete User** dialog opens again: the user is not deleted until the admin confirms a second time. Cancel changes nothing.
+  - **Removing assignees on the Stages tab** (`wf-stage-users.tsx`). Unticking the only assignee of a stage opens **This is the last approver on the stage**. Removing every assignee with the header toggle opens **This leaves the stage with no approver** (it states how many people are being removed). **Replace and remove** removes everyone being removed and adds the chosen person: removing [A, B, C] with replacement R gives [R]. Cancel removes nobody. Candidates are users not already on the stage. Stages with `is_hod = true` are not trapped, because their actors come from the department HOD, not `assigned_users`.
+  - **The FE prompts whether or not documents are waiting.** The backend rejects an emptied stage with `WORKFLOW_STAGE_WOULD_HAVE_NO_ACTOR` only when documents are waiting there. A middle non-HOD stage with no users is also blocked on save by the client check `no_users_assigned` (a save-blocking code in `wf-validate.ts`).
 - **Assigned users vs stage role.** `assigned_users` holds full user records (`user_id`, names, email, department — see §5.3), not role descriptors; the stage's `role` (`enum_stage_role`) is a separate field. Empty list at a non-HOD approve stage = anyone with the workflow-stage role.
 - **HoD resolution.** When `is_hod: true`, runtime looks up department HoD and routes there — `assigned_users` ignored.
 - **Hidden fields** mask UI cells but values still flow through API.

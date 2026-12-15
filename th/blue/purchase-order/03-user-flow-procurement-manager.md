@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow — Procurement Manager
 description: เส้นทางผู้ใช้งานของ Procurement Manager ภายในโมดูล purchase-order — การอนุมัติตาม workflow-stage และ override authority
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: purchase-order, user-flow, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -49,7 +49,7 @@ graph LR
 | Send-back (stage reset, `po_status` ไม่เปลี่ยน) | ✅ เมื่อถูก assign ให้ stage ปัจจุบัน (`PO_POST_005`) |
 | Reject (`in_progress → voided`, ตรง, terminal) | ✅ เมื่อถูก assign ให้ stage ปัจจุบัน — ไม่ได้ผูกขาดเฉพาะ role นี้ |
 | Soft-delete draft (`PO_AUTH_005`) | ❌ เว้นแต่ Manager เป็นผู้สร้าง draft (เจ้าของ) หรือเป็น Backstage super-admin |
-| Send to vendor / mark-sent (`approved → sent_or_print`) | ✅ ไม่มี role gate — แต่โดยธรรมเนียมเป็นขั้นตอนของ Purchaser |
+| Send to vendor / mark-sent (`approved → sent_or_print`) | ✅ เฉพาะเมื่อมีสิทธิ์ `procurement.purchase_order.send` (ตั้งแต่ 2026-12-14; ก่อนหน้านั้นไม่มี role gate) — โดยธรรมเนียมเป็นขั้นตอนของ Purchaser |
 | Close (`{in_progress, approved, sent_or_print, partial} → closed`, `PO_POST_011`) | ✅ ไม่มี role gate ใน `closePO()` |
 | Cancel (`{draft, in_progress, approved, sent_or_print} → closed`) | ✅ ไม่มี role gate ใน `cancel()` |
 | Edit header / lines (qty, price, tax, FOC) | ❌ (ขอบเขตของ Purchaser, `PO_AUTH_002`) |

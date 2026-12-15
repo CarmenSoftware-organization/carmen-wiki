@@ -2,7 +2,7 @@
 title: ผู้ใช้ (User)
 description: Account ผู้ใช้พร้อมตาราง profile และ login-session — รหัสผ่านอยู่ใน Keycloak; email verification, partial unique index, Google sign-in; แก้สิทธิ์ผ่าน PATCH /api/config/:bu_code/users/:id
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: access-control, user, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -54,6 +54,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | ปิดใช้ account | ตั้ง `is_active = false` | Login บล็อกที่นี่แม้ Keycloak ยังออก token (server validate `is_active`) |
 | บังคับ logout | ลบ row `tb_user_login_session` | หรือรอ `expired_on` lapse |
 | Soft-delete user | ตั้ง `deleted_at` | FK target ยัง valid สำหรับ audit ประวัติศาสตร์ |
+| ลบผู้ใช้ที่เป็นผู้อนุมัติใน workflow (2026-12-15) | `/system-admin/user` → **Delete** ที่แถว → กล่องยืนยัน **Delete User** | ก่อนลบ หน้าจอเรียก `GET …/workflows/assignees/:user_id` ถ้าผู้ใช้เป็น assignee คนเดียวของ stage ใด กล่อง **Someone has to take these approvals over** จะให้เลือกคนรับช่วงทีละ stage แล้วส่ง `POST …/handover` ครั้งเดียว จากนั้นกลับไปที่กล่องยืนยัน **Delete User** (FE `fa5a5430`) รายละเอียด: [system-config/workflow](/th/blue/system-config/workflow) §4 |
 
 ## 3. การตรวจสอบและ Error
 

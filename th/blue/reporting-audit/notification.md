@@ -2,7 +2,7 @@
 title: การแจ้งเตือน (Notification)
 description: Fan-out การแจ้งเตือนหลัง redesign 2026-08 — แถวส่วนตัว (doc_type + event), broadcast ของระบบ/BU พร้อมสถานะอ่านแบบ lazy, bridge NotifyInput และข่าวของแพลตฟอร์มที่ scope ตาม BU
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: reporting-audit, notification, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -14,6 +14,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 > **เจ้าของ:** Workflow runtime + micro-cronjobs/micro-report (เขียน) · Backstage admin (broadcast `broadcast.send`, ข่าว) · BU admin (`tb_notification_template` ต่อ BU สำหรับข้อความอีเมล/in-app) &nbsp;·&nbsp; **ตาราง (Backstage):** `tb_notification` (ส่วนตัว) + `tb_broadcast_notification` / `tb_user_broadcast_action` (broadcast) + `tb_news` &nbsp;·&nbsp; **หายไปแล้ว:** `tb_message_format` (ลบเมื่อ 2026-08-11) &nbsp;·&nbsp; **ใช้โดย:** ทุกการเปลี่ยน stage ของ workflow, comment, การส่งมอบรายงานตามเวลา, ข่าวประกาศแพลตฟอร์ม
 
 ![การแจ้งเตือน (Notification) screen](/screenshots/reporting-audit/notification.png)
+
+> **ตรวจสอบซ้ำ 2026-12-15 (BE `058e3930e`):** เพิ่มโครงสำหรับ push ไปมือถือ gateway มี `POST` / `DELETE /api/user/device-token` ให้แอปมือถือลงทะเบียนและลบ FCM token schema Backstage มีตารางใหม่ `tb_user_device_token` (§5.7) และ `packages/notification-contract` 3.1.0 เพิ่มคำสั่ง RPC `notifications.device-token.register` / `.unregister` ฝั่ง micro-notification (เก็บ token และส่ง push) อยู่ใน repo `micro-notification` ที่แยกออกไป รอบนี้ไม่ได้ตรวจ และไม่มีจุดเรียกจาก web frontend
 
 ## สถานะการทำงานจริง (ตรวจสอบซ้ำเมื่อ 2026-10-27)
 
@@ -64,6 +66,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 | โพสต์ข่าวประกาศแพลตฟอร์ม | Backstage admin → News | Default เป็น `status = draft` — **ไม่** มองเห็นสาธารณะจนกว่าจะตั้งเป็น `published` อย่างชัดเจน; scope เฉพาะ BU ได้ผ่าน `business_unit_ids` |
 | ตั้งเวลาการแจ้งเตือน | ตั้ง `scheduled_at` ใน `NotifyInput` | Dispatcher fire เมื่อเวลาผ่าน; `pushed_at` บันทึกการส่ง |
 | แจ้งเตือนจาก service อื่น | `POST /api/internal/notifications` | envelope `NotifyInput` (§5.6); ใช้โดยการ fire รายงานของ micro-cronjobs และ micro-report |
+| ลงทะเบียน / ลบเครื่องมือถือสำหรับ push (2026-12-15) | แอปมือถือ หลัง login / ตอน logout | `POST /api/user/device-token` `{ token, platform: "ios" \| "android" }` → `{ id }`; `DELETE /api/user/device-token` `{ token }` → `{ count }` ต้องมี Keycloak bearer token และ header `x-app-id` `user_id` อ่านจาก bearer token เท่านั้น ไม่รับจาก body จึงลงทะเบียนเครื่องตัวเองเป็นคนอื่นไม่ได้ `token` ว่างได้ 400 ไม่มี token ได้ 401 ลบ token ที่ไม่มีอยู่ก็ถือว่าสำเร็จ (`device-token.controller.ts`) |
 
 ## 3. ข้อผิดพลาดและการตรวจสอบ
 
@@ -180,6 +183,20 @@ NotifyInput {
 ```
 
 `kind = users` เขียน `tb_notification` หนึ่งแถวต่อ id; `business_unit` / `all_users` เขียน `tb_broadcast_notification` หนึ่งแถวด้วย `scope = business_unit` / `system` key จาก branch ที่ผิดจะถูกปฏิเสธ เปิดให้ผู้เรียกที่ไม่ใช่ NestJS ผ่าน `POST /api/internal/notifications` (`internal-notification.controller.ts`, 201 เมื่อสำเร็จ) — ใช้โดย micro-cronjobs สำหรับแจ้งรายงานพร้อมแล้ว และโดย micro-report (`pkg/notify/client.go`, HTTP RPC `POST /rpc` `{ pattern, data }` พร้อม `x-internal-token`)
+
+### 5.7 `tb_user_device_token` (schema Backstage เพิ่ม 2026-12-15)
+
+หนึ่งแถวต่อเครื่องมือถือหนึ่งเครื่อง (FCM registration token) ผู้ใช้หนึ่งคนมีได้หลายเครื่อง migration `20261215100000_add_user_device_token` (เขียนมือ รันซ้ำได้) `prisma-shared-schema-backstage` 1.1.0
+
+| ฟิลด์ | Prisma Type | Nullable | คำอธิบาย |
+| --- | --- | --- | --- |
+| `id` | `String @db.Uuid` | ไม่ | Primary key, `gen_random_uuid()` |
+| `user_id` | `String @db.Uuid` | ไม่ | FK → `tb_user.id`, `ON DELETE CASCADE`: ลบผู้ใช้แล้วเครื่องของเขาถูกลบตาม |
+| `token` | `String` (text) | ไม่ | FCM registration token ซ้ำไม่ได้ (`user_device_token_token_u`): หนึ่ง token = หนึ่งเครื่อง |
+| `platform` | `enum_device_platform` | ไม่ | `ios` / `android` |
+| `last_seen_at` / `created_at` / `updated_at` | `DateTime? @db.Timestamptz(6)` | ได้ | ค่าเริ่มต้น `now()` |
+
+**Index:** unique `token`; `user_id` (`user_device_token_user_id_idx` ใช้ค้นตอนส่ง push) ตามคำอธิบายของ API ส่ง token เดิมซ้ำเป็นแค่การ refresh และถ้าเครื่องเดิมเปลี่ยนคน login แถวจะย้ายไปเป็นของคนใหม่ index unique บน `token` รองรับแบบนี้ แต่ตัว upsert อยู่ใน micro-notification และรอบนี้ไม่ได้ตรวจ
 
 ## 6. กติกาทางธุรกิจ
 

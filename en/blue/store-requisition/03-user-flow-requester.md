@@ -2,7 +2,7 @@
 title: Store Requisition — User Flow — Requester
 description: Requester's flow within the store-requisition module — identifies stock needs, raises and submits the SR.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: store-requisition, user-flow, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -62,7 +62,7 @@ The Requester holds full edit rights at `draft` and re-enters `in_progress` only
 **Entry point:** Three paths into draft creation.
 
 - **SR module → New** — pick the workflow, source location and destination location (the destination lookup excludes the chosen source); the movement type label updates from the destination's `location_type`; **Add Item** is enabled once workflow + both locations are set.
-- **Duplicate** — from a saved SR's view-mode header (`/new?duplicate_id=<id>`): header and lines are pre-filled, the form is dirty from the start, and saving creates a fresh draft.
+- **Duplicate** — from a saved SR's view-mode header (`/new?duplicate_id=<id>`): header and lines are pre-filled, the form is dirty from the start, and saving creates a fresh draft. **Fixed 2026-12-15 (FE `25a328b6`):** the From / To location pickers of the copy could show **Select Location** even though the form already held the source SR's location ids. This happened for a location beyond the first page of the user-locations lookup, or one the user is not assigned to. The pickers now take their labels from the source SR (`sr-form.tsx`, `(storeRequisition ?? duplicateFrom)`), the same fallback `fd387c51` added for opening an existing SR.
 - **Stock Replenishment wizard** — `POST .../stock-replenishment/sr` creates one draft per `(source, destination)` pair; the requester finds it in the list and continues from step 7.
 - **Edit returned SR (send-back from approver)** — approver routed the document back to the requester stage with `review_message` per line; the requester re-enters the same workflow stage they originated, amends quantities / notes, and resubmits.
 

@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — User Flow — Purchaser
 description: Flow ของ Purchaser ภายในโมดูล vendor-pricelist — ห้าหน้าจอ CRUD อิสระ (Vendor, Certification, Price List, Price List Template, Request for Pricing) ไม่มี workspace รวม ไม่มี workflow engine
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: vendor-pricelist, user-flow, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -33,7 +33,7 @@ dateCreated: 2026-05-15T15:00:00.000Z
 3a. **ส่ง email ลิงก์ให้ vendor แต่ละราย** บน RFQ ที่บันทึกแล้ว แต่ละแถว vendor มี action **Send email**: เลือก email profile, ป้อน `to` (และ `cc` optional) และปรับ subject / HTML body ที่เติมไว้ล่วงหน้าจาก email template ที่มี placeholder `rfp` — ลิงก์ portal `/pl/:url_token` ถูกแทรกฝั่ง client `POST …/request-for-pricings/:id/send-email` บันทึก activity `email_sent` ทำซ้ำต่อ vendor (ไม่มี bulk send)
 4. **Vendor เปิด portal ตั้งราคา และ submit** การเข้า `/pl/:url_token` auto-create draft `tb_pricelist` ที่ราคาศูนย์จาก template (หรือ return ตัวที่มีอยู่แล้ว); vendor บันทึก draft และคลิก **Submit** — pricelist กลายเป็น `submitted` (`submitted_at` ถูก stamp แถวที่ไม่มีราคาถูกลบ) แถว RFQ แสดง `has_submitted` บวกเลขที่และสถานะของ pricelist หลัง `end_date` ลิงก์คืน 401 ดู [03-user-flow-vendor](/th/blue/vendor-pricelist/03-user-flow-vendor)
 5. **Review และ activate pricelist** เปิด pricelist ที่ `submitted` บนหน้า **Price List** (แท็บ default **Current**; **Expired** แสดง list ที่ end date ผ่านไปแล้ว; **All** แสดง list ที่ void ด้วย) ตรวจราคา / MOQ tier / ภาษี — `Price` คือราคาต่อหน่วยก่อนภาษี โดยมี Tax Rate (จาก tax profile), Tax Amount และ Total แบบ read-only อยู่ข้าง ๆ — ปรับถ้าจำเป็น และตั้ง `status = active` จากฟอร์มแก้ไข (`effective_from/to` บังคับบนฟอร์มตั้งแต่ 2026-09-11) ไม่มี endpoint approve/reject — control สถานะคือการมอบ อีกทางหนึ่งคือข้าม RFQ ไปเลย: Sidebar → **Price List** → **New** เลือก vendor และสกุลเงิน เพิ่มแถว detail และ save ที่ `status = active` โดยตรง (หรือที่ `submitted` ซึ่งใช้การตัดทิ้ง/stamp เดียวกับ portal) — เส้นทางที่พบบ่อยสำหรับราคาที่เจรจาทางโทรศัพท์/email
-6. **Mark แถว preferred ถ้ามีมากกว่าหนึ่ง vendor เสนอราคาสินค้าเดียวกัน** บน grid **Products** ของ pricelist เอง checkbox `is_preferred` (ไอคอน Crown ในโหมด view) เป็น flag ต่อแถว ตั้งค่าอย่างอิสระบน pricelist ของแต่ละ vendor เอง ไม่มีหน้าจอเปรียบเทียบข้าม vendor — ผลของ flag นี้มองเห็นได้เพียงผ่าน endpoint `price-compare` (`is_preferred desc, price asc` ตอนนี้รู้จัก tier เมื่อผู้เรียกส่ง `qty` และแสดงราคาซื้อล่าสุด) ซึ่งการตั้งราคา PR/PO ปลายน้ำบริโภคใช้; PO wizard ยัง grey out บรรทัดที่สินค้าอยู่นอก workflow ที่เลือก (`can_use`)
+6. **Mark แถว preferred ถ้ามีมากกว่าหนึ่ง vendor เสนอราคาสินค้าเดียวกัน** บน grid **Products** ของ pricelist เอง checkbox `is_preferred` เป็น flag ต่อแถว (ในโหมด view ตั้งแต่ 2026-12-15 เป็นคอลัมน์ **Preferred** ต่อจาก **Total** ตำแหน่งเดียวกับโหมดแก้ไข: Crown = tier ที่ preferred, "—" = ไม่ใช่ ก่อนหน้านี้โหมด view มีแค่ Crown เล็ก ๆ ในช่อง MOQ โดยไม่มีหัวคอลัมน์ FE `86db194f`, `pl-item-grouped-view.tsx`) ตั้งค่าอย่างอิสระบน pricelist ของแต่ละ vendor เอง ไม่มีหน้าจอเปรียบเทียบข้าม vendor — ผลของ flag นี้มองเห็นได้เพียงผ่าน endpoint `price-compare` (`is_preferred desc, price asc` ตอนนี้รู้จัก tier เมื่อผู้เรียกส่ง `qty` และแสดงราคาซื้อล่าสุด) ซึ่งการตั้งราคา PR/PO ปลายน้ำบริโภคใช้; PO wizard ยัง grey out บรรทัดที่สินค้าอยู่นอก workflow ที่เลือก (`can_use`)
 
 ## 3. สาขาการตัดสินใจ
 

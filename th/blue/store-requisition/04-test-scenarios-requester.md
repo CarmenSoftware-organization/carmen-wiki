@@ -2,7 +2,7 @@
 title: ใบเบิกของสโตร์ (Store Requisition) — Test Scenarios — Requester
 description: test case ของ Requester (happy path, สิทธิ์, validation, edge case) สำหรับ store-requisition
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: store-requisition, test-scenarios, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -70,7 +70,7 @@ dateCreated: 2026-05-15T13:30:00.000Z
 | REQ-EDGE-04 | การ submit พร้อมกันบนเอาท์เลตเดียวกัน (สอง requester, สอง SR กับต้นทางเดียวกัน) | เอาท์เลตมีสอง requester (Outlet Manager และรอง); ทั้งคู่ submit SR กับ `WH-Central` พร้อมกัน ทั้งคู่ขอ `Rice-1kg` ปริมาณที่รวมกันเกิน on-hand ต้นทาง | **การ submit ทั้งสองสำเร็จแยกกัน** แต่ละ SR ผ่าน `SR_VAL_009` บน snapshot ของตน (check ต่อ SR ไม่ aggregate ข้าม submit พร้อมกัน) race ถูก resolve ที่อนุมัติ (Approver เห็นทั้งคู่และตัดได้) และที่ fulfillment (`SR_VAL_013` check ก่อนเขียนที่ขั้นสุดท้ายจับการ over-commit) SR หนึ่ง issue เต็ม; อีกตัวถูกปฏิเสธด้วย `SR_ISSUE_INSUFFICIENT_STOCK` จนกว่า issuer จะ short-issue Variance บันทึกบนส่วน |
 | REQ-EDGE-05 | `description` ยาวและ attachment จำนวนมาก | Requester เขียน `description` 4,000 ตัวอักษรและแนบไฟล์ PDF / รูป 10 ไฟล์ผ่าน `tb_store_requisition_comment.attachments` | **ยอมรับใน Prisma limits** `description` เป็น `VarChar` (ไม่มี cap ความยาว); `attachments` JSONB array มี file ref 10 ตัว (`{originalName, fileToken, contentType}`) Storage backend (S3) ถือไฟล์; SR ถือเฉพาะ token Approver / Fulfiller เห็น attachment ใน activity log |
 | REQ-EDGE-06 | ออกจากฟอร์มโดยมีการเปลี่ยนแปลงที่ยังไม่บันทึก — **แก้ไข 2026-09-22: ไม่มี auto-save** | Requester อยู่ระหว่างป้อนบรรทัดและนำทางออก (Back, sidebar) โดยไม่บันทึก | `useNavigationGuard` แสดง dialog *Discard changes?* พร้อม **Keep editing** / **Discard**; ไม่มีสิ่งใดถูก persist จนกว่าจะ **Save** `grep setInterval\|autosave routes/store-operation/store-requisition/` ไม่คืนอะไรเลย ดังนั้น TC-SR-040003 ("Auto-Save Draft Every 60 Seconds") ไม่มีพฤติกรรมให้ assert (gap `TC-SR-040105`) |
-| REQ-EDGE-07 | Duplicate SR ที่มีอยู่ — **เพิ่ม 2026-09-22** | SR ที่บันทึกแล้วใด ๆ เปิดในโหมด view | **Duplicate** ในส่วนหัวนำทางไป `/new?duplicate_id=<id>`; ส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้า (`buildSrDuplicateValues`) ฟอร์ม dirty ตั้งแต่ต้น (baseline คือฟอร์มว่าง) และ **Save** สร้างเอกสาร `DRAFT-NNNNNNNN` ใหม่; SR ต้นฉบับไม่เปลี่ยนแปลง |
+| REQ-EDGE-07 | Duplicate SR ที่มีอยู่ — **เพิ่ม 2026-09-22** | SR ที่บันทึกแล้วใด ๆ เปิดในโหมด view | **Duplicate** ในส่วนหัวนำทางไป `/new?duplicate_id=<id>`; ส่วนหัวและบรรทัดถูกเติมไว้ล่วงหน้า (`buildSrDuplicateValues`) ฟอร์ม dirty ตั้งแต่ต้น (baseline คือฟอร์มว่าง) และ **Save** สร้างเอกสาร `DRAFT-NNNNNNNN` ใหม่; SR ต้นฉบับไม่เปลี่ยนแปลง **ตั้งแต่ 2026-12-15 (FE `25a328b6`):** ช่อง From และ To แสดงชื่อคลังของใบต้นทาง ไม่ขึ้น **Select Location** ทดสอบด้วยใบต้นทางที่คลังอยู่หลังหน้าแรกของ lookup คลังของผู้ใช้ หรือเป็นคลังที่ผู้ใช้ไม่ได้ผูกไว้ |
 
 ## 5. แหล่งอ้างอิง
 

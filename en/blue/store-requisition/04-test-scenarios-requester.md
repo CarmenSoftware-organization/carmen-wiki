@@ -2,7 +2,7 @@
 title: Store Requisition — Test Scenarios — Requester
 description: Requester's test cases (happy path, permission, validation, edge cases) for store-requisition.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: store-requisition, test-scenarios, requester, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T13:30:00.000Z
@@ -70,7 +70,7 @@ This page captures the test scenarios that the Requester persona (the **Outlet M
 | REQ-EDGE-04 | Concurrent submits on the same outlet (two requesters, two SRs against the same source) | Outlet has two requesters (Outlet Manager and a deputy); both submit an SR against `WH-Central` at the same time, both requesting `Rice-1kg` quantity that together exceeds source on-hand. | **Both submits succeed individually.** Each SR passes `SR_VAL_009` on its own snapshot (the check is per-SR, not aggregated across concurrent submits). The race is resolved at approval (Approver sees both and can trim) and at fulfilment (`SR_VAL_013` pre-write check at the final stage catches the over-commitment). One SR issues in full; the other is refused with `SR_ISSUE_INSUFFICIENT_STOCK` until the issuer short-issues it. Variance recorded on the partial. |
 | REQ-EDGE-05 | Long `description` and many attachments | Requester writes a 4,000-character `description` and attaches 10 PDF / image files via `tb_store_requisition_comment.attachments`. | **Accepted within Prisma limits.** `description` is `VarChar` (no length cap); `attachments` JSONB array carries the 10 file refs (`{originalName, fileToken, contentType}`). Storage backend (S3) holds the files; the SR carries only the tokens. Approver / Fulfiller see the attachments in the activity log. |
 | REQ-EDGE-06 | Leaving the form with unsaved changes — **corrected 2026-09-22: there is no auto-save** | Requester is mid-line-entry and navigates away (Back, sidebar) without saving. | `useNavigationGuard` shows the *Discard changes?* dialog with **Keep editing** / **Discard**; nothing is persisted until **Save**. `grep setInterval\|autosave routes/store-operation/store-requisition/` returns nothing, so TC-SR-040003 ("Auto-Save Draft Every 60 Seconds") has no behaviour to assert (gap `TC-SR-040105`). |
-| REQ-EDGE-07 | Duplicate an existing SR — **added 2026-09-22** | Any saved SR opened in view mode. | **Duplicate** in the header navigates to `/new?duplicate_id=<id>`; header and lines are pre-filled (`buildSrDuplicateValues`), the form is dirty from the start (baseline is the empty form), and **Save** creates a new `DRAFT-NNNNNNNN` document; the source SR is unchanged. |
+| REQ-EDGE-07 | Duplicate an existing SR — **added 2026-09-22** | Any saved SR opened in view mode. | **Duplicate** in the header navigates to `/new?duplicate_id=<id>`; header and lines are pre-filled (`buildSrDuplicateValues`), the form is dirty from the start (baseline is the empty form), and **Save** creates a new `DRAFT-NNNNNNNN` document; the source SR is unchanged. **Since 2026-12-15 (FE `25a328b6`):** From and To show the source SR's location names, never **Select Location**. Test with a source whose location is past the first page of the user's location lookup, or is not assigned to the user. |
 
 ## 5. References
 

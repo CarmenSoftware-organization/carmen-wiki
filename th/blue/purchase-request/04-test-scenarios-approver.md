@@ -2,7 +2,7 @@
 title: ใบขอซื้อ (Purchase Request) — Test Scenarios — Approver
 description: Test case ของ Approver (happy path, permission, validation, edge case) สำหรับโมดูล purchase-request
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: purchase-request, test-scenarios, approver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -73,6 +73,7 @@ dateCreated: 2026-05-15T09:00:00.000Z
 | APP-EDGE-05 | Boundary threshold — ยอด header ลงที่ threshold ของ routing พอดี | `tb_workflow.data.routing_rules` มี `total_amount gt 100,000.00000` เป้าหมาย Stage 4; Approver ปรับ `approved_qty` ให้ยอดใหม่เท่ากับ `100,000.00000 ฿` พอดี | ด้วย operator `gt` ค่าขอบเขตพอดี**ไม่** match ดังนั้น PR route ไป stage ปกติถัดไป; `100,000.00001 ฿` จะ match ด้วย `gte` ขอบเขตจะ match (operator ตั้งค่าได้ — `eq`/`gt`/`lt`/`gte`/`lte`/`between` จาก panel Routing — test จึงต้องอ่าน rule ก่อน) |
 | APP-EDGE-06 | Send-back ได้รับโดย Requestor ขณะ Approver ที่สอง load PR | Approver A คลิก Send Back ที่ `T`; Approver B (parallel reviewer / observer) อยู่บนหน้า detail อยู่แล้วและคลิก Approve ที่ `T+2s` | Reject สำหรับ B `PR_AUTH_002` re-evaluate บน action และพบ `workflow_current_stage` rolled back ไป stage `create`; B ไม่อยู่ใน `user_action.execute[]` ของ stage นั้น UI prompt B ให้ refresh |
 | APP-EDGE-07 | ความแม่นยำทศนิยมสูงสุดในการปรับ `approved_qty` | บรรทัดมี `requested_qty = 1.99999`; Approver ใส่ `approved_qty = 1.99998` | ยอมรับ — `PR_VAL_013` ผ่าน (`> 0` และ `≤ requested_qty`); ค่า persist ตรงที่ 5 ทศนิยมบน `Decimal(15, 5)`; roll-up header ถัดไป round ตามนโยบายใน [02-business-rules.md](./02-business-rules.md) Section 3 |
+| APP-EDGE-08 | Save ของ Approver เก็บคำตัดสินรายบรรทัดเป็นร่าง (2026-12-11, FE `d6a6ba09`) | PR `in_progress` ที่ stage role `approve` บรรทัด `L1`, `L2` ยังไม่ตัดสิน: 1. เปิด PR → **Edit** 2. ติ๊ก Approve ที่ `L1` และ Reject ที่ `L2` 3. กด **Save** (ไม่ใช่ action ของ workflow) 4. Reload หน้า | payload ของ `/save` มี `current_stage_status` รายบรรทัด; หลัง reload `L1` / `L2` ยังแสดงคำตัดสินที่ติ๊กไว้ **และยังแก้ได้** (ไม่มี entry ใน `stages_status` ที่ commit แล้วรองรับ); `workflow_current_stage` ไม่ขยับ; กด Approve ภายหลังส่ง payload `/approve` ตามปกติ |
 
 ## 5. แหล่งอ้างอิง
 

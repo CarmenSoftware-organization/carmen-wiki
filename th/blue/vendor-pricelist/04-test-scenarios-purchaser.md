@@ -2,7 +2,7 @@
 title: รายการราคาผู้ขาย (Vendor Pricelist) — Test Scenarios — Purchaser
 description: Test case ของ Purchaser (happy path, validation, edge case) สำหรับ vendor-pricelist ยึดตามห้าหน้าจอ CRUD จริง
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: vendor-pricelist, test-scenarios, purchaser, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T15:00:00.000Z
@@ -33,7 +33,7 @@ dateCreated: 2026-05-15T15:00:00.000Z
 | VPL-PUR-HP-11 | ดูแล Certification master และแนบ certificate ให้ vendor — **เพิ่ม 2026-09-22** | Sidebar → **Certification** → **New** (`code`, `name`, `description`, active) → Save จากนั้น Vendor → edit → section Certificates → เพิ่มแถวเลือก certification นั้น, `certificate_no`, วันออก/หมดอายุ, attachment → Save | แถว `tb_certificate` ถูกสร้าง (`POST /api/config/{bu}/vendor-master-certificates`); แถว `tb_vendor_certificate` ถูกสร้างผ่าน `POST …/vendor-certificates/vendor/:vendor_id`; ทั้งคู่มองเห็นเมื่อ reload ตรงกับ `043-certification.spec.ts` |
 | VPL-PUR-HP-12 | ตั้ง `tax_no` / `branch_no` / `rating` / AP account ของ vendor — **เพิ่ม 2026-09-22 เพิ่มฟอร์ม 2026-10-27** | Vendor → edit → General: คลิก 4 ดาว, พิมพ์ Tax ID `0105551234567`, Branch No. `00000`, เลือก AP account (หรือ `PUT /api/config/{bu}/vendors/:id` พร้อม `tax_no`, `branch_no`, `rating = 4`, `ap_chart_of_accounts_id`) | ถูกเก็บและ return โดย `GET …/vendors/:id`; โหมด view แสดงดาวเป็น `4/5` และบัญชีเป็น `code - name`; ปุ่มล้าง (×) ตั้ง `rating = null` ("Not rated") บัญชี GL แบบ header/summary ถูกปฏิเสธ (`GL_ACCOUNT_NOT_POSTABLE`) |
 | VPL-PUR-HP-06 | สร้าง Price List โดยตรง ไม่ผ่าน RFQ | Sidebar → **Price List** → **New** เลือก vendor + สกุลเงิน ตั้งวันที่ validity เพิ่มแถว detail save ที่ `status = active` | Pricelist ถูกสร้างโดยตรง; ตรงกับ `TC-PL-020001` นี่คือเส้นทางที่ใช้จริงเมื่อ vendor จะไม่ใช้ portal (ที่ตอนนี้เสีย) |
-| VPL-PUR-HP-07 | Toggle `is_preferred` บนแถวของ pricelist ตนเอง | เปิด pricelist active → grid **Products** → toggle checkbox Crown บนแถวเดียว Save | `tb_pricelist_detail.is_preferred = true` บนแถวนั้น ไม่มีหน้าจอ cross-vendor เกี่ยวข้อง — นี่คือฟิลด์ต่อแถวบน pricelist นี้ลำพัง |
+| VPL-PUR-HP-07 | Toggle `is_preferred` บนแถวของ pricelist ตนเอง | เปิด pricelist active → grid **Products** → toggle checkbox Crown บนแถวเดียว Save | `tb_pricelist_detail.is_preferred = true` บนแถวนั้น ไม่มีหน้าจอ cross-vendor เกี่ยวข้อง — นี่คือฟิลด์ต่อแถวบน pricelist นี้ลำพัง กลับมาที่โหมด view (2026-12-15, FE `86db194f`) แถวนั้นแสดง Crown ในคอลัมน์ **Preferred** ต่อจาก **Total** แถวอื่นแสดง "—" และช่อง MOQ ไม่มี Crown อีกแล้ว |
 | VPL-PUR-HP-08 | Bulk-load price sheet ของ vendor ผ่าน CSV | Price List → Import CSV พร้อมแถว `pricelist_no`/`vendor_id`/`currency_id`/สินค้า | Grouped upsert ตาม `pricelist_no`: pricelist ใหม่ถูกสร้าง, ที่มีอยู่ถูกอัปเดตด้วยการแทนที่แถว detail เต็ม ตรงกับ `PriceListService.importCsv()` |
 | VPL-PUR-HP-09 | แก้แถว detail ของ pricelist active โดยตรง | เปิด pricelist active → แก้ราคาของแถว → Save | Save สำเร็จโดยไม่มี immutability guard — ยืนยันว่าไม่มี branch ที่บล็อกตามสถานะใน `update()` |
 | VPL-PUR-HP-13 | Void และ restore pricelist — **เพิ่ม 2026-10-27** | เปิด pricelist ที่ `active` ในโหมด view → **Void** → ระบุเหตุผล → ยืนยัน; จากนั้น **Restore** | `POST …/pricelists/:id/void` `{ reason }` → `status = voided`, banner แสดงเวลา + เหตุผล, ซ่อน **Edit**, list หลุดจาก `price-compare` และการ lookup ที่ active; **Restore** → `status = draft`, ล้าง `submitted_at`, banner หายไป, เหตุผล/เวลายังอยู่บน record ต้องมี permission *delete* ของ price-list |

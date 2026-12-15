@@ -2,7 +2,7 @@
 title: Purchase Order — User Flow — Procurement Manager
 description: Procurement Manager's flow within the purchase-order module — workflow-stage approval and override authority.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: purchase-order, user-flow, procurement-manager, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -49,7 +49,7 @@ graph LR
 | Send-back (stage resets, `po_status` unchanged) | ✅ when assigned to the current stage (`PO_POST_005`) |
 | Reject (`in_progress → voided`, direct, terminal) | ✅ when assigned to the current stage — not exclusive to this role |
 | Soft-delete draft (`PO_AUTH_005`) | ❌ unless the Manager created the draft (owner) or is a Backstage super-admin |
-| Send to vendor / mark-sent (`approved → sent_or_print`) | ✅ no role gate — but this is the Purchaser's step by convention |
+| Send to vendor / mark-sent (`approved → sent_or_print`) | ✅ only with `procurement.purchase_order.send` (since 2026-12-14; before that no role gate) — the Purchaser's step by convention |
 | Close (`{in_progress, approved, sent_or_print, partial} → closed`, `PO_POST_011`) | ✅ no role gate in `closePO()` |
 | Cancel (`{draft, in_progress, approved, sent_or_print} → closed`) | ✅ no role gate in `cancel()` |
 | Edit header / lines (qty, price, tax, FOC) | ❌ (Purchaser scope, `PO_AUTH_002`) |

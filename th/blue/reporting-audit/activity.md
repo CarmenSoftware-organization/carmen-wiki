@@ -2,7 +2,7 @@
 title: บันทึกกิจกรรม (Activity)
 description: บันทึก activity ระดับ tenant — ทุกการเปลี่ยนสถานะเป็นหนึ่งแถวพร้อม actor, entity, snapshot ก่อน/หลัง, IP และ user agent; อ่านผ่าน /system-admin/activity-log และ Activity sheet ต่อระเบียน
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: reporting-audit, activity, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -52,6 +52,13 @@ changes: {
 ```
 
 การสร้างไม่มี `old_data` และการลบไม่มี `new_data` ดังนั้นทุกฟิลด์ของ snapshot เดียวที่มีอยู่จะถูกรายงานเป็นการเปลี่ยนแปลง sheet ต้องการเพียง entity id (UUID ไม่ชนกันข้ามตาราง); หัวข้อของตารางลูก derive จาก `entity_type` ที่คืนมากับแต่ละแถว component timeline ตัวเดียวกันถูกใช้ซ้ำสำหรับ workflow history เพื่อให้ทั้งสอง sheet อ่านเหมือนกันบนหน้าเอกสาร
+
+**หัวข้อของแต่ละแถว (2026-12-15, FE `ce804725`)** หัวข้อของแถวมาจาก `ACTION_TITLE_KEY` (คำแปล `history.*`) เมื่อ action นั้นมีรายการอยู่ action ที่ไม่มีรายการเคยแสดงชื่อ action แบบ humanize แถว `other` ทุกแถวจึงขึ้นแค่ "Other" ตั้งแต่ 2026-12-15 แถว `other` ใช้ `description` เป็นหัวข้อ (`otherTitleOf`, `activity-sheet.tsx`) action อื่นที่ไม่มีรายการยังแสดงชื่อแบบ humanize และแถว `other` ที่ description ว่างยังขึ้น "Other" วิธีนี้ใช้ได้เพราะทุกจุดฝั่ง backend ที่เขียน `other` ลง `tb_activity` ของ tenant เก็บประโยคที่อ่านรู้เรื่อง ไม่ใช่ข้อความอัตโนมัติ "update on tb_xxx (uuid)" (SQL Workbench ก็เขียนแถว `other` ตอน apply / drop แต่เขียนลง `CARMEN_SYSTEM.tb_activity` ด้วย `entity_type = db_object` ซึ่ง sheet นี้ไม่ได้อ่าน)
+
+| จุดที่เขียน | `entity_type` | หัวข้อใน sheet (`description`) |
+|---|---|---|
+| `purchase-order.service.ts` (mark as sent) | `purchase_order` | "Marked as sent to vendor" |
+| `gl-posting.service.ts` (ตั้งเวลา post ไม่สำเร็จ) | `gl_jv` | "Scheduled posting failed; voucher returned to draft" |
 
 ## 2. งานที่พบบ่อย
 

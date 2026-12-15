@@ -2,7 +2,7 @@
 title: Purchase Request — Test Scenarios — Approver
 description: Approver's test cases (happy path, permission, validation, edge cases) for purchase-request.
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: purchase-request, test-scenarios, approver, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T09:00:00.000Z
@@ -73,6 +73,7 @@ This page captures the test scenarios that the Approver persona directly drives 
 | APP-EDGE-05 | Threshold boundary — header total lands exactly on the routing threshold | `tb_workflow.data.routing_rules` carries `total_amount gt 100,000.00000` targeting Stage 4; Approver adjusts `approved_qty` such that the new total is exactly `100,000.00000 ฿` | With operator `gt` the exact boundary does **not** match, so the PR routes to the next normal stage; `100,000.00001 ฿` would. With `gte` the boundary matches. (The operator is configurable — `eq`/`gt`/`lt`/`gte`/`lte`/`between` from the Routing panel — so the test must read the rule first.) |
 | APP-EDGE-06 | Send-back received by Requestor while a second Approver was loading the PR | Approver A clicks Send Back at `T`; Approver B (parallel reviewer / observer) was already on the detail page and clicks Approve at `T+2s` | Reject for B. `PR_AUTH_002` re-evaluates on action and finds `workflow_current_stage` has rolled back to the `create` stage; B is not in that stage's `user_action.execute[]`. UI prompts B to refresh. |
 | APP-EDGE-07 | Maximum decimal precision on `approved_qty` adjustment | Line has `requested_qty = 1.99999`; Approver enters `approved_qty = 1.99998` | Accepted — `PR_VAL_013` passes (`> 0` and `≤ requested_qty`); the value persists exactly at 5 decimals on `Decimal(15, 5)`; subsequent header roll-up rounds per the policy in [02-business-rules.md](./02-business-rules.md) Section 3. |
+| APP-EDGE-08 | Approver's Save keeps per-line decisions as a draft (2026-12-11, FE `d6a6ba09`) | PR `in_progress` at an `approve`-role stage, lines `L1`, `L2` undecided: 1. Open the PR → **Edit**. 2. Tick Approve on `L1` and Reject on `L2`. 3. Click **Save** (not a workflow action). 4. Reload the page. | The `/save` payload carries `current_stage_status` per line; after reload `L1` / `L2` still show the ticked decisions **and stay editable** (no committed `stages_status` entry backs them); `workflow_current_stage` has not moved; clicking Approve afterwards sends the usual `/approve` payload. |
 
 ## 5. References
 

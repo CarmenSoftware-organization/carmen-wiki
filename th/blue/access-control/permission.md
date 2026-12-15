@@ -2,7 +2,7 @@
 title: สิทธิ์ (Permission)
 description: คู่ resource + action แบบ atomic ที่รวมเข้า application role เพื่อ RBAC; App ID allowlist และ licence feature ต่อ BU เป็นเลเยอร์แยก ตรวจสอบซ้ำ 2026-10-27 (@Permission 88 route)
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: access-control, permission, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -17,6 +17,7 @@ dateCreated: 2026-05-16T08:00:00.000Z
 
 ## สถานะการ implement (ตรวจสอบซ้ำ 2026-10-27)
 
+- **แคตตาล็อกที่เพิ่มเมื่อ 2026-12-14** (BE `32916a639`, `seed.permission.data.ts`): **`procurement.purchase_order.send`** — "Send purchase order to vendor (email / mark as sent)" คุม `POST api/:bu_code/purchase-orders/:id/send-email` และ `POST …/:id/mark-sent` (`@Permission({ 'procurement.purchase_order': ['send'] })`; `ACTION_OVERRIDES` ใน `permission.route-map.ts` แปลงทั้งสอง route เป็น action `send`) ไม่มีสิทธิ์ทั้งคู่ตอบ `403` frontend เพิ่ม `PERMISSIONS.procurement.purchase_order.send` (FE `a4967acf`) และซ่อนปุ่ม **Send to vendor** / **Mark as sent** เมื่อไม่มีสิทธิ์ หลังรัน seed ต้องติ๊กสิทธิ์นี้ให้ role ที่ต้องการในทุก BU ไม่งั้นผู้ใช้ที่ไม่ใช่ admin จะส่งอีเมล PO ไม่ได้อีก — ดู [purchase-order](/th/blue/purchase-order) §3 *การส่งถึงผู้ขาย*
 - **แคตตาล็อกที่เพิ่มเมื่อ 2026-12-01** (BE `51905e9f6`, `seed.permission.data.ts`): key ใหม่หก key สำหรับการปิดงวดรายโมดูล — `accounting.config.ap`, `accounting.config.ar` และ `accounting.config.asset` แต่ละตัวมี `close` และ `reopen` (แถว `view` มีอยู่แล้ว) ใช้คุม `POST api/config/:bu_code/gl-periods/:id/modules/{ap,ar,asset}/{close,reopen}` (ดู [general-ledger](/th/blue/general-ledger) § 1.1) ฝั่ง frontend `constant/permissions.ts` มี `accounting.config.{gl,ap,ar,asset}.{view,close,reopen}` ตรงกัน และเพิ่ม CRUD ของ `accounting.gl.budget` สำหรับหน้า Budget ส่วน licence route map แปลง route รายโมดูลเป็น licence feature `accounting.config.gl` ขณะที่ RBAC ตรวจ `accounting.config.<module>`
 - **แคตตาล็อกที่เพิ่มตั้งแต่ 2026-09-22** (`seed.permission.data.ts`): `configuration.chart_of_account_mapping` (`view`/`update`/`create`), `configuration.customer` (`view`/`create`/`update`/`delete`), **`system_admin.bu_api_key`** (`view`/`update`; gate endpoint BU API key, BE `346649667`), `dashboard.bu_widget` (`view`/`create`/`update`/`delete`) และ `void` บน `accounting.ap` / `accounting.ar` ไม่มี resource ใดถูกลบ package ตอนนี้คือ `prisma-shared-schema-backstage` (เปลี่ยนชื่อจาก `-platform`, BE `c820b5064`)
 - **RBAC ครอบคลุมมากขึ้นแต่ข้อค้นพบยังอยู่** `@Permission(...)` ปรากฏบน route decoration **88** จุดใน 22 controller (PO, PR, recipe — บังคับใช้บน REST recipe endpoint โดย BE `30612605e` — AP/AR, GL, POS sales, BU API key, Ask AI, vendor certificate, …); `PermissionGuard` ยังไม่เป็น global (`APP_GUARD` ตัวเดียวคือ throttler, `app.module.ts:245`) **ตรวจซ้ำ 2026-10-27: `config_permissions.controller.ts:33`, `config_application-roles.controller.ts:59` และ `config_user-application-roles.controller.ts:58` ยังมีเพียง `@UseGuards(KeycloakGuard)` — ไม่มี `AppIdGuard` ไม่มี `@Permission`** ข้อค้นพบของรอบก่อนไม่เปลี่ยน; สมาชิก BU ที่ authenticate แล้วคนใดก็เรียก write ของ role และการมอบ role ได้

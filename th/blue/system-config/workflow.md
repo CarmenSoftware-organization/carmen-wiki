@@ -2,7 +2,7 @@
 title: เวิร์กโฟลว์ (Workflow)
 description: เวิร์กโฟลว์การอนุมัติหลายขั้นสำหรับ PR / PO / SR และประเภท JV, AP, AR, Asset: stage, action, ผู้รับ, SLA, routing rule, ขอบเขตสินค้า; AP/AR/Asset เปิดใช้ได้เส้นเดียวต่อ BU; ประเภทล็อกหลังสร้าง
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: system-config, workflow, configuration, carmen-software
 editor: markdown
 dateCreated: 2026-05-16T08:00:00.000Z
@@ -16,6 +16,8 @@ dateCreated: 2026-05-16T08:00:00.000Z
 ![เวิร์กโฟลว์ (Workflow) screen](/screenshots/system-config/workflow.png)
 
 ![เวิร์กโฟลว์ (Workflow) detail screen](/screenshots/system-config/workflow-detail.png)
+
+> **ตรวจสอบซ้ำ 2026-12-15 (FE `fa5a5430`; endpoint ฝั่ง backend ไม่เปลี่ยน):** ฝั่ง frontend ถามหาคนรับช่วงก่อนที่ stage จะเหลือผู้อนุมัติ 0 คน โดยดักสองจุด คือการลบผู้ใช้ที่ **System Admin → User** และการเอาผู้ใช้คนสุดท้ายออกจาก stage ในแท็บ **Stages** endpoint handover ที่เดิมใช้ได้แค่ผ่าน Bruno จึงมีหน้าจอแล้ว ดูแถว handover และ Assigned Users ใน §2 แถว error ใหม่ใน §3 และหัวข้อ "ถามหาคนรับช่วง" ใน §4
 
 ## สถานะการทำงานจริง (ตรวจสอบซ้ำ 2026-12-04)
 
@@ -74,13 +76,13 @@ Record ของเวิร์กโฟลว์คือ *นิยามก�
 |---|---|---|
 | สร้างเวิร์กโฟลว์ใหม่ | Workflows → *(ประเภทเอกสาร)* → **New** (`/system-admin/workflow/new`, `wf-new-form.tsx`) | เลือก `workflow_type`; สร้าง stages; type ของหน้าที่มาถูกเลือกไว้ล่วงหน้า |
 | แก้ stage | `/system-admin/workflow/:id` → คลิก stage ใน rail (`wf-stage-list.tsx`, `wf-stages.tsx`, `wf-stage-detail.tsx`) | ลากเรียงใหม่ใน rail; ต่อ stage ตั้ง SLA, `role` ของ stage, `creator_access`, action, ผู้รับ, ฟิลด์ที่ซ่อน, ลายเซ็น |
-| มอบหมายผู้ใช้ให้ stage | Stage → **Assigned Users** (`wf-stage-users.tsx`) | ระเบียนผู้ใช้ (`user_id`, ชื่อ, อีเมล, แผนก); รายการว่างที่ stage approve ที่ไม่ใช่ HOD = ใครก็ตามที่มี role ของ stage |
+| มอบหมายผู้ใช้ให้ stage | Stage → **Assigned Users** (`wf-stage-users.tsx`) | ระเบียนผู้ใช้ (`user_id`, ชื่อ, อีเมล, แผนก); รายการว่างที่ stage approve ที่ไม่ใช่ HOD = ใครก็ตามที่มี role ของ stage **ตั้งแต่ 2026-12-15** การเอาผู้ใช้คนสุดท้ายออกจาก stage ที่ไม่ใช่ HOD (ทีละแถว หรือสวิตช์หัวรายการที่เอาทุกคนที่แสดงอยู่ออก) จะเปิดกล่องให้เลือกคนแทนก่อน (`wf-last-assignee-dialog.tsx`; ดู §4) |
 | Mark stage เป็น HoD gate | Toggle `is_hod = true` | Route ไปยัง HoD ของแผนกของเอกสาร; ละเว้น `assigned_users` |
 | เลือกว่า stage ไหนพิมพ์ลายเซ็น | Stage → **Show signature** | สูงสุด **5** stage ลายเซ็นต่อเวิร์กโฟลว์ (`wf-signature-limit.ts` `MAX_SIGNATURES`); เวิร์กโฟลว์ PO ยังตั้ง `inherit_signature_from_pr` เพิ่มได้ (FE `409fcc81`) |
 | เพิ่ม routing rule | tab **Routing** (`wf-routing.tsx`) | `trigger_stage` + เงื่อนไขบน `total_amount`, `department` หรือ `category` (`eq`/`lt`/`gt`/`lte`/`gte`/`between`) → ไปยัง `target_stage` ที่อยู่หลังใน chain (`SKIP_STAGE` / `NEXT_STAGE` derive ให้) |
 | กำหนดขอบเขตเวิร์กโฟลว์ตามสินค้า | tab **Products** (`wf-products.tsx`, มุมมองตารางตั้งแต่ `53a4b0ee`, แถบ coverage ตั้งแต่ `b6e3818a`) | เก็บเป็น `data.products: string[]` (id เท่านั้น, `ff2b55db`); ใช้โดย location picker (ด้านล่าง) |
 | เช็คว่าเวิร์กโฟลว์แก้ไขได้หรือไม่ | การเปิด `/system-admin/workflow/:id` เรียก `GET …/workflows/:id/edit-availability` (`use-wf-availability.ts`) | คืน `can_edit`, `can_edit_stages`, `can_delete`, `blocked_reason`, `documents{draft,in_progress,done,total}`; header แสดงจำนวน (`613e649c`) และ `wf-structure-lock-notice.tsx` อธิบายการล็อก |
-| ส่งมอบ stage ของคนที่ลาออกให้คนอื่น | `GET …/workflows/assignees/:target_user_id` แล้ว `POST …/workflows/assignees/:target_user_id/handover` | แสดงทุก stage ที่ผู้ใช้ถูกระบุชื่อ ว่าถือคนเดียวหรือไม่ และจำนวน `in_progress` ต่อ stage; handover แทนที่พวกเขาใน stage ที่ระบุ **และประทับเอกสารที่รออยู่ที่นั่นใหม่** ในการเรียกเดียว (BE `4fecf678f`, `00ffaaeba`); ยังไม่มีหน้าจอ FE — Bruno เท่านั้น |
+| ส่งมอบ stage ของคนที่ลาออกให้คนอื่น | `GET …/workflows/assignees/:target_user_id` แล้ว `POST …/workflows/assignees/:target_user_id/handover` | แสดงทุก stage ที่ผู้ใช้ถูกระบุชื่อ ว่าถือคนเดียวหรือไม่ และจำนวน `in_progress` ต่อ stage; handover แทนที่พวกเขาใน stage ที่ระบุ **และประทับเอกสารที่รออยู่ที่นั่นใหม่** ในการเรียกเดียว (BE `4fecf678f`, `00ffaaeba`) **มีหน้าจอ FE ตั้งแต่ 2026-12-15** (`fa5a5430`): การลบผู้ใช้ที่ `/system-admin/user` เรียก endpoint impact ก่อน ถ้าผู้ใช้เป็น assignee คนเดียวของ stage ใด จะเปิดกล่อง **Someone has to take these approvals over** แทนการลบ (ดู §4) |
 | หาว่าสินค้าใช้ได้ที่ไหนภายใต้เวิร์กโฟลว์ | `GET …/workflows/:workflow_id/products/:product_id/locations` | intersection ของ `data.products`, `tb_product_location` และแถว `tb_location_user` ของผู้เรียก; 404 สำหรับเวิร์กโฟลว์ที่ไม่รู้จัก `[]` สำหรับกรณีว่างอื่นทั้งหมด (BE `383fc4ca4`, `ec3f10704`) |
 | Clone สำหรับ variant ใหม่ | row action **Duplicate** (`wf-row-actions.tsx`) หรือปุ่ม **Duplicate** บน header ของหน้า detail (`wf-header.tsx:151`) ซึ่งเปิดสำเนาให้ | เส้นทาง migration มาตรฐานสำหรับการเปลี่ยนแปลงที่ทำลายเข้ากันได้ |
 | ปลดระวางเวอร์ชันเก่า | ตั้ง `is_active = false` (toggle บน row) | เอกสารใหม่เลือกจาก `is_active = true` เท่านั้น |
@@ -96,6 +98,7 @@ Record ของเวิร์กโฟลว์คือ *นิยามก�
 | `WORKFLOW_HAS_IN_PROGRESS_DOCUMENTS` ตอนลบ | มีเอกสาร `in_progress` บนเวิร์กโฟลว์นี้ (`delete()` `:1554-1571`) | inactivate แทน |
 | ไม่สามารถ delete เวิร์กโฟลว์ | ถูกอ้างอิงโดยเอกสารที่ไม่ complete | Clone + inactivate เวอร์ชันเก่า |
 | ผู้อนุมัติเห็นราคาที่ mask | `hide_fields.price_per_unit = true` ที่ stage ที่ active | คาดหวัง — ปรับ stage หากไม่ได้ตั้งใจ |
+| `WORKFLOW_STAGE_WOULD_HAVE_NO_ACTOR` (422) ตอนบันทึกหรือ handover | การเปลี่ยนแปลงจะทำให้ stage ไม่เหลือใครทำ action ได้ ขณะที่มีเอกสารรออยู่ที่ stage นั้น: "Stage {stage} would be left with nobody able to act on it, and {in_progress} document(s) are waiting there" (`workflows.service.ts` `firstPlanWithoutActor` ตรวจทั้งใน `update` และ `planHandoverRestamps`) | ระบุคนแทน ตั้งแต่ 2026-12-15 แท็บ Stages และขั้นตอนลบผู้ใช้ถามหาคนแทนก่อนส่ง request แล้ว error นี้จึงควรเจอเฉพาะเมื่อเรียกผ่าน API |
 | HoD route ล้มเหลว | ไม่มี HoD ตั้งค่าสำหรับแผนกของเอกสาร | ตั้งค่า HoD บน [master-data/department](/th/blue/master-data/department) |
 
 ## 4. กรณีพิเศษ
@@ -103,6 +106,10 @@ Record ของเวิร์กโฟลว์คือ *นิยามก�
 - **Versioning** การแก้เวิร์กโฟลว์ที่ live ไม่ retroactively เปลี่ยนเอกสารที่กำลังดำเนินอยู่ — runtime อ่านรายการ stage ตามที่เป็นตอน attach การเปลี่ยนแปลงที่ทำลายเข้ากันได้: clone ภายใต้ชื่อใหม่
 - **เอกสารที่กำลังดำเนินอยู่ล็อกโครง ไม่ใช่ฟอร์ม (2026-09-02, BE `b1bcb1e98`; FE `8cac942d`)** `getEditAvailability` คืน `can_edit: true` เสมอ, `can_edit_stages: !(in_progress > 0)`, `blocked_reason: WORKFLOW_STAGE_CHANGE_BLOCKED` เมื่อล็อก (`workflows.service.ts:830-880`) คอลัมน์สถานะต่างกันต่อ type — PR `pr_status`, PO `po_status`, SR `doc_status` — และมีเพียง `draft` / `in_progress` ที่ระบุชื่อ; อย่างอื่นนับเป็น `done` (`countDocumentsByStatus` `:892`) FE ฉบับก่อน (`c60430ea`, 2026-09-01) ปฏิเสธการเข้าโหมด edit ทั้งหมด; ผ่อนคลายในวันถัดมา
 - **Handover ประทับเอกสารที่รออยู่ใหม่** `POST …/assignees/:user_id/handover` apply การแทนที่ทั้งหมดในการเรียกเดียว เพื่อให้ handover ที่ apply ครึ่งเดียวเกิดขึ้นไม่ได้; มันยังเขียน `user_action` ใหม่บนเอกสารที่รออยู่ที่ stage เหล่านั้น (Bruno `POST-handover-assignee-config-workflows.bru`) stage ที่ actor มาจาก HOD ของแผนกหรือทั้งแผนกไม่ถูกแสดงโดย endpoint impact เพราะการเสียคนหนึ่งคนไม่ทำให้ว่าง
+- **ถามหาคนรับช่วง (2026-12-15, FE `fa5a5430`)** stage ที่ไม่เหลือผู้อนุมัติทำให้เอกสารที่รออยู่หยุดเดินโดยไม่มี error แจ้งใคร: ทุกคนได้ `view_only` และปุ่มอนุมัติหายไปเฉย ๆ ฝั่ง frontend จึงดักสองทางที่ทำให้เกิดสภาพนี้
+  - **ลบผู้ใช้** (`user-component.tsx`) กด Delete → กล่องยืนยัน **Delete User** → เมื่อยืนยัน หน้าจอรอคำตอบล่าสุดจาก `GET …/workflows/assignees/:user_id` (refetch ถ้ายังโหลดไม่เสร็จหรือข้อมูลเก่า) ถ้ามี stage ใดที่ `is_sole_assignee = true` กล่องลบจะปิดและเปิด **Someone has to take these approvals over** แทน (`wf-handover-dialog.tsx`) กล่องนี้แสดง stage เหล่านั้น เรียง stage ที่มีเอกสารรอมากที่สุดขึ้นก่อน ("{count} waiting") แต่ละแถวมีตัวเลือก **Choose who takes over** ซึ่งให้เลือกจากผู้ใช้ทั้ง BU ยกเว้นคนที่จะถูกลบ (`useUserAll`) ไม่ใช่แค่แถวในหน้าตารางปัจจุบันที่อาจถูกค้นหรือแบ่งหน้าอยู่ ปุ่ม **Hand over** กดได้เมื่อเลือกครบทุก stage และส่ง `POST …/assignees/:user_id/handover` ครั้งเดียวพร้อมคนแทนทั้งหมด สำเร็จแล้วขึ้น toast "Approvals handed over" และเปิดกล่อง **Delete User** อีกครั้ง ผู้ใช้ยังไม่ถูกลบจนกว่า admin จะยืนยันซ้ำ กด Cancel = ไม่มีอะไรเปลี่ยน
+  - **เอาผู้ใช้ออกในแท็บ Stages** (`wf-stage-users.tsx`) เอา assignee คนเดียวของ stage ออก จะเปิด **This is the last approver on the stage** เอาทุกคนออกด้วยสวิตช์หัวรายการ จะเปิด **This leaves the stage with no approver** (บอกจำนวนคนที่ถูกเอาออก) ปุ่ม **Replace and remove** เอาทุกคนที่กำลังถูกเอาออกออก แล้วใส่คนที่เลือกแทน: เอา [A, B, C] ออกโดยเลือก R ได้ [R] กด Cancel = ไม่เอาใครออก ตัวเลือกคือผู้ใช้ที่ยังไม่อยู่ใน stage นี้ stage ที่ `is_hod = true` ไม่ถูกดัก เพราะผู้ทำ action มาจาก HOD ของแผนก ไม่ใช่ `assigned_users`
+  - **FE ถามหาคนแทนเสมอ ไม่ว่าจะมีเอกสารรออยู่หรือไม่** backend ปฏิเสธ stage ที่ว่างด้วย `WORKFLOW_STAGE_WOULD_HAVE_NO_ACTOR` เฉพาะเมื่อมีเอกสารรออยู่ที่ stage นั้น stage กลางที่ไม่ใช่ HOD และไม่มีผู้ใช้ ยังถูกกันตอนบันทึกโดยการตรวจฝั่ง client `no_users_assigned` (code ที่กันการบันทึกใน `wf-validate.ts`)
 - **Assigned users vs stage role** `assigned_users` เก็บระเบียนผู้ใช้เต็ม (`user_id`, ชื่อ, อีเมล, แผนก — ดู §5.3) ไม่ใช่ role descriptor; `role` ของ stage (`enum_stage_role`) เป็นฟิลด์แยก รายการว่างที่ stage approve ที่ไม่ใช่ HOD = ใครก็ตามที่มี role ของ workflow-stage
 - **HoD resolution** เมื่อ `is_hod: true` runtime lookup HoD ของแผนกและ route ไปที่นั่น — ละเว้น `assigned_users`
 - **ฟิลด์ที่ซ่อน** mask cell UI แต่ค่ายังไหลผ่าน API

@@ -2,7 +2,7 @@
 title: ใบสั่งซื้อ (Purchase Order) — User Flow
 description: วงจรชีวิตของเอกสารและไฟล์ flow แยกตาม persona สำหรับ purchase-order
 published: true
-date: 2026-12-09T13:00:00.000Z
+date: 2026-12-15T12:00:00.000Z
 tags: purchase-order, user-flow, inventory, carmen-software
 editor: markdown
 dateCreated: 2026-05-15T10:00:00.000Z
@@ -62,8 +62,8 @@ stateDiagram-v2
 | `draft` / `in_progress` / `approved` / `sent_or_print` | cancel | `closed` | ผู้ที่ถือ action นั้น (ไม่มี role gate นอกเหนือจาก authentication) | ถอน commitment; ทุกบรรทัด `cancelled_qty = order_qty − received_qty` (`cancel()`) ใช้จาก `partial` ไม่ได้ |
 | `in_progress` | approve (stage นี้ ไม่ใช่ final) | `in_progress` | Current-stage approver | Approver อยู่ใน `user_action.execute[]` สำหรับ `workflow_current_stage`; `last_action` กลายเป็น `approved`; stage cursor advance การอนุญาตให้ดำเนินการที่ stage นี้คือ membership ใน `user_action.execute[]` เท่านั้น — ไม่มี amount threshold ใดมา gate ว่า *ใคร* อนุมัติได้ แต่ stage ถัดไปเองอาจขับเคลื่อนด้วย amount ได้: `routing_rules` ของ workflow อาจ skip หรือกระโดดข้าม stage ตาม `total_amount` (`PO_AUTH_004`) |
 | `in_progress` | approve (final stage) | `approved` | ผู้ที่ถือ stage สุดท้ายของ workflow | `isFinalApproval` จาก `buildApproveWorkflow`; ตั้ง `approval_date`; `workflow_history` ได้ entry `completed` **ไม่มีการส่งอะไรออกไป** — PO รับของได้และส่งอีเมลได้แล้ว แต่ vendor ยังไม่เห็น |
-| `approved` | send email ให้ vendor | `sent_or_print` | ผู้ที่เปิด dialog **Send to vendor** (`po-send-email-dialog.tsx`; ไม่มี role gate) | `POST .../:id/send-email` `{ profile_id, to[], cc[], subject, body, attach_pdf }` ผ่าน BU email profile; PDF แบบ optional render โดย micro-report; log `tb_activity` `email_sent` ทุกครั้ง; status ย้ายเฉพาะเมื่อ SMTP hand-off รายงาน `sent: true` ทำซ้ำได้จาก `sent_or_print` / `partial` / `closed` / `completed` (ส่งซ้ำ) ซึ่งแค่ log |
-| `approved` | mark sent (พิมพ์ / แฟกซ์ / โทร) | `sent_or_print` | ผู้เรียก API (`POST .../:id/mark-sent`; ยังไม่มีปุ่ม React) | "Only approved orders can be marked as sent."; `tb_activity` "Marked as sent to vendor" |
+| `approved` | send email ให้ vendor | `sent_or_print` | ผู้ที่เปิด dialog **Send to vendor** (`po-send-email-dialog.tsx`) — ตั้งแต่ 2026-12-14 เฉพาะผู้มีสิทธิ์ `procurement.purchase_order.send` (ไม่มีสิทธิ์ปุ่มถูกซ่อน และ API ตอบ `403`) | `POST .../:id/send-email` `{ profile_id, to[], cc[], subject, body, attach_pdf }` ผ่าน BU email profile; PDF แบบ optional render โดย micro-report; log `tb_activity` `email_sent` ทุกครั้ง; status ย้ายเฉพาะเมื่อ SMTP hand-off รายงาน `sent: true` ทำซ้ำได้จาก `sent_or_print` / `partial` / `closed` / `completed` (ส่งซ้ำ) ซึ่งแค่ log |
+| `approved` | mark sent (พิมพ์ / แฟกซ์ / โทร) | `sent_or_print` | ผู้มีสิทธิ์ `procurement.purchase_order.send` ผ่านปุ่ม **Mark as sent** บน header (2026-12-14) หรือ `POST .../:id/mark-sent` | "Only approved orders can be marked as sent."; `tb_activity` "Marked as sent to vendor" |
 | `in_progress` | send-back / review | `in_progress` (ไม่เปลี่ยน) | ผู้อนุมัติใด ๆ บนห่วงโซ่ | รีเซ็ต `workflow_current_stage` ไปยัง stage ก่อนหน้า (เช่น กลับไปยังผู้สร้าง); `po_status` ไม่เปลี่ยน เหตุผล (ถ้ามี) บันทึกเป็น comment |
 | `in_progress` | reject | `voided` | ผู้อนุมัติใด ๆ บนห่วงโซ่ | Transition แบบตรงและสิ้นสุด — ไม่มี state ระหว่างทาง |
 | `{in_progress, approved, sent_or_print, partial}` | close | `closed` | ผู้ใช้ที่ authenticate แล้วคนใดก็ได้ (header ของ React แสดง **Close** บน `approved` / `sent_or_print` เมื่อ `canClose`, `po-header.tsx` L188-199); ไม่มี role gate ใน `closePO()` | Vendor ไม่สามารถ supply ปริมาณที่เหลือ; open qty ที่เหลือ (`> 0`) เขียนลงใน `cancelled_qty`; แจ้งเตือน buyer |
